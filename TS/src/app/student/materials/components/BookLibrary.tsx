@@ -1,7 +1,7 @@
-import { useState } from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { booksList } from "./data/booksList"
 import {
-  FaSearch, FaFilter, FaBook, FaStar, FaClock, FaBrain,
+  FaSearch, FaFilter, FaBook, FaStar, FaClock, FaBrain, FaChevronDown,
 } from "react-icons/fa"
 import { BsBookHalf } from "react-icons/bs"
 import bookAloneImg from "@/assets/images/Bookalone.png"
@@ -41,38 +41,70 @@ const BOOK_META: Record<string, { category: string; author: string; catColor: st
 }
 
 const CATEGORIES = ["All", "Programming", "Web Development", "Data Science", "Computer Science", "AI / ML", "Database"]
+// Only the first few categories show as pills; the rest go in a "More" dropdown
+const PILL_CATS = CATEGORIES.slice(0, 5)
+const MORE_CATS = CATEGORIES.slice(5)
+
+const pillStyle = (on: boolean): CSSProperties => ({
+  padding: "6px 18px", borderRadius: 22,
+  border: on ? `1px solid ${ORANGE}` : `1px solid ${PAGE_BORDER}`,
+  background: on ? ORANGE : CARD_BG,
+  color: on ? "#fff" : PAGE_TEXT,
+  cursor: "pointer", fontSize: 12.5,
+  fontWeight: on ? 700 : 500,
+  whiteSpace: "nowrap", outline: "none",
+})
 
 const BookLibrary = ({ onSelectBook }: Props) => {
   const [activeCategory, setActiveCategory] = useState("All")
   const [search, setSearch] = useState("")
+  const [sort, setSort] = useState<"default" | "az" | "za">("default")
+  const [openMenu, setOpenMenu] = useState<"more" | "filter" | null>(null)
+  const moreRef = useRef<HTMLDivElement>(null)
+  const filterRef = useRef<HTMLDivElement>(null)
+  const moreActive = MORE_CATS.includes(activeCategory)
 
+  // Close the More / Filter menus on an outside click
+  useEffect(() => {
+    if (!openMenu) return
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as Node
+      if (!moreRef.current?.contains(t) && !filterRef.current?.contains(t)) setOpenMenu(null)
+    }
+    document.addEventListener("mousedown", onDown)
+    return () => document.removeEventListener("mousedown", onDown)
+  }, [openMenu])
+
+  const q = search.trim().toLowerCase()
   const filtered = booksList.filter(book => {
     const meta = BOOK_META[book.id]
     const matchCat = activeCategory === "All" || meta?.category === activeCategory
-    const matchSearch = book.title.toLowerCase().includes(search.toLowerCase())
+    const matchSearch = !q || book.title.toLowerCase().includes(q) || (meta?.author || "").toLowerCase().includes(q)
     return matchCat && matchSearch
   })
+  if (sort !== "default") filtered.sort((a, b) => (sort === "az" ? 1 : -1) * a.title.localeCompare(b.title))
 
   return (
     <div style={{ minHeight: "100vh", background: PAGE_BG, padding: "0 0 40px" }}>
 
       {/* ── Hero Banner ── */}
-      <div style={{
-        margin: "20px 0",
-        borderRadius: 0,
-        background: "linear-gradient(120deg, #f3e8ff 0%, #e9d5ff 55%, #d8b4fe 100%)",
+      <div className="bl-hero" style={{
+        margin: "20px 0 22px",
+        borderRadius: 22,
+        background: "linear-gradient(120deg, #faf5ff 0%, #f3e8ff 50%, #e9d5ff 100%)",
         border: "1px solid #e9d5ff",
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: "16px 28px",
+        gap: 24,
+        padding: "26px 36px",
         position: "relative",
         overflow: "hidden",
-        minHeight: 100,
+        minHeight: 200,
       }}>
         {/* decorative blobs */}
-        <div style={{ position: "absolute", top: -40, right: 260, width: 180, height: 180, borderRadius: "50%", background: "rgba(139,92,246,0.12)", pointerEvents: "none" }} />
-        <div style={{ position: "absolute", bottom: -50, left: "35%", width: 140, height: 140, borderRadius: "50%", background: "rgba(139,92,246,0.08)", pointerEvents: "none" }} />
+        <div style={{ position: "absolute", top: -70, right: -40, width: 300, height: 300, borderRadius: "50%", background: "rgba(139,92,246,0.10)", pointerEvents: "none" }} />
+        <div style={{ position: "absolute", bottom: -70, left: "42%", width: 160, height: 160, borderRadius: "50%", background: "rgba(139,92,246,0.06)", pointerEvents: "none" }} />
 
         {/* Left content */}
         <div style={{ position: "relative", zIndex: 2, maxWidth: "55%" }}>
@@ -113,47 +145,57 @@ const BookLibrary = ({ onSelectBook }: Props) => {
         <img
           src={bookAloneImg}
           alt="Books illustration"
-          style={{ height: 130, width: "auto", objectFit: "contain", position: "relative", zIndex: 2, flexShrink: 0 }}
+          className="bl-hero-img"
+          style={{ height: 190, width: "auto", objectFit: "contain", position: "relative", zIndex: 2, flexShrink: 0, marginRight: 12, filter: "drop-shadow(0 14px 22px rgba(76,29,149,0.22))" }}
         />
       </div>
 
       {/* ── Category Pills + Search/Filter ── */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "10px 0 16px" }}>
-        <div style={{ overflowX: "auto" }}>
-          <div style={{ display: "flex", gap: 8, width: "max-content" }}>
-            {CATEGORIES.map(cat => (
-              <button
-                key={cat}
-                onClick={() => setActiveCategory(cat)}
-                style={{
-                  padding: "6px 18px", borderRadius: 22,
-                  border: activeCategory === cat ? "none" : `1px solid ${PAGE_BORDER}`,
-                  background: activeCategory === cat ? ORANGE : CARD_BG,
-                  color: activeCategory === cat ? "#fff" : PAGE_TEXT,
-                  cursor: "pointer", fontSize: 12.5,
-                  fontWeight: activeCategory === cat ? 700 : 500,
-                  whiteSpace: "nowrap", outline: "none",
-                }}
-              >
-                {cat}
+      <div className="bl-toolbar">
+        <div className="bl-pills">
+          {PILL_CATS.map(cat => (
+            <button key={cat} onClick={() => setActiveCategory(cat)} style={pillStyle(activeCategory === cat)}>
+              {cat}
+            </button>
+          ))}
+          {MORE_CATS.length > 0 && (
+            <div ref={moreRef} style={{ position: "relative" }}>
+              <button onClick={() => setOpenMenu(openMenu === "more" ? null : "more")} style={{ ...pillStyle(moreActive), display: "inline-flex", alignItems: "center", gap: 6 }}>
+                {moreActive ? activeCategory : `More (${MORE_CATS.length})`}
+                <FaChevronDown style={{ fontSize: 9 }} />
               </button>
-            ))}
-          </div>
+              {openMenu === "more" && (
+                <div className="bl-menu" style={{ left: 0 }}>
+                  {MORE_CATS.map(cat => (
+                    <button key={cat} className={activeCategory === cat ? "on" : ""} onClick={() => { setActiveCategory(cat); setOpenMenu(null) }}>
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
-          <div style={{ width: 260, background: CARD_BG, borderRadius: 12, border: `1px solid ${PAGE_BORDER}`, display: "flex", alignItems: "center", gap: 8, padding: "9px 14px" }}>
+        <div className="bl-tools">
+          <label className="bl-search">
             <FaSearch style={{ color: PAGE_GRAY, fontSize: 13, flexShrink: 0 }} />
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Search books..."
-              style={{ border: "none", background: "none", outline: "none", fontSize: 13, color: PAGE_TEXT, width: "100%" }}
-            />
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search books or authors..." />
+          </label>
+          <div ref={filterRef} style={{ position: "relative" }}>
+            <button className={`bl-filter${sort !== "default" ? " on" : ""}`} title="Sort books" aria-label="Sort books" onClick={() => setOpenMenu(openMenu === "filter" ? null : "filter")}>
+              <FaFilter style={{ fontSize: 13 }} />
+            </button>
+            {openMenu === "filter" && (
+              <div className="bl-menu" style={{ right: 0 }}>
+                {([["default", "Recommended order"], ["az", "Title A → Z"], ["za", "Title Z → A"]] as const).map(([v, label]) => (
+                  <button key={v} className={sort === v ? "on" : ""} onClick={() => { setSort(v); setOpenMenu(null) }}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-          <button style={{ display: "flex", alignItems: "center", gap: 7, background: CARD_BG, border: `1px solid ${PAGE_BORDER}`, borderRadius: 10, padding: "9px 16px", fontSize: 13, color: PAGE_TEXT, cursor: "pointer", fontWeight: 600, whiteSpace: "nowrap" }}>
-            <FaFilter style={{ fontSize: 12, color: PAGE_GRAY }} /> Filter
-          </button>
         </div>
       </div>
 
@@ -249,6 +291,30 @@ const BookLibrary = ({ onSelectBook }: Props) => {
           })}
         </div>
       )}
+
+      <style>{`
+        .bl-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 18px 16px; flex-wrap: wrap; }
+        .bl-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+        .bl-tools { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+        .bl-search { width: 280px; margin: 0; background: ${CARD_BG}; border-radius: 12px; border: 1px solid ${PAGE_BORDER}; display: flex; align-items: center; gap: 8px; padding: 0 14px; height: 40px; cursor: text; }
+        .bl-search:focus-within { border-color: ${ORANGE}; }
+        .bl-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 13px; color: ${PAGE_TEXT}; }
+        .bl-search input::placeholder { color: ${PAGE_GRAY}; }
+        .bl-filter { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; background: ${CARD_BG}; border: 1px solid ${PAGE_BORDER}; border-radius: 10px; cursor: pointer; }
+        .bl-filter svg { color: ${PAGE_GRAY}; }
+        .bl-filter.on { border-color: ${ORANGE}; color: ${ORANGE}; }
+        .bl-filter.on svg { color: ${ORANGE}; }
+        .bl-menu { position: absolute; top: calc(100% + 6px); z-index: 30; min-width: 190px; max-height: 300px; overflow-y: auto; background: ${CARD_BG}; border: 1px solid ${PAGE_BORDER}; border-radius: 12px; box-shadow: 0 12px 28px rgba(15,23,42,.14); padding: 6px; }
+        .bl-menu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: ${PAGE_TEXT}; font-size: 12.5px; padding: 8px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+        .bl-menu button:hover { background: rgba(255,107,0,.08); }
+        .bl-menu button.on { background: rgba(255,107,0,.12); color: ${ORANGE}; font-weight: 700; }
+        @media (max-width: 767.98px) {
+          .bl-hero { padding: 20px !important; }
+          .bl-hero-img { display: none; }
+          .bl-tools { width: 100%; }
+          .bl-search { flex: 1; width: auto; }
+        }
+      `}</style>
     </div>
   )
 }

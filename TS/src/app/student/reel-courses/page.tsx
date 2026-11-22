@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import ReelsModal from "./components/ReelsModal";
 import {
-  FaPlay, FaChevronRight, FaBookmark, FaSearch, FaFilter,
+  FaPlay, FaChevronRight, FaChevronDown, FaBookmark, FaSearch, FaFilter,
   FaReact, FaJava, FaPython, FaDatabase, FaNodeJs,
   FaCode, FaShieldAlt, FaRobot, FaLayerGroup, FaDocker,
   FaGitAlt, FaTerminal, FaCss3, FaHtml5, FaAws,
@@ -150,6 +150,22 @@ export default function ReelCoursesPage() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [loading, setLoading]               = useState(true);
   const [sections, setSections]             = useState<any[]>([]);
+  const [search, setSearch]                 = useState("");
+  const [show, setShow]                     = useState<"all" | "available" | "soon">("all");
+  const [openMenu, setOpenMenu]             = useState<"more" | "filter" | null>(null);
+  const moreRef   = useRef<HTMLDivElement>(null);
+  const filterRef = useRef<HTMLDivElement>(null);
+
+  // Close the More / Filter menus on an outside click
+  useEffect(() => {
+    if (!openMenu) return;
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (!moreRef.current?.contains(t) && !filterRef.current?.contains(t)) setOpenMenu(null);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [openMenu]);
 
   const { user } = useAuthContext();
   const token    = user?.token;
@@ -255,9 +271,27 @@ export default function ReelCoursesPage() {
   const active        = sections.filter(s => s.reelCount > 0);
   const categories    = ["All", ...active.map(s => s.courseName)];
 
-  const displayed = activeCategory === "All"
-    ? sections
-    : sections.filter(s => s.courseName === activeCategory);
+  // Only the first few categories show as pills; the rest go in a "More" dropdown
+  const PILL_COUNT    = 5;
+  const pillCats      = categories.slice(0, PILL_COUNT);
+  const moreCats      = categories.slice(PILL_COUNT);
+  const moreActive    = moreCats.includes(activeCategory);
+
+  const q = search.trim().toLowerCase();
+  const displayed = sections
+    .filter(s => activeCategory === "All" || s.courseName === activeCategory)
+    .filter(s => !q || String(s.courseName || "").toLowerCase().includes(q))
+    .filter(s => show === "all" || (show === "available" ? s.reelCount > 0 : s.reelCount === 0));
+
+  const pillStyle = (on: boolean): CSSProperties => ({
+    padding: "6px 16px", borderRadius: 22,
+    border: on ? `1px solid ${ORANGE}` : `1px solid ${PAGE_BORDER}`,
+    background: on ? ORANGE : CARD_BG,
+    color: on ? "#fff" : PAGE_TEXT,
+    cursor: "pointer", fontSize: 12,
+    fontWeight: on ? 700 : 500,
+    whiteSpace: "nowrap", outline: "none",
+  });
 
   const openReels = (id?: string) => {
     if (!hasAccess) return;
@@ -268,35 +302,7 @@ export default function ReelCoursesPage() {
   return (
     <div style={{ minHeight: "100vh", background: PAGE_BG, color: PAGE_TEXT }}>
 
-      {/* ── Header: Tech Bytes + Search + Filter ── */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "20px 20px 12px" }}>
-        <div style={{ flexShrink: 0 }}>
-          <h1 style={{ fontSize: 22, fontWeight: 900, margin: 0, color: PAGE_TEXT, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" as const }}>
-            Tech <span style={{ color: ORANGE }}>Bytes</span>
-            {!hasAccess && (
-              <span title="Unlock this module, or subscribe to a full plan" style={{ fontSize: 11, fontWeight: 800, background: "#fff", color: ORANGE, padding: "4px 10px", borderRadius: 20, border: `1.5px solid ${ORANGE}`, display: "inline-flex", alignItems: "center", gap: 5 }}>
-                <BsLockFill size={10} /> PREMIUM MODULE
-              </span>
-            )}
-            {modulePurchased && (
-              <span style={{ fontSize: 11, fontWeight: 700, background: "#f0fdf4", color: "#166534", padding: "4px 10px", borderRadius: 20, border: "1.5px solid #86efac", display: "inline-flex", alignItems: "center", gap: 5, whiteSpace: "nowrap" as const }}>
-                <BsTrophyFill size={10} color="#16a34a" />
-                Unlocked{moduleInfo?.endDate ? ` — valid until ${new Date(moduleInfo.endDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}` : ""}
-              </span>
-            )}
-          </h1>
-          <div style={{ fontSize: 10, color: PAGE_GRAY, marginTop: 1 }}>Bite-sized reels</div>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div style={{ width: 320, background: CARD_BG, borderRadius: 12, border: `1px solid ${PAGE_BORDER}`, display: "flex", alignItems: "center", gap: 8, padding: "10px 14px" }}>
-            <FaSearch style={{ color: PAGE_GRAY, fontSize: 13 }} />
-            <span style={{ fontSize: 13, color: PAGE_GRAY }}>Search topics, technology…</span>
-          </div>
-          <div style={{ width: 42, height: 42, borderRadius: 10, background: CARD_BG, border: `1px solid ${PAGE_BORDER}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-            <FaFilter style={{ color: PAGE_GRAY, fontSize: 13 }} />
-          </div>
-        </div>
-      </div>
+      <div style={{ height: 20 }} />
       {buyError && (
         <div style={{ margin: "0 20px 12px", background: "#fef2f2", border: "1px solid #fecaca", color: "#dc2626", borderRadius: 10, padding: "10px 16px", fontSize: 12.5 }}>
           {buyError}
@@ -311,9 +317,20 @@ export default function ReelCoursesPage() {
 
         {/* Text */}
         <div style={{ padding: "28px 28px", position: "relative", zIndex: 2, maxWidth: "52%" }}>
-          <div style={{ fontSize: 11, color: "#b45309", fontWeight: 700, marginBottom: 10, display: "flex", alignItems: "center", gap: 5 }}>
-            ✦ Learn. Code. Grow.
-          </div>
+          <h1 style={{ fontSize: 15, fontWeight: 900, margin: "0 0 12px", color: "#0f172a", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" as const }}>
+            <span>Tech <span style={{ color: ORANGE }}>Bytes</span></span>
+            {!hasAccess && (
+              <span title="Unlock this module, or subscribe to a full plan" style={{ fontSize: 10, fontWeight: 800, background: "#fff", color: ORANGE, padding: "3px 9px", borderRadius: 20, border: `1.5px solid ${ORANGE}`, display: "inline-flex", alignItems: "center", gap: 5 }}>
+                <BsLockFill size={9} /> PREMIUM MODULE
+              </span>
+            )}
+            {modulePurchased && (
+              <span style={{ fontSize: 10, fontWeight: 700, background: "#f0fdf4", color: "#166534", padding: "3px 9px", borderRadius: 20, border: "1.5px solid #86efac", display: "inline-flex", alignItems: "center", gap: 5, whiteSpace: "nowrap" as const }}>
+                <BsTrophyFill size={9} color="#16a34a" />
+                Unlocked{moduleInfo?.endDate ? ` — valid until ${new Date(moduleInfo.endDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}` : ""}
+              </span>
+            )}
+          </h1>
           <div style={{ fontSize: 28, fontWeight: 900, lineHeight: 1.2, color: "#0f172a", marginBottom: 10 }}>
             Big Concepts.<br />
             <span style={{ color: ORANGE }}>Bite-sized</span> Learning.
@@ -392,22 +409,51 @@ export default function ReelCoursesPage() {
         />
       </div>
 
-      {/* ── Category Pills ── */}
-      <div style={{ overflowX: "auto", overflowY: "hidden", padding: "4px 20px 14px" }}>
-        <div style={{ display: "flex", gap: 8, width: "max-content" }}>
-          {categories.map(cat => (
-            <button key={cat} onClick={() => setActiveCategory(cat)} style={{
-              padding: "6px 16px", borderRadius: 22,
-              border: activeCategory === cat ? "none" : `1px solid ${PAGE_BORDER}`,
-              background: activeCategory === cat ? ORANGE : CARD_BG,
-              color: activeCategory === cat ? "#fff" : PAGE_TEXT,
-              cursor: "pointer", fontSize: 12,
-              fontWeight: activeCategory === cat ? 700 : 500,
-              whiteSpace: "nowrap", outline: "none",
-            }}>
+      {/* ── Category pills (first few, the rest in "More") + Search + Filter ── */}
+      <div className="rc-toolbar">
+        <div className="rc-pills">
+          {pillCats.map(cat => (
+            <button key={cat} onClick={() => setActiveCategory(cat)} style={pillStyle(activeCategory === cat)}>
               {cat}
             </button>
           ))}
+          {moreCats.length > 0 && (
+            <div ref={moreRef} style={{ position: "relative" }}>
+              <button onClick={() => setOpenMenu(openMenu === "more" ? null : "more")} style={{ ...pillStyle(moreActive), display: "inline-flex", alignItems: "center", gap: 6 }}>
+                {moreActive ? activeCategory : `More (${moreCats.length})`}
+                <FaChevronDown style={{ fontSize: 9 }} />
+              </button>
+              {openMenu === "more" && (
+                <div className="rc-menu" style={{ left: 0 }}>
+                  {moreCats.map(cat => (
+                    <button key={cat} className={activeCategory === cat ? "on" : ""} onClick={() => { setActiveCategory(cat); setOpenMenu(null); }}>
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+        <div className="rc-tools">
+          <label className="rc-search">
+            <FaSearch style={{ color: PAGE_GRAY, fontSize: 13, flexShrink: 0 }} />
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search topics, technology…" />
+          </label>
+          <div ref={filterRef} style={{ position: "relative" }}>
+            <button className={`rc-filter${show !== "all" ? " on" : ""}`} onClick={() => setOpenMenu(openMenu === "filter" ? null : "filter")} title="Filter reels" aria-label="Filter reels">
+              <FaFilter style={{ fontSize: 13 }} />
+            </button>
+            {openMenu === "filter" && (
+              <div className="rc-menu" style={{ right: 0 }}>
+                {([["all", "All reels"], ["available", "Available now"], ["soon", "Coming soon"]] as const).map(([v, label]) => (
+                  <button key={v} className={show === v ? "on" : ""} onClick={() => { setShow(v); setOpenMenu(null); }}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -440,6 +486,20 @@ export default function ReelCoursesPage() {
       <style>{`
         @keyframes spin { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
         ::-webkit-scrollbar { display:none }
+        .rc-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 20px 14px; flex-wrap: wrap; }
+        .rc-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+        .rc-tools { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+        .rc-search { width: 280px; margin: 0; background: ${CARD_BG}; border-radius: 12px; border: 1px solid ${PAGE_BORDER}; display: flex; align-items: center; gap: 8px; padding: 0 14px; height: 40px; cursor: text; }
+        .rc-search:focus-within { border-color: ${ORANGE}; }
+        .rc-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 13px; color: ${PAGE_TEXT}; }
+        .rc-search input::placeholder { color: ${PAGE_GRAY}; }
+        .rc-filter { width: 40px; height: 40px; border-radius: 10px; background: ${CARD_BG}; border: 1px solid ${PAGE_BORDER}; color: ${PAGE_GRAY}; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .rc-filter.on { border-color: ${ORANGE}; color: ${ORANGE}; }
+        .rc-menu { position: absolute; top: calc(100% + 6px); z-index: 30; min-width: 190px; max-height: 300px; overflow-y: auto; background: ${CARD_BG}; border: 1px solid ${PAGE_BORDER}; border-radius: 12px; box-shadow: 0 12px 28px rgba(15,23,42,.14); padding: 6px; }
+        .rc-menu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: ${PAGE_TEXT}; font-size: 12.5px; padding: 8px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+        .rc-menu button:hover { background: rgba(255,107,0,.08); }
+        .rc-menu button.on { background: rgba(255,107,0,.12); color: ${ORANGE}; font-weight: 700; }
+        @media (max-width: 767.98px) { .rc-tools { width: 100%; } .rc-search { flex: 1; width: auto; } }
       `}</style>
     </div>
   );

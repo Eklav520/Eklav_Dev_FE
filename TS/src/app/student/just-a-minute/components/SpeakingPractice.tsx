@@ -1461,12 +1461,14 @@ const SpeakingPractice: React.FC = () => {
                       )
                     })()}
 
-                    {/* View Detailed Feedback button */}
+                    {/* View Detailed Feedback: opens the report of the latest attempt (attempts are oldest first) */}
                     <button
-                      onClick={() => setShowPrompt(true)}
-                      style={{ marginTop: 'auto', background: 'none', border: '1.5px solid #e5e7eb', borderRadius: 10, padding: '9px 14px', color: PAGE_GRAY, fontWeight: 600, fontSize: '0.8rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', transition: 'border-color 0.15s' }}
+                      onClick={() => { if (hasAttempts) setSelectedAttempt(history!.attempts[history!.attempts.length - 1]) }}
+                      disabled={!hasAttempts}
+                      title={hasAttempts ? 'Open the report of your latest attempt' : 'Complete a session to see detailed feedback'}
+                      style={{ marginTop: 'auto', background: 'none', border: '1.5px solid #e5e7eb', borderRadius: 10, padding: '9px 14px', color: PAGE_GRAY, fontWeight: 600, fontSize: '0.8rem', cursor: hasAttempts ? 'pointer' : 'not-allowed', opacity: hasAttempts ? 1 : 0.6, display: 'flex', alignItems: 'center', justifyContent: 'space-between', transition: 'border-color 0.15s' }}
                     >
-                      <span>View Detailed Feedback</span>
+                      <span>{hasAttempts ? 'View Detailed Feedback' : 'Detailed feedback appears after your first session'}</span>
                       <svg viewBox="0 0 24 24" fill="none" width="14" height="14"><polyline points="9,18 15,12 9,6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
                     </button>
                   </div>
