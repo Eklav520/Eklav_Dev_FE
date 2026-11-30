@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Modal } from 'react-bootstrap'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import PageMetaData from '@/components/PageMetaData'
 import AdminResults from './components/AdminResults'
 import { useAuthContext } from '@/context/useAuthContext'
@@ -46,6 +46,9 @@ function fmtDate(dt: string) {
 
 export default function FinalAssessmentDetails() {
   const { user } = useAuthContext()
+  // Shared by the institute admin and the Eklav admin — "Create Exam" goes to that admin's own upload page
+  const { pathname } = useLocation()
+  const createExamPath = pathname.startsWith('/eklavadmin') ? '/eklavadmin/finalassessmentupload' : '/institute/final-assessment-upload'
   const token = user?.token
   const baseURL = import.meta.env.VITE_API_BASE_URL
 
@@ -109,7 +112,7 @@ export default function FinalAssessmentDetails() {
           icon={FaChartBar}
           title="Assessment Results"
           stats={<StatCards inline items={statCards} loading={loadingExams} />}
-          actions={<Link to="/institute/final-assessment-upload" className="aui-btn aui-btn-primary"><FaPlus size={11} /> Create Exam</Link>}
+          actions={<Link to={createExamPath} className="aui-btn aui-btn-primary"><FaPlus size={11} /> Create Exam</Link>}
         />
 
         <div className="aui-card">
@@ -146,7 +149,7 @@ export default function FinalAssessmentDetails() {
               icon={FaClipboardList}
               title="No exams created yet"
               text="Create an exam and schedule its rounds — results will appear here once students start submitting."
-              action={<Link to="/institute/final-assessment-upload" className="aui-btn aui-btn-primary"><FaPlus size={11} /> Create your first exam</Link>}
+              action={<Link to={createExamPath} className="aui-btn aui-btn-primary"><FaPlus size={11} /> Create your first exam</Link>}
             />
           ) : visibleExams.length === 0 ? (
             <EmptyState icon={FaSearch} title="No exams match" text="Try a different title or status." action={<button type="button" className="aui-btn aui-btn-sm" onClick={() => { setSearch(''); setStateFilter('') }}>Clear filters</button>} />

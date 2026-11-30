@@ -1,19 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import * as XLSX from "xlsx";
+import { Modal } from "react-bootstrap";
 import {
-  Button,
-  Card,
-  Col,
-  Container,
-  Form,
-  Row,
-  Alert,
-  Badge,
-  ListGroup,
-  Modal,
-  Table,
-} from "react-bootstrap";
+  FaCode, FaDownload, FaUpload, FaPlus, FaPen, FaTrash, FaTimes, FaLock, FaCheckCircle,
+  FaExclamationTriangle, FaTimesCircle, FaSpinner, FaFlask, FaBan,
+} from "react-icons/fa";
 import { useAuthContext } from "@/context/useAuthContext";
 
 type MatchType = "trimmed" | "exact" | "regex";
@@ -54,12 +46,18 @@ type Message = {
   text: string;
 };
 
+// A problem parsed from the bulk sheet, with anything that stops it being uploaded
+type BulkRow = { rowNumber: number; data: any; problems: string[] };
+
+const emptyTest = (): TestCase => ({ input: "", expectedOutput: "", points: 1, matchType: "trimmed" });
+
 export default function AdminCreateProblem({ defaultExamId, readOnly }: { defaultExamId?: string; readOnly?: boolean } = {}) {
   const [examId, setExamId] = useState<string>(defaultExamId || "");
   const [exams, setExams] = useState<any[]>([]);
   const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [message, setMessage] = useState<Message | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
   const baseURL = import.meta.env.VITE_API_BASE_URL;
   const { user } = useAuthContext();
 
@@ -77,37 +75,26 @@ export default function AdminCreateProblem({ defaultExamId, readOnly }: { defaul
   const [description, setDescription] = useState<string>("");
   const [timeLimitMinutes, setTimeLimitMinutes] = useState<number>(60);
   const [maxScore, setMaxScore] = useState<number>(100);
-  const [positiveTests, setPositiveTests] = useState<TestCase[]>([
-    { input: "", expectedOutput: "", points: 1, matchType: "trimmed" },
-  ]);
+  const [positiveTests, setPositiveTests] = useState<TestCase[]>([emptyTest()]);
   const [negativeTests, setNegativeTests] = useState<TestCase[]>([]);
   // Bulk upload state
   const [showBulkModal, setShowBulkModal] = useState(false);
-  const [bulkRows, setBulkRows] = useState<any[]>([]);
+  const [bulkAll, setBulkAll] = useState<BulkRow[]>([]);
   const [bulkUploading, setBulkUploading] = useState(false);
   const bulkFileRef = useRef<HTMLInputElement>(null);
+  const bulkRows = bulkAll.filter((r) => r.problems.length === 0).map((r) => r.data);
 
-  // Fetch exams
+  // Fetch exams (only needed when opened without an exam)
   useEffect(() => {
-    const fetchExams = async () => {
-      try {
-        const res = await axios.get(`${baseURL}/api/assessment/admin/exams`, {
-          headers: { Authorization: `Bearer ${user?.token}` },
-        });
-        setExams(res.data.exams || []);
-      } catch (err) {
-        console.error("Failed to fetch exams", err);
-        setExams([]);
-      }
-    };
-    fetchExams();
-  }, []);
+    if (defaultExamId) return;
+    axios.get(`${baseURL}/api/assessment/admin/exams`, { headers: { Authorization: `Bearer ${user?.token}` } })
+      .then((res) => setExams(res.data.exams || []))
+      .catch(() => setExams([]));
+  }, [defaultExamId]);
 
   // Fetch challenges when exam is selected
   useEffect(() => {
-    if (examId) {
-      fetchChallenges();
-    }
+    if (examId) fetchChallenges();
   }, [examId]);
 
   const fetchChallenges = async () => {
@@ -124,67 +111,36 @@ export default function AdminCreateProblem({ defaultExamId, readOnly }: { defaul
 
   // Auto-generate slug
   useEffect(() => {
-    const s = title
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-    setSlug(s);
+    setSlug(title.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""));
   }, [title]);
 
   // Test case helpers
-  const addPositive = () => {
-    setPositiveTests((p) => [
-      ...p,
-      { input: "", expectedOutput: "", points: 1, matchType: "trimmed" },
-    ]);
-  };
+  const addPositive = () => setPositiveTests((p) => [...p, emptyTest()]);
+  const removePositive = (i: number) => setPositiveTests((p) => p.filter((_, idx) => idx !== i));
+  const updatePositive = (i: number, key: keyof TestCase, value: string | number) =>
+    setPositiveTests((p) => p.map((t, idx) => (idx === i ? { ...t, [key]: value } : t)));
+  const addNegative = () => setNegativeTests((p) => [...p, { ...emptyTest(), points: 0 }]);
+  const removeNegative = (i: number) => setNegativeTests((p) => p.filter((_, idx) => idx !== i));
+  const updateNegative = (i: number, key: keyof TestCase, value: string | number) =>
+    setNegativeTests((p) => p.map((t, idx) => (idx === i ? { ...t, [key]: value } : t)));
 
-  const removePositive = (i: number) => {
-    setPositiveTests((p) => p.filter((_, idx) => idx !== i));
-  };
-
-  const updatePositive = (i: number, key: keyof TestCase, value: string | number) => {
-    setPositiveTests((p) =>
-      p.map((t, idx) => (idx === i ? { ...t, [key]: value } : t))
-    );
-  };
-
-  const addNegative = () => {
-    setNegativeTests((p) => [
-      ...p,
-      { input: "", expectedOutput: "", points: 1, matchType: "trimmed" },
-    ]);
-  };
-
-  const removeNegative = (i: number) => {
-    setNegativeTests((p) => p.filter((_, idx) => idx !== i));
-  };
-
-  const updateNegative = (i: number, key: keyof TestCase, value: string | number) => {
-    setNegativeTests((p) =>
-      p.map((t, idx) => (idx === i ? { ...t, [key]: value } : t))
-    );
-  };
-
-  const buildTestSpec = (): TestSpec => {
-    return {
-      type: "node",
-      entry: "index.js",
-      command: "node index.js",
-      timeoutSeconds: 5,
-      positiveTests,
-      negativeTests,
-    };
-  };
+  const buildTestSpec = (): TestSpec => ({
+    type: "node",
+    entry: "index.js",
+    command: "node index.js",
+    timeoutSeconds: 5,
+    // Blank test rows are dropped rather than saved
+    positiveTests: positiveTests.filter((t) => t.input.trim() || t.expectedOutput.trim()),
+    negativeTests: negativeTests.filter((t) => t.input.trim()),
+  });
 
   const validateForm = (): string | null => {
-    if (!title.trim()) return "Title is required";
-    if (positiveTests.length === 0) return "Add at least one positive test";
-    for (const t of [...positiveTests, ...negativeTests]) {
-      if (typeof t.points !== "number" || isNaN(t.points) || t.points <= 0)
-        return "All tests must have positive numeric points";
-    }
+    if (!title.trim()) return "Give the problem a title.";
+    if (!description.trim()) return "Describe the problem — students need to know what to solve.";
+    const tests = positiveTests.filter((t) => t.input.trim() || t.expectedOutput.trim());
+    if (tests.length === 0) return "Add at least one test case — without one the problem can’t be graded.";
+    if (tests.some((t) => !t.expectedOutput.trim())) return "Every test case needs an expected output.";
+    if (tests.some((t) => typeof t.points !== "number" || isNaN(t.points) || t.points <= 0)) return "Each test case needs points greater than 0.";
     return null;
   };
 
@@ -194,24 +150,24 @@ export default function AdminCreateProblem({ defaultExamId, readOnly }: { defaul
     setDescription("");
     setTimeLimitMinutes(60);
     setMaxScore(100);
-    setPositiveTests([{ input: "", expectedOutput: "", points: 1, matchType: "trimmed" }]);
+    setPositiveTests([emptyTest()]);
     setNegativeTests([]);
     setEditingChallenge(null);
+    setFormError(null);
   };
 
   const handleOpenModal = (challenge?: Challenge) => {
     if (challenge) {
-      // Edit mode
       setEditingChallenge(challenge);
       setTitle(challenge.title);
       setSlug(challenge.slug);
       setDescription(challenge.description);
       setTimeLimitMinutes(Math.floor(challenge.timeLimitSeconds / 60));
       setMaxScore(challenge.maxScore);
-      setPositiveTests(challenge.testSpec.positiveTests || []);
-      setNegativeTests(challenge.testSpec.negativeTests || []);
+      setPositiveTests(challenge.testSpec?.positiveTests?.length ? challenge.testSpec.positiveTests : [emptyTest()]);
+      setNegativeTests(challenge.testSpec?.negativeTests || []);
+      setFormError(null);
     } else {
-      // Create new mode
       resetForm();
     }
     setShowModal(true);
@@ -224,52 +180,46 @@ export default function AdminCreateProblem({ defaultExamId, readOnly }: { defaul
 
   const handleSaveChallenge = async () => {
     if (!examId) {
-      setMessage({ type: "error", text: "Please select an exam first" });
+      setFormError("Please select an exam first.");
       return;
     }
-
     const validationError = validateForm();
     if (validationError) {
-      setMessage({ type: "error", text: validationError });
+      setFormError(validationError);
       return;
     }
-
+    const testSpec = buildTestSpec();
     const payload = {
       title: title.trim(),
       slug: slug || undefined,
       description: description.trim(),
       timeLimitSeconds: Math.max(10, Math.floor(Number(timeLimitMinutes) * 60)),
-      maxScore: Math.max(1, Number(maxScore) || 100),
-      testSpec: buildTestSpec(),
+      // Score is the sum of the test points, so it always matches what can be earned
+      maxScore: Math.max(1, testSpec.positiveTests.reduce((t, x) => t + (Number(x.points) || 0), 0) || Number(maxScore) || 100),
+      testSpec,
     };
 
     setLoading(true);
-    setMessage(null);
-
+    setFormError(null);
     try {
       if (editingChallenge?._id) {
-        // Update existing challenge
         await axios.put(`${baseURL}/api/code-challenges/codechallenges/${editingChallenge._id}`, payload, {
           headers: { Authorization: `Bearer ${user?.token}` },
         });
-        setMessage({ type: "success", text: "Challenge updated successfully!" });
+        setMessage({ type: "success", text: `“${payload.title}” updated.` });
       } else {
-        // Create new challenge - this automatically links to the selected exam via eventId
         await axios.post(`${baseURL}/api/code-challenges/events/${examId}/codechallenges`, payload, {
           headers: { Authorization: `Bearer ${user?.token}` },
         });
-        setMessage({ type: "success", text: "Challenge created successfully for this exam!" });
+        setMessage({ type: "success", text: `“${payload.title}” added.` });
       }
-
-      // Refresh the list
       await fetchChallenges();
       handleCloseModal();
     } catch (err: any) {
-      const backendErr = err?.response?.data?.error || err.message || "Failed to save challenge";
-      const friendly = backendErr.includes("coding round")
-        ? "⚠️ This exam does not have a Coding round scheduled. Please edit the exam and add a Coding round before adding challenges."
-        : backendErr;
-      setMessage({ type: "error", text: friendly });
+      const backendErr = err?.response?.data?.error || err.message || "Failed to save the problem";
+      setFormError(backendErr.includes("coding round")
+        ? "This exam has no Coding round. Add one in step 2 before adding problems."
+        : backendErr);
     } finally {
       setLoading(false);
     }
@@ -277,26 +227,22 @@ export default function AdminCreateProblem({ defaultExamId, readOnly }: { defaul
 
   const handleDeleteChallenge = async () => {
     if (!challengeToDelete) return;
-
     try {
       await axios.delete(`${baseURL}/api/code-challenges/codechallenges/${challengeToDelete}`, {
         headers: { Authorization: `Bearer ${user?.token}` },
       });
-      setMessage({ type: "success", text: "Challenge deleted successfully!" });
+      setMessage({ type: "success", text: "Problem deleted." });
       await fetchChallenges();
+    } catch (err: any) {
+      setMessage({ type: "error", text: err?.response?.data?.error || "Failed to delete the problem" });
+    } finally {
       setShowDeleteModal(false);
       setChallengeToDelete(null);
-    } catch (err: any) {
-      setMessage({
-        type: "error",
-        text: err?.response?.data?.error || "Failed to delete challenge",
-      });
     }
   };
 
   // Download Excel template
   const downloadTemplate = () => {
-    // Row 0: section label headers (merged visually via column span in value)
     const sectionRow = [
       "CHALLENGE INFO", "",
       "TEST CASE 1", "", "", "",
@@ -322,7 +268,6 @@ export default function AdminCreateProblem({ defaultExamId, readOnly }: { defaul
       "abc\ndef", "",
       "", "",
     ];
-
     const ws = XLSX.utils.aoa_to_sheet([sectionRow, colHeaders, example]);
     ws["!merges"] = [
       { s: { r: 0, c: 0 }, e: { r: 0, c: 1 } },
@@ -353,42 +298,50 @@ export default function AdminCreateProblem({ defaultExamId, readOnly }: { defaul
 
       const str = (v: any) => String(v ?? "").trim();
       const num = (v: any, def: number) => Number(v) || def;
-
       const makeTest = (inp: any, exp: any, pts: any, mt: any) => ({
         input: str(inp), expectedOutput: str(exp),
         points: num(pts, 10), matchType: str(mt) || "trimmed",
       });
 
-      const parsed = rows.map((r: any) => ({
-        title: str(r["Title *"]),
-        description: str(r["Description *"]),
-        timeLimitMinutes: 60,
-        maxScore: 100,
-        testSpec: {
-          type: "node", entry: "index.js", command: "node index.js", timeoutSeconds: 5,
-          positiveTests: [
-            str(r["Input"]) || str(r["Expected Output"])
-              ? makeTest(r["Input"], r["Expected Output"], r["Points"], r["Match Type"]) : null,
-            str(r["Input_1"]) || str(r["Expected Output_1"])
-              ? makeTest(r["Input_1"], r["Expected Output_1"], r["Points_1"], r["Match Type_1"]) : null,
-            str(r["Input_2"]) || str(r["Expected Output_2"])
-              ? makeTest(r["Input_2"], r["Expected Output_2"], r["Points_2"], r["Match Type_2"]) : null,
-          ].filter(Boolean) as any[],
-          negativeTests: [
-            str(r["Input_3"]) ? { input: str(r["Input_3"]), expectedOutput: str(r["Expected Output_3"]), points: 0, matchType: "trimmed" } : null,
-            str(r["Input_4"]) ? { input: str(r["Input_4"]), expectedOutput: str(r["Expected Output_4"]), points: 0, matchType: "trimmed" } : null,
-          ].filter(Boolean) as any[],
-        },
-      })).filter(r => r.title && r.description && r.testSpec.positiveTests.length > 0);
+      const parsed: BulkRow[] = rows
+        .filter((r) => Object.values(r).some((v) => str(v)))
+        .map((r: any, i: number) => {
+          const positive = [
+            str(r["Input"]) || str(r["Expected Output"]) ? makeTest(r["Input"], r["Expected Output"], r["Points"], r["Match Type"]) : null,
+            str(r["Input_1"]) || str(r["Expected Output_1"]) ? makeTest(r["Input_1"], r["Expected Output_1"], r["Points_1"], r["Match Type_1"]) : null,
+            str(r["Input_2"]) || str(r["Expected Output_2"]) ? makeTest(r["Input_2"], r["Expected Output_2"], r["Points_2"], r["Match Type_2"]) : null,
+          ].filter(Boolean) as any[];
+          const item = {
+            title: str(r["Title *"]),
+            description: str(r["Description *"]),
+            timeLimitMinutes: 60,
+            maxScore: Math.max(1, positive.reduce((t, x) => t + (Number(x.points) || 0), 0) || 100),
+            testSpec: {
+              type: "node", entry: "index.js", command: "node index.js", timeoutSeconds: 5,
+              positiveTests: positive,
+              negativeTests: [
+                str(r["Input_3"]) ? { input: str(r["Input_3"]), expectedOutput: str(r["Expected Output_3"]), points: 0, matchType: "trimmed" } : null,
+                str(r["Input_4"]) ? { input: str(r["Input_4"]), expectedOutput: str(r["Expected Output_4"]), points: 0, matchType: "trimmed" } : null,
+              ].filter(Boolean) as any[],
+            },
+          };
+          const problems: string[] = [];
+          if (!item.title) problems.push("No title");
+          if (!item.description) problems.push("No description");
+          if (!positive.length) problems.push("No test cases");
+          else if (positive.some((t) => !t.expectedOutput)) problems.push("A test has no expected output");
+          if (challenges.some((c) => c.title.trim().toLowerCase() === item.title.toLowerCase())) problems.push("Already in this exam");
+          return { rowNumber: i + 3, data: item, problems };
+        });
 
-      setBulkRows(parsed);
+      setBulkAll(parsed);
       setShowBulkModal(true);
     };
     reader.readAsArrayBuffer(file);
     e.target.value = "";
   };
 
-  // Submit bulk challenges
+  // Submit bulk challenges (only the rows that passed the check)
   const handleBulkSubmit = async () => {
     if (!examId || bulkRows.length === 0) return;
     setBulkUploading(true);
@@ -398,347 +351,343 @@ export default function AdminCreateProblem({ defaultExamId, readOnly }: { defaul
         { challenges: bulkRows },
         { headers: { Authorization: `Bearer ${user?.token}` } }
       );
-      setMessage({ type: "success", text: `${bulkRows.length} challenges uploaded successfully!` });
+      const skipped = bulkAll.length - bulkRows.length;
+      setMessage({ type: "success", text: `${bulkRows.length} problem${bulkRows.length !== 1 ? "s" : ""} added${skipped ? ` · ${skipped} skipped` : ""}.` });
       setShowBulkModal(false);
-      setBulkRows([]);
+      setBulkAll([]);
       await fetchChallenges();
     } catch (err: any) {
       const backendErr = err?.response?.data?.error || "Bulk upload failed";
-      const friendly = backendErr.includes("coding round")
-        ? "⚠️ This exam does not have a Coding round scheduled. Please edit the exam and add a Coding round before uploading challenges."
-        : backendErr;
-      setMessage({ type: "error", text: friendly });
+      setMessage({
+        type: "error",
+        text: backendErr.includes("coding round")
+          ? "This exam has no Coding round. Add one in step 2 before uploading problems."
+          : backendErr,
+      });
       setShowBulkModal(false);
     } finally {
       setBulkUploading(false);
     }
   };
 
-  // Get exam title by ID
-  const getExamTitle = (examId: string) => {
-    const exam = exams.find(e => e._id === examId);
-    return exam?.title || "Unknown Exam";
-  };
+  const getExamTitle = (id: string) => exams.find(e => e._id === id)?.title || "";
+
+  const totalPoints = positiveTests.reduce((t, x) => t + (Number(x.points) || 0), 0);
 
   return (
-    <div style={{ padding: '1.5rem', maxWidth: 1100, margin: '0 auto' }}>
+    <div className="aui-page acc">
+      <input ref={bulkFileRef} type="file" accept=".xlsx,.xls" style={{ display: "none" }} onChange={handleBulkFile} />
 
-      {/* ── Top bar ── */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: 12 }}>
+      {/* ── Header ── */}
+      <div className="acc-head">
         <div>
-          <div style={{ color: '#fff', fontWeight: 700, fontSize: '1.1rem' }}>Code Challenges</div>
-          <div style={{ color: '#555', fontSize: '0.78rem', marginTop: 2 }}>
-            {challenges.length} challenge{challenges.length !== 1 ? 's' : ''} added
-          </div>
+          <h3>Coding problems</h3>
+          <p>{challenges.length} added · each student gets a random problem from this list</p>
         </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button onClick={downloadTemplate}
-            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0.45rem 1rem', background: 'transparent', border: '1px solid #333', borderRadius: 8, color: '#aaa', fontSize: '0.82rem', cursor: 'pointer' }}>
-            ⬇ Template
-          </button>
+        <div className="acc-head-actions">
+          <button type="button" className="aui-btn" onClick={downloadTemplate}><FaDownload size={11} /> Template</button>
           {!readOnly && (
             <>
-              <button disabled={!examId} onClick={() => bulkFileRef.current?.click()}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0.45rem 1rem', background: 'transparent', border: '1px solid #17a2b8', borderRadius: 8, color: '#17a2b8', fontSize: '0.82rem', cursor: examId ? 'pointer' : 'not-allowed', opacity: examId ? 1 : 0.4 }}>
-                ⬆ Bulk Upload
-              </button>
-              <button onClick={() => handleOpenModal()} disabled={!examId}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0.45rem 1.1rem', background: '#ff6b35', border: 'none', borderRadius: 8, color: '#fff', fontSize: '0.82rem', fontWeight: 600, cursor: examId ? 'pointer' : 'not-allowed', opacity: examId ? 1 : 0.4 }}>
-                + Add Challenge
-              </button>
+              <button type="button" className="aui-btn" disabled={!examId} onClick={() => bulkFileRef.current?.click()}><FaUpload size={11} /> Bulk upload</button>
+              <button type="button" className="aui-btn aui-btn-primary" disabled={!examId} onClick={() => handleOpenModal()}><FaPlus size={10} /> Add problem</button>
             </>
           )}
-          <input ref={bulkFileRef} type="file" accept=".xlsx,.xls" style={{ display: 'none' }} onChange={handleBulkFile} />
         </div>
       </div>
 
-      {readOnly && (
-        <div style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid #ef444430', borderRadius: 8, padding: '0.65rem 1rem', marginBottom: '1rem', color: '#ef4444', fontSize: '0.82rem', fontWeight: 600 }}>
-          🔒 Exam is in progress — editing is disabled.
-        </div>
-      )}
+      {readOnly && <div className="acc-banner is-lock"><FaLock /> Students have started this round — problems are view-only.</div>}
 
       {message && (
-        <div style={{ background: message.type === 'error' ? 'rgba(220,53,69,0.1)' : 'rgba(40,167,69,0.1)', border: `1px solid ${message.type === 'error' ? '#dc354560' : '#28a74560'}`, borderRadius: 8, padding: '0.75rem 1rem', marginBottom: '1rem', color: message.type === 'error' ? '#ff6b6b' : '#28a745', fontSize: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div className={`acc-banner ${message.type === "error" ? "is-error" : "is-ok"}`}>
+          {message.type === "error" ? <FaTimesCircle /> : <FaCheckCircle />}
           <span>{message.text}</span>
-          <button onClick={() => setMessage(null)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer', fontSize: '1rem', lineHeight: 1 }}>×</button>
+          <button type="button" className="acc-banner-close" onClick={() => setMessage(null)} aria-label="Dismiss"><FaTimes size={11} /></button>
         </div>
       )}
 
       {!defaultExamId && (
-        <div style={{ marginBottom: '1.5rem' }}>
-          <label style={{ color: '#888', fontSize: '0.8rem', fontWeight: 600, display: 'block', marginBottom: 6 }}>SELECT EXAM</label>
-          <select value={examId} onChange={e => { setExamId(e.target.value); setChallenges([]); }}
-            style={{ width: '100%', background: '#0d0d0d', border: '1px solid #2a2a2a', borderRadius: 8, color: '#fff', padding: '0.6rem 1rem', fontSize: '0.9rem' }}>
-            <option value="">— Select an exam —</option>
+        <div className="acc-exam">
+          <label className="aui-label" htmlFor="acc-exam">Exam</label>
+          <select id="acc-exam" className="aui-input" value={examId} onChange={e => { setExamId(e.target.value); setChallenges([]); }}>
+            <option value="">Select an exam…</option>
             {exams.map((exam: any) => <option key={exam._id} value={exam._id}>{exam.title}</option>)}
           </select>
         </div>
       )}
 
-      {/* ── Challenges table ── */}
-      {examId && (
-        challenges.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '4rem 2rem', border: '1px dashed #222', borderRadius: 12, color: '#444' }}>
-            <div style={{ fontSize: '2.5rem', marginBottom: 12 }}>💻</div>
-            <div style={{ color: '#666', fontSize: '0.95rem', marginBottom: 8 }}>No challenges yet</div>
-            {!readOnly && <div style={{ color: '#444', fontSize: '0.8rem' }}>Click "+ Add Challenge" or use Bulk Upload to get started</div>}
+      {/* ── Problem list ── */}
+      {examId && (challenges.length === 0 ? (
+        <div className="acc-empty">
+          <span className="acc-empty-icon"><FaCode /></span>
+          <strong>No coding problems yet</strong>
+          <span>Add problems one at a time, or fill the template and bulk upload several at once.</span>
+          {!readOnly && (
+            <div className="acc-empty-actions">
+              <button type="button" className="aui-btn" onClick={downloadTemplate}><FaDownload size={11} /> Template</button>
+              <button type="button" className="aui-btn aui-btn-primary" onClick={() => handleOpenModal()}><FaPlus size={10} /> Add problem</button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="acc-list">
+          {challenges.map((c, idx) => {
+            const tests = c.testSpec?.positiveTests?.length || 0;
+            const edges = c.testSpec?.negativeTests?.length || 0;
+            const points = (c.testSpec?.positiveTests || []).reduce((t, x) => t + (Number(x.points) || 0), 0);
+            return (
+              <div key={c._id || idx} className={`acc-item${tests === 0 ? " is-bad" : ""}`}>
+                <span className="acc-item-num">{idx + 1}</span>
+                <div className="acc-item-main">
+                  <strong>{c.title}</strong>
+                  <span className="acc-item-desc">{c.description?.split("\n")[0] || "No description"}</span>
+                  <div className="acc-item-meta">
+                    {tests === 0
+                      ? <span className="acc-tag is-bad"><FaExclamationTriangle size={9} /> No test cases — can’t be graded</span>
+                      : <span className="acc-tag is-ok"><FaFlask size={9} /> {tests} test{tests > 1 ? "s" : ""}</span>}
+                    {edges > 0 && <span className="acc-tag"><FaBan size={9} /> {edges} invalid-input case{edges > 1 ? "s" : ""}</span>}
+                    <span className="acc-tag">{points || c.maxScore} pts</span>
+                  </div>
+                </div>
+                {!readOnly && (
+                  <div className="acc-item-actions">
+                    <button type="button" className="aui-btn aui-btn-sm" onClick={() => handleOpenModal(c)}><FaPen size={10} /> Edit</button>
+                    <button type="button" className="aui-icon-btn acc-del" title="Delete problem" aria-label={`Delete ${c.title}`}
+                      onClick={() => { setChallengeToDelete(c._id!); setShowDeleteModal(true); }}><FaTrash size={11} /></button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ))}
+
+      {/* ── Add / edit problem ── */}
+      <Modal show={showModal} onHide={handleCloseModal} size="xl" centered backdrop="static" contentClassName="aui-modal" backdropClassName="aui-backdrop">
+        <div className="aui-page acc">
+          <div className="aui-modal-head">
+            <span className="aui-heading-icon"><FaCode /></span>
+            <div>
+              <h3>{editingChallenge ? "Edit problem" : "New coding problem"}</h3>
+              <p>{getExamTitle(examId) || "Students write a program; it’s run against your test cases"}</p>
+            </div>
+            <button type="button" className="aui-icon-btn" onClick={handleCloseModal} aria-label="Close"><FaTimes size={12} /></button>
           </div>
-        ) : (
-          <div style={{ border: '1px solid #1a1a1a', borderRadius: 12, overflow: 'hidden' }}>
-            {/* Table header */}
-            <div style={{ display: 'grid', gridTemplateColumns: '2fr 3fr 80px 80px 80px 120px', gap: 0, background: '#0a0a0a', padding: '0.6rem 1.25rem', borderBottom: '1px solid #1a1a1a' }}>
-              {['Title', 'Description', 'Score', 'Time', 'Tests', ''].map((h, i) => (
-                <div key={i} style={{ color: '#ff6b35', fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', textAlign: i >= 4 ? 'center' : 'left' }}>{h}</div>
+
+          <div className="aui-modal-body acc-form">
+            <div className="acc-form-left">
+              <div className="aui-field">
+                <label className="aui-label" htmlFor="acc-title">Title</label>
+                <input id="acc-title" className="aui-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Sum of Two Numbers" />
+              </div>
+              <div className="aui-field mb-0">
+                <label className="aui-label" htmlFor="acc-desc">Problem statement <span className="aui-optional">Shown to students</span></label>
+                <textarea id="acc-desc" className="aui-input acc-textarea" value={description} onChange={(e) => setDescription(e.target.value)}
+                  placeholder={"Describe the task, the input format and the expected output.\n\nInput: two integers a and b, one per line\nOutput: their sum"} />
+              </div>
+            </div>
+
+            <div className="acc-form-right">
+              <div className="acc-tests-head">
+                <div>
+                  <strong>Test cases</strong>
+                  <span>Each must print the expected output · {totalPoints} pts in total</span>
+                </div>
+                <button type="button" className="aui-btn aui-btn-sm" onClick={addPositive}><FaPlus size={9} /> Add test</button>
+              </div>
+              {positiveTests.map((t, i) => (
+                <div key={i} className="acc-test">
+                  <div className="acc-test-top">
+                    <span className="acc-test-label">Test {i + 1}{i < 2 && <em>shown to students as an example</em>}</span>
+                    <div className="acc-test-opts">
+                      <input type="number" min={1} className="aui-input acc-points" value={t.points} aria-label={`Test ${i + 1} points`} onChange={(e) => updatePositive(i, "points", Number(e.target.value))} />
+                      <span className="acc-pts">pts</span>
+                      <select className="aui-input acc-match" value={t.matchType} aria-label={`Test ${i + 1} match type`} onChange={(e) => updatePositive(i, "matchType", e.target.value as MatchType)}>
+                        <option value="trimmed">Ignore extra spaces</option>
+                        <option value="exact">Exact match</option>
+                        <option value="regex">Regex</option>
+                      </select>
+                      {positiveTests.length > 1 && (
+                        <button type="button" className="aui-icon-btn" onClick={() => removePositive(i)} aria-label={`Remove test ${i + 1}`}><FaTimes size={10} /></button>
+                      )}
+                    </div>
+                  </div>
+                  <div className="acc-test-io">
+                    <textarea className="aui-input acc-mono" rows={2} value={t.input} onChange={(e) => updatePositive(i, "input", e.target.value)} placeholder="Input (stdin)" aria-label={`Test ${i + 1} input`} />
+                    <span className="acc-arrow">→</span>
+                    <textarea className="aui-input acc-mono" rows={2} value={t.expectedOutput} onChange={(e) => updatePositive(i, "expectedOutput", e.target.value)} placeholder="Expected output" aria-label={`Test ${i + 1} expected output`} />
+                  </div>
+                </div>
+              ))}
+
+              <div className="acc-tests-head is-edge">
+                <div>
+                  <strong>Invalid input <span className="aui-optional">optional</span></strong>
+                  <span>The program shouldn’t crash on these</span>
+                </div>
+                <button type="button" className="aui-btn aui-btn-sm" onClick={addNegative}><FaPlus size={9} /> Add case</button>
+              </div>
+              {negativeTests.map((t, i) => (
+                <div key={i} className="acc-test is-edge">
+                  <div className="acc-test-io">
+                    <textarea className="aui-input acc-mono" rows={2} value={t.input} onChange={(e) => updateNegative(i, "input", e.target.value)} placeholder="Invalid input" aria-label={`Invalid case ${i + 1} input`} />
+                    <span className="acc-arrow">→</span>
+                    <textarea className="aui-input acc-mono" rows={2} value={t.expectedOutput} onChange={(e) => updateNegative(i, "expectedOutput", e.target.value)} placeholder="Expected response (optional)" aria-label={`Invalid case ${i + 1} expected response`} />
+                    <button type="button" className="aui-icon-btn" onClick={() => removeNegative(i)} aria-label={`Remove invalid case ${i + 1}`}><FaTimes size={10} /></button>
+                  </div>
+                </div>
               ))}
             </div>
-            {challenges.map((challenge, idx) => (
-              <div key={idx} style={{ display: 'grid', gridTemplateColumns: '2fr 3fr 80px 80px 80px 120px', gap: 0, padding: '0.9rem 1.25rem', borderBottom: idx < challenges.length - 1 ? '1px solid #111' : 'none', alignItems: 'center', background: idx % 2 === 0 ? 'transparent' : '#050505' }}>
-                <div>
-                  <div style={{ color: '#fff', fontWeight: 600, fontSize: '0.88rem' }}>{challenge.title}</div>
-                  <div style={{ color: '#555', fontSize: '0.72rem', marginTop: 2 }}>/{challenge.slug}</div>
-                </div>
-                <div style={{ color: '#888', fontSize: '0.82rem', lineHeight: 1.4 }}>
-                  {challenge.description?.length > 80 ? challenge.description.slice(0, 80) + '…' : challenge.description}
-                </div>
-                <div style={{ textAlign: 'center', color: '#28a745', fontWeight: 700, fontSize: '0.85rem' }}>{challenge.maxScore}</div>
-                <div style={{ textAlign: 'center', color: '#17a2b8', fontSize: '0.82rem' }}>{Math.floor(challenge.timeLimitSeconds / 60)}m</div>
-                <div style={{ textAlign: 'center', color: '#aaa', fontSize: '0.82rem' }}>
-                  {(challenge.testSpec?.positiveTests?.length || 0) + (challenge.testSpec?.negativeTests?.length || 0)}
-                </div>
-                <div style={{ display: 'flex', gap: 6, justifyContent: 'center' }}>
-                  {!readOnly && (
-                    <>
-                      <button onClick={() => handleOpenModal(challenge)}
-                        style={{ padding: '4px 14px', background: 'transparent', border: '1px solid #ff6b35', borderRadius: 6, color: '#ff6b35', fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer' }}>
-                        Edit
-                      </button>
-                      <button onClick={() => { setChallengeToDelete(challenge._id!); setShowDeleteModal(true); }}
-                        style={{ padding: '4px 14px', background: 'transparent', border: '1px solid #dc3545', borderRadius: 6, color: '#dc3545', fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer' }}>
-                        Delete
-                      </button>
-                    </>
-                  )}
-                </div>
-              </div>
-            ))}
           </div>
-        )
-      )}
 
-      {/* Create/Edit Challenge Modal */}
-      <Modal
-        show={showModal}
-        onHide={handleCloseModal}
-        fullscreen
-        backdrop="static"
-      >
-        <Modal.Header
-          closeButton
-          style={{ background: "#0d0d0d", borderBottom: "1px solid #ff6b35", padding: "1.1rem 1.5rem" }}
-        >
-          <div>
-            <Modal.Title style={{ color: "#ff6b35", fontWeight: 700, fontSize: "1.15rem", marginBottom: 2 }}>
-              {editingChallenge ? "Edit Challenge" : "New Coding Challenge"}
-            </Modal.Title>
-            {examId && (
-              <div style={{ color: "#888", fontSize: "0.78rem" }}>
-                Exam: <span style={{ color: "#aaa" }}>{getExamTitle(examId)}</span>
+          <div className="aui-modal-foot">
+            {formError && <span className="acc-form-error"><FaExclamationTriangle /> {formError}</span>}
+            <button type="button" className="aui-btn" onClick={handleCloseModal} disabled={loading}>Cancel</button>
+            <button type="button" className="aui-btn aui-btn-primary" onClick={handleSaveChallenge} disabled={loading}>
+              {loading ? <><FaSpinner className="aui-spin" style={{ color: "#fff" }} /> Saving…</> : editingChallenge ? "Save changes" : "Add problem"}
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* ── Delete confirmation ── */}
+      <Modal show={showDeleteModal} onHide={() => setShowDeleteModal(false)} centered contentClassName="aui-modal" backdropClassName="aui-backdrop">
+        <div className="aui-page">
+          <div className="aui-modal-body acc-confirm">
+            <span className="acc-confirm-icon"><FaTrash /></span>
+            <h3>Delete this problem?</h3>
+            <p>Students won’t get it in this exam any more. This can’t be undone.</p>
+          </div>
+          <div className="aui-modal-foot">
+            <button type="button" className="aui-btn" onClick={() => setShowDeleteModal(false)}>Cancel</button>
+            <button type="button" className="aui-btn aui-btn-danger" onClick={handleDeleteChallenge}><FaTrash size={11} /> Delete</button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* ── Bulk upload preview ── */}
+      <Modal show={showBulkModal} onHide={() => { setShowBulkModal(false); setBulkAll([]); }} size="lg" centered contentClassName="aui-modal" backdropClassName="aui-backdrop">
+        <div className="aui-page acc">
+          <div className="aui-modal-head">
+            <span className="aui-heading-icon"><FaUpload /></span>
+            <div>
+              <h3>Check before uploading</h3>
+              <p>{bulkAll.length} problem{bulkAll.length !== 1 ? "s" : ""} in the file · {bulkRows.length} ready{bulkAll.length - bulkRows.length ? ` · ${bulkAll.length - bulkRows.length} will be skipped` : ""}</p>
+            </div>
+            <button type="button" className="aui-icon-btn" onClick={() => { setShowBulkModal(false); setBulkAll([]); }} aria-label="Close"><FaTimes size={12} /></button>
+          </div>
+          <div className="aui-modal-body">
+            {bulkAll.length === 0 ? (
+              <div className="acc-empty is-small">
+                <strong>No problems found in this file</strong>
+                <span>Use the template: titles and test cases start on the third row.</span>
+              </div>
+            ) : (
+              <div className="acc-bulk">
+                {bulkAll.map((r) => (
+                  <div key={r.rowNumber} className={`acc-bulk-row${r.problems.length ? " is-bad" : ""}`}>
+                    <span className="acc-bulk-num">Row {r.rowNumber}</span>
+                    <div className="acc-bulk-main">
+                      <strong>{r.data.title || <em>No title</em>}</strong>
+                      <span>{r.data.description || "No description"}</span>
+                    </div>
+                    <span className="acc-bulk-tests">{r.data.testSpec.positiveTests.length} tests</span>
+                    {r.problems.length
+                      ? <span className="acc-tag is-bad">{r.problems.join(" · ")}</span>
+                      : <span className="acc-tag is-ok"><FaCheckCircle size={9} /> Ready</span>}
+                  </div>
+                ))}
               </div>
             )}
           </div>
-        </Modal.Header>
-        <Modal.Body style={{ background: "#0d0d0d", color: "#fff", overflowY: "auto", padding: "2rem 3rem" }}>
-          <Form>
-            <Form.Group className="mb-3">
-              <Form.Label style={{ color: "#aaa", fontSize: "0.8rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>Challenge Title *</Form.Label>
-              <Form.Control value={title} onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g., Two Sum Problem"
-                style={{ background: "#1a1a1a", color: "#fff", borderColor: "#2c2c2c", borderRadius: 8, padding: "0.65rem 1rem" }} />
-            </Form.Group>
-
-            <Form.Group className="mb-4">
-              <Form.Label style={{ color: "#aaa", fontSize: "0.8rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>Problem Description *</Form.Label>
-              <Form.Control as="textarea" rows={5} value={description} onChange={(e) => setDescription(e.target.value)}
-                placeholder="Describe the problem, input/output format, constraints and examples..."
-                style={{ background: "#1a1a1a", color: "#fff", borderColor: "#2c2c2c", borderRadius: 8, padding: "0.65rem 1rem", resize: "vertical" }} />
-            </Form.Group>
-
-            {/* Test Cases */}
-            <div style={{ marginBottom: "1.25rem" }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.75rem" }}>
-                <div>
-                  <span style={{ color: "#28a745", fontWeight: 700, fontSize: "0.9rem" }}>✅ Test Cases</span>
-                  <span style={{ color: "#555", fontSize: "0.75rem", marginLeft: 8 }}>Must pass to earn points</span>
-                </div>
-                <button type="button" onClick={addPositive}
-                  style={{ background: "rgba(40,167,69,0.15)", border: "1px solid rgba(40,167,69,0.4)", color: "#28a745", borderRadius: 6, padding: "4px 14px", fontSize: "0.8rem", fontWeight: 600, cursor: "pointer" }}>
-                  + Add Test Case
-                </button>
-              </div>
-              {positiveTests.map((t, i) => (
-                <div key={i} style={{ background: "#111", border: "1px solid #222", borderRadius: 10, padding: "1rem", marginBottom: "0.75rem" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
-                    <span style={{ color: "#ff6b35", fontWeight: 700, fontSize: "0.85rem" }}>Test #{i + 1}</span>
-                    <button type="button" onClick={() => removePositive(i)}
-                      style={{ background: "rgba(220,53,69,0.15)", border: "1px solid rgba(220,53,69,0.4)", color: "#dc3545", borderRadius: 6, padding: "3px 12px", fontSize: "0.75rem", cursor: "pointer" }}>
-                      Remove
-                    </button>
-                  </div>
-                  <Row className="g-2 mb-2">
-                    <Col md={6}>
-                      <Form.Label style={{ color: "#888", fontSize: "0.75rem", marginBottom: 4 }}>Input</Form.Label>
-                      <Form.Control as="textarea" rows={2} value={t.input}
-                        onChange={(e) => updatePositive(i, "input", e.target.value)}
-                        placeholder="stdin input..."
-                        style={{ background: "#1a1a1a", color: "#fff", borderColor: "#2c2c2c", fontSize: "0.85rem", fontFamily: "monospace" }} />
-                    </Col>
-                    <Col md={6}>
-                      <Form.Label style={{ color: "#888", fontSize: "0.75rem", marginBottom: 4 }}>Expected Output</Form.Label>
-                      <Form.Control as="textarea" rows={2} value={t.expectedOutput}
-                        onChange={(e) => updatePositive(i, "expectedOutput", e.target.value)}
-                        placeholder="expected stdout..."
-                        style={{ background: "#1a1a1a", color: "#fff", borderColor: "#2c2c2c", fontSize: "0.85rem", fontFamily: "monospace" }} />
-                    </Col>
-                  </Row>
-                  <Row className="g-2">
-                    <Col md={4}>
-                      <Form.Label style={{ color: "#888", fontSize: "0.75rem", marginBottom: 4 }}>Points</Form.Label>
-                      <Form.Control type="number" value={t.points}
-                        onChange={(e) => updatePositive(i, "points", Number(e.target.value))}
-                        style={{ background: "#1a1a1a", color: "#fff", borderColor: "#2c2c2c", fontSize: "0.85rem" }} />
-                    </Col>
-                    <Col md={8}>
-                      <Form.Label style={{ color: "#888", fontSize: "0.75rem", marginBottom: 4 }}>Match Type</Form.Label>
-                      <Form.Select value={t.matchType} onChange={(e) => updatePositive(i, "matchType", e.target.value as MatchType)}
-                        style={{ background: "#1a1a1a", color: "#fff", borderColor: "#2c2c2c", fontSize: "0.85rem" }}>
-                        <option value="trimmed">Trimmed (ignore leading/trailing spaces)</option>
-                        <option value="exact">Exact match</option>
-                        <option value="regex">Regex</option>
-                      </Form.Select>
-                    </Col>
-                  </Row>
-                </div>
-              ))}
-            </div>
-
-            {/* Edge Cases */}
-            <div>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.75rem" }}>
-                <div>
-                  <span style={{ color: "#ffc107", fontWeight: 700, fontSize: "0.9rem" }}>⚠️ Edge Cases</span>
-                  <span style={{ color: "#555", fontSize: "0.75rem", marginLeft: 8 }}>Invalid / boundary inputs (optional)</span>
-                </div>
-                <button type="button" onClick={addNegative}
-                  style={{ background: "rgba(255,193,7,0.1)", border: "1px solid rgba(255,193,7,0.3)", color: "#ffc107", borderRadius: 6, padding: "4px 14px", fontSize: "0.8rem", fontWeight: 600, cursor: "pointer" }}>
-                  + Add Edge Case
-                </button>
-              </div>
-              {negativeTests.map((t, i) => (
-                <div key={i} style={{ background: "#111", border: "1px solid #222", borderRadius: 10, padding: "1rem", marginBottom: "0.75rem" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
-                    <span style={{ color: "#ffc107", fontWeight: 700, fontSize: "0.85rem" }}>Edge Case #{i + 1}</span>
-                    <button type="button" onClick={() => removeNegative(i)}
-                      style={{ background: "rgba(220,53,69,0.15)", border: "1px solid rgba(220,53,69,0.4)", color: "#dc3545", borderRadius: 6, padding: "3px 12px", fontSize: "0.75rem", cursor: "pointer" }}>
-                      Remove
-                    </button>
-                  </div>
-                  <Row className="g-2">
-                    <Col md={6}>
-                      <Form.Label style={{ color: "#888", fontSize: "0.75rem", marginBottom: 4 }}>Input</Form.Label>
-                      <Form.Control as="textarea" rows={2} value={t.input}
-                        onChange={(e) => updateNegative(i, "input", e.target.value)}
-                        placeholder="invalid/boundary input..."
-                        style={{ background: "#1a1a1a", color: "#fff", borderColor: "#2c2c2c", fontSize: "0.85rem", fontFamily: "monospace" }} />
-                    </Col>
-                    <Col md={6}>
-                      <Form.Label style={{ color: "#888", fontSize: "0.75rem", marginBottom: 4 }}>Expected Output</Form.Label>
-                      <Form.Control as="textarea" rows={2} value={t.expectedOutput}
-                        onChange={(e) => updateNegative(i, "expectedOutput", e.target.value)}
-                        placeholder="expected response..."
-                        style={{ background: "#1a1a1a", color: "#fff", borderColor: "#2c2c2c", fontSize: "0.85rem", fontFamily: "monospace" }} />
-                    </Col>
-                  </Row>
-                </div>
-              ))}
-            </div>
-          </Form>
-        </Modal.Body>
-        <Modal.Footer style={{ background: "#0d0d0d", borderTop: "1px solid #222", padding: "1rem 1.5rem" }}>
-          <Button variant="secondary" onClick={handleCloseModal}
-            style={{ background: "#1e1e1e", border: "1px solid #333", color: "#aaa", padding: "0.5rem 1.4rem" }}>
-            Cancel
-          </Button>
-          <Button onClick={handleSaveChallenge} disabled={loading}
-            style={{ background: "#ff6b35", border: "none", padding: "0.5rem 1.8rem", fontWeight: 600 }}>
-            {loading ? "Saving..." : editingChallenge ? "Update Challenge" : "Create Challenge"}
-          </Button>
-        </Modal.Footer>
-      </Modal>
-
-      {/* Delete Confirmation Modal */}
-      <Modal show={showDeleteModal} onHide={() => setShowDeleteModal(false)} centered>
-        <Modal.Header closeButton style={{ background: "#111", color: "#fff", borderBottom: "1px solid #333" }}>
-          <Modal.Title>Confirm Delete</Modal.Title>
-        </Modal.Header>
-        <Modal.Body style={{ background: "#0a0a0a", color: "#fff" }}>
-          Are you sure you want to delete this challenge? This action cannot be undone.
-        </Modal.Body>
-        <Modal.Footer style={{ background: "#111", borderTop: "1px solid #333" }}>
-          <Button variant="secondary" onClick={() => setShowDeleteModal(false)} style={{ background: "#333", border: "none" }}>
-            Cancel
-          </Button>
-          <Button variant="danger" onClick={handleDeleteChallenge} style={{ background: "#dc3545", border: "none" }}>
-            Delete
-          </Button>
-        </Modal.Footer>
-      </Modal>
-
-      {/* Bulk Upload Preview Modal */}
-      <Modal show={showBulkModal} onHide={() => { setShowBulkModal(false); setBulkRows([]); }} size="lg" centered>
-        <Modal.Header closeButton style={{ background: '#0d0d0d', borderBottom: '1px solid #1a1a1a', padding: '1rem 1.5rem' }}>
-          <div>
-            <div style={{ color: '#fff', fontWeight: 700, fontSize: '0.95rem' }}>Review Before Upload</div>
-            <div style={{ color: '#555', fontSize: '0.75rem', marginTop: 2 }}>
-              {bulkRows.length} challenge{bulkRows.length !== 1 ? 's' : ''} parsed from your file
-            </div>
+          <div className="aui-modal-foot">
+            <button type="button" className="aui-btn" onClick={() => { setShowBulkModal(false); setBulkAll([]); }}>Cancel</button>
+            <button type="button" className="aui-btn aui-btn-primary" onClick={handleBulkSubmit} disabled={bulkUploading || bulkRows.length === 0}>
+              {bulkUploading
+                ? <><FaSpinner className="aui-spin" style={{ color: "#fff" }} /> Uploading…</>
+                : <><FaUpload size={11} /> Upload {bulkRows.length} problem{bulkRows.length !== 1 ? "s" : ""}</>}
+            </button>
           </div>
-        </Modal.Header>
-        <Modal.Body style={{ background: '#0a0a0a', padding: '1.25rem', maxHeight: '55vh', overflowY: 'auto' }}>
-          {bulkRows.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '2rem', color: '#666', fontSize: '0.85rem' }}>
-              No valid rows found — ensure title, description and at least one test case are filled.
-            </div>
-          ) : (
-            <div style={{ border: '1px solid #1a1a1a', borderRadius: 10, overflow: 'hidden' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '32px 2fr 4fr 80px 80px', background: '#060606', padding: '0.5rem 1rem', borderBottom: '1px solid #1a1a1a' }}>
-                {['#', 'Title', 'Description', 'Tests', 'Edges'].map((h, i) => (
-                  <div key={i} style={{ color: '#ff6b35', fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{h}</div>
-                ))}
-              </div>
-              {bulkRows.map((r, i) => (
-                <div key={i} style={{ display: 'grid', gridTemplateColumns: '32px 2fr 4fr 80px 80px', padding: '0.7rem 1rem', borderBottom: i < bulkRows.length - 1 ? '1px solid #111' : 'none', alignItems: 'center', background: i % 2 === 0 ? 'transparent' : '#050505' }}>
-                  <div style={{ color: '#444', fontSize: '0.78rem' }}>{i + 1}</div>
-                  <div style={{ color: '#fff', fontWeight: 600, fontSize: '0.85rem' }}>{r.title}</div>
-                  <div style={{ color: '#666', fontSize: '0.8rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.description}</div>
-                  <div style={{ color: '#28a745', fontWeight: 700, fontSize: '0.82rem' }}>{r.testSpec.positiveTests.length}</div>
-                  <div style={{ color: '#f59e0b', fontWeight: 700, fontSize: '0.82rem' }}>{r.testSpec.negativeTests.length}</div>
-                </div>
-              ))}
-            </div>
-          )}
-        </Modal.Body>
-        <Modal.Footer style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', padding: '0.85rem 1.25rem' }}>
-          <button onClick={() => { setShowBulkModal(false); setBulkRows([]); }}
-            style={{ padding: '0.45rem 1.2rem', background: 'transparent', border: '1px solid #333', borderRadius: 8, color: '#888', fontSize: '0.83rem', cursor: 'pointer' }}>
-            Cancel
-          </button>
-          <button onClick={handleBulkSubmit} disabled={bulkUploading || bulkRows.length === 0}
-            style={{ padding: '0.45rem 1.4rem', background: '#ff6b35', border: 'none', borderRadius: 8, color: '#fff', fontSize: '0.83rem', fontWeight: 700, cursor: bulkRows.length > 0 && !bulkUploading ? 'pointer' : 'not-allowed', opacity: bulkRows.length > 0 && !bulkUploading ? 1 : 0.5, marginLeft: 8 }}>
-            {bulkUploading ? 'Uploading…' : `Upload ${bulkRows.length} Challenge${bulkRows.length !== 1 ? 's' : ''}`}
-          </button>
-        </Modal.Footer>
+        </div>
       </Modal>
+
+      <style>{`
+        .acc { display: flex; flex-direction: column; gap: 1rem; max-width: 1100px; margin: 0 auto; width: 100%; }
+        .acc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .acc-head h3 { margin: 0; color: #f1f5f9; font-size: 1.05rem; font-weight: 750; }
+        .acc-head p { margin: 2px 0 0; color: #858a90; font-size: 0.78rem; }
+        .acc-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .acc-banner { display: flex; align-items: center; gap: 9px; padding: 0.65rem 0.9rem; border: 1px solid; border-radius: 11px; font-size: 0.82rem; }
+        .acc-banner.is-ok { border-color: rgba(34,197,94,0.35); background: rgba(34,197,94,0.07); color: #86efac; }
+        .acc-banner.is-error { border-color: rgba(248,113,113,0.35); background: rgba(248,113,113,0.07); color: #fca5a5; }
+        .acc-banner.is-lock { border-color: rgba(248,113,113,0.3); background: rgba(248,113,113,0.06); color: #fca5a5; font-weight: 600; }
+        .acc-banner span { flex: 1; }
+        .acc-banner-close { border: 0; background: none; color: inherit; opacity: 0.7; cursor: pointer; }
+        .acc-exam { max-width: 420px; }
+
+        .acc-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 3rem 1.5rem; border: 1.5px dashed #2c3034; border-radius: 14px; background: #0e1012; text-align: center; }
+        .acc-empty.is-small { padding: 2rem 1rem; }
+        .acc-empty-icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 6px; border-radius: 14px; background: rgba(167,139,250,0.12); color: #a78bfa; font-size: 1.2rem; }
+        .acc-empty strong { color: #e5e7eb; font-size: 0.95rem; }
+        .acc-empty span { max-width: 420px; color: #858a90; font-size: 0.8rem; }
+        .acc-empty-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+        .acc-list { display: flex; flex-direction: column; border: 1px solid #25282b; border-radius: 14px; background: #0e1012; overflow: hidden; }
+        .acc-item { display: flex; align-items: flex-start; gap: 14px; padding: 0.95rem 1.1rem; border-top: 1px solid #1d2023; }
+        .acc-item:first-child { border-top: 0; }
+        .acc-item.is-bad { background: rgba(248,113,113,0.04); }
+        .acc-item-num { display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 30px; border-radius: 9px; background: rgba(167,139,250,0.12); color: #a78bfa; font-size: 0.8rem; font-weight: 800; }
+        .acc-item-main { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 3px; }
+        .acc-item-main strong { color: #f1f5f9; font-size: 0.9rem; }
+        .acc-item-desc { overflow: hidden; color: #858a90; font-size: 0.78rem; text-overflow: ellipsis; white-space: nowrap; }
+        .acc-item-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+        .acc-item-actions { display: flex; align-items: center; gap: 6px; }
+        .acc-del:hover { border-color: rgba(248,113,113,0.5) !important; color: #fca5a5 !important; }
+        .acc-tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border: 1px solid #2c3034; border-radius: 99px; color: #a3a8ae; font-size: 0.7rem; font-weight: 650; }
+        .acc-tag.is-ok { border-color: rgba(34,197,94,0.35); color: #86efac; }
+        .acc-tag.is-bad { border-color: rgba(248,113,113,0.4); color: #fca5a5; }
+
+        .acc-form { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 1.25rem; max-height: 68vh; overflow-y: auto; }
+        .acc-textarea { min-height: 300px; height: auto; padding: 0.7rem 0.85rem; line-height: 1.55; resize: vertical; }
+        .acc-form-right { display: flex; flex-direction: column; gap: 0.6rem; }
+        .acc-tests-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+        .acc-tests-head.is-edge { margin-top: 0.75rem; padding-top: 0.85rem; border-top: 1px dashed #2a2e33; }
+        .acc-tests-head strong { display: block; color: #e5e7eb; font-size: 0.85rem; }
+        .acc-tests-head span { color: #6b7280; font-size: 0.72rem; }
+        .acc-test { padding: 0.65rem 0.75rem; border: 1px solid #25282b; border-radius: 11px; background: #111315; }
+        .acc-test.is-edge { border-style: dashed; }
+        .acc-test-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 0.5rem; }
+        .acc-test-label { color: #c4c8cd; font-size: 0.76rem; font-weight: 700; }
+        .acc-test-label em { margin-left: 8px; color: #6b7280; font-size: 0.68rem; font-style: normal; font-weight: 600; }
+        .acc-test-opts { display: flex; align-items: center; gap: 6px; }
+        .acc-points { width: 64px; height: 30px; padding: 0 8px; font-size: 0.78rem; }
+        .acc-pts { color: #6b7280; font-size: 0.72rem; }
+        .acc-match { width: auto; height: 30px; padding: 0 8px; font-size: 0.76rem; }
+        .acc-test-io { display: flex; align-items: stretch; gap: 8px; }
+        .acc-test-io .acc-mono { flex: 1; height: auto; min-height: 56px; padding: 0.45rem 0.6rem; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.78rem; resize: vertical; }
+        .acc-arrow { align-self: center; color: #4b5056; }
+        .acc-form-error { display: inline-flex; flex: 1; align-items: center; gap: 7px; color: #fca5a5; font-size: 0.8rem; }
+
+        .acc-confirm { padding: 1.5rem 1.5rem 1.1rem; text-align: center; }
+        .acc-confirm-icon { display: inline-grid; place-items: center; width: 48px; height: 48px; margin-bottom: 0.75rem; border-radius: 14px; background: rgba(251,95,103,0.12); color: #fb737a; font-size: 1.05rem; }
+        .acc-confirm h3 { margin: 0 0 0.4rem; color: #fff; font-size: 1.05rem; font-weight: 750; }
+        .acc-confirm p { margin: 0; color: #9aa0a6; font-size: 0.82rem; }
+
+        .acc-bulk { display: flex; flex-direction: column; max-height: 55vh; overflow-y: auto; border: 1px solid #25282b; border-radius: 11px; }
+        .acc-bulk-row { display: flex; align-items: center; gap: 12px; padding: 0.65rem 0.85rem; border-top: 1px solid #1d2023; }
+        .acc-bulk-row:first-child { border-top: 0; }
+        .acc-bulk-row.is-bad { background: rgba(248,113,113,0.05); }
+        .acc-bulk-num { flex: 0 0 52px; color: #6b7280; font-size: 0.72rem; }
+        .acc-bulk-main { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+        .acc-bulk-main strong { color: #e5e7eb; font-size: 0.82rem; }
+        .acc-bulk-main em { color: #fca5a5; }
+        .acc-bulk-main span { overflow: hidden; color: #6b7280; font-size: 0.74rem; text-overflow: ellipsis; white-space: nowrap; }
+        .acc-bulk-tests { color: #a3a8ae; font-size: 0.74rem; white-space: nowrap; }
+
+        @media (max-width: 991.98px) {
+          .acc-form { grid-template-columns: 1fr; }
+          .acc-textarea { min-height: 180px; }
+        }
+      `}</style>
     </div>
   );
 }

@@ -34,6 +34,11 @@ import {
     FaSearch,
     FaPlus,
     FaUsers,
+    FaBullseye,
+    FaLayerGroup,
+    FaArrowUp,
+    FaArrowDown,
+    FaChevronRight,
 } from "react-icons/fa";
 /* Exam switcher: lists existing exams with a short summary, "Create new exam" sits apart at the bottom */
 const ExamPicker = ({ exams, value, onChange }: { exams: any[]; value: string; onChange: (id: string) => void }) => {
@@ -53,11 +58,13 @@ const ExamPicker = ({ exams, value, onChange }: { exams: any[]; value: string; o
 
     const pick = (id: string) => { onChange(id); setOpen(false); setQuery(""); };
     const q = query.trim().toLowerCase();
-    const visible = exams.filter((e) => !q || (e.title || "").toLowerCase().includes(q));
+    // Only drafts can be picked for editing — a published exam is live for students
+    const drafts = exams.filter((e) => !e.published);
+    const visible = drafts.filter((e) => !q || (e.title || "").toLowerCase().includes(q));
     const meta = (e: any) => {
         const n = (e.rounds || []).length;
         const who = Array.isArray(e.branch) && e.branch.length ? e.branch.join(", ") : "All branches";
-        return `${n} round${n === 1 ? "" : "s"} · ${who}`;
+        return `${e.published ? "Published" : "Draft"} · ${n} round${n === 1 ? "" : "s"} · ${who}`;
     };
 
     return (
@@ -73,10 +80,10 @@ const ExamPicker = ({ exams, value, onChange }: { exams: any[]; value: string; o
             {open && (
                 <div className="afc-picker-menu">
                     <div className="afc-picker-head">
-                        <span>Your exams</span>
-                        <span className="aui-badge aui-badge-muted">{exams.length}</span>
+                        <span>Draft exams</span>
+                        <span className="aui-badge aui-badge-muted">{drafts.length}</span>
                     </div>
-                    {exams.length > 5 && (
+                    {drafts.length > 5 && (
                         <div className="afc-picker-search">
                             <FaSearch />
                             <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search exams…" />
@@ -84,7 +91,13 @@ const ExamPicker = ({ exams, value, onChange }: { exams: any[]; value: string; o
                     )}
                     <ul role="listbox" aria-label="Exams">
                         {visible.length === 0 ? (
-                            <li className="afc-picker-empty">{exams.length ? "No exams match" : "No exams yet — create your first one below"}</li>
+                            <li className="afc-picker-empty">
+                                {drafts.length
+                                    ? "No draft exams match"
+                                    : exams.length
+                                        ? "No drafts — published exams are live and can't be edited here. Create a new exam below."
+                                        : "No exams yet — create your first one below"}
+                            </li>
                         ) : visible.map((e) => (
                             <li key={e._id} role="option" aria-selected={e._id === value}>
                                 <button type="button" className={e._id === value ? "is-active" : ""} onClick={() => pick(e._id)}>
@@ -107,6 +120,18 @@ const ExamPicker = ({ exams, value, onChange }: { exams: any[]; value: string; o
 };
 
 type RoundType = "mcq" | "coding" | "tr" | "hr" | "english";
+
+// How the exam runs. "single" and "separate" are both saved as format "separate";
+// "combined" runs the enabled rounds as Part A, B, C… back to back in one window.
+type ExamFormat = "single" | "separate" | "combined";
+
+const FORMATS: { value: ExamFormat; icon: any; title: string; text: string; example: string }[] = [
+    { value: "single",   icon: FaBullseye,  title: "One round only",       text: "A single test of one type",                                  example: "e.g. only a Coding challenge" },
+    { value: "separate", icon: FaCalendarAlt, title: "Separate rounds",    text: "Each round on its own date & time",                          example: "e.g. MCQ on Monday, HR on Friday" },
+    { value: "combined", icon: FaLayerGroup, title: "One sitting · Parts", text: "Rounds become Part A, B, C — taken back to back in one go", example: "e.g. A: MCQ → B: Coding → C: English" },
+];
+
+const PART_LETTERS = "ABCDE";
 
 interface RoundConfig {
     roundType: RoundType;
@@ -160,8 +185,21 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
     const [startedRoundTypes, setStartedRoundTypes] = useState<Set<string>>(new Set());
     const [viewRound, setViewRound] = useState<{ type: 'mcq'|'tr'|'hr'; label: string } | null>(null);
     const [savedRoundTypes, setSavedRoundTypes] = useState<Set<string>>(new Set());
+    // Readiness checklist from the server: blockers (error) stop publishing, warnings don't
+    type Issue = { level: 'error' | 'warning'; message: string };
+    const [readiness, setReadiness] = useState<{
+        ready: boolean; errors: number; warnings: number; published: boolean;
+        examIssues: Issue[]; rounds: { roundType: RoundType; label: string; bank: number; pickCount: number; issues: Issue[] }[];
+    } | null>(null);
+    const [publishing, setPublishing] = useState(false);
+    // Setup stepper: 1 Details · 2 Rounds · 3 Schedule · 4 Questions · 5 Publish
+    const [step, setStep] = useState(1);
     const [savingRound, setSavingRound] = useState<string | null>(null);
     const [confirmDelete, setConfirmDelete] = useState(false);
+    const [format, setFormat] = useState<ExamFormat>("separate");
+    // Combined exams: one window shared by every part
+    const [sharedStart, setSharedStart] = useState("");
+    const [sharedEnd, setSharedEnd] = useState("");
 
     const currentYear = new Date().getFullYear();
     const JOINING_YEARS = Array.from({ length: 8 }, (_, i) => String(currentYear - i));
@@ -207,6 +245,10 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
             setBranch([]);
             setJoiningYear([]);
             setSavedRoundTypes(new Set());
+            setStep(1);
+            setFormat("separate");
+            setSharedStart("");
+            setSharedEnd("");
             // Reset rounds to default state
             setRounds([
                 { roundType: "mcq",     enabled: false, pickCount: 10, timeSeconds: 600,  startDateTime: "", endDateTime: "", passPercentage: 40 },
@@ -256,26 +298,28 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                         { roundType: "english", enabled: false, pickCount: 50, timeSeconds: 1800, startDateTime: "", endDateTime: "", passPercentage: 40 },
                     ];
 
-                    const updatedRounds = freshDefaults.map((defaultRound) => {
-                        const existing = exam.rounds.find(
-                            (r: any) => r.roundType === defaultRound.roundType
-                        );
-                        if (existing) {
-                            return {
-                                ...defaultRound,
-                                enabled: true,
-                                pickCount: existing.pickCount,
-                                timeSeconds: existing.timeSeconds,
-                                startDateTime: toLocal(existing.startDateTime),
-                                endDateTime: toLocal(existing.endDateTime),
-                                passPercentage: existing.passPercentage || 40,
-                            };
-                        }
-                        return defaultRound;
-                    });
+                    // The exam's own rounds come first, in their saved order (that is the
+                    // Part A, B, C order of a combined exam), then the rounds it doesn't use
+                    const saved: RoundConfig[] = exam.rounds
+                        .filter((r: any) => freshDefaults.some((d) => d.roundType === r.roundType))
+                        .map((existing: any) => ({
+                            ...freshDefaults.find((d) => d.roundType === existing.roundType)!,
+                            enabled: true,
+                            pickCount: existing.pickCount,
+                            timeSeconds: existing.timeSeconds,
+                            startDateTime: toLocal(existing.startDateTime),
+                            endDateTime: toLocal(existing.endDateTime),
+                            passPercentage: existing.passPercentage || 40,
+                        }));
+                    const unused = freshDefaults.filter((d) => !saved.some((r) => r.roundType === d.roundType));
 
-                    setRounds(updatedRounds);
+                    setRounds([...saved, ...unused]);
                     setSavedRoundTypes(new Set(exam.rounds.map((r: any) => r.roundType)));
+                    const loadedFormat: ExamFormat = exam.format === "combined" ? "combined" : saved.length === 1 ? "single" : "separate";
+                    setFormat(loadedFormat);
+                    setSharedStart(loadedFormat === "combined" ? saved[0]?.startDateTime || "" : "");
+                    setSharedEnd(loadedFormat === "combined" ? saved[0]?.endDateTime || "" : "");
+                    setStep(saved.length ? 4 : 2);
                 }
             } catch (err) {
                 console.error("Failed to fetch exam details", err);
@@ -295,6 +339,51 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
             const data = await res.json();
             if (data.success) setQuestionCounts(data.counts || {});
         } catch {}
+        fetchReadiness();
+    };
+
+    const refreshExamList = async () => {
+        try {
+            const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/assessment/admin/exams`, { headers: { Authorization: `Bearer ${user?.token}` } });
+            const data = await res.json();
+            setExamList(data.exams || []);
+        } catch {}
+    };
+
+    const fetchReadiness = async () => {
+        if (!examId) { setReadiness(null); return; }
+        try {
+            const res = await fetch(
+                `${import.meta.env.VITE_API_BASE_URL}/api/assessment/admin/exam/${examId}/readiness`,
+                { headers: { Authorization: `Bearer ${user?.token}` } }
+            );
+            const data = await res.json();
+            if (data.success) setReadiness(data);
+        } catch {}
+    };
+
+    const setPublished = async (published: boolean) => {
+        if (!examId) return;
+        setPublishing(true);
+        try {
+            const res = await fetch(
+                `${import.meta.env.VITE_API_BASE_URL}/api/assessment/admin/exam/${examId}/publish`,
+                { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user?.token}` }, body: JSON.stringify({ published }) }
+            );
+            const data = await res.json();
+            setMessage({ type: data.success ? 'success' : 'error', text: data.message || (data.success ? 'Done' : 'Could not update the exam') });
+            if (data.success) {
+                setExamList((list) => list.map((e) => (e._id === examId ? { ...e, published: data.published } : e)));
+                const current = examList.find((e) => e._id === examId);
+                if (current) onSave?.({ ...current, published: data.published });
+            }
+            fetchReadiness();
+        } catch {
+            setMessage({ type: 'error', text: 'Something went wrong. Please try again.' });
+        } finally {
+            setPublishing(false);
+            setTimeout(() => setMessage(null), 5000);
+        }
     };
 
     const fetchRoundActivity = async () => {
@@ -311,13 +400,72 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
 
     useEffect(() => { fetchQuestionCounts(); fetchRoundActivity(); }, [examId]);
 
-    /* ================= TOGGLE ROUND ================= */
-    const toggleRound = (index: number) => {
-        const updated = rounds.map((r, i) => ({
-            ...r,
-            enabled: i === index ? !r.enabled : r.enabled,
-        }));
+    /* Step 2: pick / unpick a round. One round → a single test; two or more → one sitting (Part A, B…). */
+    const pickRound = (index: number) => {
+        if (startedRoundTypes.size > 0) {
+            setMessage({ type: 'error', text: 'Students have already started this exam — its rounds can’t change now.' });
+            return;
+        }
+        const turningOn = !rounds[index].enabled;
+        let updated = rounds.map((r, i) => (i === index ? { ...r, enabled: turningOn } : r));
+        if (turningOn) {
+            // A newly picked round goes after the ones already picked (that's its Part letter order)
+            const [added] = updated.splice(index, 1);
+            const lastOn = updated.reduce((at, r, i) => (r.enabled ? i : at), -1);
+            updated.splice(lastOn + 1, 0, added);
+        }
+        const picked = updated.filter((r) => r.enabled);
+        if (picked.length >= 2 && format !== "combined") {
+            // Becoming one sitting: the single round's dates seed the shared exam window
+            const seed = rounds.find((r) => r.enabled && r.startDateTime && r.endDateTime);
+            if (!sharedStart && seed) setSharedStart(seed.startDateTime);
+            if (!sharedEnd && seed) setSharedEnd(seed.endDateTime);
+            setFormat("combined");
+        } else if (picked.length === 1 && format !== "single") {
+            // Back to one round: it keeps the exam window as its own dates
+            if (format === "combined" && sharedStart && sharedEnd) {
+                updated = updated.map((r) => (r.enabled ? { ...r, startDateTime: sharedStart, endDateTime: sharedEnd } : r));
+            }
+            setFormat("single");
+        }
         setRounds(updated);
+    };
+
+    /* Combined: move a part up or down (swaps with the neighbouring enabled round) */
+    const moveRound = (index: number, dir: -1 | 1) => {
+        const on = rounds.map((r, i) => (r.enabled ? i : -1)).filter((i) => i >= 0);
+        const pos = on.indexOf(index);
+        const other = on[pos + dir];
+        if (other === undefined) return;
+        const updated = [...rounds];
+        [updated[index], updated[other]] = [updated[other], updated[index]];
+        setRounds(updated);
+    };
+
+    /* Switch exam format */
+    const changeFormat = (next: ExamFormat) => {
+        if (next === format) return;
+        if (startedRoundTypes.size > 0) {
+            setMessage({ type: 'error', text: 'Students have already started this exam — its format can’t be changed now.' });
+            return;
+        }
+        const on = rounds.filter((r) => r.enabled);
+        if (next === "single" && on.length > 1) {
+            setRounds(rounds.map((r) => ({ ...r, enabled: r.roundType === on[0].roundType })));
+            setMessage({ type: 'success', text: `Kept ${roundIcons[on[0].roundType].label} only — switch on a different round to use that one instead.` });
+        }
+        if (next === "combined") {
+            // Start the shared window from the first round's schedule when there is one
+            if (!sharedStart && on[0]?.startDateTime) setSharedStart(on[0].startDateTime);
+            if (!sharedEnd && on[0]?.endDateTime) setSharedEnd(on[0].endDateTime);
+            // Enabled rounds first, so they read as Part A, B, C
+            setRounds([...rounds.filter((r) => r.enabled), ...rounds.filter((r) => !r.enabled)]);
+        }
+        if (format === "combined" && next !== "combined") {
+            // Parts shared one window; separate rounds each need their own
+            setRounds((prev) => prev.map((r) => ({ ...r, startDateTime: "", endDateTime: "" })));
+        }
+        setFormat(next);
     };
 
     /* ================= UPDATE ROUND FIELD ================= */
@@ -327,7 +475,7 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
         setRounds(updated);
     };
 
-    const roundLabel: Record<string, string> = { mcq: 'MCQ Quiz', coding: 'Code Challenge', tr: 'Technical Round', hr: 'HR Round' }
+    const roundLabel: Record<string, string> = { mcq: 'MCQ Quiz', coding: 'Code Challenge', tr: 'Technical Round', hr: 'HR Round', english: 'English Exam' }
 
     const openNotify = (exam: any) => {
         setNotifyExam(exam)
@@ -336,13 +484,20 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
         const fmtDate = (dt: string) =>
             new Date(dt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
 
-        const roundLines = (exam.rounds || [])
-            .map((r: any) => `  • ${roundLabel[r.roundType] || r.roundType}: ${fmtDate(r.startDateTime)} → ${fmtDate(r.endDateTime)}`)
-            .join('\n')
-
-        const roundSection = roundLines
-            ? `\nScheduled Rounds:\n${roundLines}\n`
-            : ''
+        const examRounds = exam.rounds || []
+        let roundSection = ''
+        if (exam.format === 'combined' && examRounds.length) {
+            // One sitting: list the parts in order, then the single window
+            const partLines = examRounds
+                .map((r: any, i: number) => `  • Part ${PART_LETTERS[i]}: ${roundLabel[r.roundType] || r.roundType}`)
+                .join('\n')
+            roundSection = `\nThe exam is taken in one sitting, part by part:\n${partLines}\n\nOpen: ${fmtDate(examRounds[0].startDateTime)} → ${fmtDate(examRounds[0].endDateTime)}\n`
+        } else if (examRounds.length) {
+            const roundLines = examRounds
+                .map((r: any) => `  • ${roundLabel[r.roundType] || r.roundType}: ${fmtDate(r.startDateTime)} → ${fmtDate(r.endDateTime)}`)
+                .join('\n')
+            roundSection = `\nScheduled Rounds:\n${roundLines}\n`
+        }
 
         setNotifyMsg(
             `Dear {name},\n\nThis is a reminder that the assessment "${exam.title}" has been scheduled for you.${roundSection}\nPlease log in to the Eklav portal and complete your assessment before the deadline.\n\nIf you have any questions, feel free to reach out to your placement team.\n\nBest regards,\nEklav Training & Placement Cell`
@@ -398,6 +553,9 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                     setExamId?.("");
                     setTitle("");
                     setDescription("");
+                    setFormat("separate");
+                    setSharedStart("");
+                    setSharedEnd("");
                     setRounds([
                         { roundType: "mcq",     enabled: false, pickCount: 10, timeSeconds: 600,  startDateTime: "", endDateTime: "", passPercentage: 40 },
                         { roundType: "coding",  enabled: false, pickCount: 1,  timeSeconds: 1800, startDateTime: "", endDateTime: "", passPercentage: 40 },
@@ -424,127 +582,33 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
         }
     };
 
-    /* ================= SUBMIT ================= */
-    const handleSubmit = async () => {
-        try {
-            const enabledRounds = rounds.filter((r) => r.enabled);
-
-            if (!enabledRounds.length) {
-                setMessage({ type: 'error', text: 'Enable at least one round' });
-                // Auto-scroll to top to show message
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                return;
+    // Saves the exam with every picked round (one save in step 3). Returns true when saved.
+    const handleSaveRound = async (roundType?: string): Promise<boolean> => {
+        const combined = format === "combined";
+        const fail = (text: string) => { setMessage({ type: 'error', text }); setTimeout(() => setMessage(null), 5000); return false; };
+        if (!title.trim()) return fail('Please enter an exam title first (step 1).');
+        const picked = rounds.filter(r => r.enabled);
+        if (!picked.length) return fail('Pick at least one round (step 2).');
+        if (combined) {
+            if (!sharedStart || !sharedEnd) return fail('Set when the exam opens and closes.');
+            const windowMin = (new Date(sharedEnd).getTime() - new Date(sharedStart).getTime()) / 60000;
+            if (windowMin <= 0) return fail('The exam must close after it opens.');
+            if (windowMin < totalMinutes) return fail(`The exam window must be at least ${totalMinutes} minutes — the total time of all parts.`);
+        } else {
+            const toCheck = roundType ? picked.filter(r => r.roundType === roundType) : picked;
+            for (const r of toCheck) {
+                const label = roundIcons[r.roundType].label;
+                if (!r.startDateTime || !r.endDateTime) return fail(`Set the start and end for ${label}.`);
+                if (new Date(r.endDateTime) <= new Date(r.startDateTime)) return fail(`${label} must end after it starts.`);
             }
-
-            if (!title.trim()) {
-                setMessage({ type: 'error', text: 'Please enter an exam title' });
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                return;
-            }
-
-            /* ── Within-exam overlap check ── */
-            for (let i = 0; i < enabledRounds.length; i++) {
-                for (let j = i + 1; j < enabledRounds.length; j++) {
-                    const r1 = enabledRounds[i], r2 = enabledRounds[j];
-                    const overlap = new Date(r1.startDateTime) < new Date(r2.endDateTime) &&
-                                    new Date(r1.endDateTime)   > new Date(r2.startDateTime);
-                    if (overlap) {
-                        setMessage({ type: 'error', text: `${r1.roundType.toUpperCase()} and ${r2.roundType.toUpperCase()} rounds overlap within the same exam` });
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                        return;
-                    }
-                }
-            }
-
-            setSaving(true);
-            setMessage(null);
-
-            const url = examId
-                ? `${import.meta.env.VITE_API_BASE_URL}/api/assessment/admin/exam/${examId}`
-                : `${import.meta.env.VITE_API_BASE_URL}/api/assessment/admin/exam`;
-
-            const method = examId ? "PUT" : "POST";
-
-            const toISOString = (localDateTime: string) => {
-                return new Date(localDateTime).toISOString();
-            };
-
-            const payloadRounds = enabledRounds.map((r) => ({
-                roundType: r.roundType,
-                enabled: r.enabled,
-                pickCount: r.pickCount,
-                timeSeconds: r.timeSeconds,
-                startDateTime: toISOString(r.startDateTime),
-                endDateTime: toISOString(r.endDateTime),
-                passPercentage: r.passPercentage,
-            }));
-
-            const res = await fetch(url, {
-                method,
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${user?.token}`,
-                },
-                body: JSON.stringify({
-                    title: title.trim(),
-                    description: description.trim(),
-                    rounds: payloadRounds,
-                    branch,
-                    joiningYear,
-                }),
-            });
-
-            const data = await res.json();
-
-            if (data.success) {
-                setMessage({ type: 'success', text: 'Configuration saved successfully.' });
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-
-                if (!examId && data.examId) {
-                    setExamId?.(data.examId);
-                }
-
-                // Notify parent with the saved exam so it can refresh round tabs immediately
-                if (data.exam) {
-                    onSave?.(data.exam);
-                    setSavedRoundTypes(new Set(data.exam.rounds.map((r: any) => r.roundType)));
-                }
-
-                const refreshRes = await fetch(
-                    `${import.meta.env.VITE_API_BASE_URL}/api/assessment/admin/exams`,
-                    { headers: { Authorization: `Bearer ${user?.token}` } }
-                );
-                const refreshData = await refreshRes.json();
-                setExamList(refreshData.exams || []);
-            } else {
-                setMessage({ type: 'error', text: data.message || 'Failed to save configuration' });
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        } catch (err) {
-            console.error(err);
-            setMessage({ type: 'error', text: 'Something went wrong. Please try again.' });
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        } finally {
-            setSaving(false);
-            setTimeout(() => setMessage(null), 5000);
         }
-    };
-
-    const handleSaveRound = async (roundType: string) => {
-        const round = rounds.find(r => r.roundType === roundType);
-        if (!round) return;
-        if (!round.startDateTime || !round.endDateTime) {
-            setMessage({ type: 'error', text: 'Please set Start & End dates for this round before saving.' });
-            return;
-        }
-        if (!title.trim()) {
-            setMessage({ type: 'error', text: 'Please enter an exam title first.' });
-            return;
-        }
-        setSavingRound(roundType);
+        setSavingRound(roundType || "all");
         try {
             const toISOString = (localDateTime: string) => new Date(localDateTime).toISOString();
-            const enabledRounds = rounds.filter(r => r.enabled && r.startDateTime && r.endDateTime);
+            const enabledRounds = rounds
+                .filter(r => r.enabled)
+                .map(r => (combined ? { ...r, startDateTime: sharedStart, endDateTime: sharedEnd } : r))
+                .filter(r => r.startDateTime && r.endDateTime);
             const url = examId
                 ? `${import.meta.env.VITE_API_BASE_URL}/api/assessment/admin/exam/${examId}`
                 : `${import.meta.env.VITE_API_BASE_URL}/api/assessment/admin/exam`;
@@ -564,6 +628,7 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                         endDateTime: toISOString(r.endDateTime),
                         passPercentage: r.passPercentage,
                     })),
+                    format: combined ? "combined" : "separate",
                     branch,
                     joiningYear,
                 }),
@@ -575,13 +640,18 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                     setSavedRoundTypes(new Set(data.exam.rounds.map((r: any) => r.roundType)));
                     onSave?.(data.exam);
                 }
-                setMessage({ type: 'success', text: `${roundIcons[roundType as RoundType].label} saved — question upload is now enabled.` });
+                if (examId) fetchReadiness();
+                refreshExamList();
+                setMessage({ type: 'success', text: 'Exam saved as a draft — now add the questions.' });
+                return true;
             } else {
-                setMessage({ type: 'error', text: data.message || 'Failed to save round config.' });
+                setMessage({ type: 'error', text: data.message || 'Failed to save the exam.' });
+                return false;
             }
         } catch (err) {
             console.error(err);
             setMessage({ type: 'error', text: 'Something went wrong. Please try again.' });
+            return false;
         } finally {
             setSavingRound(null);
             setTimeout(() => setMessage(null), 5000);
@@ -592,7 +662,20 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
         local ? new Date(local).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
 
     const selectedExam = examList.find((e) => e._id === examId);
+    // Questions missing in any picked round — checked here too, so a stale or unreachable server
+    // can never make an empty exam look publishable
+    const emptyRounds = rounds.filter((r) => r.enabled && savedRoundTypes.has(r.roundType) && (questionCounts[r.roundType] ?? 0) === 0);
+    const canPublish = !!readiness?.ready && emptyRounds.length === 0;
     const enabledCount = rounds.filter((r) => r.enabled).length;
+    const combined = format === "combined";
+    const parts = rounds.filter((r) => r.enabled);
+    const totalMinutes = Math.round(parts.reduce((t, r) => t + r.timeSeconds, 0) / 60);
+    const partLetter = (roundType: RoundType) => PART_LETTERS[parts.findIndex((r) => r.roundType === roundType)] || "";
+    const fmtMinutes = (m: number) => {
+        const h = Math.floor(m / 60), mins = m % 60;
+        if (h === 0) return `${mins} Min`;
+        return `${h} ${h === 1 ? "Hr" : "Hrs"}${mins ? ` ${mins} Min` : ""}`;
+    };
     const toggleChip = (list: string[], value: string, set: (v: string[]) => void) =>
         set(list.includes(value) ? list.filter((x) => x !== value) : [...list, value]);
 
@@ -603,6 +686,24 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
         hr: 'HR Interview Questions',
         english: 'English Assessment',
     };
+
+    // Which exam is open + exam-level actions; shown at the right end of each step's header
+    const examBar = (
+        <div className="afc-exambar">
+            {examId && (
+                <>
+                    <button type="button" className="aui-icon-btn" onClick={() => selectedExam && openNotify(selectedExam)} disabled={!selectedExam || !readiness?.published}
+                        title={readiness?.published ? 'Email students about this exam' : 'Publish the exam before notifying students'} aria-label="Notify students">
+                        <FaEnvelope size={12} />
+                    </button>
+                    <button type="button" className="aui-icon-btn afc-delete" onClick={() => setConfirmDelete(true)} disabled={loading} title="Delete exam" aria-label="Delete exam">
+                        <FaTrash size={11} />
+                    </button>
+                </>
+            )}
+            <ExamPicker exams={examList} value={examId || ''} onChange={handleExamChange} />
+        </div>
+    );
 
     return (
         <>
@@ -615,28 +716,55 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                 </div>
             )}
 
-            {/* ── Exam details ── */}
-            <div className="aui-card">
-                <div className="aui-toolbar">
-                    <div className="aui-toolbar-title">
-                        <h3>Exam Details {!examId && <span className="aui-badge aui-badge-orange afc-title-badge">New</span>}</h3>
-                        <p>{examId ? 'Editing an existing exam — the title is locked' : 'Name the exam and choose who it is for'}</p>
+            {/* ── Stepper ── */}
+            {(() => {
+                const steps = [
+                    { n: 1, title: 'Details', sub: title.trim() ? title.trim() : 'Name & audience' },
+                    { n: 2, title: 'Rounds', sub: enabledCount ? `${enabledCount} picked${enabledCount > 1 ? (combined ? ' · one sitting' : ' · separate days') : ''}` : 'Pick rounds' },
+                    { n: 3, title: 'Schedule', sub: examId ? 'Saved' : 'Dates & timing' },
+                    { n: 4, title: 'Questions', sub: examId ? `${parts.reduce((t, r) => t + (questionCounts[r.roundType] ?? 0), 0)} added` : 'Upload' },
+                    { n: 5, title: 'Publish', sub: readiness ? (readiness.published ? 'Published' : readiness.ready ? 'Ready' : `${readiness.errors} to fix`) : 'Review' },
+                ];
+                // A step can be opened once everything before it is in place
+                const reachable = (n: number) => n === 1 || (n === 2 && !!title.trim()) || (n === 3 && !!title.trim() && enabledCount > 0)
+                    || (n === 4 && !!examId) || (n === 5 && !!examId && (emptyRounds.length === 0 || !!readiness?.published));
+                const current = steps.find((st) => st.n === step);
+                return (
+                    <div className="afc-stepper-card">
+                        <div className="afc-stepper-top">
+                            <span className="afc-stepper-label">Step {step} of {steps.length}</span>
+                            <span className="afc-stepper-title">{current?.title}</span>
+                        </div>
+                        <ol className="afc-stepper" aria-label="Exam setup steps">
+                            {steps.map((st) => {
+                                const done = st.n < step && reachable(st.n);
+                                const cls = st.n === step ? ' is-current' : done ? ' is-done' : reachable(st.n) ? ' is-open' : '';
+                                return (
+                                    <li key={st.n} className={`afc-step${cls}`}>
+                                        <button type="button" onClick={() => reachable(st.n) && setStep(st.n)} disabled={!reachable(st.n)} aria-current={st.n === step ? 'step' : undefined}>
+                                            <span className="afc-step-num">{done ? <FaCheck size={11} /> : st.n}</span>
+                                            <span className="afc-step-text"><strong>{st.title}</strong><small>{st.sub}</small></span>
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ol>
                     </div>
-                    <div className="aui-toolbar-filters">
-                        <ExamPicker exams={examList} value={examId || ''} onChange={handleExamChange} />
-                        {examId && (
-                            <>
-                                <button type="button" className="aui-btn" onClick={() => selectedExam && openNotify(selectedExam)} disabled={!selectedExam}>
-                                    <FaEnvelope size={11} /> Notify Students
-                                </button>
-                                <button type="button" className="aui-icon-btn afc-delete" onClick={() => setConfirmDelete(true)} disabled={loading} title="Delete exam" aria-label="Delete exam">
-                                    <FaTrash size={11} />
-                                </button>
-                            </>
-                        )}
-                    </div>
-                </div>
+                );
+            })()}
 
+            {/* ── Step 1 · Details ── */}
+            {step === 1 && (
+                <div className="aui-card">
+                    <div className="aui-toolbar">
+                        <div className="aui-toolbar-title">
+                            <h3>Exam details {!examId && <span className="aui-badge aui-badge-orange afc-title-badge">New</span>}</h3>
+                            <p>{examId ? 'The title is locked once the exam is created. Other changes are saved in step 3.' : 'Name the exam and choose who can take it'}</p>
+                        </div>
+                        <div className="afc-toolbar-right">
+                            {examBar}
+                        </div>
+                    </div>
                 <div className="afc-body">
                     <div className="aui-field">
                         <label className="aui-label" htmlFor="afc-title">Exam Title</label>
@@ -697,144 +825,520 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                         ))}
                     </div>
                 </div>
-            </div>
-
-            {/* ── Rounds ── */}
-            <div className="aui-card">
-                <div className="aui-toolbar">
-                    <div className="aui-toolbar-title">
-                        <h3>Assessment Rounds</h3>
-                        <p>Turn on a round, schedule it and save — then upload its questions</p>
+                    <div className="afc-step-foot">
+                        <span />
+                        <button type="button" className="aui-btn aui-btn-primary" onClick={() => (title.trim() ? setStep(2) : setMessage({ type: 'error', text: 'Please enter an exam title.' }))}>
+                            Next: pick rounds <FaChevronRight size={10} />
+                        </button>
                     </div>
-                    <span className="aui-badge aui-badge-muted">{enabledCount} of {rounds.length} enabled</span>
                 </div>
+            )}
 
-                <div className="afc-rounds">
-                    {rounds.map((round, index) => {
-                        const info = roundIcons[round.roundType];
-                        const RoundIcon = info.icon;
-                        const count = questionCounts[round.roundType] ?? 0;
-                        const isScheduled = !!(round.startDateTime && round.endDateTime);
-                        const isStarted = startedRoundTypes.has(round.roundType);
-                        const isMCQTRHR = round.roundType === 'mcq' || round.roundType === 'tr' || round.roundType === 'hr';
-                        const isSaved = savedRoundTypes.has(round.roundType);
-                        const isSaving = savingRound === round.roundType;
-                        const openQuestions = () => isMCQTRHR
-                            ? setViewRound({ type: round.roundType as 'mcq' | 'tr' | 'hr', label: info.label })
-                            : setUploadRound(round.roundType);
+            {/* ── Step 2 · Rounds ── */}
+            {step === 2 && (
+                <div className="aui-card">
+                    <div className="aui-toolbar">
+                        <div className="aui-toolbar-title">
+                            <h3>Which rounds does this exam have?</h3>
+                            <p>Pick one or more. You’ll set their dates in the next step.</p>
+                        </div>
+                        <div className="afc-toolbar-right">
+                            <span className="aui-badge aui-badge-muted">{enabledCount} picked</span>
+                            {examBar}
+                        </div>
+                    </div>
 
+                    <div className="afc-pick-grid">
+                        {rounds.map((round, index) => {
+                            const info = roundIcons[round.roundType];
+                            const Icon = info.icon;
+                            const letter = combined && round.enabled ? partLetter(round.roundType) : '';
+                            return (
+                                <button key={round.roundType} type="button" className={`afc-pick${round.enabled ? ' is-on' : ''}`} style={{ '--afc-tone': info.color } as React.CSSProperties}
+                                    onClick={() => pickRound(index)} aria-pressed={round.enabled}>
+                                    <span className="afc-pick-check" aria-hidden="true">{round.enabled && <FaCheck size={9} />}</span>
+                                    <span className="afc-pick-icon"><Icon /></span>
+                                    <strong>{info.label}</strong>
+                                    <small>{info.description}</small>
+                                    {letter && <span className="afc-pick-letter">Part {letter}</span>}
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    {enabledCount > 0 && (
+                        <div className="afc-pick-note">
+                            {enabledCount === 1 ? (
+                                <><FaInfoCircle /> A single test — you’ll set its date and time in the next step.</>
+                            ) : (
+                                <>
+                                    <FaLayerGroup /> <span>These {enabledCount} rounds run as <b>one exam in one sitting</b>:</span>
+                                    {parts.map((r, i) => (
+                                        <span key={r.roundType} className="afc-pick-note-part" style={{ '--afc-tone': roundIcons[r.roundType].color } as React.CSSProperties}>
+                                            <b>{PART_LETTERS[i]}</b> {roundIcons[r.roundType].label}
+                                        </span>
+                                    ))}
+                                    <span className="afc-pick-note-sub">Students can move between parts. Pick in the order you want the parts.</span>
+                                </>
+                            )}
+                        </div>
+                    )}
+
+                    <div className="afc-step-foot">
+                        <button type="button" className="aui-btn" onClick={() => setStep(1)}><FaChevronRight size={10} className="afc-back-icon" /> Back</button>
+                        <button type="button" className="aui-btn aui-btn-primary" onClick={() => (enabledCount ? setStep(3) : setMessage({ type: 'error', text: 'Pick at least one round.' }))}>
+                            Next: schedule <FaChevronRight size={10} />
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {/* ── Step 3 · Schedule & settings ── */}
+            {step === 3 && (
+                <div className="aui-card">
+                    <div className="aui-toolbar">
+                        <div className="aui-toolbar-title">
+                            <h3>Schedule &amp; settings</h3>
+                            <p>{combined
+                                ? 'One window for the whole exam — students take the parts back to back'
+                                : enabledCount > 1 ? 'Each round opens on its own date and time' : 'When the exam opens, how long it runs and the pass mark'}</p>
+                        </div>
+                        <div className="afc-toolbar-right">
+                            {startedRoundTypes.size > 0 && <span className="aui-badge aui-badge-red"><FaLock size={8} /> Students have started · locked</span>}
+                            {examBar}
+                        </div>
+                    </div>
+
+                    {(() => {
+                        const locked = startedRoundTypes.size > 0;
+                        // One round, or one sitting: a single window. Older "separate" exams keep per-round dates in the table.
+                        const perRoundDates = !combined && parts.length > 1;
+                        const single = !combined && parts.length === 1 ? parts[0] : null;
+                        const singleIdx = single ? rounds.indexOf(single) : -1;
+                        const winStart = combined ? sharedStart : single?.startDateTime || '';
+                        const winEnd = combined ? sharedEnd : single?.endDateTime || '';
+                        const setWinStart = (v: string) => (combined ? setSharedStart(v) : singleIdx >= 0 && updateRound(singleIdx, 'startDateTime', v));
+                        const setWinEnd = (v: string) => (combined ? setSharedEnd(v) : singleIdx >= 0 && updateRound(singleIdx, 'endDateTime', v));
+                        const windowMin = winStart && winEnd ? Math.round((new Date(winEnd).getTime() - new Date(winStart).getTime()) / 60000) : 0;
+                        const winState = !winStart || !winEnd ? 'empty' : windowMin <= 0 ? 'bad' : windowMin < totalMinutes ? 'short' : 'ok';
+                        const hasWindow = winState !== 'empty' && winState !== 'bad';
+                        // Durations live inside the window: a part can use at most what the other parts leave
+                        const maxFor = (round: RoundConfig) => hasWindow
+                            ? Math.max(1, windowMin - (totalMinutes - Math.round(round.timeSeconds / 60)))
+                            : 600;
+                        const setDuration = (index: number, round: RoundConfig, minutes: number) => {
+                            const m = Math.max(1, Math.min(Math.round(minutes) || 1, maxFor(round)));
+                            updateRound(index, 'timeSeconds', m * 60);
+                        };
+                        // Window got shorter than the parts: share it out in proportion to their current durations
+                        const fitToWindow = () => {
+                            if (!hasWindow || !totalMinutes) return;
+                            let left = windowMin;
+                            const shares = parts.map((r, i) => {
+                                const m = i === parts.length - 1 ? left : Math.max(1, Math.floor((r.timeSeconds / 60) * windowMin / totalMinutes));
+                                left -= m;
+                                return m;
+                            });
+                            setRounds((prev) => prev.map((r) => {
+                                const at = parts.findIndex((x) => x.roundType === r.roundType);
+                                return at >= 0 ? { ...r, timeSeconds: Math.max(1, shares[at]) * 60 } : r;
+                            }));
+                        };
                         return (
-                            <div key={round.roundType} className={`afc-round${round.enabled ? ' is-on' : ''}`} style={{ '--afc-tone': info.color } as React.CSSProperties}>
-                                <div className="afc-round-head">
-                                    <span className="afc-round-icon"><RoundIcon /></span>
-                                    <div className="aui-stack afc-round-name">
-                                        <strong>{info.label}</strong>
-                                        <small>
-                                            {round.enabled && isSaved && isScheduled
-                                                ? <><FaCalendarAlt size={9} /> {fmtShort(round.startDateTime)} → {fmtShort(round.endDateTime)}</>
-                                                : info.description}
-                                        </small>
-                                    </div>
-                                    <div className="afc-round-badges">
-                                        {!round.enabled ? (
-                                            <span className="aui-badge aui-badge-muted">Off</span>
-                                        ) : isStarted ? (
-                                            <span className="aui-badge aui-badge-red"><FaLock size={8} /> In progress · locked</span>
-                                        ) : isSaved ? (
-                                            <span className="aui-badge aui-badge-green aui-badge-dot">Saved</span>
-                                        ) : (
-                                            <span className="aui-badge aui-badge-amber aui-badge-dot">Not saved</span>
-                                        )}
-                                        {round.enabled && isSaved && (
-                                            <span className={`aui-badge ${count > 0 ? 'aui-badge-blue' : 'aui-badge-muted'}`}>
-                                                {count} question{count === 1 ? '' : 's'}
-                                            </span>
-                                        )}
-                                    </div>
-                                    <label className="aui-toggle afc-switch" title={round.enabled ? 'Disable round' : 'Enable round'}>
-                                        <input type="checkbox" checked={round.enabled} onChange={() => toggleRound(index)} aria-label={`Enable ${info.label}`} />
-                                        <span className="aui-toggle-track" />
-                                    </label>
-                                </div>
-
-                                {round.enabled && (
-                                    <div className="afc-round-body">
-                                        <div className="afc-round-grid">
-                                            <div className="aui-field">
-                                                <label className="aui-label">Questions</label>
-                                                <input type="number" min={1} max={50} className="aui-input" value={round.pickCount} onChange={(e) => updateRound(index, 'pickCount', Number(e.target.value))} />
-                                            </div>
-                                            <div className="aui-field">
-                                                <label className="aui-label">Duration</label>
-                                                <div className="aui-input-group afc-suffix">
-                                                    <input type="number" min={1} step={1} className="aui-input" value={Math.round(round.timeSeconds / 60)} onChange={(e) => updateRound(index, 'timeSeconds', Number(e.target.value) * 60)} />
-                                                    <span>min</span>
-                                                </div>
-                                            </div>
-                                            <div className="aui-field">
-                                                <label className="aui-label">Pass mark</label>
-                                                <div className="aui-input-group afc-suffix">
-                                                    <input type="number" min={0} max={100} className="aui-input" value={round.passPercentage} onChange={(e) => updateRound(index, 'passPercentage', Number(e.target.value))} />
-                                                    <span>%</span>
-                                                </div>
-                                            </div>
-                                            <div className="aui-field">
-                                                <label className="aui-label"><FaCalendarAlt size={10} /> Starts</label>
-                                                <input type="datetime-local" className="aui-input" value={round.startDateTime} onChange={(e) => updateRound(index, 'startDateTime', e.target.value)} />
-                                            </div>
-                                            <div className="aui-field">
-                                                <label className="aui-label"><FaClock size={10} /> Ends</label>
-                                                <input type="datetime-local" className="aui-input" value={round.endDateTime} onChange={(e) => updateRound(index, 'endDateTime', e.target.value)} />
-                                            </div>
+                            <div className="afc-s3">
+                                {!perRoundDates && (
+                                    <div className="afc-s3-section">
+                                        <div className="afc-s3-head">
+                                            <h4>Exam window</h4>
+                                            <p>{combined ? 'Students can start any time in this window and move between the parts.' : 'When students can take this test.'}</p>
                                         </div>
-
-                                        <div className="afc-round-foot">
-                                            <span className="aui-hint afc-hint">
-                                                {isStarted
-                                                    ? <><FaLock /> Students have started this round — questions are view-only.</>
-                                                    : !isSaved
-                                                        ? <><FaInfoCircle /> Set the schedule and click Save Round to enable question upload.</>
-                                                        : !isScheduled
-                                                            ? <><FaInfoCircle /> Set start and end times, then save to enable upload.</>
-                                                            : count === 0
-                                                                ? <><FaInfoCircle /> Saved — now add questions for this round.</>
-                                                                : <><FaCheckCircle className="afc-ok" /> Ready · {count} question{count === 1 ? '' : 's'} in the bank, {round.pickCount} picked per student.</>}
-                                            </span>
-                                            <div className="afc-round-actions">
-                                                {!isStarted && (
-                                                    <button type="button" className="aui-btn" onClick={() => handleSaveRound(round.roundType)} disabled={isSaving}>
-                                                        {isSaving ? <><FaSpinner className="aui-spin" /> Saving…</> : <><FaSave size={11} /> Save Round</>}
-                                                    </button>
-                                                )}
-                                                {isSaved && isScheduled && (isStarted ? (
-                                                    count > 0 && (
-                                                        <button type="button" className="aui-btn aui-btn-soft" onClick={openQuestions}>
-                                                            <FaEye size={11} /> View Questions ({count})
-                                                        </button>
-                                                    )
-                                                ) : (
-                                                    <>
-                                                        {count > 0 && (
-                                                            <button type="button" className="aui-btn aui-btn-soft" onClick={openQuestions}>
-                                                                <FaListUl size={11} /> View / Edit ({count})
-                                                            </button>
-                                                        )}
-                                                        <button type="button" className="aui-btn aui-btn-primary" onClick={() => setUploadRound(round.roundType)}>
-                                                            <FaUpload size={11} /> {round.roundType === 'english' ? 'Manage Sections' : 'Upload Questions'}
-                                                        </button>
-                                                    </>
-                                                ))}
+                                        <div className="afc-s3-window">
+                                            <div className="aui-field">
+                                                <label className="aui-label"><FaCalendarAlt size={10} /> Opens</label>
+                                                <input type="datetime-local" className="aui-input" value={winStart} onChange={(e) => setWinStart(e.target.value)} disabled={locked} />
+                                            </div>
+                                            <div className="aui-field">
+                                                <label className="aui-label"><FaClock size={10} /> Closes</label>
+                                                <input type="datetime-local" className="aui-input" value={winEnd} onChange={(e) => setWinEnd(e.target.value)} disabled={locked} />
+                                            </div>
+                                            <div className={`afc-s3-summary is-${winState}`}>
+                                                <span className="afc-s3-summary-label">{winState === 'empty' ? 'Window' : 'Window length'}</span>
+                                                <strong>{winState === 'empty' ? 'Set both times' : winState === 'bad' ? 'Closes before it opens' : fmtMinutes(windowMin)}</strong>
+                                                <small>
+                                                    {winState === 'short'
+                                                        ? <><FaExclamationTriangle size={9} /> Needs at least {fmtMinutes(totalMinutes)}</>
+                                                        : winState === 'ok'
+                                                            ? <><FaCheckCircle size={9} /> {combined ? 'Parts' : 'Test'} take {fmtMinutes(totalMinutes)} — fits</>
+                                                            : `${combined ? 'Parts need' : 'Test takes'} ${fmtMinutes(totalMinutes)}`}
+                                                </small>
                                             </div>
                                         </div>
                                     </div>
                                 )}
+
+                                <div className="afc-s3-section">
+                                    <div className="afc-s3-head">
+                                        <h4>{combined ? `Parts (${parts.length})` : perRoundDates ? 'Rounds' : 'Settings'}</h4>
+                                        <p>{combined ? 'Order, size and timing of each part. Each part has its own timer.' : 'How many questions each student gets, the time limit and the pass mark.'}</p>
+                                    </div>
+                                    <div className={`afc-s3-table${perRoundDates ? ' has-dates' : ''}${combined ? ' has-order' : ''}`} role="table">
+                                        <div className="afc-s3-row is-head" role="row">
+                                            <span role="columnheader">{combined ? 'Part' : 'Round'}</span>
+                                            <span role="columnheader">Questions / student</span>
+                                            <span role="columnheader">Duration</span>
+                                            <span role="columnheader">Pass mark</span>
+                                            {perRoundDates && <><span role="columnheader">Starts</span><span role="columnheader">Ends</span></>}
+                                            {combined && <span role="columnheader" className="afc-s3-order-h">Order</span>}
+                                        </div>
+                                        {parts.map((round, partPos) => {
+                                            const index = rounds.indexOf(round);
+                                            const info = roundIcons[round.roundType];
+                                            const RoundIcon = info.icon;
+                                            const letter = combined ? partLetter(round.roundType) : '';
+                                            return (
+                                                <div key={round.roundType} className="afc-s3-row" role="row" style={{ '--afc-tone': info.color } as React.CSSProperties}>
+                                                    <div className="afc-s3-name" role="cell">
+                                                        <span className="afc-s3-badge">{letter || <RoundIcon />}</span>
+                                                        <span className="aui-stack">
+                                                            <strong>{info.label}</strong>
+                                                            <small>{info.description}</small>
+                                                        </span>
+                                                    </div>
+                                                    <div role="cell">
+                                                        <input type="number" min={1} max={50} className="aui-input" aria-label={`${info.label} questions per student`} value={round.pickCount} disabled={locked} onChange={(e) => updateRound(index, 'pickCount', Number(e.target.value))} />
+                                                    </div>
+                                                    <div role="cell" className="aui-input-group afc-suffix" title={hasWindow ? `Up to ${fmtMinutes(maxFor(round))} fits in the window` : undefined}>
+                                                        <input type="number" min={1} max={maxFor(round)} step={1} className="aui-input" aria-label={`${info.label} duration in minutes`} value={Math.round(round.timeSeconds / 60)} disabled={locked}
+                                                            onChange={(e) => setDuration(index, round, Number(e.target.value))} />
+                                                        <span>Min</span>
+                                                    </div>
+                                                    <div role="cell" className="aui-input-group afc-suffix">
+                                                        <input type="number" min={0} max={100} className="aui-input" aria-label={`${info.label} pass mark`} value={round.passPercentage} disabled={locked} onChange={(e) => updateRound(index, 'passPercentage', Number(e.target.value))} />
+                                                        <span>%</span>
+                                                    </div>
+                                                    {perRoundDates && (
+                                                        <>
+                                                            <div role="cell"><input type="datetime-local" className="aui-input" aria-label={`${info.label} starts`} value={round.startDateTime} disabled={locked} onChange={(e) => updateRound(index, 'startDateTime', e.target.value)} /></div>
+                                                            <div role="cell"><input type="datetime-local" className="aui-input" aria-label={`${info.label} ends`} value={round.endDateTime} disabled={locked} onChange={(e) => updateRound(index, 'endDateTime', e.target.value)} /></div>
+                                                        </>
+                                                    )}
+                                                    {combined && (
+                                                        <div role="cell" className="afc-s3-order">
+                                                            <button type="button" className="aui-icon-btn" onClick={() => moveRound(index, -1)} disabled={locked || partPos === 0} title="Move up" aria-label={`Move ${info.label} up`}><FaArrowUp size={10} /></button>
+                                                            <button type="button" className="aui-icon-btn" onClick={() => moveRound(index, 1)} disabled={locked || partPos === parts.length - 1} title="Move down" aria-label={`Move ${info.label} down`}><FaArrowDown size={10} /></button>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
+                                        <div className={`afc-s3-row is-total${winState === 'short' ? ' is-over' : ''}`} role="row">
+                                            <span role="cell">{combined ? 'Total' : 'Time'}</span>
+                                            <span role="cell" />
+                                            <span role="cell" className="afc-s3-total">
+                                                <b>{fmtMinutes(totalMinutes)}</b>
+                                                {hasWindow && <small>of {fmtMinutes(windowMin)} window</small>}
+                                            </span>
+                                            <span role="cell" className="afc-s3-total-note">
+                                                {!hasWindow ? 'Set the exam window above'
+                                                    : winState === 'short'
+                                                        ? <>{fmtMinutes(totalMinutes - windowMin)} over the window{' '}
+                                                            {!locked && <button type="button" className="aui-btn aui-btn-sm" onClick={fitToWindow}>Fit to window</button>}</>
+                                                        : windowMin === totalMinutes ? 'Uses the whole window' : `${fmtMinutes(windowMin - totalMinutes)} spare`}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         );
-                    })}
+                    })()}
+
+                    <div className="afc-step-foot">
+                        <button type="button" className="aui-btn" onClick={() => setStep(2)}><FaChevronRight size={10} className="afc-back-icon" /> Back</button>
+                        {startedRoundTypes.size > 0 ? (
+                            <button type="button" className="aui-btn aui-btn-primary" onClick={() => setStep(4)}>Next: questions <FaChevronRight size={10} /></button>
+                        ) : (
+                            <button type="button" className="aui-btn aui-btn-primary" disabled={savingRound === 'all'}
+                                onClick={async () => { if (await handleSaveRound()) setStep(4); }}>
+                                {savingRound === 'all' ? <><FaSpinner className="aui-spin" style={{ color: '#fff' }} /> Saving…</> : <><FaSave size={11} /> Save &amp; continue</>}
+                            </button>
+                        )}
+                    </div>
                 </div>
-            </div>
+            )}
+
+            {/* ── Step 4 · Questions ── */}
+            {step === 4 && (
+                <div className="aui-card">
+                    <div className="aui-toolbar">
+                        <div className="aui-toolbar-title">
+                            <h3>Add questions</h3>
+                            <p>Upload the question bank for each {combined ? 'part' : 'round'}. Each student gets a random set of the size you chose.</p>
+                        </div>
+                        <div className="afc-toolbar-right">
+                            {examBar}
+                        </div>
+                    </div>
+                    <div className="afc-rounds">
+                        {parts.map((round) => {
+                            const info = roundIcons[round.roundType];
+                            const RoundIcon = info.icon;
+                            const letter = combined ? partLetter(round.roundType) : '';
+                            const count = questionCounts[round.roundType] ?? 0;
+                            const isStarted = startedRoundTypes.has(round.roundType);
+                            const saved = savedRoundTypes.has(round.roundType);
+                            const issues = readiness?.rounds.find((x) => x.roundType === round.roundType)?.issues || [];
+                            const isMCQTRHR = round.roundType === 'mcq' || round.roundType === 'tr' || round.roundType === 'hr';
+                            const openQuestions = () => isMCQTRHR
+                                ? setViewRound({ type: round.roundType as 'mcq' | 'tr' | 'hr', label: info.label })
+                                : setUploadRound(round.roundType);
+                            return (
+                                <div key={round.roundType} className="afc-round is-on" style={{ '--afc-tone': info.color } as React.CSSProperties}>
+                                    <div className="afc-round-head">
+                                        {letter
+                                            ? <span className="afc-round-icon afc-part-letter">{letter}</span>
+                                            : <span className="afc-round-icon"><RoundIcon /></span>}
+                                        <div className="aui-stack afc-round-name">
+                                            <strong>{letter ? <>Part {letter} <i className="afc-part-dot">·</i> {info.label}</> : info.label}</strong>
+                                            <small>
+                                                {combined
+                                                    ? `${round.pickCount} per student · ${fmtMinutes(Math.round(round.timeSeconds / 60))}`
+                                                    : <><FaCalendarAlt size={9} /> {fmtShort(round.startDateTime)} → {fmtShort(round.endDateTime)} · {round.pickCount} per student</>}
+                                            </small>
+                                        </div>
+                                        <div className="afc-round-badges">
+                                            <span className={`aui-badge ${count > 0 ? 'aui-badge-blue' : 'aui-badge-muted'}`}>{count} in bank</span>
+                                            {saved && (count === 0
+                                                ? <span className="aui-badge aui-badge-red"><FaTimesCircle size={8} /> No questions</span>
+                                                : !readiness
+                                                    ? null
+                                                    : issues.length === 0
+                                                        ? <span className="aui-badge aui-badge-green"><FaCheck size={8} /> Ready</span>
+                                                        : <span className={`aui-badge ${issues.some((i) => i.level === 'error') ? 'aui-badge-red' : 'aui-badge-amber'}`}><FaExclamationTriangle size={8} /> {issues.length} issue{issues.length === 1 ? '' : 's'}</span>)}
+                                        </div>
+                                        <div className="afc-round-actions">
+                                            {!saved ? (
+                                                <span className="aui-hint">Save step 3 first</span>
+                                            ) : isStarted ? (
+                                                count > 0 && <button type="button" className="aui-btn aui-btn-soft" onClick={openQuestions}><FaEye size={11} /> View ({count})</button>
+                                            ) : (
+                                                <>
+                                                    {count > 0 && <button type="button" className="aui-btn aui-btn-soft" onClick={openQuestions}><FaListUl size={11} /> View / Edit</button>}
+                                                    <button type="button" className="aui-btn aui-btn-primary" onClick={() => setUploadRound(round.roundType)}>
+                                                        <FaUpload size={11} /> {round.roundType === 'english' ? 'Manage sections' : count > 0 ? 'Upload more' : 'Upload questions'}
+                                                    </button>
+                                                </>
+                                            )}
+                                        </div>
+                                    </div>
+                                    {issues.length > 0 && (
+                                        <div className="afc-round-issues">
+                                            {issues.map((i, k) => (
+                                                <div key={k} className={`afc-check-item is-${i.level}`}>
+                                                    {i.level === 'error' ? <FaTimesCircle /> : <FaExclamationTriangle />} <span>{i.message}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+                    <div className="afc-step-foot">
+                        <button type="button" className="aui-btn" onClick={() => setStep(3)}><FaChevronRight size={10} className="afc-back-icon" /> Back</button>
+                        <span className="afc-foot-right">
+                            {emptyRounds.length > 0 && (
+                                <span className="aui-hint">
+                                    <FaInfoCircle /> Upload questions to {emptyRounds.map((r) => roundIcons[r.roundType].label).join(' and ')} to continue
+                                </span>
+                            )}
+                            <button type="button" className="aui-btn aui-btn-primary" onClick={() => setStep(5)}
+                                disabled={emptyRounds.length > 0 && !readiness?.published}>
+                                Next: review &amp; publish <FaChevronRight size={10} />
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            )}
+
+            {/* ── Step 5 · Review & publish ── */}
+            {step === 5 && examId && (
+                <div className="aui-card">
+                    <div className="aui-toolbar">
+                        <div className="aui-toolbar-title">
+                            <h3>
+                                {readiness?.published ? 'Published' : 'Review & publish'}{' '}
+                                <span className={`aui-badge ${readiness?.published ? 'aui-badge-green' : 'aui-badge-muted'} afc-title-badge`}>
+                                    {readiness?.published ? 'Visible to students' : 'Draft · hidden from students'}
+                                </span>
+                            </h3>
+                            <p>
+                                {emptyRounds.length > 0 && !readiness?.published
+                                    ? `Add questions to ${emptyRounds.map((r) => roundIcons[r.roundType].label).join(' and ')} before publishing (step 4).`
+                                    : !readiness ? 'Couldn’t check the exam — make sure the server is up to date, then reopen this step.'
+                                    : readiness.published ? 'Students in the selected branches and batches can see this exam.'
+                                    : readiness.ready ? 'Everything students need is in place. Publish to make the exam visible.'
+                                    : 'Fix the items marked in red (go back to step 4 to add questions), then publish.'}
+                            </p>
+                        </div>
+                        <div className="afc-toolbar-right">
+                            {examBar}
+                        </div>
+                    </div>
+                    {readiness?.published && emptyRounds.length > 0 && (
+                        <div className="aui-alert afc-live-warn">
+                            <FaExclamationTriangle />
+                            <span>This exam is <b>visible to students</b> but {emptyRounds.map((r) => roundIcons[r.roundType].label).join(' and ')} {emptyRounds.length > 1 ? 'have' : 'has'} no questions. Move it to draft until the questions are added.</span>
+                        </div>
+                    )}
+                    {readiness && (
+                    <div className="afc-check">
+                        {readiness.examIssues.length > 0 && (
+                            <div className="afc-check-group">
+                                <div className="afc-check-head"><FaCalendarAlt size={11} /> Schedule</div>
+                                {readiness.examIssues.map((i, k) => (
+                                    <div key={k} className={`afc-check-item is-${i.level}`}>
+                                        {i.level === 'error' ? <FaTimesCircle /> : <FaExclamationTriangle />} <span>{i.message}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                        {readiness.rounds.map((r) => {
+                            const info = roundIcons[r.roundType];
+                            const Icon = info?.icon || FaList;
+                            return (
+                                <div key={r.roundType} className="afc-check-group">
+                                    <div className="afc-check-head">
+                                        <Icon size={11} style={{ color: info?.color }} /> {combined && partLetter(r.roundType) ? `Part ${partLetter(r.roundType)} · ` : ''}{r.label}
+                                        <span className="afc-check-count">{r.bank} in bank · {r.pickCount} per student</span>
+                                    </div>
+                                    {r.issues.length === 0 ? (
+                                        <div className="afc-check-item is-ok"><FaCheckCircle /> <span>Ready</span></div>
+                                    ) : r.issues.map((i, k) => (
+                                        <div key={k} className={`afc-check-item is-${i.level}`}>
+                                            {i.level === 'error' ? <FaTimesCircle /> : <FaExclamationTriangle />} <span>{i.message}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            );
+                        })}
+                    </div>
+                    )}
+                    <div className="afc-step-foot">
+                        <button type="button" className="aui-btn" onClick={() => setStep(4)}><FaChevronRight size={10} className="afc-back-icon" /> Back</button>
+                        {readiness?.published ? (
+                            <button type="button" className="aui-btn" onClick={() => setPublished(false)} disabled={publishing || startedRoundTypes.size > 0}
+                                title={startedRoundTypes.size > 0 ? 'Students have already started — it can’t go back to draft' : 'Hide the exam from students'}>
+                                {publishing ? <><FaSpinner className="aui-spin" /> Saving…</> : 'Move to draft'}
+                            </button>
+                        ) : (
+                            <button type="button" className="aui-btn aui-btn-primary" onClick={() => setPublished(true)} disabled={publishing || !canPublish}
+                                title={canPublish ? 'Make the exam visible to students' : emptyRounds.length ? `Add questions to ${emptyRounds.map((r) => roundIcons[r.roundType].label).join(', ')} first` : 'Fix the items marked in red first'}>
+                                {publishing ? <><FaSpinner className="aui-spin" style={{ color: '#fff' }} /> Publishing…</> : <><FaCheckCircle size={11} /> Publish exam</>}
+                            </button>
+                        )}
+                    </div>
+                </div>
+            )}
 
             <style>{`
+                .afc-exambar { display: flex; align-items: center; gap: 8px; }
+                .afc-toolbar-right { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+                .afc-stepper-card { margin-bottom: 1rem; padding: 1rem 1.25rem 1.1rem; border: 1px solid #25282b; border-radius: 14px; background: #111315; }
+                .afc-stepper-top { display: flex; align-items: baseline; gap: 10px; margin-bottom: 0.9rem; }
+                .afc-stepper-label { color: #ff9a3c; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+                .afc-stepper-title { color: #e5e7eb; font-size: 0.86rem; font-weight: 700; }
+                .afc-stepper { display: flex; margin: 0; padding: 0; list-style: none; }
+                .afc-step { position: relative; flex: 1; min-width: 0; }
+                .afc-step + .afc-step::before { content: ''; position: absolute; top: 17px; left: calc(-50% + 22px); right: calc(50% + 22px); height: 2px; border-radius: 2px; background: #2c3034; transition: background .2s; }
+                .afc-step.is-done + .afc-step::before { background: #22c55e; }
+                .afc-step button { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 0 4px; border: 0; background: transparent; color: inherit; text-align: center; cursor: pointer; }
+                .afc-step button:disabled { cursor: not-allowed; }
+                .afc-step-num { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 2px solid #34383d; background: #17191c; color: #6b7280; font-size: 0.85rem; font-weight: 800; transition: border-color .2s, background .2s, box-shadow .2s; }
+                .afc-step.is-open .afc-step-num { border-color: #4a4f55; color: #c4c8cd; }
+                .afc-step.is-open button:hover .afc-step-num { border-color: #ff9a3c; }
+                .afc-step.is-done .afc-step-num { border-color: #22c55e; background: #22c55e; color: #fff; }
+                .afc-step.is-current .afc-step-num { border-color: #ff7a00; background: #ff7a00; color: #fff; box-shadow: 0 0 0 5px rgba(255,122,0,0.16); }
+                .afc-step-text { display: flex; flex-direction: column; align-items: center; max-width: 100%; line-height: 1.3; }
+                .afc-step-text strong { color: #6b7280; font-size: 0.8rem; font-weight: 700; }
+                .afc-step-text small { max-width: 100%; overflow: hidden; color: #4b5056; font-size: 0.7rem; text-overflow: ellipsis; white-space: nowrap; }
+                .afc-step.is-open .afc-step-text strong, .afc-step.is-done .afc-step-text strong { color: #c4c8cd; }
+                .afc-step.is-done .afc-step-text small { color: #6b7280; }
+                .afc-step.is-current .afc-step-text strong { color: #fff; }
+                .afc-step.is-current .afc-step-text small { color: #ffb15e; }
+                .afc-live-warn { margin: 1rem 1.1rem 0 !important; }
+                .afc-s3 { display: flex; flex-direction: column; }
+                .afc-s3-section { padding: 1.1rem 1.25rem 1.2rem; border-bottom: 1px solid #202326; }
+                .afc-s3-head { margin-bottom: 0.85rem; }
+                .afc-s3-head h4 { margin: 0; color: #f1f5f9; font-size: 0.9rem; font-weight: 750; }
+                .afc-s3-head p { margin: 2px 0 0; color: #858a90; font-size: 0.76rem; }
+                .afc-s3-window { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; align-items: stretch; }
+                .afc-s3-window .aui-field { margin: 0; }
+                .afc-s3-summary { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 0.55rem 0.9rem; border: 1px solid #2c3034; border-radius: 10px; background: #141618; }
+                .afc-s3-summary-label { color: #6b7280; font-size: 0.66rem; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; }
+                .afc-s3-summary strong { color: #e5e7eb; font-size: 0.95rem; }
+                .afc-s3-summary small { display: inline-flex; align-items: center; gap: 5px; color: #858a90; font-size: 0.72rem; }
+                .afc-s3-summary.is-ok { border-color: rgba(34,197,94,0.35); background: rgba(34,197,94,0.05); }
+                .afc-s3-summary.is-ok small { color: #4ade80; }
+                .afc-s3-summary.is-short, .afc-s3-summary.is-bad { border-color: rgba(251,95,103,0.4); background: rgba(251,95,103,0.06); }
+                .afc-s3-summary.is-short small, .afc-s3-summary.is-bad strong { color: #fca5a5; }
+                .afc-s3-table { --cols: minmax(220px, 1.6fr) repeat(3, minmax(110px, 1fr)); border: 1px solid #25282b; border-radius: 12px; overflow: hidden; }
+                .afc-s3-table.has-order { --cols: minmax(220px, 1.6fr) repeat(3, minmax(110px, 1fr)) 84px; }
+                .afc-s3-table.has-dates { --cols: minmax(200px, 1.4fr) repeat(3, minmax(100px, 0.8fr)) repeat(2, minmax(190px, 1.2fr)); }
+                .afc-s3-row { display: grid; grid-template-columns: var(--cols); gap: 0.85rem; align-items: center; padding: 0.75rem 1rem; border-top: 1px solid #202326; }
+                .afc-s3-row:first-child { border-top: 0; }
+                .afc-s3-row.is-head { padding-top: 0.6rem; padding-bottom: 0.6rem; background: #141618; color: #858a90; font-size: 0.68rem; font-weight: 750; letter-spacing: 0.05em; text-transform: uppercase; }
+                .afc-s3-row.is-total { background: #141618; color: #858a90; font-size: 0.78rem; font-weight: 700; }
+                .afc-s3-row.is-total b { color: #fff; }
+                .afc-s3-row.is-total small { margin-left: 6px; color: #6b7280; font-weight: 600; }
+                .afc-s3-total-note { grid-column: span 2; display: flex; align-items: center; gap: 10px; justify-content: flex-end; color: #6b7280; font-weight: 600; }
+                .afc-s3-row.is-over { background: rgba(251,95,103,0.06); }
+                .afc-s3-row.is-over .afc-s3-total-note { color: #fca5a5; }
+                .afc-s3-row .aui-input { height: 40px; }
+                .afc-s3-name { display: flex; align-items: center; gap: 12px; min-width: 0; }
+                .afc-s3-name strong { color: #f1f5f9; font-size: 0.86rem; }
+                .afc-s3-name small { color: #6b7280; font-size: 0.72rem; }
+                .afc-s3-badge { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px; background: color-mix(in srgb, var(--afc-tone) 16%, transparent); color: var(--afc-tone); font-size: 0.9rem; font-weight: 800; }
+                .afc-s3-order, .afc-s3-order-h { display: flex; justify-content: flex-end; gap: 6px; }
+                .afc-s3-order .aui-icon-btn { width: 32px; height: 32px; }
+                @media (max-width: 991.98px) {
+                    .afc-s3-window { grid-template-columns: 1fr 1fr; }
+                    .afc-s3-summary { grid-column: 1 / -1; }
+                    .afc-s3-table { --cols: 1fr 1fr; }
+                    .afc-s3-table.has-order, .afc-s3-table.has-dates { --cols: 1fr 1fr; }
+                    .afc-s3-row.is-head { display: none; }
+                    .afc-s3-name { grid-column: 1 / -1; }
+                }
+                .afc-step-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0.85rem 1.1rem; border-top: 1px solid #202326; }
+                .afc-back-icon { transform: rotate(180deg); }
+                .afc-foot-right { display: flex; align-items: center; gap: 12px; }
+                .afc-foot-right .aui-hint { display: inline-flex; align-items: center; gap: 6px; }
+                .afc-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.65rem; padding: 1rem 1.1rem; }
+                .afc-pick { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0.9rem 0.9rem 0.85rem; border: 1px solid #2c3034; border-radius: 12px; background: #141618; color: inherit; text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
+                .afc-pick:hover { border-color: #444a50; }
+                .afc-pick.is-on { border-color: color-mix(in srgb, var(--afc-tone) 65%, transparent); background: color-mix(in srgb, var(--afc-tone) 8%, #141618); }
+                .afc-pick-icon { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 4px; border-radius: 10px; background: color-mix(in srgb, var(--afc-tone) 14%, transparent); color: var(--afc-tone); font-size: 0.9rem; }
+                .afc-pick strong { color: #f1f5f9; font-size: 0.86rem; }
+                .afc-pick small { color: #858a90; font-size: 0.74rem; }
+                .afc-pick-check { position: absolute; top: 0.75rem; right: 0.75rem; display: grid; place-items: center; width: 18px; height: 18px; border: 1.5px solid #4a4f55; border-radius: 5px; color: #fff; }
+                .afc-pick.is-on .afc-pick-check { border-color: var(--afc-tone); background: var(--afc-tone); }
+                .afc-pick-letter { margin-top: 4px; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, var(--afc-tone) 18%, transparent); color: var(--afc-tone); font-size: 0.68rem; font-weight: 800; }
+                .afc-format-grid.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                .afc-pick-note { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 1.1rem 1rem; padding: 0.7rem 0.9rem; border: 1px solid rgba(255,122,0,0.25); border-radius: 11px; background: rgba(255,122,0,0.06); color: #c4c8cd; font-size: 0.8rem; }
+                .afc-pick-note > svg { color: #ff9a3c; flex: 0 0 auto; }
+                .afc-pick-note b { color: #fff; }
+                .afc-pick-note-part { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border: 1px solid color-mix(in srgb, var(--afc-tone) 40%, transparent); border-radius: 99px; background: color-mix(in srgb, var(--afc-tone) 10%, transparent); font-weight: 650; }
+                .afc-pick-note-part b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--afc-tone); font-size: 0.68rem; }
+                .afc-pick-note-sub { flex-basis: 100%; color: #858a90; font-size: 0.74rem; }
+                .afc-round-issues { padding: 0 1.1rem 0.85rem calc(1.1rem + 48px); }
+                .afc-check { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; padding: 1rem 1.1rem 1.1rem; }
+                .afc-check-group { padding: 0.75rem 0.85rem; border: 1px solid #25282b; border-radius: 11px; background: #111315; }
+                .afc-check-head { display: flex; align-items: center; gap: 7px; margin-bottom: 0.5rem; color: #e5e7eb; font-size: 0.8rem; font-weight: 700; flex-wrap: wrap; }
+                .afc-check-count { margin-left: auto; color: #6b7280; font-size: 0.7rem; font-weight: 600; }
+                .afc-check-item { display: flex; align-items: flex-start; gap: 7px; padding: 3px 0; font-size: 0.77rem; line-height: 1.45; }
+                .afc-check-item svg { flex: 0 0 auto; margin-top: 3px; font-size: 0.72rem; }
+                .afc-check-item.is-ok { color: #45dd75; }
+                .afc-check-item.is-error { color: #fca5a5; }
+                .afc-check-item.is-warning { color: #fcd34d; }
                 .afc-toast { position: fixed; top: 20px; right: 20px; z-index: 1080; width: min(420px, calc(100vw - 40px)); margin: 0 !important; box-shadow: 0 14px 34px rgba(0,0,0,0.55); backdrop-filter: blur(8px); animation: afc-in 0.25s ease-out; }
                 .afc-toast:not(.aui-alert-success) { background: rgba(40, 14, 16, 0.95); }
                 .afc-toast.aui-alert-success { background: rgba(10, 32, 18, 0.95); }
@@ -852,7 +1356,8 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                 .afc-picker-text strong { overflow: hidden; color: #f1f5f9; font-size: 0.82rem; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
                 .afc-picker-caret { color: #9aa0a6; font-size: 0.62rem; transition: transform 0.15s; }
                 .afc-picker-trigger.is-open .afc-picker-caret { transform: rotate(180deg); }
-                .afc-picker-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; width: 340px; overflow: hidden; border: 1px solid #34383d; border-radius: 11px; background: #17191c; box-shadow: 0 18px 40px rgba(0,0,0,0.6); }
+                /* Same width as the trigger, lined up with both of its edges */
+                .afc-picker-menu { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 60; width: auto; overflow: hidden; border: 1px solid #34383d; border-radius: 11px; background: #17191c; box-shadow: 0 18px 40px rgba(0,0,0,0.6); }
                 .afc-picker-head { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0.8rem 0.45rem; color: #9da2a8; font-size: 0.66rem; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; }
                 .afc-picker-search { position: relative; margin: 0 0.5rem 0.4rem; }
                 .afc-picker-search svg { position: absolute; top: 50%; left: 10px; color: #6b7280; font-size: 0.7rem; transform: translateY(-50%); }
@@ -907,6 +1412,39 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                 .afc-switch { padding: 0; border: 0; background: none; }
                 .afc-switch .aui-toggle-track { margin-top: 0; }
 
+                .afc-format { padding: 1rem 1.1rem; border-bottom: 1px solid #202326; }
+                .afc-format > .aui-label { display: block; margin-bottom: 0.55rem; }
+                .afc-format-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; }
+                .afc-format-opt { position: relative; display: flex; align-items: flex-start; gap: 11px; padding: 0.8rem 2.2rem 0.8rem 0.8rem; border: 1px solid #2c3034; border-radius: 12px; background: #141618; color: inherit; text-align: left; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+                .afc-format-opt:hover { border-color: #444a50; }
+                .afc-format-opt.is-active { border-color: rgba(255,122,0,0.65); background: rgba(255,122,0,0.07); box-shadow: 0 0 0 2px rgba(255,122,0,0.1); }
+                .afc-format-icon { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px; background: #1d2024; color: #9aa0a6; font-size: 0.85rem; }
+                .afc-format-opt.is-active .afc-format-icon { background: rgba(255,122,0,0.15); color: #ff9a3c; }
+                .afc-format-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+                .afc-format-text strong { color: #f1f5f9; font-size: 0.84rem; font-weight: 700; }
+                .afc-format-text small { color: #9aa0a6; font-size: 0.74rem; line-height: 1.4; }
+                .afc-format-text em { margin-top: 3px; color: #6b7280; font-size: 0.7rem; font-style: normal; }
+                .afc-format-opt.is-active .afc-format-text em { color: #c08a5a; }
+                .afc-format-radio { position: absolute; top: 0.8rem; right: 0.8rem; display: grid; place-items: center; width: 16px; height: 16px; border: 1.5px solid #4a4f55; border-radius: 50%; color: #fff; }
+                .afc-format-opt.is-active .afc-format-radio { border-color: #ff7a00; background: #ff7a00; }
+
+                .afc-sitting { display: flex; flex-direction: column; gap: 0.8rem; padding: 1rem 1.1rem; border-bottom: 1px solid #202326; background: #101214; }
+                .afc-sitting-flow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+                .afc-flow-step { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 0.75rem 0 0.3rem; border: 1px solid color-mix(in srgb, var(--afc-tone) 40%, transparent); border-radius: 99px; background: color-mix(in srgb, var(--afc-tone) 10%, transparent); color: #e5e7eb; font-size: 0.78rem; font-weight: 650; }
+                .afc-flow-step b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--afc-tone); color: #fff; font-size: 0.72rem; }
+                .afc-flow-step small { color: #9aa0a6; font-size: 0.7rem; font-weight: 600; }
+                .afc-flow-arrow { color: #4b5056; font-size: 0.65rem; }
+                .afc-flow-total { margin-left: auto; padding: 4px 10px; border-radius: 99px; background: #1d2024; color: #cbd0d5; font-size: 0.74rem; font-weight: 700; }
+                .afc-sitting-grid { display: grid; grid-template-columns: repeat(2, minmax(190px, 260px)) auto; align-items: end; gap: 0 0.85rem; }
+                .afc-sitting-grid .aui-field { margin-bottom: 0; }
+                .afc-sitting-save { height: 40px; justify-self: start; }
+                .afc-add-head { padding: 0.7rem 1.1rem 0; color: #6b7280; font-size: 0.66rem; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; }
+                .afc-part-letter { font-size: 0.95rem; font-weight: 800; }
+                .afc-part-dot { color: #4b5056; font-style: normal; }
+                .afc-order { display: flex; gap: 4px; }
+                .afc-order .aui-icon-btn { width: 28px; height: 28px; }
+                .afc-round-grid.is-part { grid-template-columns: repeat(3, minmax(90px, 200px)); }
+
                 .afc-round-body { padding: 0 1.1rem 0.95rem calc(1.1rem + 48px); }
                 .afc-round-grid { display: grid; grid-template-columns: repeat(3, minmax(90px, 0.6fr)) repeat(2, minmax(190px, 1fr)); gap: 0 0.85rem; }
                 .afc-round-grid .aui-field { margin-bottom: 0.8rem; }
@@ -949,6 +1487,12 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                     .afc-round-grid > :nth-child(4), .afc-round-grid > :nth-child(5) { grid-column: span 1; }
                 }
                 @media (max-width: 767.98px) {
+                    .afc-step-text small { display: none; }
+                    .afc-toolbar-right { width: 100%; justify-content: flex-start; margin-left: 0; }
+                }
+                @media (max-width: 767.98px) {
+                    .afc-format-grid.is-two { grid-template-columns: 1fr; }
+                    .afc-round-issues { padding-left: 1.1rem; }
                     .afc-round-body { padding-left: 1.1rem; }
                     .afc-round-grid { grid-template-columns: 1fr 1fr; }
                     .afc-round-head { flex-wrap: wrap; }
@@ -956,6 +1500,10 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                     .afc-picker, .afc-picker-trigger { width: 100%; }
                     .afc-picker-menu { left: 0; right: auto; width: 100%; }
                     .afc-aud-row { grid-template-columns: 1fr; gap: 0.5rem; }
+                    .afc-format-grid { grid-template-columns: 1fr; }
+                    .afc-sitting-grid { grid-template-columns: 1fr; gap: 0.6rem; }
+                    .afc-flow-total { margin-left: 0; }
+                    .afc-round-grid.is-part { grid-template-columns: 1fr 1fr; }
                 }
             `}</style>
 
@@ -1093,7 +1641,8 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                     roundLabel={viewRound.label}
                     readOnly={(() => {
                         const r = rounds.find(x => x.roundType === viewRound.type);
-                        return r?.startDateTime ? new Date(r.startDateTime) <= new Date() : false;
+                        const start = combined ? sharedStart : r?.startDateTime;
+                        return start ? new Date(start) <= new Date() : false;
                     })()}
                 />
             )}

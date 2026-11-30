@@ -10,6 +10,7 @@ export default function FinalAssessmentPage() {
   const [searchParams] = useSearchParams()
   const [examId, setExamId] = useState<string>(searchParams.get('exam') || "")
   const [examTitle, setExamTitle] = useState<string>("")
+  const [examPublished, setExamPublished] = useState(false)
 
   const handleExamIdChange = (id: string) => {
     setExamId(id)
@@ -17,6 +18,7 @@ export default function FinalAssessmentPage() {
 
   const handleConfigSave = (exam: any) => {
     setExamTitle(exam.title || "")
+    setExamPublished(!!exam.published)
   }
 
   return (
@@ -26,10 +28,14 @@ export default function FinalAssessmentPage() {
       <PageHeader
         icon={FaClipboardCheck}
         title={examId ? <>Exam: <span style={{ color: '#ff9a3c' }}>{examTitle || 'Selected exam'}</span></> : 'Assessment Configuration'}
+        badge={examId
+          ? examPublished
+            ? <span className="aui-badge aui-badge-green"><FaCheckCircle /> Published</span>
+            : <span className="aui-badge aui-badge-amber">Draft</span>
+          : undefined}
         subtitle={examId
-          ? 'Edit the details below, then use each round’s Upload Questions button to add content'
-          : 'Create a new exam or select an existing one to edit'}
-        actions={examId ? <span className="aui-badge aui-badge-green"><FaCheckCircle /> Saved</span> : undefined}
+          ? (examPublished ? 'Visible to students · changes apply to the live exam' : 'Draft · students can’t see it until you publish it in step 5')
+          : 'Set up a new exam in five steps, or pick an existing one'}
       />
 
       <AssessmentConfig examId={examId} setExamId={handleExamIdChange} onSave={handleConfigSave} />

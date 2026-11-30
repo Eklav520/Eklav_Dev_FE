@@ -2,10 +2,13 @@ import React, { useCallback, useEffect, useRef, useState } from "react"
 import { Card, Button, Spinner, Alert, Modal, Badge } from "react-bootstrap"
 import {
   FaCalendarAlt, FaCheckCircle, FaTrophy, FaChartBar, FaBullseye,
-  FaClock, FaStopwatch, FaUser, FaPlay, FaCircle, FaCog, FaBroadcastTower, FaTimesCircle,
+  FaClock, FaStopwatch, FaUser, FaPlay, FaCircle, FaCog, FaTimesCircle,
   FaGraduationCap, FaClipboardList, FaExclamationCircle, FaCheckDouble, FaChevronLeft, FaChevronRight,
-  FaVolumeMute, FaExpand, FaWifi, FaSync, FaBan, FaLightbulb, FaListUl, FaPlayCircle,
+  FaVolumeMute, FaExpand, FaWifi, FaSync, FaBan, FaListUl, FaPlayCircle, FaHourglassHalf,
+  FaDownload, FaFileAlt, FaEnvelope, FaBookOpen,
 } from 'react-icons/fa'
+import eklavLogo from '@/assets/images/logo_black.png'
+import { useProfile } from '@/app/student/dashboard/components/hooks/useProfile'
 import StudentQuiz from "./components/StudentQuiz"
 import StudentCodeChallengeComponent from "./components/codeChallenge/StudentCodeChallengeComponent"
 import { useAuthContext } from "@/context/useAuthContext"
@@ -27,6 +30,8 @@ type Round = {
   enabled?: boolean
   startDateTime?: string
   endDateTime?: string
+  // Combined exams: the window is open but an earlier part isn't submitted yet
+  locked?: boolean
 }
 
 type Assessment = {
@@ -37,7 +42,71 @@ type Assessment = {
   createdAt: string
   published?: boolean
   rounds?: Round[]
+  // separate: each round on its own date · combined: Part A, B, C in one sitting
+  format?: "separate" | "combined"
 }
+
+const PART_LETTERS = "ABCDE"
+
+// Animated result illustration shown beside the exam's part boxes once every part has a result:
+// a bouncing trophy with confetti for a pass, an encouraging "keep aiming" target for a fail.
+const CONFETTI = [
+  { x: 30, c: '#f97316', d: 0 }, { x: 52, c: '#22c55e', d: .5 }, { x: 74, c: '#3b82f6', d: 1.1 },
+  { x: 128, c: '#eab308', d: .3 }, { x: 150, c: '#ec4899', d: .9 }, { x: 170, c: '#8b5cf6', d: 1.4 },
+  { x: 40, c: '#eab308', d: 1.7 }, { x: 160, c: '#22c55e', d: 2.0 },
+]
+function ExamVerdictArt({ passed }: { passed: boolean }) {
+  return (
+    <div className={'fa-verdict ' + (passed ? 'pass' : 'fail')} role="img" aria-label={passed ? 'Exam passed' : 'Exam not passed'}>
+      {passed ? (
+        <svg viewBox="0 0 200 150" className="fa-verdict-art">
+          <circle cx="100" cy="72" r="50" className="fa-vd-glow" />
+          {CONFETTI.map((p, i) => (
+            <rect key={i} x={p.x} y="-10" width="6" height="10" rx="1.5" fill={p.c} className="fa-vd-confetti" style={{ animationDelay: `${p.d}s` }} />
+          ))}
+          <ellipse cx="100" cy="138" rx="34" ry="5" className="fa-vd-shadow" />
+          <g className="fa-vd-trophy">
+            <path d="M74 46 h-14 a14 14 0 0 0 14 22" className="fa-vd-handle" />
+            <path d="M126 46 h14 a14 14 0 0 1 -14 22" className="fa-vd-handle" />
+            <path d="M74 38 h52 v22 a26 26 0 0 1 -52 0z" className="fa-vd-cup" />
+            <path d="M84 44 v14 a16 16 0 0 0 6 12" className="fa-vd-shine" />
+            <rect x="94" y="84" width="12" height="16" className="fa-vd-cup" />
+            <rect x="80" y="100" width="40" height="10" rx="3" className="fa-vd-base" />
+            <rect x="74" y="110" width="52" height="10" rx="3" className="fa-vd-cup" />
+            <path d="M100 48 l3.5 7 l7.5 1 l-5.5 5 l1.4 7.6 l-6.9 -3.7 l-6.9 3.7 l1.4 -7.6 l-5.5 -5 l7.5 -1z" className="fa-vd-star" />
+          </g>
+        </svg>
+      ) : (
+        <svg viewBox="0 0 200 150" className="fa-verdict-art">
+          <ellipse cx="100" cy="138" rx="40" ry="5" className="fa-vd-shadow" />
+          <g className="fa-vd-target">
+            <circle cx="100" cy="74" r="44" className="fa-vd-ring r1" />
+            <circle cx="100" cy="74" r="31" className="fa-vd-ring r2" />
+            <circle cx="100" cy="74" r="18" className="fa-vd-ring r1" />
+            <circle cx="100" cy="74" r="7" className="fa-vd-ring r3" />
+          </g>
+          <g className="fa-vd-arrow">
+            <line x1="150" y1="34" x2="112" y2="66" className="fa-vd-shaft" />
+            <path d="M112 66 l2 -10 l6 6z" className="fa-vd-tip" />
+            <path d="M150 34 l8 -2 l-4 8z M146 38 l8 -2 l-4 8z" className="fa-vd-feather" />
+          </g>
+          <path d="M40 40 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" className="fa-vd-spark" />
+          <path d="M162 104 l2 4 l4 2 l-4 2 l-2 4 l-2 -4 l-4 -2 l4 -2z" className="fa-vd-spark s2" />
+        </svg>
+      )}
+      <div className="fa-verdict-title">{passed ? 'Well done!' : 'Keep going!'}</div>
+      <div className="fa-verdict-sub">{passed ? 'You passed this exam' : 'Not passed this time — you’ll get there'}</div>
+    </div>
+  )
+}
+// One-sitting exams are submitted as a whole. When a submit was cut off (reload, closed tab),
+// opening the exam finishes it; this remembers the last automatic try so a failing part
+// can't put the page into a reload loop.
+const FINISH_SUBMIT_KEY = "fa-finish-submit"
+const FINISH_RETRY_MS = 2 * 60 * 1000
+// Tab-switch / full-screen-exit warnings and the auto-submit after 3 of them.
+// The exam runs in full screen; leaving it (Esc, minimise, Alt+Tab, another tab or window) is a violation.
+const PROCTOR_WARNINGS_ENABLED = true
 
 type RoundResult = {
   roundType: string
@@ -180,6 +249,8 @@ function getRoundIcon(type: string) {
 
 export default function StudentAssessmentController() {
   const { user } = useAuthContext()
+  // Student's profile (name shown on the report — the same source as the sidebar)
+  const { profile: studentProfile } = useProfile()
   const token = user?.token
   const API_BASE = import.meta.env.VITE_API_BASE_URL
   const isPending = (user?.status || '').trim().toLowerCase() === 'pending'
@@ -200,13 +271,34 @@ export default function StudentAssessmentController() {
   const [agreedToTerms, setAgreedToTerms] = useState(false)
   const [modalLoading, setModalLoading] = useState(false)
   const [startingRound, setStartingRound] = useState<string | null>(null)
+  // One sitting: the part the student asked to move to (confirmation open)
+  const [switchTo, setSwitchTo] = useState<Round | null>(null)
+  const [switching, setSwitching] = useState(false)
+  // One sitting: which questions of each part are answered (reported by the part while it is
+  // open, kept in this browser), so every part's question boxes stay up to date in both parts
+  const partProgressKey = selectedAssessment?._id ? `exam_part_progress_${user?.id}_${selectedAssessment._id}` : ''
+  const [partProgress, setPartProgress] = useState<Record<string, boolean[]>>({})
+  useEffect(() => {
+    if (!partProgressKey) { setPartProgress({}); return }
+    try { setPartProgress(JSON.parse(localStorage.getItem(partProgressKey) || '{}') || {}) } catch { setPartProgress({}) }
+  }, [partProgressKey])
+  const reportPartProgress = useCallback((roundType: string, done: boolean[]) => {
+    setPartProgress(prev => {
+      const old = prev[roundType]
+      if (old && old.length === done.length && old.every((v, i) => v === done[i])) return prev
+      const next = { ...prev, [roundType]: done }
+      try { if (partProgressKey) localStorage.setItem(partProgressKey, JSON.stringify(next)) } catch { }
+      return next
+    })
+  }, [partProgressKey])
   const [showViolationAlert, setShowViolationAlert] = useState(false)
   const [studentResult, setStudentResult] = useState<StudentResult | null>(null)
 
   // Portal list state
   const [tick, setTick] = useState(0)
   const [activeFilter, setActiveFilter] = useState('all')
-  const [sortBy, setSortBy] = useState('nearest')
+  // Newest exam first by default
+  const [sortBy, setSortBy] = useState<'latest' | 'oldest'>('latest')
   const [calendarMonth, setCalendarMonth] = useState(new Date())
   const [resultsMap, setResultsMap] = useState<Record<string, StudentResult | null>>({})
   const [reportAssessment, setReportAssessment] = useState<Assessment | null>(null)
@@ -312,6 +404,20 @@ export default function StudentAssessmentController() {
   const submitRef = useRef<() => void>(() => {})
   const mcqForceSubmitRef = useRef<() => void>(() => {})
   const violationPendingRef = useRef(false)
+  // One-sitting exams are submitted as a whole: the current part, then every other part
+  // (each part is opened behind the "Submitting your exam" screen and submits its saved draft)
+  const codingForceSubmitRef = useRef<() => void>(() => {})
+  const mcqExamSubmitRef = useRef<() => void>(() => {})
+  const codingExamSubmitRef = useRef<() => void>(() => {})
+  const examSubmittingRef = useRef(false)
+  const combinedRef = useRef(false)
+  const [examSubmitting, setExamSubmitting] = useState(false)
+  const [confirmExamSubmit, setConfirmExamSubmit] = useState(false)
+  const [autoSubmitPart, setAutoSubmitPart] = useState<string | null>(null)
+  // One-sitting exams run on one clock (epoch ms): the parts' times added up, from the first start.
+  // Set by the server; worked out here only if the server didn't send one.
+  const [examDeadline, setExamDeadline] = useState<number | null>(null)
+  const examDeadlineRef = useRef<number | null>(null)
   // Drives a full-screen "Submitting..." overlay from the moment max
   // violations is reached until the page reloads with fresh data — covers
   // both the 3s countdown and the actual submit request, so there's no
@@ -320,6 +426,7 @@ export default function StudentAssessmentController() {
   const onViolationCb = useCallback(() => setShowViolationAlert(true), [])
   const onMaxReachedCb = useCallback(() => {
     violationPendingRef.current = true
+    if (combinedRef.current) { examSubmittingRef.current = true; setExamSubmitting(true) }
     setAutoSubmitting(true)
     setTimeout(() => submitRef.current(), 3000)
   }, [])
@@ -327,7 +434,8 @@ export default function StudentAssessmentController() {
   const proctor = useProctorGuard(
     {
       maxViolations: 3,
-      enabled: isRunning,
+      // Off: no warning pop-up and no auto-submit (the exam still opens in full screen)
+      enabled: isRunning && PROCTOR_WARNINGS_ENABLED,
       captureFullscreenExit: true,
       autoReenterFullscreen: true,
       preventEscFullscreen: true,
@@ -541,14 +649,36 @@ export default function StudentAssessmentController() {
     }, 300)
   }
 
-  const handleStartRound = async (round: Round) => {
+  const applyExamDeadline = (fromServer?: string | null) => {
+    if (selectedAssessment?.format !== "combined" || rounds.length < 2) {
+      examDeadlineRef.current = null
+      setExamDeadline(null)
+      return
+    }
+    const key = `exam_deadline_${user?.id}_${selectedAssessment._id}`
+    let deadline = fromServer ? new Date(fromServer).getTime() : 0
+    if (!deadline) {
+      try { deadline = Number(localStorage.getItem(key)) || 0 } catch { }
+    }
+    if (!deadline) {
+      const total = rounds.reduce((s, r) => s + (r.timeSeconds || 0), 0)
+      const closes = Math.max(0, ...rounds.map(r => (r.endDateTime ? new Date(r.endDateTime).getTime() : 0)))
+      deadline = Date.now() + total * 1000
+      if (closes > 0) deadline = Math.min(deadline, closes)
+    }
+    try { localStorage.setItem(key, String(deadline)) } catch { }
+    examDeadlineRef.current = deadline
+    setExamDeadline(deadline)
+  }
+
+  const handleStartRound = async (round: Round): Promise<boolean> => {
     if (isPending) {
       alert('Your profile is awaiting admin approval. Assessments unlock once you are enrolled.')
-      return
+      return false
     }
     if (!hasAccess) {
       alert('Unlock Final Assessment, or subscribe to a full plan, to start.')
-      return
+      return false
     }
     setStartingRound(round.roundType)
     try {
@@ -558,6 +688,7 @@ export default function StudentAssessmentController() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
+        body: JSON.stringify({ roundType: round.roundType }),
       })
 
       const startData = await startRes.json()
@@ -565,9 +696,10 @@ export default function StudentAssessmentController() {
       if (!startData.success) {
         alert(startData.message || "Cannot start this round")
         setStartingRound(null)
-        return
+        return false
       }
 
+      applyExamDeadline(startData.examDeadline)
       setRoundConfig({
         questionCount: round.pickCount,
         duration: round.timeSeconds,
@@ -586,10 +718,12 @@ export default function StudentAssessmentController() {
       }, 100)
 
       setStartingRound(null)
+      return true
     } catch (err) {
       console.error("Start round error", err)
       alert("Failed to start round")
       setStartingRound(null)
+      return false
     }
   }
 
@@ -650,6 +784,30 @@ export default function StudentAssessmentController() {
     // from a separate fetch on mount that this function's state updates
     // don't reach, so without a reload they kept showing stale status
     // until the student manually refreshed the browser.
+    // One-sitting exam: a submitted part means the whole exam is submitted — however it was
+    // triggered (Submit button, exam clock, violations), every other part is submitted too
+    const submitted = roundConfig?.type
+    const isCombinedExam = selectedAssessment?.format === "combined"
+    const doneNow = new Set([...completedRounds, ...(submitted ? [submitted] : [])])
+    const nextPart = isCombinedExam ? rounds.find(r => !doneNow.has(r.roundType)) : undefined
+
+    if (isCombinedExam) {
+      if (nextPart) {
+        // Open the next unsubmitted part behind the "Submitting your exam" screen; it submits its saved draft
+        examSubmittingRef.current = true
+        setExamSubmitting(true)
+        setRoundConfig({ questionCount: nextPart.pickCount, duration: nextPart.timeSeconds, type: nextPart.roundType, passPercentage: nextPart.passPercentage })
+        setActiveRound(nextPart.roundType)
+        setAutoSubmitPart(nextPart.roundType)
+        return
+      }
+      examSubmittingRef.current = false
+      try { sessionStorage.removeItem(`${FINISH_SUBMIT_KEY}_${selectedAssessment._id}`) } catch { }
+      try { localStorage.removeItem(`exam_deadline_${user?.id}_${selectedAssessment._id}`) } catch { }
+      window.location.reload()
+      return
+    }
+
     if (examStatus === "completed") {
       alert("🎉 Congratulations! You have successfully completed all rounds! 🎉")
     }
@@ -658,12 +816,38 @@ export default function StudentAssessmentController() {
 
   submitRef.current = (roundConfig?.type === 'mcq')
     ? () => mcqForceSubmitRef.current()
-    : handleRoundSubmit
+    : roundConfig?.type === 'coding'
+      ? () => codingForceSubmitRef.current()
+      : handleRoundSubmit
+  combinedRef.current = selectedAssessment?.format === "combined"
+
+  // "Submit exam" (one-sitting exams): confirm once, then submit every part
+  const requestExamSubmit = () => setConfirmExamSubmit(true)
+  const confirmWholeExamSubmit = () => {
+    setConfirmExamSubmit(false)
+    examSubmittingRef.current = true
+    setExamSubmitting(true)
+    if (roundConfig?.type === 'mcq') mcqExamSubmitRef.current()
+    else if (roundConfig?.type === 'coding') codingExamSubmitRef.current()
+    else handleRoundSubmit()
+  }
+  const examSubmitFailed = () => {
+    examSubmittingRef.current = false
+    setExamSubmitting(false)
+    setAutoSubmitPart(null)
+  }
   // English round: forceSubmitRef is passed directly to StudentEnglishRound via prop,
   // so submitRef already points to handleRoundSubmit as fallback
 
   // ── Round label (must be before useMemo that references it) ────────────────
+  // One-sitting exams show their rounds as "Part A · Aptitude Round"
   const getRoundLabel = (type: string) => {
+    const base = getBaseRoundLabel(type)
+    if (selectedAssessment?.format !== "combined") return base
+    const i = (selectedAssessment.rounds ?? []).findIndex((r: any) => r.roundType === type)
+    return i >= 0 ? `Part ${PART_LETTERS[i]} · ${base}` : base
+  }
+  const getBaseRoundLabel = (type: string) => {
     const labels: Record<string, string> = { mcq: "Aptitude Round", coding: "Coding Round", tr: "Technical Round", hr: "HR Round", english: "English Round" }
     return labels[type] || type.toUpperCase()
   }
@@ -683,6 +867,41 @@ export default function StudentAssessmentController() {
     const id = setInterval(() => setTick(t => t + 1), 1000)
     return () => clearInterval(id)
   }, [])
+
+  // ── Report access: only once the institute has approved the result ─────────
+  const isReportReady = (examId?: string) => {
+    const r: any = examId ? resultsMap[examId] : null
+    return !!r && (r.approved === true || r.approvalStatus === 'approved')
+  }
+  const openReport = (asm: any) => {
+    if (!asm || !isReportReady(asm._id)) return
+    setReportAssessment(asm)
+    setReportTab('overview')
+  }
+  // The report replaces the list in the same page, which kept the list's scroll position —
+  // open it at the top instead (the window and whichever layout container scrolls)
+  const reportOpenId = reportAssessment?._id
+  useEffect(() => {
+    if (!reportOpenId) return
+    const toTop = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+      let el: HTMLElement | null = document.querySelector('.srp-sheet')
+      while (el) {
+        if (el.scrollTop > 0) el.scrollTop = 0
+        el = el.parentElement
+      }
+      document.scrollingElement && (document.scrollingElement.scrollTop = 0)
+    }
+    toTop()
+    const raf = requestAnimationFrame(toTop)
+    return () => cancelAnimationFrame(raf)
+  }, [reportOpenId])
+  // Shown instead of "View Report" while the result is still being reviewed
+  const UnderReviewBadge = ({ compact = false }: { compact?: boolean }) => (
+    <span className={'fa-review-lock' + (compact ? ' compact' : '')} title="Your result is being reviewed — the report opens once it's approved">
+      <FaHourglassHalf style={{ fontSize: 11 }} /> Under review
+    </span>
+  )
 
   // ── Portal helper functions ─────────────────────────────────────────────────
   const LOGO_COLORS = ['#f97316','#fb923c','#ea580c','#ff7a2f','#f87171','#fbbf24','#e8671a','#ff6b35']
@@ -749,10 +968,15 @@ export default function StudentAssessmentController() {
       if (activeFilter === 'thisweek') return (a.rounds ?? []).some(r => { const d = r.startDateTime ? new Date(r.startDateTime) : null; return d && d >= today && d <= nextWeek })
       return true
     })
+    // An exam's date: its latest round's start (else when it was created); ties → newer exam first
+    const examTime = (a: any) => {
+      const starts = (a.rounds ?? []).map((r: any) => (r.startDateTime ? new Date(r.startDateTime).getTime() : 0)).filter((t: number) => t > 0)
+      return starts.length ? Math.max(...starts) : (a.createdAt ? new Date(a.createdAt).getTime() : 0)
+    }
+    const created = (a: any) => (a.createdAt ? new Date(a.createdAt).getTime() : 0)
     list = [...list].sort((a, b) => {
-      const ta = a.rounds?.[0]?.startDateTime ? new Date(a.rounds[0].startDateTime!).getTime() : 0
-      const tb = b.rounds?.[0]?.startDateTime ? new Date(b.rounds[0].startDateTime!).getTime() : 0
-      return sortBy === 'nearest' ? ta - tb : tb - ta
+      const diff = examTime(b) - examTime(a) || created(b) - created(a)
+      return sortBy === 'oldest' ? -diff : diff
     })
     return list
   }, [assessments, studentProgressMap, activeFilter, sortBy])
@@ -772,75 +996,103 @@ export default function StudentAssessmentController() {
     return cells
   }, [calendarMonth, assessments])
 
-  const calEvents = React.useMemo(() => {
-    const year = calendarMonth.getFullYear(), month = calendarMonth.getMonth()
-    const colors = ['#ef4444','#3b82f6','#f59e0b','#10b981','#8b5cf6']
-    const events: { date: string; time: string; title: string; color: string }[] = []
-    assessments.forEach((a, ai) => (a.rounds ?? []).forEach(r => {
-      if (r.startDateTime) {
-        const d = new Date(r.startDateTime)
-        if (d.getFullYear() === year && d.getMonth() === month) {
-          events.push({
-            date: d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
-            time: d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase(),
-            title: a.title,
-            color: colors[ai % colors.length]
-          })
-        }
-      }
-    }))
-    return events.slice(0, 4)
-  }, [calendarMonth, assessments])
 
-  const STANDARD_ROUNDS = [
-    { type: 'aptitude', label: 'Aptitude Round' },
-    { type: 'mcq',      label: 'Aptitude Round' },
-    { type: 'coding',   label: 'Coding Round' },
-    { type: 'tr',       label: 'Technical Round' },
-    { type: 'hr',       label: 'HR Interview' },
-    { type: 'english',  label: 'English Round' },
-  ]
 
-  const journeySteps = React.useMemo(() => {
-    const active = assessments.find(a => getAsmStatus(a) === 'live') || assessments.find(a => getAsmStatus(a) === 'upcoming') || assessments[0]
-    if (!active) return []
-    const progress = studentProgressMap[active._id]
-    const now = new Date()
-    const activeRounds = active.rounds ?? []
-
-    const steps: { label: string; sub: string; status: string }[] = [
-      { label: 'Registration', sub: `Completed on ${new Date(active.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`, status: 'done' }
-    ]
-
-    // Use standard round order; include rounds from assessment data in that order,
-    // then append any remaining rounds not in the standard list
-    const seen = new Set<string>()
-    STANDARD_ROUNDS.forEach(sr => {
-      const r = activeRounds.find(ar => ar.roundType === sr.type)
-      if (!r) return
-      seen.add(r.roundType)
-      const done = progress?.completedRounds?.includes(r.roundType)
-      const s = r.startDateTime ? new Date(r.startDateTime) : null
-      const e = r.endDateTime   ? new Date(r.endDateTime)   : null
-      const isLive = s && e && now >= s && now <= e && !done
-      steps.push({ label: sr.label, sub: done ? 'Completed' : isLive ? 'In Progress' : 'Upcoming', status: done ? 'done' : isLive ? 'live' : 'pending' })
-    })
-    // Any rounds not in standard list
-    activeRounds.filter(r => !seen.has(r.roundType)).forEach(r => {
-      const done = progress?.completedRounds?.includes(r.roundType)
-      const s = r.startDateTime ? new Date(r.startDateTime) : null
-      const e = r.endDateTime   ? new Date(r.endDateTime)   : null
-      const isLive = s && e && now >= s && now <= e && !done
-      steps.push({ label: getRoundLabel(r.roundType), sub: done ? 'Completed' : isLive ? 'In Progress' : 'Upcoming', status: done ? 'done' : isLive ? 'live' : 'pending' })
-    })
-
-    steps.push({ label: 'Completed', sub: progress?.status === 'completed' ? 'Done' : 'Pending', status: progress?.status === 'completed' ? 'done' : 'pending' })
-    return steps
-  }, [assessments, studentProgressMap])
 
   const isRoundCompleted = (roundType: string) => completedRounds.includes(roundType)
 
-  const isRoundActive = (round: Round) => round.status === "active" && !isRoundCompleted(round.roundType)
+  const isRoundActive = (round: Round) =>
+    round.status === "active" && !isRoundCompleted(round.roundType)
+
+  // One sitting: some parts submitted, others not — the exam submit was cut off. Parts are never
+  // submitted on their own, so the remaining ones still have to be submitted.
+  const submitInterrupted = selectedAssessment?.format === "combined" && rounds.length > 1 &&
+    completedRounds.length > 0 && rounds.some(r => !isRoundCompleted(r.roundType))
+  const [finishingSubmit, setFinishingSubmit] = useState(false)
+
+  // Submit the remaining parts: each opens behind the "Submitting your exam" screen and submits
+  // its saved draft (handleRoundSubmit moves on to the next one, then reloads)
+  const finishExamSubmit = async () => {
+    if (!selectedAssessment || examSubmittingRef.current || finishingSubmit) return
+    const next = rounds.find(r => !isRoundCompleted(r.roundType))
+    if (!next) return
+    setFinishingSubmit(true)
+    try { sessionStorage.setItem(`${FINISH_SUBMIT_KEY}_${selectedAssessment._id}`, String(Date.now())) } catch { }
+    try {
+      const res = await fetch(`${API_BASE}/api/assessment/start/${selectedAssessment._id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ roundType: next.roundType }),
+      })
+      const data = await res.json()
+      if (!data.success) throw new Error(data.message || "Could not submit the exam")
+      if (data.examDeadline) applyExamDeadline(data.examDeadline)
+      examSubmittingRef.current = true
+      setExamSubmitting(true)
+      setRoundConfig({ questionCount: next.pickCount, duration: next.timeSeconds, type: next.roundType, passPercentage: next.passPercentage })
+      setActiveRound(next.roundType)
+      setAutoSubmitPart(next.roundType)
+      setIsRunning(true)
+      setShowAssessmentModal(false)
+    } catch (err: any) {
+      alert(err.message || "Could not submit the exam")
+    } finally {
+      setFinishingSubmit(false)
+    }
+  }
+
+  // Opening an exam whose submit was cut off finishes it straight away (once every couple of
+  // minutes at most, so a part that keeps failing can't loop; the button below retries)
+  const autoFinishTriedRef = useRef<string | null>(null)
+  useEffect(() => {
+    if (!showAssessmentModal || modalLoading || isRunning || !submitInterrupted || !selectedAssessment) return
+    if (autoFinishTriedRef.current === selectedAssessment._id) return
+    autoFinishTriedRef.current = selectedAssessment._id
+    let last = 0
+    try { last = Number(sessionStorage.getItem(`${FINISH_SUBMIT_KEY}_${selectedAssessment._id}`)) || 0 } catch { }
+    if (Date.now() - last < FINISH_RETRY_MS) return
+    finishExamSubmit()
+  }, [showAssessmentModal, modalLoading, isRunning, submitInterrupted, selectedAssessment])
+
+  // Move to another unfinished part. The current part isn't submitted: its answers and time left
+  // are kept (saved by the part itself) and it can be reopened from the same part steps.
+  const confirmSwitchPart = async () => {
+    if (!switchTo || !selectedAssessment) return
+    setSwitching(true)
+    try {
+      const res = await fetch(`${API_BASE}/api/assessment/start/${selectedAssessment._id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ roundType: switchTo.roundType }),
+      })
+      const data = await res.json()
+      if (!data.success) throw new Error(data.message || "Could not open that part")
+      if (data.examDeadline) applyExamDeadline(data.examDeadline)
+      setRoundConfig({ questionCount: switchTo.pickCount, duration: switchTo.timeSeconds, type: switchTo.roundType, passPercentage: switchTo.passPercentage })
+      setActiveRound(switchTo.roundType)
+      setSwitchTo(null)
+    } catch (err: any) {
+      alert(err.message || "Could not open that part")
+    } finally {
+      setSwitching(false)
+    }
+  }
+  const requestSwitchPart = (roundType: string) => {
+    const target = rounds.find(r => r.roundType === roundType)
+    if (target && !completedRounds.includes(roundType) && roundType !== roundConfig?.type) setSwitchTo(target)
+  }
+
+  // Part steps shown in the running exam's top bar (one-sitting exams only)
+  const examParts = selectedAssessment?.format === "combined" && rounds.length > 1
+    ? rounds.map((r, i) => ({
+        roundType: r.roundType,
+        letter: PART_LETTERS[i],
+        name: getBaseRoundLabel(r.roundType).replace(/ Round$/, ''),
+        count: r.pickCount || 1,
+        done: partProgress[r.roundType],
+        state: (completedRounds.includes(r.roundType) ? 'done' : r.roundType === roundConfig?.type ? 'current' : 'next') as 'done' | 'current' | 'next',
+      }))
+    : undefined
 
   const getRoundStatus = (round: Round) => {
     if (isRoundCompleted(round.roundType)) return { text: "Completed", color: "#28a745" }
@@ -893,499 +1145,429 @@ export default function StudentAssessmentController() {
   return (
     <div style={{ background: PAGE_BG, minHeight: "100vh" }}>
       {/* ── Assessment Report View ── */}
-      {!isRunning && !selectedAssessment && reportAssessment && (() => {
+      {!isRunning && !selectedAssessment && reportAssessment && isReportReady(reportAssessment._id) && (() => {
         const rpt = reportAssessment
         const rptResult = resultsMap[rpt._id]
         const rptProgress = studentProgressMap[rpt._id]
         const rptRounds = rpt.rounds ?? []
         const firstRound = rptRounds[0]
         const totalDuration = rptRounds.reduce((s, r) => s + (r.timeSeconds ?? 0), 0)
-        const logoColor = getLogoColor(rpt.title)
-        const initials = getInitials(rpt.title)
-        const roundIcons: Record<string, React.ReactNode> = {
-          aptitude: <FaChartBar style={{ fontSize: 11 }} />, mcq: <FaChartBar style={{ fontSize: 11 }} />,
-          coding: <FaClipboardList style={{ fontSize: 11 }} />, tr: <FaGraduationCap style={{ fontSize: 11 }} />,
-          hr: <FaUser style={{ fontSize: 11 }} />, english: <FaClipboardList style={{ fontSize: 11 }} />,
-        }
-        const scoreVal = rptResult ? Math.round(rptResult.percentage) : 0
-        const circumference = 2 * Math.PI * 40
-        const dashOffset = circumference * (1 - scoreVal / 100)
         const passed = rptResult?.status === 'passed'
-        const ROUND_TAB_MAP: Record<string, string> = {
-          aptitude: 'Aptitude', mcq: 'Aptitude',
-          coding: 'Coding Round', tr: 'TR Round', hr: 'HR Round', english: 'English Round'
-        }
-        const roundTabs = rptRounds.map(r => ({ key: r.roundType, label: ROUND_TAB_MAP[r.roundType] || getRoundLabel(r.roundType) }))
-          .filter((t, i, arr) => arr.findIndex(x => x.label === t.label) === i)
-        const TABS = ['overview', ...roundTabs.map(t => t.key), 'summary', 'feedback']
-        const TAB_LABELS: Record<string, string> = {
-          overview: 'Overview', summary: 'Summary', feedback: 'Feedback',
-          ...Object.fromEntries(roundTabs.map(t => [t.key, t.label]))
-        }
+        // One-sitting exam: parts are "Part A, Part B…"
+        const rptCombined = (rpt as any).format === 'combined' && rptRounds.length > 1
+        const rptResultOf = (t: string) => rptResult?.roundResults?.find((x: any) => x.roundType === t)
+        const fmtDay = (d?: string) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : ''
 
         return (
           <div className="rpt-wrapper">
-            {/* Breadcrumb */}
-            <div className="rpt-breadcrumb">
-              <button className="rpt-bc-link" onClick={() => setReportAssessment(null)}>Assessments</button>
-              <span className="rpt-bc-sep">›</span>
-              <span className="rpt-bc-link" onClick={() => setReportAssessment(null)} style={{ cursor: 'pointer' }}>{rpt.title}</span>
-              <span className="rpt-bc-sep">›</span>
-              <span className="rpt-bc-current">View Reports</span>
-            </div>
-
-            <div className="rpt-layout">
-              {/* Left / Main */}
-              <div className="rpt-main">
-
-                {/* Header card */}
-                <div className="rpt-header-card">
-                  <div className="rpt-header-top">
-                    <div className="rpt-logo" style={{ background: logoColor }}>{initials}</div>
-                    <div className="rpt-header-info">
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                        <h2 className="rpt-title">{rpt.title}</h2>
-                        <span className="rpt-status-chip">{rptResult ? (passed ? 'Passed' : 'Failed') : 'Completed'}</span>
+            {(() => {
+              // ── Student assessment report: one printable sheet (no tabs) ──
+              // The name from the student's profile (as in the sidebar), then the login details; email only as a last resort
+              const p: any = studentProfile || {}
+              const u: any = user || {}
+              const studentName = p.fullName || p.name || u.fullName || [u.firstName, u.lastName].filter(Boolean).join(' ') || u.username || u.name || u.email || 'Student'
+              const studentEmail = p.email || user?.email || ''
+              const initialsS = String(studentName).trim().split(/\s+/).map((w: string) => w[0]).slice(0, 2).join('').toUpperCase()
+              const scored: any[] = rptRounds.map(r => rptResultOf(r.roundType)).filter(Boolean)
+              const gotAll = scored.reduce((s, r) => s + (Number(r.score) || 0), 0)
+              const outOfAll = scored.reduce((s, r) => s + (Number(r.total) || 0), 0)
+              const overallPct = outOfAll > 0 ? (gotAll / outOfAll) * 100 : 0
+              const partsPassed = scored.filter(r => r.passed).length
+              const approval = rptResult?.approvalStatus ?? 'pending'
+              const generatedOn = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true })
+              const ring = 2 * Math.PI * 44
+              // Chart rows: every part + overall — total marks vs marks scored, with the pass mark
+              const chart = [
+                ...rptRounds.map((r, i) => {
+                  const rr: any = rptResultOf(r.roundType)
+                  return {
+                    key: r.roundType,
+                    label: rptCombined ? `Part ${PART_LETTERS[i]}` : getBaseRoundLabel(r.roundType).replace(/ Round$/, ''),
+                    name: getBaseRoundLabel(r.roundType).replace(/ Round$/, ''),
+                    score: rr ? Number(rr.score) || 0 : null,
+                    total: rr ? Number(rr.total) || 0 : null,
+                    pct: rr ? Math.max(0, Math.min(100, Number(rr.percentage) || 0)) : 0,
+                    pass: (r as any).passPercentage ?? 40,
+                    passed: rr ? !!rr.passed : null,
+                  }
+                }),
+                ...(scored.length > 1 ? [{ key: 'overall', label: 'Overall', name: 'All parts', score: gotAll, total: outOfAll, pct: overallPct, pass: null as number | null, passed: passed }] : []),
+              ]
+              return (
+                <>
+                  {/* Page header — same look as the Assessment Portal header (not printed) */}
+                  <div className="ap-header srp-toolbar">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                      <div className="ap-header-icon"><AssessmentIcon /></div>
+                      <div style={{ minWidth: 0 }}>
+                        <h1 className="ap-title">Assessment Report</h1>
+                        <p className="ap-subtitle srp-head-sub">{rpt.title} · your result</p>
                       </div>
-                      <div className="rpt-meta-row">
-                        {firstRound?.startDateTime && <span><FaCalendarAlt /> {new Date(firstRound.startDateTime).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</span>}
-                        {firstRound?.startDateTime && <span><FaClock /> {new Date(firstRound.startDateTime).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })}</span>}
-                        {totalDuration > 0 && <span><FaClock /> {Math.round(totalDuration / 60)} Mins</span>}
-                        <span><FaUser /> Attempts: {rptProgress?.completedRounds?.length ?? 0}</span>
+                    </div>
+                    <div className="srp-head-actions">
+                      <button type="button" className="srp-back" onClick={() => setReportAssessment(null)}>
+                        <FaChevronLeft style={{ fontSize: 11 }} /> Back to Assessments
+                      </button>
+                      <button type="button" className="srp-print" onClick={() => window.print()} title="Download report (PDF)" aria-label="Download report as PDF">
+                        <FaDownload />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="srp-sheet">
+                    {/* Banner — Eklav logo · exam · report title */}
+                    <div className="srp-top">
+                      <div className="srp-left">
+                        <div className="srp-brand">
+                          <img src={eklavLogo} alt="EKLAV" />
+                          <span>AI-Powered Learning &amp; Placement Platform</span>
+                        </div>
+                        <div className="srp-divider" />
+                        <div className="srp-exam">
+                          <small>Exam</small>
+                          <strong>{rpt.title}</strong>
+                        </div>
                       </div>
-                      <div className="rpt-rounds-row">
-                        <span className="rpt-rounds-lbl">Rounds:</span>
-                        {rptRounds.map(r => {
-                          const done = rptProgress?.completedRounds?.includes(r.roundType)
+                      <div className="srp-title">
+                        <FaFileAlt className="srp-title-icon" />
+                        <div>
+                          <h1>Assessment Report</h1>
+                          <p><FaCalendarAlt /> Generated on: {generatedOn}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="srp-body">
+                      {/* Student + overall result */}
+                      <div className="srp-profile">
+                        <div className="srp-avatar">{initialsS || 'S'}</div>
+                        <div className="srp-profile-main">
+                          <h3>{studentName}</h3>
+                          {studentEmail && <p><FaEnvelope /> {studentEmail}</p>}
+                          <p><FaBookOpen /> {rpt.title}</p>
+                        </div>
+                        <div className="srp-profile-meta">
+                          {firstRound?.startDateTime && <p><FaCalendarAlt /> <b>Exam date:</b> {fmtDay(firstRound.startDateTime)}</p>}
+                          {totalDuration > 0 && <p><FaHourglassHalf /> <b>Duration:</b> {Math.round(totalDuration / 60)} mins</p>}
+                          <p><FaListUl /> <b>Format:</b> {rptCombined ? `${rptRounds.length} parts · one sitting` : `${rptRounds.length} round${rptRounds.length === 1 ? '' : 's'}`}</p>
+                        </div>
+                        <div className={'srp-overall ' + (scored.length ? (passed ? 'ok' : 'bad') : 'none')}>
+                          <svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true">
+                            <circle cx="52" cy="52" r="44" fill="none" stroke="#eef0f3" strokeWidth="9" />
+                            <circle cx="52" cy="52" r="44" fill="none" stroke="currentColor" strokeWidth="9" strokeLinecap="round"
+                              strokeDasharray={String(ring)} strokeDashoffset={String(ring * (1 - overallPct / 100))} transform="rotate(-90 52 52)" />
+                          </svg>
+                          <div className="srp-overall-in">
+                            <b>{Math.round(overallPct)}%</b>
+                            <span>{gotAll} / {outOfAll}</span>
+                          </div>
+                          <div className="srp-overall-tag">{scored.length ? (passed ? 'Passed' : 'Failed') : 'Under review'}</div>
+                        </div>
+                      </div>
+
+                      {/* Key figures */}
+                      <div className="srp-stats">
+                        <div><span>Total score</span><b>{gotAll} <small>/ {outOfAll}</small></b></div>
+                        <div><span>{rptCombined ? 'Parts passed' : 'Rounds passed'}</span><b>{partsPassed} <small>/ {rptRounds.length}</small></b></div>
+                        <div><span>Overall</span><b>{overallPct.toFixed(1)}%</b></div>
+                        <div><span>Result</span><b className={passed ? 'ok' : 'bad'}>{scored.length ? (passed ? 'Qualified' : 'Not qualified') : '—'}</b></div>
+                        <div><span>Status</span><b style={{ textTransform: 'capitalize' }}>{approval}</b></div>
+                      </div>
+
+                      {/* Each part: score + pass percentage */}
+                      <h2 className="srp-sec">{rptCombined ? 'Part-wise Score' : 'Round-wise Score'}</h2>
+                      <div className="srp-parts">
+                        {rptRounds.map((rnd, i) => {
+                          const rr: any = rptResultOf(rnd.roundType)
+                          const done = rptProgress?.completedRounds?.includes(rnd.roundType)
+                          const pct = rr ? Math.max(0, Math.min(100, Number(rr.percentage) || 0)) : 0
+                          const passMark = (rnd as any).passPercentage ?? 40
+                          const tone = rr ? (rr.passed ? 'ok' : 'bad') : 'none'
                           return (
-                            <span key={r.roundType} className={'rpt-round-chip' + (done ? ' done' : '')}>
-                              {roundIcons[r.roundType] ?? <FaCircle style={{ fontSize: 7 }} />}
-                              {getRoundLabel(r.roundType)}
-                              {done && <span className="rpt-round-date">{r.endDateTime ? new Date(r.endDateTime).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : ''}</span>}
-                            </span>
+                            <div key={rnd.roundType} className={'srp-part ' + tone}>
+                              <div className="srp-part-top">
+                                <span className="srp-kicker">{rptCombined ? `Part ${PART_LETTERS[i]}` : `Round ${i + 1}`}</span>
+                                <span className={'srp-chip ' + tone}>{rr ? (rr.passed ? 'Pass' : 'Fail') : done ? 'Under review' : 'Not attempted'}</span>
+                              </div>
+                              <div className="srp-part-name">{getBaseRoundLabel(rnd.roundType)}</div>
+                              {rr ? (
+                                <>
+                                  <div className="srp-part-marks"><b>{rr.score}</b><span>/ {rr.total} marks</span></div>
+                                  <div className="srp-track"><i style={{ width: `${pct}%` }} /><em style={{ left: `${passMark}%` }} /></div>
+                                  <div className="srp-part-foot">
+                                    <span><b>{pct.toFixed(1)}%</b> scored</span>
+                                    <span>Pass mark <b>{passMark}%</b></span>
+                                  </div>
+                                  {rr.completedAt && <div className="srp-part-date">Completed on {fmtDay(rr.completedAt)}</div>}
+                                </>
+                              ) : (
+                                <div className="srp-part-empty">{done ? 'Submitted — score pending review.' : 'This part was not attempted.'}</div>
+                              )}
+                            </div>
                           )
                         })}
                       </div>
-                    </div>
-                    {/* Score circle */}
-                    <div className="rpt-score-box">
-                      <div className="rpt-score-label">Your Score</div>
-                      <div className="rpt-score-row">
-                        <div className="rpt-score-circle-wrap">
-                          <svg width="100" height="100" viewBox="0 0 100 100">
-                            <circle cx="50" cy="50" r="40" fill="none" stroke={PAGE_BORDER} strokeWidth="7"/>
-                            <circle cx="50" cy="50" r="40" fill="none"
-                              stroke={passed ? '#22c55e' : '#ef4444'}
-                              strokeWidth="7" strokeLinecap="round"
-                              strokeDasharray={String(circumference)}
-                              strokeDashoffset={String(dashOffset)}
-                              transform="rotate(-90 50 50)"
-                            />
-                          </svg>
-                          <div className="rpt-score-inner">
-                            <div className="rpt-score-pct">{scoreVal}%</div>
-                          </div>
-                        </div>
-                        <div className="rpt-score-frac">{rptResult?.totalScore ?? scoreVal} / {rptResult?.roundResults?.reduce((s, r) => s + r.total, 0) || 100}</div>
-                      </div>
-                      <div className={'rpt-perf-badge ' + (passed ? 'good' : 'low')}>
-                        {passed ? <FaCheckCircle style={{ marginRight: 4 }} /> : <FaTimesCircle style={{ marginRight: 4 }} />}
-                        {passed ? 'Good Performance' : 'Needs Improvement'}
-                      </div>
-                    </div>
-                  </div>
 
-                  {/* Tabs */}
-                  <div className="rpt-tabs">
-                    {TABS.map(t => (
-                      <button key={t} className={'rpt-tab' + (reportTab === t ? ' active' : '')} onClick={() => setReportTab(t)}>
-                        {TAB_LABELS[t]}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Tab content */}
-                {reportTab === 'overview' && (() => {
-                  const totalQ = rptResult?.roundResults?.reduce((s, r) => s + r.total, 0) || 0
-                  const correctA = rptResult?.roundResults?.reduce((s, r) => s + r.score, 0) || 0
-                  const totalScoreVal = rptResult?.totalScore ?? scoreVal
-                  const maxScore = rptResult?.roundResults?.reduce((s, r) => s + r.total, 0) || 100
-                  const completedRR = rptResult?.roundResults ?? []
-                  const totalTimeMins = Math.round(totalDuration / 60)
-                  const approvalStatus = rptResult?.approvalStatus ?? 'pending'
-
-                  // Simple SVG line chart data
-                  const chartPoints = completedRR.map((rr, i) => ({ x: i, y: rr.percentage, label: getRoundLabel(rr.roundType) }))
-                  const chartW = 340, chartH = 120, padX = 30, padY = 16
-                  const toSvgX = (i: number) => padX + (chartPoints.length > 1 ? i * (chartW - padX * 2) / (chartPoints.length - 1) : (chartW - padX * 2) / 2)
-                  const toSvgY = (v: number) => padY + (chartH - padY * 2) * (1 - v / 100)
-                  const polyline = chartPoints.map((p, i) => String(toSvgX(i)) + ',' + String(toSvgY(p.y))).join(' ')
-
-                  return (
-                    <>
-                      {/* Round Wise Summary Cards */}
-                      {completedRR.length > 0 && (
-                        <div className="rpt-content" style={{ marginBottom: 0 }}>
-                          <div className="rpt-section-title">Round Wise Summary</div>
-                          <div className="rpt-rws-grid">
-                            {completedRR.map((rr, i) => {
-                              const rnd = rptRounds.find(r => r.roundType === rr.roundType)
-                              const dateStr = rnd?.endDateTime ? new Date(rnd.endDateTime).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : rr.completedAt ? new Date(rr.completedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : ''
+                      {/* Score table: one row per part + the total */}
+                      <h2 className="srp-sec">Score Table</h2>
+                      <div className="srp-table-wrap">
+                        <table className="srp-table">
+                          <thead>
+                            <tr>
+                              <th>{rptCombined ? 'Part' : 'Round'}</th>
+                              <th className="c">Total Marks</th>
+                              <th className="c">Marks Scored</th>
+                              <th className="c">Percentage</th>
+                              <th className="c">Pass Mark</th>
+                              <th className="c">Result</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {rptRounds.map((rnd, i) => {
+                              const rr: any = rptResultOf(rnd.roundType)
+                              const done = rptProgress?.completedRounds?.includes(rnd.roundType)
+                              const passMark = (rnd as any).passPercentage ?? 40
                               return (
-                                <div key={i} className="rpt-rws-card">
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                                    <FaCheckCircle style={{ color: '#22c55e', fontSize: 13 }} />
-                                    <span className="rpt-rws-name">{getRoundLabel(rr.roundType)}</span>
-                                  </div>
-                                  {dateStr && <div className="rpt-rws-date">Completed on {dateStr}</div>}
-                                  <div className="rpt-rws-score">{rr.score} / {rr.total}</div>
-                                  <div className="rpt-rws-pct" style={{ color: rr.passed ? '#22c55e' : '#ef4444' }}>{rr.percentage}%</div>
-                                </div>
+                                <tr key={rnd.roundType}>
+                                  <td>
+                                    <b>{rptCombined ? `Part ${PART_LETTERS[i]} · ` : ''}{getBaseRoundLabel(rnd.roundType)}</b>
+                                    {rr?.completedAt && <small>Completed {fmtDay(rr.completedAt)}</small>}
+                                  </td>
+                                  <td className="c">{rr ? rr.total : '—'}</td>
+                                  <td className="c"><b>{rr ? rr.score : '—'}</b></td>
+                                  <td className="c">{rr ? `${(Number(rr.percentage) || 0).toFixed(1)}%` : '—'}</td>
+                                  <td className="c">{passMark}%</td>
+                                  <td className="c">
+                                    {rr
+                                      ? <span className={'srp-chip ' + (rr.passed ? 'ok' : 'bad')}>{rr.passed ? 'Pass' : 'Fail'}</span>
+                                      : <span className="srp-chip none">{done ? 'Under review' : 'Not attempted'}</span>}
+                                  </td>
+                                </tr>
                               )
                             })}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Overall Performance */}
-                      <div className="rpt-content" style={{ marginBottom: 0 }}>
-                        <div className="rpt-section-title">Overall Performance</div>
-                        <div className="rpt-perf-cards">
-                          <div className="rpt-perf-card">
-                            <div className="rpt-perf-icon" style={{ background: '#ede9fe', color: '#6366f1' }}><FaClipboardList /></div>
-                            <div>
-                              <div className="rpt-perf-val">{totalScoreVal} / {maxScore}</div>
-                              <div className="rpt-perf-lbl">Total Score</div>
-                              <div className="rpt-perf-sub">{scoreVal}%</div>
-                            </div>
-                          </div>
-                          <div className="rpt-perf-card">
-                            <div className="rpt-perf-icon" style={{ background: '#f0fdf4', color: '#22c55e' }}><FaCheckCircle /></div>
-                            <div>
-                              <div className="rpt-perf-val">{totalQ > 0 ? (String(correctA) + ' / ' + String(totalQ)) : String(rptProgress?.completedRounds?.length ?? 0)}</div>
-                              <div className="rpt-perf-lbl">{totalQ > 0 ? 'Correct Answers' : 'Rounds Completed'}</div>
-                              <div className="rpt-perf-sub">{totalQ > 0 ? (String(scoreVal) + '%') : ('of ' + String(rptRounds.length) + ' rounds')}</div>
-                            </div>
-                          </div>
-                          <div className="rpt-perf-card">
-                            <div className="rpt-perf-icon" style={{ background: '#fff7ed', color: '#f59e0b' }}><FaClock /></div>
-                            <div>
-                              <div className="rpt-perf-val" style={{ color: '#f59e0b' }}>{totalTimeMins} mins</div>
-                              <div className="rpt-perf-lbl">Time Taken</div>
-                              <div className="rpt-perf-sub">Total duration</div>
-                            </div>
-                          </div>
-                          <div className="rpt-perf-card">
-                            {approvalStatus === 'approved'
-                              ? <div className="rpt-perf-icon" style={{ background: '#f0fdf4', color: '#22c55e' }}><FaTrophy /></div>
-                              : <div className="rpt-perf-icon" style={{ background: '#fefce8', color: '#ca8a04' }}><FaClock /></div>}
-                            <div>
-                              <div className="rpt-perf-val" style={{ color: approvalStatus === 'approved' ? '#16a34a' : '#ca8a04', fontSize: 13 }}>
-                                {approvalStatus === 'approved' ? (passed ? 'Qualified' : 'Not Qualified') : 'Pending'}
-                              </div>
-                              <div className="rpt-perf-lbl">Result</div>
-                              <div className="rpt-perf-sub">{approvalStatus === 'approved' ? (passed ? 'Congratulations!' : 'Better luck next time') : 'Awaiting admin'}</div>
-                            </div>
-                          </div>
-                          <div className="rpt-perf-card">
-                            {approvalStatus === 'approved'
-                              ? <div className="rpt-perf-icon" style={{ background: '#f0fdf4', color: '#22c55e' }}><FaCheckCircle /></div>
-                              : approvalStatus === 'rejected'
-                              ? <div className="rpt-perf-icon" style={{ background: '#fef2f2', color: '#ef4444' }}><FaTimesCircle /></div>
-                              : <div className="rpt-perf-icon" style={{ background: '#fefce8', color: '#ca8a04' }}><FaClock /></div>}
-                            <div>
-                              <div className="rpt-perf-val" style={{ color: approvalStatus === 'approved' ? '#16a34a' : approvalStatus === 'rejected' ? '#ef4444' : '#ca8a04', fontSize: 13 }}>
-                                {approvalStatus === 'approved' ? 'Approved' : approvalStatus === 'rejected' ? 'Rejected' : 'Pending'}
-                              </div>
-                              <div className="rpt-perf-lbl">Result Status</div>
-                              <div className="rpt-perf-sub">{approvalStatus === 'approved' ? 'Score released' : approvalStatus === 'rejected' ? 'Contact admin' : 'Awaiting admin'}</div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Round Wise Performance Table + Trend */}
-                      {completedRR.length > 0 && (
-                        <div className="rpt-content" style={{ marginBottom: 0 }}>
-                          <div className="rpt-two-col">
-                            <div style={{ flex: 1 }}>
-                              <div className="rpt-section-title">Round Wise Performance</div>
-                              <div className="rpt-round-table">
-                                <div className="rpt-round-table-head" style={{ gridTemplateColumns: '1.5fr 80px 80px 120px 60px' }}>
-                                  <span>Round</span><span>Score</span><span>Obtained</span><span>Percentage</span><span>Result</span>
-                                </div>
-                                {completedRR.map((rr, i) => {
-                                  const rnd = rptRounds.find(r => r.roundType === rr.roundType)
-                                  const dateStr = rnd?.startDateTime ? new Date(rnd.startDateTime).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : ''
-                                  return (
-                                    <div key={i} className="rpt-round-table-row" style={{ gridTemplateColumns: '1.5fr 80px 80px 120px 60px' }}>
-                                      <span>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                          <FaCheckCircle style={{ color: '#22c55e', fontSize: 11 }} />
-                                          <div>
-                                            <div style={{ fontWeight: 700, fontSize: 12 }}>{getRoundLabel(rr.roundType)}</div>
-                                            {dateStr && <div style={{ fontSize: 10, color: PAGE_GRAY }}>{dateStr}</div>}
-                                          </div>
-                                        </div>
-                                      </span>
-                                      <span style={{ fontWeight: 700 }}>{rr.total}</span>
-                                      <span style={{ fontWeight: 800, color: '#22c55e' }}>{rr.score}</span>
-                                      <span>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                          <div style={{ flex: 1, height: 6, background: PAGE_BORDER, borderRadius: 3, overflow: 'hidden' }}>
-                                            <div style={{ height: '100%', width: String(rr.percentage) + '%', background: rr.passed ? '#22c55e' : '#ef4444', borderRadius: 3 }} />
-                                          </div>
-                                          <span style={{ fontSize: 11, fontWeight: 700, minWidth: 32 }}>{rr.percentage}%</span>
-                                        </div>
-                                      </span>
-                                      <span className={'rpt-badge ' + (rr.passed ? 'pass' : 'fail')}>{rr.passed ? 'Pass' : 'Fail'}</span>
-                                    </div>
-                                  )
-                                })}
-                                {/* Total row */}
-                                <div className="rpt-round-table-row rpt-total-row" style={{ gridTemplateColumns: '1.5fr 80px 80px 120px 60px' }}>
-                                  <span style={{ fontWeight: 800 }}>Total</span>
-                                  <span style={{ fontWeight: 800 }}>{maxScore}</span>
-                                  <span style={{ fontWeight: 800, color: '#22c55e' }}>{totalScoreVal}</span>
-                                  <span>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                      <div style={{ flex: 1, height: 6, background: PAGE_BORDER, borderRadius: 3, overflow: 'hidden' }}>
-                                        <div style={{ height: '100%', width: String(scoreVal) + '%', background: '#22c55e', borderRadius: 3 }} />
-                                      </div>
-                                      <span style={{ fontSize: 11, fontWeight: 800, minWidth: 32 }}>{scoreVal}%</span>
-                                    </div>
-                                  </span>
-                                  <span className={'rpt-badge ' + (passed ? 'pass' : 'fail')}>{passed ? 'Pass' : 'Fail'}</span>
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* Performance Trend */}
-                            {chartPoints.length > 1 && (
-                              <div style={{ width: 340, flexShrink: 0 }}>
-                                <div className="rpt-section-title">Performance Trend</div>
-                                <div style={{ background: PAGE_BG, borderRadius: 12, padding: '12px 8px 8px' }}>
-                                  <svg width={chartW} height={chartH + 28} style={{ overflow: 'visible' }}>
-                                    {/* Y grid lines */}
-                                    {[0, 25, 50, 75, 100].map(v => (
-                                      <g key={v}>
-                                        <line x1={padX} y1={toSvgY(v)} x2={chartW - padX} y2={toSvgY(v)} stroke={PAGE_BORDER} strokeWidth="1" />
-                                        <text x={padX - 6} y={toSvgY(v) + 4} fontSize="9" fill={PAGE_GRAY} textAnchor="end">{v}</text>
-                                      </g>
-                                    ))}
-                                    {/* Line */}
-                                    <polyline points={polyline} fill="none" stroke="#22c55e" strokeWidth="2.5" strokeLinejoin="round" />
-                                    {/* Dots + labels */}
-                                    {chartPoints.map((p, i) => (
-                                      <g key={i}>
-                                        <circle cx={toSvgX(i)} cy={toSvgY(p.y)} r="4" fill="#22c55e" />
-                                        <text x={toSvgX(i)} y={toSvgY(p.y) - 8} fontSize="9" fill={PAGE_GRAY} textAnchor="middle" fontWeight="700">{p.y}%</text>
-                                        <text x={toSvgX(i)} y={chartH + 8} fontSize="9" fill={PAGE_GRAY} textAnchor="middle">{p.label.split(' ')[0]}</text>
-                                      </g>
-                                    ))}
-                                  </svg>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </>
-                  )
-                })()}
-
-                {(roundTabs.map(t => t.key) as string[]).includes(reportTab) && (() => {
-                  const rr = rptResult?.roundResults?.find(x => x.roundType === reportTab)
-                  const rnd = rptRounds.find(r => (r.roundType as string) === reportTab)
-                  const isDone = rptProgress?.completedRounds?.includes(reportTab)
-                  return (
-                    <div className="rpt-content" key={reportTab}>
-                      <div className="rpt-section-title">{TAB_LABELS[reportTab]} — Round Report</div>
-                      {!isDone ? (
-                        <div className="rpt-empty-msg" style={{ padding: '40px 0' }}>
-                          <FaClock style={{ fontSize: 32, color: '#cbd5e1', marginBottom: 12, display: 'block', margin: '0 auto 12px' }} />
-                          <div style={{ fontWeight: 700, color: PAGE_GRAY, marginBottom: 4 }}>Round Not Completed</div>
-                          <div style={{ color: PAGE_GRAY, fontSize: 12 }}>
-                            {rnd?.startDateTime ? `Scheduled on ${new Date(rnd.startDateTime).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}` : 'Will be scheduled later'}
-                          </div>
-                        </div>
-                      ) : rr ? (
-                        <>
-                          {/* Round score cards */}
-                          <div className="rpt-perf-cards" style={{ gridTemplateColumns: 'repeat(3,1fr)', marginBottom: 20 }}>
-                            <div className="rpt-perf-card">
-                              <div className="rpt-perf-icon" style={{ background: '#ede9fe', color: '#6366f1' }}><FaClipboardList /></div>
-                              <div>
-                                <div className="rpt-perf-val">{rr.score} / {rr.total}</div>
-                                <div className="rpt-perf-lbl">Score</div>
-                                <div className="rpt-perf-sub">{rr.passed ? 'Passed' : 'Failed'}</div>
-                              </div>
-                            </div>
-                            <div className="rpt-perf-card">
-                              <div className="rpt-perf-icon" style={{ background: '#eff6ff', color: '#3b82f6' }}><FaChartBar /></div>
-                              <div>
-                                <div className="rpt-perf-val">{rr.percentage}%</div>
-                                <div className="rpt-perf-lbl">Percentage</div>
-                                <div className="rpt-perf-sub">This round</div>
-                              </div>
-                            </div>
-                            <div className="rpt-perf-card">
-                              <div className="rpt-perf-icon" style={{ background: rr.passed ? '#f0fdf4' : '#fef2f2', color: rr.passed ? '#22c55e' : '#ef4444' }}>
-                                {rr.passed ? <FaCheckCircle /> : <FaTimesCircle />}
-                              </div>
-                              <div>
-                                <div className="rpt-perf-val" style={{ color: rr.passed ? '#16a34a' : '#ef4444' }}>{rr.passed ? 'Pass' : 'Fail'}</div>
-                                <div className="rpt-perf-lbl">Result</div>
-                                <div className="rpt-perf-sub">{rr.passed ? 'Well done!' : 'Keep trying'}</div>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Score progress bar */}
-                          <div style={{ background: PAGE_BG, borderRadius: 10, padding: '16px 20px' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700, color: PAGE_GRAY, marginBottom: 8 }}>
-                              <span>Score Progress</span>
-                              <span>{rr.score} / {rr.total}</span>
-                            </div>
-                            <div style={{ height: 10, background: PAGE_BORDER, borderRadius: 5, overflow: 'hidden' }}>
-                              <div style={{ height: '100%', width: `${rr.percentage}%`, background: rr.passed ? '#22c55e' : '#ef4444', borderRadius: 5, transition: 'width 0.5s' }} />
-                            </div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: PAGE_GRAY, marginTop: 6 }}>
-                              <span>0</span><span>{rr.percentage}%</span><span>{rr.total}</span>
-                            </div>
-                          </div>
-
-                          {rr.startedAt && rr.completedAt && (
-                            <div style={{ display: 'flex', gap: 16, marginTop: 14 }}>
-                              <div style={{ background: PAGE_BG, borderRadius: 10, padding: '12px 16px', flex: 1 }}>
-                                <div style={{ fontSize: 11, color: PAGE_GRAY, fontWeight: 600, marginBottom: 4 }}>Started At</div>
-                                <div style={{ fontSize: 13, fontWeight: 700, color: PAGE_TEXT }}>{new Date(rr.startedAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true })}</div>
-                              </div>
-                              <div style={{ background: PAGE_BG, borderRadius: 10, padding: '12px 16px', flex: 1 }}>
-                                <div style={{ fontSize: 11, color: PAGE_GRAY, fontWeight: 600, marginBottom: 4 }}>Completed At</div>
-                                <div style={{ fontSize: 13, fontWeight: 700, color: PAGE_TEXT }}>{new Date(rr.completedAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true })}</div>
-                              </div>
-                            </div>
+                          </tbody>
+                          {scored.length > 0 && (
+                            <tfoot>
+                              <tr>
+                                <td><b>Total</b></td>
+                                <td className="c"><b>{outOfAll}</b></td>
+                                <td className="c"><b>{gotAll}</b></td>
+                                <td className="c"><b>{overallPct.toFixed(1)}%</b></td>
+                                <td className="c">—</td>
+                                <td className="c"><span className={'srp-chip ' + (passed ? 'ok' : 'bad')}>{passed ? 'Qualified' : 'Not qualified'}</span></td>
+                              </tr>
+                            </tfoot>
                           )}
+                        </table>
+                      </div>
+
+                      {/* Marks overview: total marks vs marks scored, per part */}
+                      <h2 className="srp-sec">Marks Overview</h2>
+                      <div className="srp-chart">
+                        <div className="srp-chart-legend">
+                          <span><i className="tot" /> Total marks</span>
+                          <span><i className="got" /> Marks scored</span>
+                          <span><i className="pm" /> Pass mark</span>
+                        </div>
+                        <div className="srp-chart-plot">
+                          <div className="srp-chart-grid">
+                            {[100, 75, 50, 25, 0].map(v => <div key={v}><span>{v}%</span></div>)}
+                          </div>
+                          <div className="srp-chart-groups">
+                            {chart.map(c => (
+                              <div key={c.key} className="srp-chart-group">
+                                <div className="srp-chart-bars">
+                                  <div className="srp-bar tot" style={{ height: c.total != null ? '100%' : '0%' }}>
+                                    <span>{c.total ?? '—'}</span>
+                                  </div>
+                                  <div className={'srp-bar got ' + (c.passed == null ? 'none' : c.passed ? 'ok' : 'bad')} style={{ height: `${c.score != null ? Math.max(c.pct, 1.5) : 0}%` }}>
+                                    <span>{c.score ?? '—'}</span>
+                                  </div>
+                                  {c.pass != null && <div className="srp-passline" style={{ bottom: `${c.pass}%` }} title={`Pass mark ${c.pass}%`} />}
+                                </div>
+                                <div className="srp-chart-label">
+                                  <b>{c.label}</b>
+                                  <span>{c.key === 'overall' ? `${c.pct.toFixed(1)}%` : c.name}{c.key !== 'overall' && c.score != null ? ` · ${c.pct.toFixed(0)}%` : ''}</span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Remarks from the evaluator */}
+                      {rptResult?.comments && (
+                        <>
+                          <h2 className="srp-sec">Evaluator Remarks</h2>
+                          <div className="srp-remarks">“{rptResult.comments}”</div>
                         </>
-                      ) : (
-                        <div className="rpt-empty-msg">No result data available for this round.</div>
                       )}
-                    </div>
-                  )
-                })()}
 
-                {reportTab === 'summary' && (
-                  <div className="rpt-content">
-                    <div className="rpt-section-title">Assessment Summary</div>
-                    <div className="rpt-summary-grid">
-                      <div className="rpt-summary-item"><span>Status</span><strong style={{ color: passed ? '#22c55e' : '#ef4444' }}>{passed ? 'Passed' : 'Failed'}</strong></div>
-                      <div className="rpt-summary-item"><span>Score</span><strong>{rptResult?.totalScore ?? 0}</strong></div>
-                      <div className="rpt-summary-item"><span>Percentage</span><strong>{scoreVal}%</strong></div>
-                      <div className="rpt-summary-item"><span>Rounds Completed</span><strong>{rptProgress?.completedRounds?.length ?? 0}</strong></div>
-                      <div className="rpt-summary-item"><span>Assessment</span><strong>{rpt.title}</strong></div>
-                      {firstRound?.startDateTime && <div className="rpt-summary-item"><span>Date</span><strong>{new Date(firstRound.startDateTime).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</strong></div>}
-                    </div>
-                  </div>
-                )}
-
-                {reportTab === 'feedback' && (
-                  <div className="rpt-content">
-                    <div className="rpt-section-title">Mentor Feedback</div>
-                    {rptResult?.comments ? (
-                      <div className="rpt-feedback-card">
-                        <div className="rpt-feedback-icon">💬</div>
-                        <div className="rpt-feedback-body">
-                          <div className="rpt-feedback-label">Comments from Evaluator</div>
-                          <div className="rpt-feedback-text">{rptResult.comments}</div>
+                      {/* Signature */}
+                      <div className="srp-sign">
+                        <div className="srp-sign-note">
+                          <b>Note</b>
+                          <span>This is a system-generated report of the student's performance in “{rpt.title}”. Scores are final once approved by the institute.</span>
+                          <span className="srp-sign-meta">Generated on {generatedOn}</span>
+                        </div>
+                        <div className="srp-sign-box">
+                          <div className="srp-seal" aria-hidden="true">
+                            <span>EKLAV</span>
+                            <FaCheckCircle />
+                            <span>VERIFIED</span>
+                          </div>
+                          <div className="srp-sign-block">
+                            <img className="srp-sign-logo" src={eklavLogo} alt="Eklav" />
+                            <div className="srp-sign-line" />
+                            <b>Authorized Signatory</b>
+                            <span>Eklav · AI-Powered Learning &amp; Placement Platform</span>
+                          </div>
                         </div>
                       </div>
-                    ) : (
-                      <div className="rpt-empty-msg">
-                        <FaClock style={{ fontSize: 28, color: '#cbd5e1', display: 'block', margin: '0 auto 10px' }} />
-                        No feedback available yet.
-                      </div>
-                    )}
+                    </div>
                   </div>
-                )}
-              </div>
-
-              {/* Right sidebar */}
-              <div className="rpt-sidebar">
-                {/* Round Progress */}
-                <div className="rpt-side-card">
-                  <div className="rpt-side-title">Round Progress</div>
-                  {(() => {
-                    const allStdRounds = [
-                      { type: 'aptitude', label: 'Aptitude Round' },
-                      { type: 'mcq',      label: 'Aptitude Round' },
-                      { type: 'coding',   label: 'Coding Challenge' },
-                      { type: 'tr',       label: 'Technical Interview' },
-                      { type: 'hr',       label: 'HR Interview' },
-                      { type: 'english',  label: 'English Round' },
-                    ]
-                    const seen = new Set<string>()
-                    const displayRounds: { type: string; label: string; round?: any }[] = []
-                    allStdRounds.forEach(sr => {
-                      const r = rptRounds.find(ar => ar.roundType === sr.type)
-                      if (r && !seen.has(sr.type)) { seen.add(sr.type); displayRounds.push({ ...sr, round: r }) }
-                    })
-                    rptRounds.filter(r => !seen.has(r.roundType)).forEach(r => {
-                      displayRounds.push({ type: r.roundType, label: getRoundLabel(r.roundType), round: r })
-                    })
-                    return displayRounds.map((item, i) => {
-                      const r = item.round
-                      const done = rptProgress?.completedRounds?.includes(item.type)
-                      const rr = rptResult?.roundResults?.find(x => x.roundType === item.type)
-                      const isActive = !done && r?.startDateTime
-                      const dateStr = r?.startDateTime ? new Date(r.startDateTime).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' + new Date(r.startDateTime).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }) : null
-                      return (
-                        <div key={i} className={'rpt-rp-row' + (done ? ' done' : isActive ? ' active' : '')}>
-                          <div className={'rpt-rp-icon' + (done ? ' done' : isActive ? ' active' : '')}>
-                            {done ? <FaCheckCircle style={{ fontSize: 11 }} /> : isActive ? <FaCircle style={{ fontSize: 9, color: '#3b82f6' }} /> : <FaCircle style={{ fontSize: 9, opacity: 0.3 }} />}
-                          </div>
-                          <div className="rpt-rp-info">
-                            <div className="rpt-rp-name">{item.label}</div>
-                            <div className="rpt-rp-sub">
-                              {done ? 'Completed' : isActive ? 'Scheduled' : 'Upcoming'}
-                              {dateStr ? <><br />{dateStr}</> : !done ? <><br />Will be scheduled later</> : null}
-                            </div>
-                          </div>
-                          {rr && rr.total > 0 && <div className="rpt-rp-score">{rr.score}/{rr.total}</div>}
-                        </div>
-                      )
-                    })
-                  })()}
-                  <div className="rpt-rp-tip">
-                    <FaCircle style={{ fontSize: 8, color: '#3b82f6', marginRight: 6 }} />
-                    Complete the current round to unlock the next round.
-                  </div>
-                </div>
-
-                {/* Report Actions */}
-                <div className="rpt-side-card">
-                  <div className="rpt-side-title">Report Actions</div>
-                  <button className="rpt-action-btn"><FaClipboardList style={{ color: '#6366f1' }} /> Download Report (PDF)</button>
-                  <button className="rpt-action-btn"><FaCheckDouble style={{ color: '#22c55e' }} /> View Solutions</button>
-                  <button className="rpt-action-btn"><FaExclamationCircle style={{ color: '#f59e0b' }} /> Share Report</button>
-                </div>
-
-                {/* Assessment Details */}
-                <div className="rpt-side-card">
-                  <div className="rpt-side-title">Assessment Details</div>
-                  <div className="rpt-detail-row"><span>Duration</span><span>{Math.round(totalDuration / 60)} Minutes</span></div>
-                  <div className="rpt-detail-row"><span>Rounds</span><span>{rptRounds.length}</span></div>
-                  <div className="rpt-detail-row"><span>Score</span><span>{rptResult?.totalScore ?? 0}</span></div>
-                  <div className="rpt-detail-row"><span>Result</span><span style={{ color: passed ? '#22c55e' : '#ef4444', fontWeight: 700 }}>{passed ? 'Pass' : 'Fail'}</span></div>
-                  {firstRound?.startDateTime && <div className="rpt-detail-row"><span>Date</span><span>{new Date(firstRound.startDateTime).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</span></div>}
-                  <div className="rpt-detail-row"><span>Approval</span><span>{rptResult?.approvalStatus ?? 'Pending'}</span></div>
-                </div>
-              </div>
-            </div>
+                </>
+              )
+            })()}
 
             <style>{`
               .rpt-wrapper { background: var(--dash-page-bg, #f8fafc); min-height: 100vh; padding: 0 0 40px; }
+
+              /* ── Student assessment report sheet ── */
+              /* Header bar: uses .ap-header (white bar, icon tile, title) + the actions on the right */
+              .srp-toolbar { gap: 16px; margin-bottom: 24px; }
+              .srp-head-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+              /* Both buttons: same 40px height, same baseline, fixed gap (the portal's global button styles must not shift them) */
+              .srp-head-actions { display: flex !important; align-items: center !important; gap: 10px !important; flex-shrink: 0; }
+              .srp-head-actions > button { box-sizing: border-box !important; height: 40px !important; margin: 0 !important; vertical-align: middle; line-height: 1 !important; transform: none !important; }
+              .srp-back { display: inline-flex; align-items: center; gap: 7px; padding: 0 16px !important; border: 1px solid var(--dash-border, #e2e8f0); border-radius: 10px; background: var(--dash-card-bg, #fff); color: var(--dash-text, #0f172a); font-size: 13.5px; font-weight: 600; cursor: pointer; transition: border-color .15s, color .15s; }
+              .srp-back:hover { border-color: #fdba74; color: #ea580c; }
+              .srp-print { display: inline-flex; align-items: center; justify-content: center; width: 40px; min-width: 40px; padding: 0 !important; border: 1px solid #f97316; border-radius: 10px; background: linear-gradient(135deg, #ff9a3c, #f97316); color: #fff; font-size: 15px; cursor: pointer; box-shadow: none; }
+              .srp-print:hover { background: linear-gradient(135deg, #f97316, #ea580c); }
+              .srp-sheet { max-width: 1040px; margin: 0 auto; overflow: hidden; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; color: #1f2328; box-shadow: 0 10px 30px rgba(15,23,42,.08); font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+              .srp-top { display: flex; align-items: stretch; justify-content: space-between; border-bottom: 1px solid #eef0f3; background: #fff !important; }
+              /* Keep the portal's global heading / section styles out of the sheet */
+              .srp-sheet h1, .srp-sheet h2, .srp-sheet h3 { font-family: inherit; }
+              .srp-sheet .srp-profile, .srp-sheet .srp-stats, .srp-sheet .srp-parts, .srp-sheet .srp-chart, .srp-sheet .srp-sign { box-sizing: border-box; }
+              .srp-left { display: flex; align-items: stretch; min-width: 0; }
+              .srp-brand { display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 16px 22px; flex-shrink: 0; }
+              .srp-brand img { height: 38px; width: auto; align-self: flex-start; }
+              .srp-brand span { color: #1f2328; font-size: 10.5px; font-weight: 600; }
+              .srp-divider { width: 1px; margin: 18px 0; flex-shrink: 0; background: linear-gradient(180deg, transparent, #d1d5db 20%, #d1d5db 80%, transparent); }
+              .srp-exam { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; padding: 12px 22px; }
+              .srp-exam small { color: #f97316; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+              .srp-exam strong { overflow: hidden; color: #111827; font-size: 18px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+              .srp-title { display: flex; align-items: center; gap: 14px; flex-shrink: 0; padding: 16px 26px 16px 76px; background: linear-gradient(100deg, #ff9a3c 0%, #f97316 40%, #c2410c 72%, #6d28d9 100%); clip-path: polygon(52px 0, 100% 0, 100% 100%, 0 100%); color: #fff; }
+              .srp-title-icon { font-size: 32px; opacity: .95; }
+              .srp-title h1 { margin: 0; color: #fff; font-size: 22px; font-weight: 800; }
+              .srp-title p { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: 11.5px; opacity: .95; }
+              .srp-body { padding: 18px 22px 20px; }
+              .srp-profile { display: flex; align-items: center; gap: 18px; padding: 16px 18px; border: 1px solid #e5e7eb; border-radius: 14px; box-shadow: 0 2px 8px rgba(17,24,39,.04); }
+              .srp-avatar { display: grid; place-items: center; width: 66px; height: 66px; flex: 0 0 66px; border: 3px solid #fdba74; border-radius: 50%; background: #fff7ed; color: #f97316; font-size: 22px; font-weight: 800; }
+              .srp-profile-main { flex: 1 1 auto; min-width: 0; padding-right: 16px; border-right: 1px solid #e5e7eb; }
+              .srp-profile-main h3 { margin: 0 0 6px; color: #111827; font-size: 20px; font-weight: 800; }
+              .srp-profile p { display: flex; align-items: center; gap: 7px; margin: 0; color: #374151; font-size: 12.5px; }
+              .srp-profile p + p { margin-top: 4px; }
+              .srp-profile p svg { flex-shrink: 0; color: #f97316; }
+              .srp-profile p b { color: #111827; }
+              .srp-profile-meta { flex: 1 1 auto; min-width: 0; }
+              .srp-overall { position: relative; display: grid; place-items: center; flex-shrink: 0; width: 120px; color: #9ca3af; }
+              .srp-overall.ok { color: #22c55e; } .srp-overall.bad { color: #ef4444; }
+              .srp-overall-in { position: absolute; top: 0; left: 0; right: 0; height: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+              .srp-overall-in b { color: #111827; font-size: 22px; font-weight: 800; line-height: 1; }
+              .srp-overall-in span { margin-top: 3px; color: #6b7280; font-size: 11px; font-weight: 600; }
+              .srp-overall-tag { margin-top: 4px; padding: 2px 12px; border-radius: 99px; background: currentColor; font-size: 12px; font-weight: 800; }
+              .srp-overall-tag { color: #fff; }
+              .srp-overall.ok .srp-overall-tag { background: #16a34a; } .srp-overall.bad .srp-overall-tag { background: #dc2626; } .srp-overall.none .srp-overall-tag { background: #9ca3af; }
+              .srp-stats { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 14px; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; }
+              .srp-stats > div { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-right: 1px solid #eef0f3; background: #fcfcfd; }
+              .srp-stats > div:last-child { border-right: 0; }
+              .srp-stats span { color: #6b7280; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+              .srp-stats b { color: #111827; font-size: 18px; font-weight: 800; }
+              .srp-stats b small { color: #6b7280; font-size: 12px; font-weight: 600; }
+              .srp-stats b.ok { color: #16a34a; } .srp-stats b.bad { color: #dc2626; }
+              .srp-sec { display: flex; align-items: center; gap: 10px; margin: 22px 0 12px; padding-left: 10px; border-left: 4px solid #f97316; color: #111827; font-size: 15.5px; font-weight: 800; }
+              .srp-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+              .srp-part { padding: 14px 16px; border: 1px solid #e5e7eb; border-top: 4px solid #cbd5e1; border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgba(17,24,39,.04); }
+              .srp-part.ok { border-top-color: #22c55e; } .srp-part.bad { border-top-color: #ef4444; } .srp-part.none { border-top-color: #f59e0b; }
+              .srp-part-top { display: flex; align-items: center; justify-content: space-between; }
+              .srp-kicker { color: #f97316; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+              .srp-chip { padding: 2px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+              .srp-chip.ok { background: #dcfce7; color: #166534; } .srp-chip.bad { background: #fee2e2; color: #991b1b; } .srp-chip.none { background: #fef3c7; color: #92400e; }
+              .srp-part-name { margin: 2px 0 10px; color: #111827; font-size: 16px; font-weight: 800; }
+              .srp-part-marks { display: flex; align-items: baseline; gap: 6px; color: #6b7280; font-size: 12.5px; }
+              .srp-part-marks b { color: #111827; font-size: 28px; font-weight: 800; line-height: 1; }
+              .srp-track { position: relative; height: 8px; margin: 10px 0 8px; border-radius: 99px; background: #eef0f3; }
+              .srp-track i { display: block; height: 100%; border-radius: 99px; background: #f97316; }
+              .srp-part.ok .srp-track i { background: linear-gradient(90deg, #16a34a, #22c55e); } .srp-part.bad .srp-track i { background: linear-gradient(90deg, #dc2626, #f87171); }
+              .srp-track em { position: absolute; top: -3px; width: 2px; height: 14px; border-radius: 2px; background: #334155; }
+              .srp-part-foot { display: flex; justify-content: space-between; color: #6b7280; font-size: 12px; }
+              .srp-part-foot b { color: #111827; }
+              .srp-part-date { margin-top: 6px; color: #9ca3af; font-size: 11.5px; }
+              .srp-part-empty { color: #92400e; font-size: 12.5px; font-weight: 600; }
+              /* Score table */
+              .srp-table-wrap { overflow-x: auto; border: 1px solid #e5e7eb; border-radius: 12px; }
+              .srp-table { width: 100%; margin: 0; border-collapse: collapse; font-size: 13px; }
+              .srp-table th { padding: 10px 14px; background: #fff4ea; border-bottom: 2px solid #ffd2a8; color: #9a3d00; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-align: left; text-transform: uppercase; white-space: nowrap; }
+              .srp-table td { padding: 11px 14px; border-bottom: 1px solid #eef0f3; color: #374151; vertical-align: middle; }
+              .srp-table td b { color: #111827; }
+              .srp-table td small { display: block; margin-top: 2px; color: #9ca3af; font-size: 11px; }
+              .srp-table tbody tr:nth-child(even) td { background: #fcfcfd; }
+              .srp-table tfoot td { border-bottom: 0; background: #fffaf5; border-top: 2px solid #fed7aa; }
+              .srp-table .c { text-align: center; }
+              /* Marks chart */
+              .srp-chart { padding: 14px 18px 12px; border: 1px solid #e5e7eb; border-radius: 12px; }
+              .srp-chart-legend { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; color: #4b5563; font-size: 12px; font-weight: 600; }
+              .srp-chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+              .srp-chart-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+              .srp-chart-legend i.tot { background: #e5e7eb; } .srp-chart-legend i.got { background: #f97316; }
+              .srp-chart-legend i.pm { height: 0; border-top: 2px dashed #334155; border-radius: 0; }
+              .srp-chart-plot { position: relative; height: 230px; margin: 28px 0 0 38px; }
+              .srp-chart-grid { position: absolute; inset: 0 0 44px 0; display: flex; flex-direction: column; justify-content: space-between; }
+              .srp-chart-grid > div { position: relative; border-top: 1px dashed #eef0f3; }
+              .srp-chart-grid > div:last-child { border-top: 1px solid #d1d5db; }
+              .srp-chart-grid span { position: absolute; left: -38px; top: -8px; width: 32px; color: #9ca3af; font-size: 10.5px; text-align: right; }
+              .srp-chart-groups { position: absolute; inset: 0; display: flex; justify-content: space-around; align-items: stretch; }
+              .srp-chart-group { display: flex; flex-direction: column; align-items: center; flex: 1; max-width: 180px; }
+              .srp-chart-bars { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 10px; width: 100%; height: calc(100% - 44px); }
+              .srp-bar { position: relative; width: 38px; border-radius: 6px 6px 0 0; }
+              .srp-bar span { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); color: #374151; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+              .srp-bar.tot { background: #e5e7eb; }
+              .srp-bar.got { background: linear-gradient(180deg, #fb923c, #f97316); }
+              .srp-bar.got.ok { background: linear-gradient(180deg, #4ade80, #16a34a); } .srp-bar.got.bad { background: linear-gradient(180deg, #f87171, #dc2626); }
+              .srp-passline { position: absolute; left: 6%; right: 6%; border-top: 2px dashed #334155; }
+              .srp-chart-label { display: flex; flex-direction: column; align-items: center; gap: 1px; height: 44px; padding-top: 8px; text-align: center; }
+              .srp-chart-label b { color: #111827; font-size: 12.5px; font-weight: 800; }
+              .srp-chart-label span { color: #6b7280; font-size: 11px; }
+              .srp-remarks { padding: 14px 16px; border: 1px solid #fed7aa; border-left: 4px solid #f97316; border-radius: 10px; background: #fffaf5; color: #374151; font-size: 13.5px; font-style: italic; line-height: 1.6; }
+              /* Signature */
+              .srp-sign { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-top: 26px; padding-top: 18px; border-top: 1px solid #e5e7eb; }
+              .srp-sign-note { display: flex; flex-direction: column; gap: 4px; max-width: 460px; color: #6b7280; font-size: 11.5px; line-height: 1.5; }
+              .srp-sign-note b { color: #111827; font-size: 12px; }
+              .srp-sign-meta { color: #9ca3af; }
+              .srp-sign-box { display: flex; align-items: center; gap: 18px; }
+              .srp-seal { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 78px; height: 78px; border: 2px solid #f97316; border-radius: 50%; color: #f97316; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 5px #fdba74; transform: rotate(-12deg); }
+              .srp-seal span { font-size: 9px; font-weight: 900; letter-spacing: .12em; }
+              .srp-seal svg { font-size: 18px; }
+              .srp-sign-block { display: flex; flex-direction: column; align-items: center; min-width: 210px; text-align: center; }
+              .srp-sign-logo { display: block; height: 34px; width: auto; margin: 0 auto 2px; }
+              .srp-sign-line { width: 100%; margin: 4px 0 6px; border-top: 1.5px solid #111827; }
+              .srp-sign-block b { color: #111827; font-size: 13px; }
+              .srp-sign-block span { color: #6b7280; font-size: 11px; }
+              @media (max-width: 860px) {
+                .srp-top { flex-direction: column; } .srp-title { clip-path: none; padding: 14px 20px; }
+                .srp-profile { flex-wrap: wrap; } .srp-profile-main { border-right: 0; padding-right: 0; }
+                .srp-stats { grid-template-columns: repeat(2, 1fr); }
+                .srp-sign { flex-direction: column; align-items: stretch; }
+              }
+              /* Download PDF: print only the report sheet */
+              @media print {
+                body * { visibility: hidden !important; }
+                .srp-sheet, .srp-sheet * { visibility: visible !important; }
+                .srp-sheet { position: absolute; left: 0; top: 0; width: 100%; max-width: none; border: 0; border-radius: 0; box-shadow: none; }
+                .srp-toolbar { display: none !important; }
+                @page { margin: 10mm; }
+              }
               .rpt-breadcrumb { display: flex; align-items: center; gap: 6px; padding: 16px 28px 0; font-size: 13px; color: var(--dash-gray, #64748b); }
               .rpt-bc-link { background: none; border: none; color: #ff6b35; font-size: 13px; font-weight: 600; cursor: pointer; padding: 0; }
               .rpt-bc-sep { color: var(--dash-gray, #94a3b8); }
@@ -1441,7 +1623,29 @@ export default function StudentAssessmentController() {
               .rpt-badge.pass { background: #f0fdf4; color: #16a34a; }
               .rpt-badge.fail { background: #fef2f2; color: #ef4444; }
 
-              .rpt-rws-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+              .rpt-rws-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+              /* Part tiles (Part-wise Summary) */
+              .rpt-part { padding: 14px 16px 14px; border: 1px solid var(--dash-border, #e2e8f0); border-top: 4px solid #cbd5e1; border-radius: 12px; background: var(--dash-card-bg, #fff); box-shadow: 0 2px 8px rgba(15,23,42,.04); }
+              .rpt-part.ok { border-top-color: #22c55e; } .rpt-part.bad { border-top-color: #ef4444; } .rpt-part.none { border-top-color: #f59e0b; }
+              .rpt-part-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+              .rpt-part-kicker { color: #f97316; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+              .rpt-part-chip { padding: 2px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+              .rpt-part-chip.ok { background: #dcfce7; color: #166534; } .rpt-part-chip.bad { background: #fee2e2; color: #991b1b; } .rpt-part-chip.none { background: #fef3c7; color: #92400e; }
+              .rpt-part-name { margin: 2px 0 10px; color: var(--dash-text, #0f172a); font-size: 16px; font-weight: 800; }
+              .rpt-part-marks { display: flex; align-items: baseline; gap: 6px; color: var(--dash-gray, #64748b); font-size: 12.5px; }
+              .rpt-part-marks b { color: var(--dash-text, #0f172a); font-size: 28px; font-weight: 800; line-height: 1; }
+              .rpt-part-track { position: relative; height: 8px; margin: 10px 0 8px; border-radius: 99px; background: var(--dash-border, #eef0f3); }
+              .rpt-part-track i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #f97316, #fb923c); }
+              .rpt-part.ok .rpt-part-track i { background: linear-gradient(90deg, #16a34a, #22c55e); }
+              .rpt-part.bad .rpt-part-track i { background: linear-gradient(90deg, #dc2626, #f87171); }
+              .rpt-part-track em { position: absolute; top: -3px; width: 2px; height: 14px; border-radius: 2px; background: #334155; }
+              .rpt-part-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; color: var(--dash-gray, #64748b); font-size: 11.5px; }
+              .rpt-part-foot b { color: var(--dash-text, #0f172a); }
+              .rpt-part-empty { padding: 6px 0 2px; color: #92400e; font-size: 12.5px; font-weight: 600; }
+              .rpt-status-chip.fail { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+              .rpt-round-chip.fail { background: #fef2f2; color: #dc2626; }
+              .rpt-rp-score.ok { color: #16a34a !important; } .rpt-rp-score.bad { color: #dc2626 !important; }
+              .rpt-rp-tip.done { background: #f0fdf4 !important; color: #15803d !important; }
               .rpt-rws-card { background: var(--dash-page-bg, #f8fafc); border-radius: 12px; padding: 16px; border: 1px solid var(--dash-border, #e2e8f0); }
               .rpt-rws-name { font-size: 13px; font-weight: 700; color: var(--dash-text, #0f172a); }
               .rpt-rws-date { font-size: 11px; color: var(--dash-gray, #94a3b8); margin-bottom: 10px; }
@@ -1567,10 +1771,10 @@ export default function StudentAssessmentController() {
                     <div className="ss-header-timer">
                       {isLiveNow ? (
                         <div className="ap-live-timer-box">
-                          <div className="ap-live-timer-label">Live</div>
+                          <div className="ap-live-timer-label">Closes in</div>
                           {(() => {
                             const liveR = rounds.find(r => isRoundActive(r))
-                            const el = liveR?.startDateTime ? Math.max(0, Math.floor((Date.now() - new Date(liveR.startDateTime!).getTime()) / 1000)) : 0
+                            const el = liveR?.endDateTime ? Math.max(0, Math.floor((new Date(liveR.endDateTime!).getTime() - Date.now()) / 1000)) : 0
                             const h = Math.floor(el/3600), m = Math.floor((el%3600)/60), s = el%60
                             return (
                               <div className="ap-live-countdown">
@@ -1606,17 +1810,6 @@ export default function StudentAssessmentController() {
                       ) : null}
                     </div>
                   </div>
-
-                  {/* Info bar */}
-                  {activeRoundObj && (
-                    <div className="ss-info-bar">
-                      <FaExclamationCircle style={{ fontSize: 16, color: '#2563eb', flexShrink: 0 }} />
-                      <div>
-                        <div style={{ fontWeight: 700 }}>You are about to start the <strong>{getRoundLabel(activeRoundObj.roundType)}</strong>.</div>
-                        <div>Make sure you are in a quiet place and have a stable internet connection.</div>
-                      </div>
-                    </div>
-                  )}
 
                   {/* Round Schedule Table */}
                   <div className="ss-round-table-card">
@@ -1697,14 +1890,13 @@ export default function StudentAssessmentController() {
                               <td>{dateTimeCell}</td>
                               <td style={{ textAlign: 'right' }}>
                                 {(() => {
-                                  const hasReport = done && roundResult
+                                  const hasReport = done && roundResult && isReportReady(selectedAssessment?._id)
                                   if (hasReport) {
                                     return (
                                       <button
                                         className="ss-rt-btn view-report"
                                         onClick={() => {
-                                          setReportAssessment(selectedAssessment)
-                                          setReportTab(r.roundType)
+                                          openReport(selectedAssessment)
                                           setShowAssessmentModal(false)
                                           setShowStartScreen(false)
                                           setSelectedAssessment(null)
@@ -1713,6 +1905,11 @@ export default function StudentAssessmentController() {
                                         View Report
                                       </button>
                                     )
+                                  }
+                                  if (done) return <UnderReviewBadge compact />
+                                  // One sitting: a single Start button below the table runs every part
+                                  if (selectedAssessment?.format === "combined") {
+                                    return null
                                   }
                                   if (live && !done) {
                                     return (
@@ -1746,6 +1943,47 @@ export default function StudentAssessmentController() {
                         </div>
                         <span>I have read and understood all the instructions and guidelines.</span>
                       </label>
+                      {selectedAssessment?.format === "combined" && (() => {
+                        // The exam was submitted but some parts didn't go through: finish submitting them
+                        // (no answering — submitting a part submits the whole exam)
+                        if (submitInterrupted) {
+                          const pending = rounds.filter(r => !isRoundCompleted(r.roundType))
+                          return (
+                            <div className="ss-sitting-start">
+                              <span className="ss-sitting-note">
+                                Your exam was submitted, but {pending.map(r => <b key={r.roundType}>Part {PART_LETTERS[rounds.indexOf(r)]} </b>)}
+                                didn’t finish submitting. It will be submitted with your saved answers.
+                              </span>
+                              <button
+                                className={'ss-rt-btn continue' + (finishingSubmit || examSubmitting ? ' disabled' : '')}
+                                disabled={finishingSubmit || examSubmitting}
+                                onClick={finishExamSubmit}
+                              >
+                                {finishingSubmit || examSubmitting ? 'Submitting…' : 'Finish submitting exam'}
+                                <FaChevronRight style={{ fontSize: 10, marginLeft: 4 }} />
+                              </button>
+                            </div>
+                          )
+                        }
+                        const nextPart = rounds.find(r => isRoundActive(r))
+                        if (!nextPart) return null
+                        const totalMin = Math.round(rounds.reduce((t, r) => t + (r.timeSeconds ?? 0), 0) / 60)
+                        return (
+                          <div className="ss-sitting-start">
+                            <span className="ss-sitting-note">
+                              All {rounds.length} parts run back to back · about <b>{totalMin} min</b> in total. Submitting submits every part together.
+                            </span>
+                            <button
+                              className={'ss-rt-btn continue' + (agreedToTerms && hasAccess ? '' : ' disabled')}
+                              disabled={!agreedToTerms || !!startingRound || !hasAccess || isPending}
+                              onClick={() => agreedToTerms && handleStartRound(nextPart)}
+                            >
+                              {startingRound ? 'Starting…' : !hasAccess ? '🔒 Locked' : 'Start Assessment'}
+                              <FaChevronRight style={{ fontSize: 10, marginLeft: 4 }} />
+                            </button>
+                          </div>
+                        )
+                      })()}
                     </div>
                   </div>
 
@@ -1799,10 +2037,6 @@ export default function StudentAssessmentController() {
                               <span className="ss-detail-value">{row.value}</span>
                             </div>
                           ))}
-                          <div className="ss-tip-box">
-                            <div className="ss-tip-icon"><FaLightbulb /></div>
-                            <span><strong>Tip:</strong> Use the preview option on the next page to check how questions will appear.</span>
-                          </div>
                         </div>
                       </div>
                     )}
@@ -1810,67 +2044,6 @@ export default function StudentAssessmentController() {
 
                 </div>
 
-                {/* ── Right Column ── */}
-                <div className="ss-right">
-                  {/* Your Rounds */}
-                  <div className="ss-side-card">
-                    <div className="ss-side-title">Your Rounds <span style={{ color: PAGE_GRAY, fontWeight: 500 }}>({selectedAssessment.title})</span></div>
-                    {rounds.map((r, i) => {
-                      const done = isRoundCompleted(r.roundType)
-                      const live = isRoundActive(r)
-                      const roundScore = progress?.completedRounds?.includes(r.roundType) ? (resultsMap[selectedAssessment._id]?.roundResults?.find(rr => rr.roundType === r.roundType)) : null
-                      return (
-                        <div key={i} className="ss-round-row">
-                          <div className={'ss-round-icon' + (done ? ' done' : live ? ' live' : '')}>
-                            {done ? <FaCheckCircle style={{ fontSize: 11 }} /> : live ? <FaCircle style={{ fontSize: 8 }} /> : <FaCircle style={{ fontSize: 8, opacity: 0.3 }} />}
-                          </div>
-                          <div style={{ flex: 1 }}>
-                            <div className="ss-round-name">{getRoundLabel(r.roundType)}</div>
-                            <div className="ss-round-sub">
-                              {done ? 'Completed' : live ? (<span style={{ color: '#16a34a', fontWeight: 700 }}>Scheduled</span>) : 'Upcoming'}
-                              {!done && !live && r.startDateTime ? <span style={{ color: PAGE_GRAY }}> · {new Date(r.startDateTime).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' + new Date(r.startDateTime).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })}</span> : null}
-                              {!done && !live && !r.startDateTime ? <span style={{ color: PAGE_GRAY }}> · Will be scheduled later</span> : null}
-                            </div>
-                          </div>
-                          {roundScore && <span className="ss-round-score">{roundScore.score}/{roundScore.total}</span>}
-                        </div>
-                      )
-                    })}
-                  </div>
-
-                  {/* Round Flow */}
-                  <div className="ss-side-card">
-                    <div className="ss-side-title">Round Flow</div>
-                    <div className="ss-flow">
-                      {rounds.map((r, i) => {
-                        const done = isRoundCompleted(r.roundType)
-                        const live = isRoundActive(r)
-                        return (
-                          <React.Fragment key={i}>
-                            <div className="ss-flow-step">
-                              <div className={'ss-flow-icon' + (done ? ' done' : live ? ' live' : '')}>
-                                {done ? <FaCheckCircle style={{ fontSize: 10 }} /> : <FaCircle style={{ fontSize: 7, opacity: done || live ? 1 : 0.4 }} />}
-                              </div>
-                              <div className="ss-flow-label">{getRoundLabel(r.roundType).split(' ')[0]}</div>
-                              <div className="ss-flow-sub">{done ? 'Completed' : live ? 'Live Now' : 'Upcoming'}</div>
-                            </div>
-                            {i < rounds.length - 1 && <div className={'ss-flow-line' + (done ? ' done' : '')} />}
-                          </React.Fragment>
-                        )
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Need Help */}
-                  <div className="ss-side-card">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                      <FaExclamationCircle style={{ color: '#f59e0b', fontSize: 18 }} />
-                      <div className="ss-side-title" style={{ marginBottom: 0 }}>Need Help?</div>
-                    </div>
-                    <div style={{ fontSize: 13, color: PAGE_GRAY, marginBottom: 14 }}>If you face any technical issue or have any questions, our support team is here to help.</div>
-                    <button className="ss-support-btn">Contact Support</button>
-                  </div>
-                </div>
               </div>
             )}
           </div>
@@ -2079,7 +2252,12 @@ export default function StudentAssessmentController() {
                 <div className="fc-side-card">
                   <div className="fc-side-title">Quick Actions</div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                    <button className="fc-quick-btn" onClick={() => { setShowFullCalendar(false); setReportAssessment(assessments[0] ?? null) }}>
+                    <button className="fc-quick-btn" onClick={() => {
+                      // The most recent exam whose result has been approved
+                      const ready = assessments.find(a => isReportReady(a._id))
+                      if (!ready) { alert('No report yet — results appear here once they are approved.'); return }
+                      setShowFullCalendar(false); openReport(ready)
+                    }}>
                       <FaChartBar style={{ fontSize: 13 }} /> View My Results
                     </button>
                     <button className="fc-quick-btn" onClick={() => setShowFullCalendar(false)}>
@@ -2192,7 +2370,47 @@ export default function StudentAssessmentController() {
           {/* ── Featured Assessment Card ── */}
           {(() => {
             const fa = assessments.find(a => a._id === featuredAsmId)
-            if (!fa) return null
+            if (!fa) {
+              // No exam to feature: a friendly animated placeholder instead of an empty white space
+              if (loading) return <div className="fa-featured-card fa-feat-empty"><div className="fa-feat-skel" /></div>
+              return (
+                <div className="fa-featured-card fa-feat-empty">
+                  <svg className="fa-empty-art" viewBox="0 0 240 180" role="img" aria-label="No exams scheduled">
+                    {/* soft backdrop */}
+                    <ellipse cx="120" cy="160" rx="70" ry="8" className="fa-ea-shadow" />
+                    <circle cx="120" cy="88" r="70" className="fa-ea-halo" />
+                    {/* clipboard (floats) */}
+                    <g className="fa-ea-board">
+                      <rect x="78" y="36" width="84" height="108" rx="12" className="fa-ea-paper" />
+                      <rect x="100" y="28" width="40" height="16" rx="6" className="fa-ea-clip" />
+                      {[0, 1, 2].map(i => (
+                        <g key={i} transform={`translate(0 ${i * 26})`}>
+                          <rect x="92" y="62" width="14" height="14" rx="4" className="fa-ea-box" />
+                          <path d="M95 69 l3 3 l6 -7" className={'fa-ea-tick t' + i} />
+                          <rect x="114" y="64" width="36" height="5" rx="2.5" className="fa-ea-line" />
+                          <rect x="114" y="72" width="24" height="4" rx="2" className="fa-ea-line dim" />
+                        </g>
+                      ))}
+                    </g>
+                    {/* calendar badge (drifts) */}
+                    <g className="fa-ea-cal">
+                      <rect x="150" y="96" width="44" height="40" rx="9" className="fa-ea-cal-bg" />
+                      <rect x="150" y="96" width="44" height="12" rx="6" className="fa-ea-cal-top" />
+                      <text x="172" y="129" textAnchor="middle" className="fa-ea-cal-txt">?</text>
+                    </g>
+                    {/* sparkles (twinkle) */}
+                    <path d="M58 54 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z" className="fa-ea-spark s1" />
+                    <path d="M182 40 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" className="fa-ea-spark s2" />
+                    <path d="M62 120 l2 4 l4 2 l-4 2 l-2 4 l-2 -4 l-4 -2 l4 -2z" className="fa-ea-spark s3" />
+                  </svg>
+                  <div className="fa-empty-copy">
+                    <h3>No exams scheduled yet</h3>
+                    <p>When your institute schedules an assessment for you, it will show up here with its date, parts and a countdown.</p>
+                    <span className="fa-empty-tip">💡 Keep practising — you'll be ready when it's announced.</span>
+                  </div>
+                </div>
+              )
+            }
             const faRounds: Round[] = fa.rounds ?? []
             const faProgress = studentProgressMap[fa._id]
             const faResult = resultsMap[fa._id]
@@ -2205,6 +2423,16 @@ export default function StudentAssessmentController() {
             const now2 = new Date()
             const faStatus = getAsmStatus(fa)
             const faStartedAt = faCompletedTypes.length > 0 ? faRounds.find(r => r.roundType === faCompletedTypes[0])?.startDateTime : faRounds[0]?.startDateTime
+            // One sitting: the exam is started/continued as a whole, never part by part
+            const faCombined = fa.format === 'combined'
+            const faNextPart = faRounds.find(r => !faCompletedTypes.includes(r.roundType))
+            const faOpen = !!faNextPart?.startDateTime && !!faNextPart?.endDateTime
+              && now2 >= new Date(faNextPart.startDateTime) && now2 <= new Date(faNextPart.endDateTime)
+            const faCloseIn = faCombined && faOpen && faNextPart?.endDateTime
+              ? Math.max(0, Math.floor((new Date(faNextPart.endDateTime).getTime() - now2.getTime()) / 1000))
+              : 0
+            const partLabel = (type: string, idx: number) =>
+              faCombined ? `Part ${PART_LETTERS[idx]} · ${getBaseRoundLabel(type)}` : getBaseRoundLabel(type)
             return (
               <div className="fa-featured-card">
                 {/* Header row */}
@@ -2217,22 +2445,40 @@ export default function StudentAssessmentController() {
                         <span className={'fa-feat-badge ' + faStatus}>{faStatus === 'live' ? 'Live Now' : faStatus === 'completed' ? 'Completed' : faStatus === 'past' ? 'Ended' : 'Upcoming'}</span>
                       </div>
                       <div className="fa-feat-meta">
-                        <span><FaListUl style={{ marginRight: 4 }} /> Total Rounds: {faRounds.length}</span>
+                        <span><FaListUl style={{ marginRight: 4 }} /> {faCombined ? `${faRounds.length} parts · one sitting` : `Total Rounds: ${faRounds.length}`}</span>
+                        {faCloseIn > 0 && (
+                          <span style={{ color: '#c2410c', fontWeight: 700 }}>
+                            <FaClock style={{ marginRight: 4 }} /> Closes in {Math.floor(faCloseIn / 3600)}h {String(Math.floor((faCloseIn % 3600) / 60)).padStart(2, '0')}m
+                          </span>
+                        )}
                         {faStartedAt && <span><FaCalendarAlt style={{ marginRight: 4 }} /> Started on: {new Date(faStartedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</span>}
                       </div>
                     </div>
                   </div>
-                  {faCompletedTypes.length > 0 ? (
-                    <button className="fa-feat-details-btn" style={{ color: '#ea580c', borderColor: '#fed7aa', background: '#fff7ed' }} onClick={() => { setReportAssessment(fa); setReportTab('overview') }}>
-                      <FaChartBar style={{ marginRight: 6 }} /> View Report
-                    </button>
+                  {faCombined && faOpen && !isPending ? (
+                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                      {faCompletedTypes.length > 0 && (isReportReady(fa._id) ? (
+                        <button className="fa-feat-details-btn" style={{ color: '#ea580c', borderColor: '#fed7aa', background: '#fff7ed' }} onClick={() => openReport(fa)}>
+                          <FaChartBar style={{ marginRight: 6 }} /> View Report
+                        </button>
+                      ) : <UnderReviewBadge />)}
+                      <button className="fa-feat-start-btn" onClick={() => handleSelectAssessment(fa)}>
+                        <FaPlay style={{ marginRight: 7, fontSize: 11 }} /> {faCompletedTypes.length > 0 ? 'Finish Submitting' : 'Start Exam'}
+                      </button>
+                    </div>
+                  ) : faCompletedTypes.length > 0 ? (
+                    isReportReady(fa._id) ? (
+                      <button className="fa-feat-details-btn" style={{ color: '#ea580c', borderColor: '#fed7aa', background: '#fff7ed' }} onClick={() => openReport(fa)}>
+                        <FaChartBar style={{ marginRight: 6 }} /> View Report
+                      </button>
+                    ) : <UnderReviewBadge />
                   ) : (
                     <button className="fa-feat-details-btn" onClick={() => handleSelectAssessment(fa)}>View Details</button>
                   )}
                 </div>
 
                 {/* Round Progress */}
-                <div className="fa-feat-rounds-label">Round Progress</div>
+                <div className="fa-feat-rounds-label">{faCombined ? 'Exam Parts' : 'Round Progress'}</div>
                 <div className="fa-feat-rounds" style={{
                   justifyContent: faRounds.length === 1 ? 'center' : 'space-between',
                 }}>
@@ -2240,21 +2486,22 @@ export default function StudentAssessmentController() {
                     const s = r.startDateTime ? new Date(r.startDateTime) : null
                     const e = r.endDateTime ? new Date(r.endDateTime) : null
                     const isCompleted = faCompletedTypes.includes(r.roundType)
-                    const isLive = !isCompleted && s && e && now2 >= s && now2 <= e
-                    const isScheduled = !isCompleted && !isLive && s && now2 < s
+                    const inWindow = !isCompleted && s && e && now2 >= s && now2 <= e
+                    const isLive = inWindow
+                    const isScheduled = !isCompleted && !inWindow && s && now2 < s
                     const roundResult = faResult?.roundResults?.find((rr: any) => rr.roundType === r.roundType)
                     const roundSt = isCompleted ? 'completed' : isLive ? 'live' : isScheduled ? 'scheduled' : 'ended'
-                    const isEnded = !isCompleted && !isLive && !isScheduled
+                    const isEnded = !isCompleted && !inWindow && !isScheduled
                     return (
                       <React.Fragment key={r.roundType}>
                         <div className={'fa-round-card ' + roundSt + (isCompleted && roundResult && !roundResult.passed ? ' fail' : '')}
                           style={faRounds.length === 1 ? { width: '360px', minWidth: '360px', maxWidth: '360px' } : { flex: 1, width: 'auto', minWidth: 0, maxWidth: 'none' }}>
                           {/* Floating circle badge — positioned above the card border */}
                           <div className={'fa-round-num ' + roundSt}>
-                            {isCompleted ? <FaCheckCircle style={{ fontSize: 15 }} /> : idx + 1}
+                            {isCompleted ? <FaCheckCircle style={{ fontSize: 15 }} /> : faCombined ? PART_LETTERS[idx] : idx + 1}
                           </div>
 
-                          <div className="fa-round-name">{getRoundLabel(r.roundType)}</div>
+                          <div className="fa-round-name">{partLabel(r.roundType, idx)}</div>
 
                           {isCompleted && (
                             <>
@@ -2263,17 +2510,25 @@ export default function StudentAssessmentController() {
                               </div>
                               {roundResult ? (
                                 <>
-                                  <div className={'fa-round-verdict ' + (roundResult.passed ? 'pass' : 'fail')}>
-                                    {roundResult.passed ? 'PASS' : 'FAIL'}
-                                  </div>
-                                  <div className="fa-round-score">Score</div>
-                                  <div className={'fa-round-score-val ' + (roundResult.passed ? 'pass' : 'fail')}>
-                                    {Math.round(roundResult.percentage)}%
+                                  {/* Result | Score side by side (same layout as the scheduled cards), date on one line */}
+                                  <div className="fa-round-split-row">
+                                    <div className="fa-round-split-col">
+                                      <div className="fa-round-date-label">Result</div>
+                                      <div className={'fa-round-verdict ' + (roundResult.passed ? 'pass' : 'fail')}>
+                                        {roundResult.passed ? 'PASS' : 'FAIL'}
+                                      </div>
+                                    </div>
+                                    <div className="fa-round-split-divider" />
+                                    <div className="fa-round-split-col">
+                                      <div className="fa-round-date-label">Score</div>
+                                      <div className={'fa-round-score-val ' + (roundResult.passed ? 'pass' : 'fail')}>
+                                        {Math.round(roundResult.percentage)}%
+                                      </div>
+                                    </div>
                                   </div>
                                   {roundResult.completedAt && (
-                                    <div className="fa-round-date">
-                                      Completed on<br />
-                                      {new Date(roundResult.completedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                                    <div className="fa-round-date fa-round-date-inline">
+                                      Completed on {new Date(roundResult.completedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                                     </div>
                                   )}
                                 </>
@@ -2283,7 +2538,21 @@ export default function StudentAssessmentController() {
                             </>
                           )}
 
-                          {isLive && (() => {
+                          {isLive && faCombined && (
+                            <>
+                              <div className="fa-round-status-badge live">
+                                <span className="fa-live-dot" />Open
+                              </div>
+                              <div style={{ marginTop: 10, fontSize: 14, fontWeight: 700, color: 'var(--dash-text, #0f172a)' }}>
+                                {r.pickCount ? `${r.pickCount} question${r.pickCount === 1 ? '' : 's'}` : ''}{r.timeSeconds ? ` · ${Math.round(r.timeSeconds / 60)} min` : ''}
+                              </div>
+                              <div style={{ marginTop: 6, fontSize: 12, color: 'var(--dash-gray, #64748b)' }}>
+                                {faCompletedTypes.length > 0 ? 'Opens when you continue the exam' : 'Opens when you start the exam'}
+                              </div>
+                            </>
+                          )}
+
+                          {isLive && !faCombined && (() => {
                             const remaining = e ? Math.max(0, Math.floor((e.getTime() - now2.getTime()) / 1000)) : 0
                             const h = Math.floor(remaining / 3600), m = Math.floor((remaining % 3600) / 60), sec = remaining % 60
                             return (
@@ -2326,9 +2595,7 @@ export default function StudentAssessmentController() {
                                     <div className="fa-round-date-label">Date &amp; Time</div>
                                     <div className="fa-round-date-value">
                                       {s!.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
-                                    </div>
-                                    <div className="fa-round-time-value">
-                                      {s!.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}
+                                      <span className="fa-round-time-inline">{s!.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}</span>
                                     </div>
                                   </div>
                                   <div className="fa-round-split-divider" />
@@ -2392,181 +2659,19 @@ export default function StudentAssessmentController() {
                       </React.Fragment>
                     )
                   })}
+                  {/* Animated result once every part has its result */}
+                  {(() => {
+                    const rr: any[] = faResult?.roundResults ?? []
+                    if (!faAllDone || faRounds.length === 0 || !faRounds.every(r => rr.some(x => x.roundType === r.roundType))) return null
+                    const st = String(faResult?.status || '').toLowerCase()
+                    const passed = st === 'passed' || st === 'pass' ? true
+                      : st === 'failed' || st === 'fail' ? false
+                      : rr.every(x => x.passed)
+                    return <ExamVerdictArt passed={passed} />
+                  })()}
                 </div>
               </div>
             )
-          })()}
-
-          {/* ── All Assessments Table ── */}
-          {(() => {
-            const tblTotalPages = Math.ceil(filteredAssessments.length / PAGE_SIZE)
-            const tblPaged = filteredAssessments.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
-            return (
-          <div className="fa-table-section">
-            <div className="fa-table-header-row">
-              <div className="fa-table-title">All Assessments by Company</div>
-              <div className="fa-tbl-filters">
-                {[
-                  { key: 'all',       label: 'All' },
-                  { key: 'live',      label: 'Live' },
-                  { key: 'upcoming',  label: 'Upcoming' },
-                  { key: 'completed', label: 'Completed' },
-                  { key: 'today',     label: 'Today' },
-                  { key: 'tomorrow',  label: 'Tomorrow' },
-                  { key: 'thisweek',  label: 'This Week' },
-                ].map(f => (
-                  <button
-                    key={f.key}
-                    className={'fa-tbl-filter-btn' + (activeFilter === f.key ? ' active' : '')}
-                    onClick={() => { setActiveFilter(f.key); setCurrentPage(1) }}
-                  >
-                    {f.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <table className="fa-asm-table">
-              <thead>
-                <tr>
-                  <th>Company / Assessment</th>
-                  <th>Rounds</th>
-                  <th>Progress</th>
-                  <th>Your Score</th>
-                  <th>Status</th>
-                  <th>Next Round / Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {tblPaged.length === 0 && (
-                  <tr>
-                    <td colSpan={6}>
-                      <div className="fa-tbl-empty">
-                        <div className="fa-tbl-empty-icon">📋</div>
-                        <div className="fa-tbl-empty-title">No Assessments Scheduled</div>
-                        <div className="fa-tbl-empty-sub">
-                          {activeFilter === 'all'
-                            ? 'You have no assessments at this time. Check back later.'
-                            : `No assessments match the "${activeFilter}" filter.`}
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                )}
-                {tblPaged.map(assessment => {
-                  const asmStatus = getAsmStatus(assessment)
-                  const progress = studentProgressMap[assessment._id]
-                  const result = resultsMap[assessment._id]
-                  const aRounds: Round[] = assessment.rounds ?? []
-                  const completedTypes = progress?.completedRounds ?? []
-                  const approvedTypes = result?.roundResults?.map((r: any) => r.roundType) ?? []
-                  const doneTypes = approvedTypes.length > 0 ? approvedTypes : completedTypes
-                  const logoColor = getLogoColor(assessment.title)
-                  const initials = getInitials(assessment.title)
-                  const isFeatured = assessment._id === featuredAsmId
-                  const now3 = new Date()
-                  const liveRound3 = aRounds.find(r => { const s = r.startDateTime ? new Date(r.startDateTime) : null; const e = r.endDateTime ? new Date(r.endDateTime) : null; return s && e && now3 >= s && now3 <= e })
-                  const nextRound = aRounds.find(r => !doneTypes.includes(r.roundType))
-                  const score = result?.approved && result.percentage != null ? `${Math.round(result.percentage)}%` : '—'
-                  const hasAnyCompleted = completedTypes.length > 0
-                  return (
-                    <tr
-                      key={assessment._id}
-                      className={'fa-asm-row' + (isFeatured ? ' selected' : '')}
-                      onClick={() => setFeaturedAsmId(assessment._id)}
-                    >
-                      {/* Company / Assessment */}
-                      <td>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                          <div className="fa-tbl-logo" style={{ background: logoColor }}>{initials}</div>
-                          <div className="fa-tbl-name">{assessment.title}</div>
-                        </div>
-                      </td>
-
-                      {/* Rounds */}
-                      <td className="fa-tbl-rounds">{aRounds.length} Round{aRounds.length !== 1 ? 's' : ''}</td>
-
-                      {/* Progress dots with connecting lines */}
-                      <td>
-                        <div className="fa-progress-dots">
-                          {aRounds.map((r, i) => {
-                            const done = doneTypes.includes(r.roundType)
-                            const live = !done && liveRound3?.roundType === r.roundType
-                            return (
-                              <React.Fragment key={i}>
-                                <div className={'fa-prog-dot' + (done ? ' done' : live ? ' live' : '')} title={getRoundLabel(r.roundType)}>
-                                  {done ? <FaCheckCircle style={{ fontSize: 10 }} /> : getRoundLabel(r.roundType).charAt(0)}
-                                </div>
-                                {i < aRounds.length - 1 && (
-                                  <div className={'fa-prog-line' + (done ? ' done' : '')} />
-                                )}
-                              </React.Fragment>
-                            )
-                          })}
-                        </div>
-                      </td>
-
-                      {/* Your Score */}
-                      <td className="fa-tbl-score">
-                        {result?.approved && result.percentage != null
-                          ? <span style={{ fontWeight: 700, color: result.status === 'passed' ? '#16a34a' : '#ef4444' }}>{Math.round(result.percentage)}%</span>
-                          : <span style={{ color: PAGE_GRAY }}>—</span>}
-                      </td>
-
-                      {/* Status chip */}
-                      <td>
-                        <span className={'fa-status-chip ' + asmStatus}>
-                          {asmStatus === 'live' ? 'Live' : asmStatus === 'completed' ? 'Completed' : asmStatus === 'past' ? 'Ended' : 'Upcoming'}
-                        </span>
-                      </td>
-
-                      {/* Next Round / Action */}
-                      <td>
-                        {isPending ? (
-                          <span className="fa-tbl-action locked" title="Your profile is awaiting admin approval">
-                            <LockIcon /> Enrollment Required
-                          </span>
-                        ) : liveRound3 && !doneTypes.includes(liveRound3.roundType) ? (
-                          <span className="fa-tbl-action live" onClick={e => { e.stopPropagation(); handleSelectAssessment(assessment) }}>
-                            Resume {getRoundLabel(liveRound3.roundType)} <FaChevronRight className="fa-tbl-chevron" />
-                          </span>
-                        ) : hasAnyCompleted && !nextRound ? (
-                          <span className="fa-tbl-action report" onClick={e => { e.stopPropagation(); setReportAssessment(assessment); setReportTab('overview') }}>
-                            View Report <FaChevronRight className="fa-tbl-chevron" />
-                          </span>
-                        ) : nextRound?.startDateTime ? (
-                          <span className="fa-tbl-action date">
-                            <FaCalendarAlt style={{ marginRight: 6, fontSize: 11, flexShrink: 0 }} />
-                            Starts on {new Date(nextRound.startDateTime).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
-                            <FaChevronRight className="fa-tbl-chevron" />
-                          </span>
-                        ) : (
-                          <span style={{ color: PAGE_GRAY }}>—</span>
-                        )}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-
-            {/* Pagination */}
-            {tblTotalPages > 1 && (
-              <div className="fa-tbl-pagination">
-                <button className="fa-pg-btn" disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)}>
-                  ‹ Prev
-                </button>
-                {Array.from({ length: tblTotalPages }).map((_, i) => (
-                  <button key={i} className={'fa-pg-btn fa-pg-num' + (currentPage === i + 1 ? ' active' : '')} onClick={() => setCurrentPage(i + 1)}>
-                    {i + 1}
-                  </button>
-                ))}
-                <button className="fa-pg-btn" disabled={currentPage === tblTotalPages} onClick={() => setCurrentPage(p => p + 1)}>
-                  Next ›
-                </button>
-              </div>
-            )}
-          </div>
-          )
           })()}
 
           </div>{/* closes ap-main */}
@@ -2625,9 +2730,9 @@ export default function StudentAssessmentController() {
                   ))}
                 </div>
                 <div className="ap-filter-right">
-                  <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="ap-sort-select">
-                    <option value="nearest">Sort by: Date (Nearest)</option>
-                    <option value="farthest">Sort by: Date (Farthest)</option>
+                  <select value={sortBy} onChange={e => setSortBy(e.target.value as 'latest' | 'oldest')} className="ap-sort-select">
+                    <option value="latest">Sort by: Latest first</option>
+                    <option value="oldest">Sort by: Oldest first</option>
                   </select>
                   <button className="ap-filter-icon-btn"><FaCog style={{ marginRight: 5 }} /> Filters</button>
                 </div>
@@ -2828,7 +2933,7 @@ export default function StudentAssessmentController() {
                           })
                           if (isPending) return <button className="ap-btn ap-btn-disabled" disabled><LockIcon /> Enroll</button>
                           if (hasLiveIncomplete) return <button className="ap-btn ap-btn-start" onClick={() => handleSelectAssessment(assessment)}><FaPlay style={{ marginRight: 5 }} />Start Assessment</button>
-                          if (allRoundsDone && result?.approved) return <button className="ap-btn ap-btn-report" onClick={() => { setReportAssessment(assessment); setReportTab('overview') }}>View Report</button>
+                          if (allRoundsDone && isReportReady(assessment._id)) return <button className="ap-btn ap-btn-report" onClick={() => openReport(assessment)}>View Report</button>
                           if (asmStatus === 'live') return <button className="ap-btn ap-btn-start" onClick={() => handleSelectAssessment(assessment)}><FaPlay style={{ marginRight: 5 }} />Start Assessment</button>
                           return <button className="ap-btn ap-btn-details" onClick={() => handleSelectAssessment(assessment)}>View Details</button>
                         })()}
@@ -2904,74 +3009,195 @@ export default function StudentAssessmentController() {
                     </div>
                   ))}
                 </div>
-                {calEvents.length > 0 && (
-                  <div className="ap-cal-events">
-                    {calEvents.map((e, i) => (
-                      <div key={i} className="ap-cal-event">
-                        <span className="ap-cal-dot" style={{ background: e.color }} />
-                        <span className="ap-cal-event-date">{e.date}</span>
-                        <span className="ap-cal-event-time">{e.time}</span>
-                        <span className="ap-cal-event-title">{e.title}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                {/* Exam days are marked in the grid; the legend explains the colours */}
+                <div className="ap-cal-legend">
+                  <span><i className="is-exam" /> Exam day</span>
+                  <span><i className="is-today" /> Today</span>
+                </div>
                 <button className="ap-cal-view-all" onClick={() => { setShowFullCalendar(true); setFullCalMonth(new Date(calendarMonth)) }}>View Full Calendar <span style={{ fontSize: 15 }}>→</span></button>
               </div>
 
-              {/* Journey */}
-              {journeySteps.length > 0 && (
-                <div className="ap-journey-card">
-                  <h3 className="ap-journey-title">Assessment Journey</h3>
-                  <div className="ap-journey-steps">
-                    {journeySteps.map((step, i) => (
-                      <div key={i} className={'ap-journey-step ap-jstep-' + step.status}>
-                        <div className="ap-journey-icon-col">
-                          <div className="ap-journey-icon">
-                            {step.status === 'done'
-                              ? <FaCheckCircle style={{ fontSize: 12 }} />
-                              : step.status === 'live'
-                              ? <FaBroadcastTower style={{ fontSize: 11 }} />
-                              : <FaCircle style={{ fontSize: 9, opacity: 0.35 }} />}
-                          </div>
-                          {i < journeySteps.length - 1 && <div className="ap-journey-line" />}
-                        </div>
-                        <div className="ap-journey-content">
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                            <div className="ap-journey-name">{step.label}</div>
-                            {step.status === 'live' && <span className="ap-jstep-badge">In Progress</span>}
-                          </div>
-                          <div className="ap-journey-sub">{step.sub}</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Live CTA */}
-                  {assessments.some(a => getAsmStatus(a) === 'live') && (
-                    <>
-                      <div className="ap-journey-illustration">
-                        <svg viewBox="0 0 120 80" fill="none" xmlns="http://www.w3.org/2000/svg" width="100%" style={{ maxHeight: 80 }}>
-                          <rect x="10" y="10" width="80" height="55" rx="6" fill="#e8f0fe" stroke="#6366f1" strokeWidth="1.5"/>
-                          <rect x="18" y="20" width="50" height="6" rx="3" fill="#6366f1" opacity="0.4"/>
-                          <rect x="18" y="30" width="36" height="4" rx="2" fill="#94a3b8" opacity="0.5"/>
-                          <rect x="18" y="38" width="44" height="4" rx="2" fill="#94a3b8" opacity="0.5"/>
-                          <circle cx="95" cy="52" r="18" fill="#ff6b35"/>
-                          <polygon points="90,44 90,60 106,52" fill="#fff"/>
-                        </svg>
-                      </div>
-                      <div className="ap-journey-cta">
-                        <div className="ap-journey-cta-title">Assessment Live</div>
-                        <p className="ap-journey-cta-text">Your assessment is live. Click "Start Assessment" to begin your test.</p>
-                        <button className="ap-journey-cta-btn" onClick={() => { const la = assessments.find(a => getAsmStatus(a) === 'live'); if (la) handleSelectAssessment(la) }}>
-                          <FaPlay style={{ marginRight: 7, fontSize: 11 }} /> Start Assessment
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </div>
-              )}
             </div>
+          </div>
+
+          {/* Full-width assessments table, below the featured card and calendar */}
+          <div className="ap-table-full">
+          {/* ── All Assessments Table ── */}
+          {(() => {
+            const tblTotalPages = Math.ceil(filteredAssessments.length / PAGE_SIZE)
+            const tblPaged = filteredAssessments.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+            return (
+          <div className="fa-table-section">
+            <div className="fa-table-header-row">
+              <div className="fa-table-title">All Assessments by Company</div>
+              <div className="fa-tbl-filters">
+                {[
+                  { key: 'all',       label: 'All' },
+                  { key: 'live',      label: 'Live' },
+                  { key: 'upcoming',  label: 'Upcoming' },
+                  { key: 'completed', label: 'Completed' },
+                  { key: 'today',     label: 'Today' },
+                  { key: 'tomorrow',  label: 'Tomorrow' },
+                  { key: 'thisweek',  label: 'This Week' },
+                ].map(f => (
+                  <button
+                    key={f.key}
+                    className={'fa-tbl-filter-btn' + (activeFilter === f.key ? ' active' : '')}
+                    onClick={() => { setActiveFilter(f.key); setCurrentPage(1) }}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <table className="fa-asm-table">
+              <thead>
+                <tr>
+                  <th>Company / Assessment</th>
+                  <th>Rounds</th>
+                  <th>Progress</th>
+                  <th>Your Score</th>
+                  <th>Status</th>
+                  <th>Next Round / Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tblPaged.length === 0 && (
+                  <tr>
+                    <td colSpan={6}>
+                      <div className="fa-tbl-empty">
+                        <div className="fa-tbl-empty-icon">📋</div>
+                        <div className="fa-tbl-empty-title">No Assessments Scheduled</div>
+                        <div className="fa-tbl-empty-sub">
+                          {activeFilter === 'all'
+                            ? 'You have no assessments at this time. Check back later.'
+                            : `No assessments match the "${activeFilter}" filter.`}
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+                {tblPaged.map(assessment => {
+                  const asmStatus = getAsmStatus(assessment)
+                  const progress = studentProgressMap[assessment._id]
+                  const result = resultsMap[assessment._id]
+                  const aRounds: Round[] = assessment.rounds ?? []
+                  const completedTypes = progress?.completedRounds ?? []
+                  const approvedTypes = result?.roundResults?.map((r: any) => r.roundType) ?? []
+                  const doneTypes = approvedTypes.length > 0 ? approvedTypes : completedTypes
+                  const logoColor = getLogoColor(assessment.title)
+                  const initials = getInitials(assessment.title)
+                  const isFeatured = assessment._id === featuredAsmId
+                  const now3 = new Date()
+                  const liveRound3 = aRounds.find(r => { const s = r.startDateTime ? new Date(r.startDateTime) : null; const e = r.endDateTime ? new Date(r.endDateTime) : null; return s && e && now3 >= s && now3 <= e && !doneTypes.includes(r.roundType) })
+                  const nextRound = aRounds.find(r => !doneTypes.includes(r.roundType))
+                  const score = result?.approved && result.percentage != null ? `${Math.round(result.percentage)}%` : '—'
+                  const hasAnyCompleted = completedTypes.length > 0
+                  return (
+                    <tr
+                      key={assessment._id}
+                      className={'fa-asm-row' + (isFeatured ? ' selected' : '')}
+                      onClick={() => setFeaturedAsmId(assessment._id)}
+                    >
+                      {/* Company / Assessment */}
+                      <td>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                          <div className="fa-tbl-logo" style={{ background: logoColor }}>{initials}</div>
+                          <div className="fa-tbl-name">{assessment.title}</div>
+                        </div>
+                      </td>
+
+                      {/* Rounds */}
+                      <td className="fa-tbl-rounds">{aRounds.length} Round{aRounds.length !== 1 ? 's' : ''}</td>
+
+                      {/* Progress dots with connecting lines */}
+                      <td>
+                        <div className="fa-progress-dots">
+                          {aRounds.map((r, i) => {
+                            const done = doneTypes.includes(r.roundType)
+                            const live = !done && liveRound3?.roundType === r.roundType
+                            return (
+                              <React.Fragment key={i}>
+                                <div className={'fa-prog-dot' + (done ? ' done' : live ? ' live' : '')} title={getRoundLabel(r.roundType)}>
+                                  {done ? <FaCheckCircle style={{ fontSize: 10 }} /> : getRoundLabel(r.roundType).charAt(0)}
+                                </div>
+                                {i < aRounds.length - 1 && (
+                                  <div className={'fa-prog-line' + (done ? ' done' : '')} />
+                                )}
+                              </React.Fragment>
+                            )
+                          })}
+                        </div>
+                      </td>
+
+                      {/* Your Score */}
+                      <td className="fa-tbl-score">
+                        {result?.approved && result.percentage != null
+                          ? <span style={{ fontWeight: 700, color: result.status === 'passed' ? '#16a34a' : '#ef4444' }}>{Math.round(result.percentage)}%</span>
+                          : <span style={{ color: PAGE_GRAY }}>—</span>}
+                      </td>
+
+                      {/* Status chip */}
+                      <td>
+                        <span className={'fa-status-chip ' + asmStatus}>
+                          {asmStatus === 'live' ? 'Live' : asmStatus === 'completed' ? 'Completed' : asmStatus === 'past' ? 'Ended' : 'Upcoming'}
+                        </span>
+                      </td>
+
+                      {/* Next Round / Action */}
+                      <td>
+                        {isPending ? (
+                          <span className="fa-tbl-action locked" title="Your profile is awaiting admin approval">
+                            <LockIcon /> Enrollment Required
+                          </span>
+                        ) : liveRound3 && !doneTypes.includes(liveRound3.roundType) ? (
+                          <span className="fa-tbl-action live" onClick={e => { e.stopPropagation(); handleSelectAssessment(assessment) }}>
+                            {assessment.format === 'combined'
+                              ? (completedTypes.length > 0 ? 'Finish submitting' : 'Start exam')
+                              : <>Resume {getBaseRoundLabel(liveRound3.roundType)}</>} <FaChevronRight className="fa-tbl-chevron" />
+                          </span>
+                        ) : hasAnyCompleted && !nextRound ? (
+                          isReportReady(assessment._id) ? (
+                            <span className="fa-tbl-action report" onClick={e => { e.stopPropagation(); openReport(assessment) }}>
+                              View Report <FaChevronRight className="fa-tbl-chevron" />
+                            </span>
+                          ) : <UnderReviewBadge compact />
+                        ) : nextRound?.startDateTime ? (
+                          <span className="fa-tbl-action date">
+                            <FaCalendarAlt style={{ marginRight: 6, fontSize: 11, flexShrink: 0 }} />
+                            Starts on {new Date(nextRound.startDateTime).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                            <FaChevronRight className="fa-tbl-chevron" />
+                          </span>
+                        ) : (
+                          <span style={{ color: PAGE_GRAY }}>—</span>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+
+            {/* Pagination */}
+            {tblTotalPages > 1 && (
+              <div className="fa-tbl-pagination">
+                <button className="fa-pg-btn" disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)}>
+                  ‹ Prev
+                </button>
+                {Array.from({ length: tblTotalPages }).map((_, i) => (
+                  <button key={i} className={'fa-pg-btn fa-pg-num' + (currentPage === i + 1 ? ' active' : '')} onClick={() => setCurrentPage(i + 1)}>
+                    {i + 1}
+                  </button>
+                ))}
+                <button className="fa-pg-btn" disabled={currentPage === tblTotalPages} onClick={() => setCurrentPage(p => p + 1)}>
+                  Next ›
+                </button>
+              </div>
+            )}
+          </div>
+          )
+          })()}
+
           </div>
         </div>
       )}
@@ -3240,6 +3466,14 @@ export default function StudentAssessmentController() {
             forceSubmitRef={mcqForceSubmitRef}
             tabSwitchViolationCount={proctor.violationCount}
             onBeforeCameraRequest={proctor.suppressBlurBriefly}
+            examParts={examParts}
+            onSwitchPart={examParts && !examSubmitting ? requestSwitchPart : undefined}
+            onRequestExamSubmit={examParts ? requestExamSubmit : undefined}
+            autoSubmit={autoSubmitPart === 'mcq'}
+            examDeadline={examParts ? examDeadline ?? undefined : undefined}
+            onSubmitFailed={examSubmitFailed}
+            examSubmitRef={mcqExamSubmitRef}
+            onProgress={examParts ? (done) => reportPartProgress('mcq', done) : undefined}
           />
         </div>
       )}
@@ -3252,6 +3486,15 @@ export default function StudentAssessmentController() {
             onSubmitted={handleRoundSubmit}
             tabSwitchViolationCount={proctor.violationCount}
             onBeforeCameraRequest={proctor.suppressBlurBriefly}
+            examParts={examParts}
+            onSwitchPart={examParts && !examSubmitting ? requestSwitchPart : undefined}
+            onRequestExamSubmit={examParts ? requestExamSubmit : undefined}
+            autoSubmit={autoSubmitPart === 'coding'}
+            examDeadline={examParts ? examDeadline ?? undefined : undefined}
+            onSubmitFailed={examSubmitFailed}
+            forceSubmitRef={codingForceSubmitRef}
+            examSubmitRef={codingExamSubmitRef}
+            onProgress={examParts ? (done) => reportPartProgress('coding', done) : undefined}
           />
         </div>
       )}
@@ -3298,6 +3541,96 @@ export default function StudentAssessmentController() {
         </div>
       )}
 
+      {/* One-sitting exam: confirm submitting the whole exam */}
+      {isRunning && confirmExamSubmit && (
+        <div className="ss-switch-wrap" role="dialog" aria-modal="true">
+          <div className="ss-switch">
+            <h3>Submit the whole exam?</h3>
+            <p>All {rounds.length} parts are submitted together:</p>
+            <div className="ss-submit-parts">
+              {rounds.map((r, i) => (
+                <span key={r.roundType} className={completedRounds.includes(r.roundType) ? 'is-done' : ''}>
+                  <b>{completedRounds.includes(r.roundType) ? '✓' : PART_LETTERS[i]}</b> {getBaseRoundLabel(r.roundType)}
+                </span>
+              ))}
+            </div>
+            <p className="ss-switch-sub">Unanswered questions score 0. You can’t change your answers after submitting.</p>
+            <div className="ss-switch-actions">
+              <button className="ss-switch-btn ghost" onClick={() => setConfirmExamSubmit(false)}>Keep working</button>
+              <button className="ss-switch-btn danger" onClick={confirmWholeExamSubmit}>Submit exam</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* One-sitting exam: every part is being submitted */}
+      {examSubmitting && (
+        <div className="ss-submitting" role="status" aria-live="polite">
+          <div className="ss-submitting-card">
+            <span className="ss-break-spin-lg" />
+            <h2>Submitting your exam…</h2>
+            <p>Please keep this window open.</p>
+            <div className="ss-submit-parts">
+              {rounds.map((r, i) => {
+                const done = completedRounds.includes(r.roundType)
+                const now = !done && r.roundType === roundConfig?.type
+                return (
+                  <span key={r.roundType} className={done ? 'is-done' : now ? 'is-now' : ''}>
+                    <b>{done ? '✓' : PART_LETTERS[i]}</b> {getBaseRoundLabel(r.roundType)}
+                    <small>{done ? 'Submitted' : now ? 'Submitting…' : 'Waiting'}</small>
+                  </span>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* One-sitting exam: confirm moving to another part */}
+      {isRunning && switchTo && (() => {
+        const fromIdx = rounds.findIndex(r => r.roundType === roundConfig?.type)
+        const toIdx = rounds.findIndex(r => r.roundType === switchTo.roundType)
+        return (
+          <div className="ss-switch-wrap" role="dialog" aria-modal="true">
+            <div className="ss-switch">
+              <h3>Go to Part {PART_LETTERS[toIdx]} · {getBaseRoundLabel(switchTo.roundType)}?</h3>
+              <p>Part {PART_LETTERS[fromIdx]} is <b>not submitted</b> — your answers there are saved and its timer pauses. You can come back to it from the part steps at the top.</p>
+              <div className="ss-switch-actions">
+                <button className="ss-switch-btn ghost" onClick={() => setSwitchTo(null)} disabled={switching}>Stay here</button>
+                <button className="ss-switch-btn" onClick={confirmSwitchPart} disabled={switching}>{switching ? 'Opening…' : `Go to Part ${PART_LETTERS[toIdx]}`}</button>
+              </div>
+            </div>
+          </div>
+        )
+      })()}
+
+      {/* Full-screen gate: the exam stays covered until it's back in full screen. Browsers only allow
+          entering full screen right after a click, so re-entering on its own can fail — this gives the
+          student the click. (Leaving full screen was already counted as a violation.) */}
+      {isRunning && PROCTOR_WARNINGS_ENABLED && proctor.armed && !proctor.isFullscreen && !showViolationAlert && !autoSubmitting && (
+        <div className="fs-gate" role="alertdialog" aria-modal="true" aria-labelledby="fs-gate-title">
+          <div className="fs-gate-card">
+            <div className="fs-gate-icon">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" /></svg>
+            </div>
+            <h3 id="fs-gate-title">The exam runs in full screen</h3>
+            <p>Your exam is paused on this screen. Return to full screen to continue — your answers and the timer are kept.</p>
+            <p className="fs-gate-warn">Leaving full screen, switching tabs or minimising the window counts as a violation ({proctor.violationCount} of {proctor.maxViolations} used).</p>
+            <button className="fs-gate-btn" autoFocus onClick={() => { proctor.enterFullscreen() }}>Return to full screen</button>
+          </div>
+          <style>{`
+            .fs-gate { position: fixed; inset: 0; z-index: 2147483646; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(3,5,8,.92); backdrop-filter: blur(6px); }
+            .fs-gate-card { width: min(460px, 100%); padding: 30px 28px 24px; border: 1px solid #2a2f37; border-radius: 18px; background: #14171c; color: #e9ecf1; text-align: center; box-shadow: 0 30px 70px rgba(0,0,0,.55); }
+            .fs-gate-icon { display: inline-grid; place-items: center; width: 56px; height: 56px; margin-bottom: 14px; border-radius: 16px; background: rgba(255,122,26,.12); color: #ff7a1a; }
+            .fs-gate-card h3 { margin: 0 0 8px; color: #fff; font-size: 19px; font-weight: 750; }
+            .fs-gate-card p { margin: 0 0 10px; color: #a3abb8; font-size: 14px; line-height: 1.55; }
+            .fs-gate-warn { padding: 9px 12px; border-radius: 10px; background: rgba(239,68,68,.08); color: #fca5a5 !important; font-size: 13px !important; }
+            .fs-gate-btn { width: 100%; height: 44px; margin-top: 8px; border: 0; border-radius: 11px; background: #ff7a1a; color: #fff; font-size: 15px; font-weight: 750; cursor: pointer; }
+            .fs-gate-btn:hover { background: #ff8c3a; }
+          `}</style>
+        </div>
+      )}
+
       {isRunning && (
         <ViolationAlert
           show={showViolationAlert}
@@ -3326,30 +3659,102 @@ export default function StudentAssessmentController() {
 
       <style>{`
         /* ── Featured Assessment Card ──────────────────────────────────── */
-        .fa-featured-card { background: var(--dash-card-bg, #fff); border: 1px solid var(--dash-border, #e2e8f0); border-radius: 16px; padding: 24px 28px; margin-bottom: 16px; }
-        .fa-feat-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; gap: 16px; }
+        .fa-featured-card { background: var(--dash-card-bg, #fff); border: 1px solid var(--dash-border, #e2e8f0); border-radius: 16px; padding: 20px 24px; margin-bottom: 0; height: 100%; display: flex; flex-direction: column; }
+        .fa-feat-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; gap: 16px; }
         .fa-feat-logo { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: #fff; flex-shrink: 0; }
         .fa-feat-title { font-size: 20px; font-weight: 800; color: var(--dash-text, #0f172a); margin: 0; }
         .fa-feat-badge { border-radius: 20px; padding: 3px 12px; font-size: 12px; font-weight: 700; }
         .fa-feat-badge.live { background: #dcfce7; color: #16a34a; border: 1px solid #86efac; }
         .fa-feat-badge.completed { background: #f0fdf4; color: #16a34a; border: 1px solid #86efac; }
+        /* No exam to feature: animated empty state */
+        /* Picture beside the text (the featured card is a column by default), both centred as one group */
+        .fa-featured-card.fa-feat-empty { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 32px; min-height: 0; padding: 24px 28px; text-align: left; }
+        .fa-empty-art { width: 200px; max-width: 40%; height: auto; flex-shrink: 0; }
+        .fa-ea-shadow { fill: rgba(15,23,42,.08); animation: fa-ea-shadow 3.2s ease-in-out infinite; transform-origin: 120px 160px; }
+        .fa-ea-halo { fill: rgba(249,115,22,.08); }
+        .fa-ea-board { animation: fa-ea-float 3.2s ease-in-out infinite; }
+        .fa-ea-paper { fill: var(--dash-card-bg, #fff); stroke: #fdba74; stroke-width: 2.5; }
+        .fa-ea-clip { fill: #f97316; }
+        .fa-ea-box { fill: none; stroke: #cbd5e1; stroke-width: 2; }
+        .fa-ea-tick { fill: none; stroke: #22c55e; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 16; stroke-dashoffset: 16; animation: fa-ea-tick 4.8s ease-in-out infinite; }
+        .fa-ea-tick.t1 { animation-delay: .6s; } .fa-ea-tick.t2 { animation-delay: 1.2s; }
+        .fa-ea-line { fill: #e2e8f0; } .fa-ea-line.dim { fill: #f1f5f9; }
+        .fa-ea-cal { animation: fa-ea-drift 4s ease-in-out infinite; transform-origin: 172px 116px; }
+        .fa-ea-cal-bg { fill: var(--dash-card-bg, #fff); stroke: #93c5fd; stroke-width: 2; }
+        .fa-ea-cal-top { fill: #3b82f6; }
+        .fa-ea-cal-txt { fill: #3b82f6; font: 800 18px Roboto, Segoe UI, sans-serif; }
+        .fa-ea-spark { fill: #fbbf24; animation: fa-ea-twinkle 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+        .fa-ea-spark.s2 { fill: #f97316; animation-delay: .8s; } .fa-ea-spark.s3 { fill: #a78bfa; animation-delay: 1.5s; }
+        @keyframes fa-ea-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @keyframes fa-ea-shadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.85); opacity: .6; } }
+        @keyframes fa-ea-drift { 0%, 100% { transform: translate(0, 0) rotate(-4deg); } 50% { transform: translate(-4px, -6px) rotate(4deg); } }
+        @keyframes fa-ea-twinkle { 0%, 100% { transform: scale(.6); opacity: .35; } 50% { transform: scale(1.15); opacity: 1; } }
+        @keyframes fa-ea-tick { 0%, 15% { stroke-dashoffset: 16; } 35%, 80% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 16; } }
+        @media (prefers-reduced-motion: reduce) { .fa-ea-board, .fa-ea-shadow, .fa-ea-cal, .fa-ea-spark, .fa-ea-tick { animation: none; } .fa-ea-tick { stroke-dashoffset: 0; } }
+        .fa-empty-copy { max-width: 380px; }
+        .fa-empty-copy h3 { margin: 0 0 8px; color: var(--dash-text, #0f172a); font-size: 20px; font-weight: 800; }
+        .fa-empty-copy p { margin: 0 0 14px; color: var(--dash-gray, #64748b); font-size: 13.5px; line-height: 1.6; }
+        .fa-empty-tip { display: inline-block; padding: 7px 12px; border-radius: 10px; background: rgba(249,115,22,.08); color: #c2410c; font-size: 12.5px; font-weight: 600; }
+        .fa-feat-skel { width: 100%; height: 240px; border-radius: 12px; background: linear-gradient(90deg, rgba(148,163,184,.10) 0%, rgba(148,163,184,.22) 50%, rgba(148,163,184,.10) 100%); background-size: 200% 100%; animation: fa-skel 1.3s ease-in-out infinite; }
+        @keyframes fa-skel { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+        @media (max-width: 760px) { .fa-featured-card.fa-feat-empty { flex-direction: column !important; text-align: center; } .fa-empty-art { max-width: 60%; } }
+        /* "Under review" in place of View Report until the result is approved */
+        .fa-review-lock { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px dashed #fcd34d; border-radius: 10px; background: #fffbeb; color: #b45309; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: not-allowed; }
+        .fa-review-lock.compact { padding: 4px 12px; border: 1px dashed #fcd34d; border-radius: 99px; font-size: 12px; line-height: 1.5; }
         .fa-feat-badge.upcoming { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
         .fa-feat-badge.past { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
         .fa-feat-meta { display: flex; gap: 18px; margin-top: 6px; font-size: 13px; color: var(--dash-gray, #64748b); }
         .fa-feat-details-btn { background: var(--dash-card-bg, #fff); border: 1.5px solid var(--dash-border, #e2e8f0); border-radius: 10px; padding: 8px 18px; font-size: 13px; font-weight: 700; color: #2563eb; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
         .fa-feat-details-btn:hover { background: #eff6ff; }
+        .fa-feat-start-btn { display: inline-flex; align-items: center; background: #ff7a00; border: 0; border-radius: 10px; padding: 9px 20px; font-size: 13.5px; font-weight: 800; color: #fff; cursor: pointer; white-space: nowrap; box-shadow: 0 6px 16px rgba(255,122,0,.25); }
+        .fa-feat-start-btn:hover { background: #ea580c; }
         .fa-feat-report-btn { background: #fff7ed; border: 1.5px solid #fed7aa; border-radius: 10px; padding: 5px 14px; font-size: 12px; font-weight: 700; color: #ea580c; cursor: pointer; display: inline-flex; align-items: center; }
         .fa-feat-report-btn:hover { background: #ffedd5; }
-        .fa-feat-rounds-label { font-size: 14px; font-weight: 800; color: var(--dash-text, #0f172a); letter-spacing: 0.01em; margin-bottom: 14px; padding-top: 18px; border-top: 1.5px solid var(--dash-border, #e2e8f0); }
-        .fa-feat-rounds { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: 22px 64px 4px; width: 100%; box-sizing: border-box; }
+        .fa-feat-rounds-label { font-size: 14px; font-weight: 800; color: var(--dash-text, #0f172a); letter-spacing: 0.01em; margin-bottom: 4px; padding-top: 14px; border-top: 1.5px solid var(--dash-border, #e2e8f0); }
+        /* Result illustration beside the part boxes */
+        .fa-verdict { flex: 0 0 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-left: 28px; padding: 6px 4px; text-align: center; align-self: stretch; }
+        .fa-verdict-art { width: 150px; height: 112px; overflow: visible; }
+        .fa-verdict-title { margin-top: 4px; font-size: 16px; font-weight: 800; }
+        .fa-verdict.pass .fa-verdict-title { color: #16a34a; }
+        .fa-verdict.fail .fa-verdict-title { color: #ea580c; }
+        .fa-verdict-sub { margin-top: 2px; color: var(--dash-gray, #64748b); font-size: 12px; line-height: 1.35; }
+        .fa-vd-shadow { fill: rgba(15,23,42,.10); transform-box: fill-box; transform-origin: center; animation: fa-vd-shadow 2.4s ease-in-out infinite; }
+        .fa-vd-glow { fill: rgba(250,204,21,.18); transform-box: fill-box; transform-origin: center; animation: fa-vd-pulse 2.4s ease-in-out infinite; }
+        .fa-vd-trophy { animation: fa-vd-bounce 2.4s ease-in-out infinite; }
+        .fa-vd-cup { fill: #facc15; stroke: #ca8a04; stroke-width: 2; }
+        .fa-vd-base { fill: #a16207; }
+        .fa-vd-handle { fill: none; stroke: #ca8a04; stroke-width: 5; stroke-linecap: round; }
+        .fa-vd-shine { fill: none; stroke: rgba(255,255,255,.7); stroke-width: 3; stroke-linecap: round; }
+        .fa-vd-star { fill: #fff; transform-box: fill-box; transform-origin: center; animation: fa-vd-twinkle 1.8s ease-in-out infinite; }
+        .fa-vd-confetti { transform-box: fill-box; transform-origin: center; animation: fa-vd-fall 2.6s linear infinite; opacity: 0; }
+        .fa-vd-ring.r1 { fill: #fff7ed; stroke: #fdba74; stroke-width: 2; }
+        .fa-vd-ring.r2 { fill: #ffedd5; stroke: #fb923c; stroke-width: 2; }
+        .fa-vd-ring.r3 { fill: #f97316; }
+        .fa-vd-target { transform-box: fill-box; transform-origin: center; animation: fa-vd-wobble 2.6s ease-in-out infinite; }
+        .fa-vd-arrow { animation: fa-vd-shoot 2.6s ease-in-out infinite; }
+        .fa-vd-shaft { stroke: #475569; stroke-width: 4; stroke-linecap: round; }
+        .fa-vd-tip { fill: #475569; }
+        .fa-vd-feather { fill: #3b82f6; }
+        .fa-vd-spark { fill: #fbbf24; transform-box: fill-box; transform-origin: center; animation: fa-vd-twinkle 2.2s ease-in-out infinite; }
+        .fa-vd-spark.s2 { fill: #fb923c; animation-delay: 1s; }
+        @keyframes fa-vd-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @keyframes fa-vd-shadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.8); opacity: .55; } }
+        @keyframes fa-vd-pulse { 0%, 100% { transform: scale(.92); opacity: .7; } 50% { transform: scale(1.06); opacity: 1; } }
+        @keyframes fa-vd-twinkle { 0%, 100% { transform: scale(.7); opacity: .5; } 50% { transform: scale(1.15); opacity: 1; } }
+        @keyframes fa-vd-fall { 0% { transform: translateY(0) rotate(0); opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(150px) rotate(320deg); opacity: 0; } }
+        @keyframes fa-vd-shoot { 0% { transform: translate(34px, -28px); opacity: 0; } 20% { opacity: 1; } 42% { transform: translate(0, 0); } 48% { transform: translate(-2px, 2px); } 54%, 85% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(0, 0); opacity: 0; } }
+        @keyframes fa-vd-wobble { 0%, 40%, 100% { transform: rotate(0); } 45% { transform: rotate(-3deg); } 52% { transform: rotate(2deg); } 58% { transform: rotate(0); } }
+        @media (prefers-reduced-motion: reduce) { .fa-vd-trophy, .fa-vd-shadow, .fa-vd-glow, .fa-vd-star, .fa-vd-confetti, .fa-vd-target, .fa-vd-arrow, .fa-vd-spark { animation: none; } .fa-vd-confetti { opacity: 0; } }
+        @media (max-width: 900px) { .fa-verdict { display: none; } }
+        .fa-feat-rounds { display: flex; align-items: center; gap: 0; overflow-x: auto; padding: 22px 40px 4px; width: 100%; box-sizing: border-box; flex: 1; align-content: center; }
         .fa-round-arrow { flex: 0 0 64px; width: 64px; display: flex; align-items: center; justify-content: center; align-self: center; padding: 0 4px; }
 
         /* Card: fixed size, position:relative so the circle can float above */
-        .fa-round-card { position: relative; background: var(--dash-card-bg, #fff); border: 1.5px solid var(--dash-border, #e2e8f0); border-radius: 16px; padding: 28px 20px 14px; width: 220px; min-width: 180px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; flex-shrink: 0; }
-        .fa-round-card.completed { background: #f0fdf4; border-color: #86efac; border-width: 1.5px; }
-        .fa-round-card.completed.fail { background: #fff1f2; border-color: #fca5a5; }
+        .fa-round-card { position: relative; background: var(--dash-card-bg, #fff); border: 1.5px solid var(--dash-border, #e2e8f0); border-radius: 16px; padding: 24px 18px 12px; width: 220px; min-width: 180px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; flex-shrink: 0; }
+        .fa-round-card.completed { background: rgba(34,197,94,.08); border-color: #86efac; border-width: 1.5px; }
+        .fa-round-card.completed.fail { background: rgba(239,68,68,.08); border-color: #fca5a5; }
         .fa-round-card.live { background: var(--dash-card-bg, #fff); border-color: #93c5fd; border-width: 2px; }
-        .fa-round-card.scheduled { background: #fff7ed; border-color: #fcd34d; }
+        .fa-round-card.scheduled { background: rgba(249,115,22,.07); border-color: #fcd34d; }
         .fa-round-card.ended { background: var(--dash-page-bg, #fafafa); border-color: var(--dash-border, #e2e8f0); }
 
         /* Floating circle — sits on top of the card border */
@@ -3359,7 +3764,7 @@ export default function StudentAssessmentController() {
         .fa-round-num.scheduled { background: #f59e0b; color: #fff; }
         .fa-round-num.ended { background: #94a3b8; color: #fff; }
 
-        .fa-round-name { font-size: 18px; font-weight: 800; color: var(--dash-text, #0f172a); margin-top: 2px; }
+        .fa-round-name { font-size: 16px; font-weight: 800; color: var(--dash-text, #0f172a); margin-top: 2px; }
 
         /* Status chips */
         .fa-round-status-badge { font-size: 11px; font-weight: 700; border-radius: 20px; padding: 4px 12px; display: inline-flex; align-items: center; gap: 5px; }
@@ -3398,18 +3803,23 @@ export default function StudentAssessmentController() {
 
         /* Completed-on date (small text under score) */
         .fa-round-date { font-size: 12px; color: var(--dash-gray, #64748b); line-height: 1.8; text-align: center; }
+        /* Completed card: Result | Score side by side, date on one line — keeps it as short as the other cards */
+        .fa-round-date-inline { margin-top: 4px; line-height: 1.4; }
+        .fa-round-split-col .fa-round-verdict { margin: 2px 0 0; font-size: 22px; line-height: 1.2; }
+        .fa-round-split-col .fa-round-score-val { margin-top: 2px; }
 
         /* Scheduled card date/time breakdown */
         .fa-round-date-label { font-size: 11px; color: var(--dash-gray, #94a3b8); font-weight: 500; text-align: center; margin-bottom: -2px; }
-        .fa-round-date-value { font-size: 18px; font-weight: 800; color: var(--dash-text, #0f172a); text-align: center; line-height: 1.3; }
+        .fa-round-date-value { font-size: 15px; font-weight: 800; color: var(--dash-text, #0f172a); text-align: center; line-height: 1.3; }
+        .fa-round-time-inline { display: block; font-size: 13px; font-weight: 700; color: var(--dash-gray, #64748b); }
         .fa-round-time-value { font-size: 18px; font-weight: 800; color: var(--dash-text, #0f172a); text-align: center; line-height: 1.3; }
 
         /* Live timer */
         .fa-round-timer { display: flex; align-items: flex-start; justify-content: center; gap: 2px; }
         .fa-timer-unit { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-        .fa-timer-val { font-size: 26px; font-weight: 800; color: #1e3a8a; line-height: 1; letter-spacing: 0.01em; }
+        .fa-timer-val { font-size: 22px; font-weight: 800; color: #1e3a8a; line-height: 1; letter-spacing: 0.01em; }
         .fa-timer-lbl { font-size: 10px; font-weight: 800; color: var(--dash-gray, #64748b); }
-        .fa-round-timer-colon { font-size: 24px; font-weight: 800; color: #1e3a8a; line-height: 1; margin-top: 1px; }
+        .fa-round-timer-colon { font-size: 20px; font-weight: 800; color: #1e3a8a; line-height: 1; margin-top: 1px; }
         .fa-round-timer.scheduled .fa-timer-val,
         .fa-round-timer.scheduled .fa-round-timer-colon { color: #f59e0b; }
 
@@ -3424,7 +3834,7 @@ export default function StudentAssessmentController() {
         .fa-round-timer.compact .fa-round-timer-colon { font-size: 16px; }
 
         /* Buttons */
-        .fa-round-start-btn { background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 10px 16px; font-size: 12px; font-weight: 700; cursor: pointer; margin-top: auto; width: 100%; }
+        .fa-round-start-btn { background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 9px 16px; font-size: 12px; font-weight: 700; cursor: pointer; margin-top: auto; width: 100%; }
         .fa-round-start-btn:hover { background: #1d4ed8; }
         .fa-round-details-btn { background: var(--dash-card-bg, #fff); border: 1.5px solid #f59e0b; color: #f59e0b; border-radius: 10px; padding: 9px 16px; font-size: 12px; font-weight: 700; cursor: pointer; width: 100%; margin-top: auto; }
         .fa-round-details-btn:hover { background: #fff7ed; }
@@ -3447,7 +3857,7 @@ export default function StudentAssessmentController() {
         .fa-asm-row { cursor: pointer; transition: background 0.12s; border-bottom: 1px solid var(--dash-border, #f1f5f9); }
         .fa-asm-row:last-child { border-bottom: none; }
         .fa-asm-row:hover { background: var(--dash-page-bg, #f8fafc); }
-        .fa-asm-row.selected { background: #fff7ed; }
+        .fa-asm-row.selected { background: rgba(249,115,22,.10); }
         .fa-asm-row td { padding: 14px 20px; vertical-align: middle; }
 
         /* Company cell */
@@ -3475,8 +3885,10 @@ export default function StudentAssessmentController() {
         .fa-tbl-action { font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
         .fa-tbl-action.live { color: #2563eb; }
         .fa-tbl-action.live:hover { text-decoration: underline; }
-        .fa-tbl-action.report { color: #ea580c; }
-        .fa-tbl-action.report:hover { text-decoration: underline; }
+        /* View Report: a pill the same size and shape as the "Under review" badge, so they line up */
+        .fa-tbl-action.report { gap: 6px; padding: 4px 12px; border: 1px solid #fdba74; border-radius: 99px; background: #fff7ed; color: #ea580c; font-size: 12px; font-weight: 700; line-height: 1.5; transition: background .15s, border-color .15s; }
+        .fa-tbl-action.report:hover { border-color: #f97316; background: #ffedd5; }
+        .fa-tbl-action.report .fa-tbl-chevron { margin: 0; font-size: 10px; }
         .fa-tbl-action.date { color: var(--dash-gray, #475569); font-weight: 500; cursor: default; }
         .fa-tbl-action.locked { color: #94a3b8; font-weight: 500; cursor: not-allowed; }
         .fa-tbl-chevron { font-size: 12px; flex-shrink: 0; margin-left: 2px; }
@@ -3533,7 +3945,11 @@ export default function StudentAssessmentController() {
         .ap-stat-num-lg { font-size: 1.8rem; font-weight: 900; color: #ff6b35; line-height: 1; }
 
         /* Layout */
-        .ap-layout { display: grid; grid-template-columns: 1fr 280px; gap: 16px; padding: 16px 28px 32px; align-items: start; }
+        .ap-layout { display: grid; grid-template-columns: 1fr 280px; gap: 16px; padding: 16px 28px 16px; align-items: stretch; }
+        .ap-table-full { padding: 0 28px 32px; }
+        .ap-table-full .fa-table-section { margin-bottom: 0; }
+        .ap-main > .fa-featured-card { flex: 1; }
+        @media (max-width: 991.98px) { .ap-layout { grid-template-columns: 1fr; padding: 16px; } .ap-table-full { padding: 0 16px 24px; } }
         .ap-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
         .ap-sidebar { display: flex; flex-direction: column; gap: 12px; }
 
@@ -3610,8 +4026,8 @@ export default function StudentAssessmentController() {
           display: inline-flex; flex-direction: column; align-items: flex-start; gap: 3px;
           padding: 7px 12px; border-radius: 8px; background: #eff6ff; white-space: nowrap;
         }
-        .ap-round-chip.done { background: #f0fdf4; }
-        .ap-round-chip.live-round { background: #f0fdf4; }
+        .ap-round-chip.done { background: rgba(34,197,94,.10); }
+        .ap-round-chip.live-round { background: rgba(34,197,94,.10); }
         .ap-chip-name { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: #3b82f6; }
         .ap-round-chip.done .ap-chip-name { color: #16a34a; }
         .ap-round-chip.live-round .ap-chip-name { color: #16a34a; }
@@ -3627,12 +4043,12 @@ export default function StudentAssessmentController() {
         .ap-card-timer { flex: 0 0 190px; width: 190px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; border-left: 1px solid var(--dash-border, #f1f5f9); border-right: 1px solid var(--dash-border, #f1f5f9); padding: 0 18px; min-height: 90px; }
 
         /* Starts In timer box */
-        .ap-starts-timer-box { background: #fff7ed; border: none; border-radius: 12px; padding: 12px 16px; text-align: center; min-width: 140px; }
+        .ap-starts-timer-box { background: rgba(249,115,22,.08); border: none; border-radius: 12px; padding: 12px 16px; text-align: center; min-width: 140px; }
         .ap-starts-timer-label { font-size: 11px; font-weight: 800; color: #c2410c; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 5px; }
         .ap-cd-unit-lbl { font-size: 10px; font-weight: 700; color: var(--dash-text, #0f172a); }
 
         /* Live timer box */
-        .ap-live-timer-box { background: #f0fdf4; border: none; border-radius: 12px; padding: 12px 16px; text-align: center; min-width: 140px; }
+        .ap-live-timer-box { background: rgba(34,197,94,.08); border: none; border-radius: 12px; padding: 12px 16px; text-align: center; min-width: 140px; }
         .ap-live-timer-label { font-size: 11px; font-weight: 800; color: #15803d; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 5px; }
         .ap-live-countdown { display: flex; align-items: center; justify-content: center; gap: 2px; }
         .ap-live-unit { display: flex; flex-direction: column; align-items: center; gap: 3px; }
@@ -3680,7 +4096,7 @@ export default function StudentAssessmentController() {
         .ss-header-timer { flex-shrink: 0; }
         .ss-starts-label { font-size: 12px; font-weight: 700; color: var(--dash-gray, #64748b); text-align: center; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
 
-        .ss-body { display: grid; grid-template-columns: 1fr 300px; gap: 20px; align-items: flex-start; }
+        .ss-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: flex-start; }
 
         .ss-left { display: flex; flex-direction: column; gap: 16px; }
 
@@ -3716,7 +4132,7 @@ export default function StudentAssessmentController() {
         .ss-round-table th { text-align: left; padding: 10px 12px; font-size: 11px; font-weight: 700; color: var(--dash-gray, #94a3b8); text-transform: uppercase; letter-spacing: 0.05em; }
         .ss-rt-row { border-bottom: 1px solid var(--dash-border, #f8fafc); transition: background 0.1s; }
         .ss-rt-row:last-child { border-bottom: none; }
-        .ss-rt-row.live { background: #f0fdf4; }
+        .ss-rt-row.live { background: rgba(34,197,94,.08); }
         .ss-rt-row.done { background: #fafafa; }
         .ss-rt-row td { padding: 14px 12px; vertical-align: middle; }
         .ss-rt-name { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--dash-text, #0f172a); white-space: nowrap; }
@@ -3743,6 +4159,57 @@ export default function StudentAssessmentController() {
         .ss-rt-btn.view-details.scheduled { background: var(--dash-card-bg, #fff); color: #ea580c; border-color: #fed7aa; cursor: not-allowed; }
 
         .ss-table-checkbox-row { border-top: 1px solid var(--dash-border, #f1f5f9); padding: 14px 20px; background: var(--dash-page-bg, #fafafa); }
+        .ss-sitting-start { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--dash-border, #e2e8f0); }
+        .ss-sitting-note { color: var(--dash-gray, #64748b); font-size: 13px; }
+        .ss-sitting-note b { color: var(--dash-text, #0f172a); }
+
+        .ss-switch-wrap { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(3,5,8,.72); backdrop-filter: blur(3px); }
+        .ss-switch { width: min(440px, 100%); padding: 26px 26px 22px; border: 1px solid #262b33; border-radius: 16px; background: #13161b; color: #e9ecf1; box-shadow: 0 30px 60px rgba(0,0,0,.5); }
+        .ss-switch h3 { margin: 0 0 8px; color: #fff; font-size: 19px; font-weight: 750; }
+        .ss-switch p { margin: 0; color: #c7ccd5; font-size: 14.5px; line-height: 1.55; }
+        .ss-switch p b { color: #fbbf24; }
+        .ss-switch-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+        .ss-switch-btn { height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #ff7a1a; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .ss-switch-btn.danger { background: #dc2626; }
+        .ss-switch-sub { margin-top: 10px !important; color: #8b93a1 !important; font-size: 13px !important; }
+        .ss-submit-parts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 4px; }
+        .ss-submit-parts span { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 5px; border: 1px solid #262b33; border-radius: 99px; color: #c7ccd5; font-size: 13px; font-weight: 650; }
+        .ss-submit-parts b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #262b33; color: #fff; font-size: 11px; }
+        .ss-submit-parts small { color: #8b93a1; font-size: 11px; font-weight: 600; }
+        .ss-submit-parts .is-done { border-color: rgba(34,197,94,.4); color: #86efac; }
+        .ss-submit-parts .is-done b { background: #16a34a; }
+        .ss-submit-parts .is-now { border-color: #ff7a1a; color: #fff; }
+        .ss-submit-parts .is-now b { background: #ff7a1a; }
+        .ss-submitting { position: fixed; inset: 0; z-index: 2147483600; display: flex; align-items: center; justify-content: center; padding: 20px; background: #0b0d10; color: #e9ecf1; }
+        .ss-submitting-card { width: min(480px, 100%); text-align: center; }
+        .ss-submitting-card h2 { margin: 16px 0 4px; color: #fff; font-size: 21px; font-weight: 750; }
+        .ss-submitting-card p { margin: 0 0 12px; color: #8b93a1; font-size: 14px; }
+        .ss-break-spin-lg { display: inline-block; width: 44px; height: 44px; border: 3px solid rgba(255,167,102,.25); border-top-color: #ffa766; border-radius: 50%; animation: ss-spin2 .8s linear infinite; }
+        @keyframes ss-spin2 { to { transform: rotate(360deg); } }
+        .ss-switch-btn.ghost { border: 1px solid #262b33; background: transparent; color: #e9ecf1; }
+        .ss-switch-btn:disabled { opacity: .55; cursor: not-allowed; }
+        .ss-break { position: fixed; inset: 0; z-index: 9999999; display: flex; flex-direction: column; background: #0b0d10; color: #e9ecf1; }
+        .ss-break-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; padding: 0 24px; border-bottom: 1px solid #262b33; background: #13161b; font-weight: 750; }
+        .ss-break-parts { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #8b93a1; }
+        .ss-break-part { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px 4px 4px; border-radius: 99px; border: 1px solid #262b33; }
+        .ss-break-part b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #262b33; color: #e9ecf1; font-size: 11px; }
+        .ss-break-part.done { border-color: rgba(34,197,94,.4); color: #86efac; }
+        .ss-break-part.done b { background: #16a34a; color: #fff; }
+        .ss-break-part.next { border-color: #ff7a1a; color: #fff; }
+        .ss-break-part.next b { background: #ff7a1a; color: #fff; }
+        .ss-break-sep { color: #4b5563; }
+        .ss-break-card { width: min(460px, calc(100% - 40px)); margin: auto; padding: 32px 30px 26px; border: 1px solid #262b33; border-radius: 18px; background: #13161b; text-align: center; }
+        .ss-break-icon { display: inline-grid; place-items: center; width: 56px; height: 56px; margin-bottom: 12px; border-radius: 50%; background: rgba(34,197,94,.14); color: #4ade80; font-size: 26px; }
+        .ss-break-card h2 { margin: 0 0 4px; color: #fff; font-size: 20px; font-weight: 750; }
+        .ss-break-card > p { margin: 0 0 20px; color: #8b93a1; font-size: 14px; }
+        .ss-break-next { display: flex; flex-direction: column; gap: 2px; margin-bottom: 20px; padding: 14px; border: 1px solid #262b33; border-radius: 14px; background: #191d23; }
+        .ss-break-next small { color: #ffa766; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+        .ss-break-next b { color: #fff; font-size: 17px; }
+        .ss-break-next span { color: #8b93a1; font-size: 13px; }
+        .ss-break-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 46px; border: 0; border-radius: 12px; background: #ff7a1a; color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; }
+        .ss-break-btn:hover:not(:disabled) { background: #ff8c3a; }
+        .ss-break-btn:disabled { opacity: .6; cursor: not-allowed; }
+        .ss-break-hint { margin-top: 10px; color: #6b7280; font-size: 12px; }
         .ss-checkbox-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--dash-gray, #374151); cursor: pointer; font-weight: 500; user-select: none; }
         .ss-custom-check { width: 18px; height: 18px; border: 2px solid #cbd5e1; border-radius: 4px; background: var(--dash-card-bg, #fff); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: border-color 0.15s; }
         .ss-custom-check.checked { border-color: #ff6b35; background: var(--dash-card-bg, #fff); }
@@ -3868,7 +4335,11 @@ export default function StudentAssessmentController() {
         /* Calendar */
         .ap-cal-card {
           background: var(--dash-card-bg, #fff); border: 1px solid var(--dash-border, #e2e8f0); border-radius: 14px; padding: 14px 16px;
+          /* Fills the row so it lines up with the featured exam card beside it */
+          flex: 1; display: flex; flex-direction: column;
         }
+        .ap-cal-card .ap-cal-legend { margin-top: auto; }
+        .ap-cal-card .ap-cal-grid { margin-bottom: 10px; }
         .ap-cal-header {
           display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
         }
@@ -3888,7 +4359,12 @@ export default function StudentAssessmentController() {
         .ap-cal-day.empty { }
         .ap-cal-day.today { background: #ff6b35; color: #fff; font-weight: 700; }
         .ap-cal-day.has-asm { background: #dcfce7; color: #16a34a; font-weight: 700; border-radius: 50%; }
-        .ap-cal-day.today.has-asm { background: #ff6b35; color: #fff; }
+        .ap-cal-day.today.has-asm { background: #dcfce7; color: #16a34a; box-shadow: inset 0 0 0 2px #ff6b35; }
+        .ap-cal-legend { display: flex; justify-content: center; gap: 16px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--dash-border, #f1f5f9); color: var(--dash-gray, #64748b); font-size: 11px; font-weight: 600; }
+        .ap-cal-legend span { display: inline-flex; align-items: center; gap: 6px; }
+        .ap-cal-legend i { width: 10px; height: 10px; border-radius: 50%; }
+        .ap-cal-legend i.is-exam { background: #dcfce7; box-shadow: inset 0 0 0 1.5px #16a34a; }
+        .ap-cal-legend i.is-today { background: #ff6b35; }
         .ap-cal-events { margin-top: 10px; display: flex; flex-direction: column; gap: 0; }
         .ap-cal-event { display: flex; align-items: center; gap: 8px; padding: 7px 2px; border-bottom: 1px solid var(--dash-border, #f1f5f9); }
         .ap-cal-event:last-child { border-bottom: none; }

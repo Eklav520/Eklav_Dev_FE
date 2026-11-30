@@ -82,6 +82,9 @@ interface Props {
   // sidebar camera) should pass 1 (no stretch) so the mesh/corner brackets
   // actually match the visible face instead of overflowing past its edges.
   widen?: number
+  // Exam view: always the same steady blue mesh — no red alerts, timers, violation counts
+  // or "no face" warning, so the preview never distracts the student (detection still runs)
+  calm?: boolean
 }
 
 function drawCornerBrackets(
@@ -112,12 +115,15 @@ const GazeScanOverlay: React.FC<Props> = ({
   headDirection, isHeadTurned, headViolationCount, headAwaySeconds,
   maskDetected = false, maskViolationCount = 0, maskAwaySeconds = 0,
   widen = 1.85,
+  calm = false,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const animRef   = useRef<number>(0)
   const lmRef     = useRef<any>(null)
   const widenRef  = useRef(widen)
   widenRef.current = widen
+  const calmRef   = useRef(calm)
+  calmRef.current = calm
   const propsRef  = useRef({ faceDetected, direction, isLookingAway, violationCount, lookAwaySeconds, headDirection, isHeadTurned, headViolationCount, headAwaySeconds, maskDetected, maskViolationCount, maskAwaySeconds })
 
   useEffect(() => {
@@ -140,17 +146,21 @@ const GazeScanOverlay: React.FC<Props> = ({
       const H = canvas.height
       ctx.clearRect(0, 0, W, H)
 
-      const { faceDetected: fd, isLookingAway: away, violationCount: vc, lookAwaySeconds: secs, direction: dir,
+      const calmMode = calmRef.current
+      let { faceDetected: fd, isLookingAway: away, violationCount: vc, lookAwaySeconds: secs, direction: dir,
               isHeadTurned: headTurned, headViolationCount: hvc, headAwaySeconds: hsecs, headDirection: hdir,
               maskDetected: masked, maskViolationCount: mvc, maskAwaySeconds: msecs } = propsRef.current
       const lm = lmRef.current
+      // Calm: draw as if nothing is wrong — the warnings are only recorded, never shown
+      if (calmMode) { away = false; headTurned = false; masked = false; vc = 0; hvc = 0; mvc = 0 }
 
       const anyAlert  = away || headTurned || masked
       const mainColor = anyAlert ? '#ef4444' : '#3b82f6'
       const mainRgb   = anyAlert ? '239,68,68' : '59,130,246'
 
-      // ── No face: dashed brackets ────────────────────────────────
+      // ── No face: dashed brackets (calm: just the plain camera) ──
       if (!fd || !lm || lm.length < 100) {
+        if (calmMode) return
         const bx = W*0.18, by = H*0.08, bw = W*0.64, bh = H*0.82
         ctx.strokeStyle = 'rgba(239,68,68,0.75)'
         ctx.setLineDash([6,4])

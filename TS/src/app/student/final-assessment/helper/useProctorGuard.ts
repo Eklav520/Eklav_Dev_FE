@@ -16,6 +16,8 @@ type ProctorGuard = {
   violationCount: number
   maxViolations: number
   isFullscreen: boolean
+  // True between arm() and disarm()/reset() — i.e. while the exam is being proctored
+  armed: boolean
   isRecording: boolean
   recordingStream: MediaStream | null
   arm: () => void
@@ -102,20 +104,31 @@ export function useProctorGuard(
     [enabled, lockMessage, maxViolations, onViolation, onMaxReached]
   )
 
+  const [armed, setArmed] = useState(false)
   const arm = useCallback(() => {
     armedRef.current = true
+    setArmed(true)
   }, [])
-  
+
   const disarm = useCallback(() => {
     armedRef.current = false
+    setArmed(false)
   }, [])
-  
+
   const reset = useCallback(() => {
     setLocked(false)
     setMessage(lockMessage)
     setViolationCount(0)
     armedRef.current = false
+    setArmed(false)
   }, [lockMessage])
+
+  // Keep isFullscreen right at all times (the proctoring listeners below only run while enabled)
+  useEffect(() => {
+    const sync = () => setIsFullscreen(!!document.fullscreenElement)
+    document.addEventListener('fullscreenchange', sync)
+    return () => document.removeEventListener('fullscreenchange', sync)
+  }, [])
 
   const acknowledge = useCallback(() => {
     setLocked((prev) => {
@@ -131,8 +144,10 @@ export function useProctorGuard(
       else if ((el as any).webkitRequestFullscreen) await (el as any).webkitRequestFullscreen()
       else if ((el as any).msRequestFullscreen) await (el as any).msRequestFullscreen()
       else return false
+      setIsFullscreen(!!document.fullscreenElement)
       return true
     } catch {
+      // The browser refused (no recent click) — the page shows a "Return to full screen" button
       return false
     }
   }, [])
@@ -382,6 +397,7 @@ export function useProctorGuard(
     violationCount,
     maxViolations,
     isFullscreen,
+    armed,
     isRecording,
     recordingStream: recordingStreamRef.current,
     arm,

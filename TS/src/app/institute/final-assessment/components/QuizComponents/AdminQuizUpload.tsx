@@ -1,47 +1,103 @@
-import React, { useRef, useState } from "react";
-import { useEffect } from "react";
-import { Card, Form, Button, Alert, Spinner, Table } from "react-bootstrap";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as XLSX from "xlsx";
 import axios from "axios";
-import { FaFileExcel, FaUpload, FaEye, FaCheckCircle, FaTimesCircle, FaDownload } from "react-icons/fa";
+import {
+  FaFileExcel, FaUpload, FaCheckCircle, FaTimesCircle, FaDownload, FaListUl,
+  FaPen, FaCode, FaLock, FaSpinner, FaExclamationTriangle, FaRedo, FaCloudUploadAlt,
+} from "react-icons/fa";
 import { useAuthContext } from "@/context/useAuthContext";
 
 const baseURL = import.meta.env.VITE_API_BASE_URL || "";
 
+type RowType = "MCQ" | "FILL" | "CODE";
+type CheckedRow = {
+  rowNumber: number;
+  type: RowType;
+  question: string;
+  answer: string;          // what the row will be graded with, as a short summary
+  problems: string[];
+  raw: Record<string, any>;
+};
+
+const KEYS = ["A", "B", "C", "D"];
+
+// Same keys the server reads: header names are lower-cased with spaces removed
+const normalize = (row: Record<string, any>) => {
+  const out: Record<string, any> = {};
+  Object.keys(row || {}).forEach((k) => {
+    out[k.toString().trim().toLowerCase().replace(/\s+/g, "")] = typeof row[k] === "string" ? row[k].trim() : row[k];
+  });
+  return out;
+};
+const correctKey = (val: any) => {
+  if (val == null || val === "") return null;
+  const s = String(val).trim().toUpperCase();
+  if (KEYS.includes(s)) return s;
+  const m = s.match(/([A-D])$/);
+  return m ? m[1] : null;
+};
+
+// Check one sheet row with the rules the server applies on import
+const checkRow = (raw: Record<string, any>, index: number): CheckedRow => {
+  const r = normalize(raw);
+  const rawType = String(r.questiontype || r.type || "MCQ").trim().toUpperCase();
+  const type: RowType = rawType === "FILL" || rawType === "CODE" ? rawType : "MCQ";
+  const question = String(r.question || r.q || "").trim();
+  const problems: string[] = [];
+  let answer = "";
+  if (!question) problems.push("Question text is empty");
+  if (rawType && !["MCQ", "FILL", "CODE"].includes(rawType)) problems.push(`Unknown type "${rawType}" — use MCQ, FILL or CODE`);
+
+  if (type === "MCQ") {
+    const options = ["option1", "option2", "option3", "option4"].map((f, i) => ({ key: KEYS[i], text: String(r[f] ?? "").trim() })).filter((o) => o.text);
+    const key = correctKey(r.correctanswer ?? r.answer);
+    if (options.length < 2) problems.push("Needs at least 2 options");
+    if (!key) problems.push("Correct answer must be A, B, C or D");
+    else if (!options.some((o) => o.key === key)) problems.push(`Answer ${key} points to an empty option`);
+    const chosen = options.find((o) => o.key === key);
+    answer = key ? `${key}${chosen ? ` · ${chosen.text}` : ""}` : "—";
+  } else if (type === "FILL") {
+    answer = String(r.correctanswer ?? r.answer ?? "").trim();
+    if (!answer) problems.push("Answer is empty");
+  } else {
+    const tests = Array.from({ length: 5 }, (_, i) => ({ input: String(r[`testinput${i + 1}`] ?? ""), output: String(r[`expectedoutput${i + 1}`] ?? "") }))
+      .filter((t) => t.input.trim() || t.output.trim());
+    if (!tests.length) problems.push("Needs at least one test (testInput1 + expectedOutput1)");
+    if (tests.some((t) => !t.output.trim())) problems.push("A test case has no expected output");
+    answer = tests.length ? `${tests.length} test case${tests.length > 1 ? "s" : ""}` : "—";
+  }
+  return { rowNumber: index + 2, type, question, answer, problems, raw };
+};
+
+const TYPE_INFO: Record<RowType, { label: string; icon: any; tone: string; columns: string; example: string }> = {
+  MCQ: { label: "Multiple choice", icon: FaListUl, tone: "#ff9a3c", columns: "question · option1–option4 · correctAnswer (A–D)", example: "correctAnswer: B" },
+  FILL: { label: "Fill in the blank", icon: FaPen, tone: "#38bdf8", columns: "question · correctAnswer (the exact text)", example: "correctAnswer: Compilation" },
+  CODE: { label: "Programming", icon: FaCode, tone: "#a78bfa", columns: "question · testInput1–5 · expectedOutput1–5", example: "testInput1: 3 5 → expectedOutput1: 8" },
+};
+
 const AdminFinalAssessmentUpload: React.FC<{ defaultExamId?: string; readOnly?: boolean }> = ({ defaultExamId, readOnly }) => {
-  const { user } = useAuthContext()
+  const { user } = useAuthContext();
   const fileRef = useRef<HTMLInputElement | null>(null);
 
-  const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<any[]>([]);
-  const [uploading, setUploading] = useState(false);
-  const [result, setResult] = useState<any | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [examId, setExamId] = useState(defaultExamId || "");
-  const [exams, setExams] = useState([]);
+  const [exams, setExams] = useState<any[]>([]);
+  const [file, setFile] = useState<File | null>(null);
+  const [rows, setRows] = useState<CheckedRow[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const [showOnlyProblems, setShowOnlyProblems] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<{ inserted: number; duplicates: number; rejected: { row: number; error: string }[] } | null>(null);
 
   useEffect(() => { if (defaultExamId) setExamId(defaultExamId); }, [defaultExamId]);
 
+  // Exam picker is only needed when this screen is opened without an exam
   useEffect(() => {
-    const fetchExams = async () => {
-      try {
-        const res = await axios.get(
-          `${baseURL}/api/assessment/admin/exams`,   // 🔥 your exams API
-          {
-            headers: {
-              Authorization: `Bearer ${user?.token}`,
-            },
-          }
-        );
-
-        setExams(res.data.exams || []);
-      } catch (err) {
-        console.error("Failed to fetch exams", err);
-      }
-    };
-
-    fetchExams();
-  }, []);
+    if (defaultExamId) return;
+    axios.get(`${baseURL}/api/assessment/admin/exams`, { headers: { Authorization: `Bearer ${user?.token}` } })
+      .then((res) => setExams(res.data.exams || []))
+      .catch(() => {});
+  }, [defaultExamId]);
 
   const handleDownloadTemplate = () => {
     const templateRows = [
@@ -49,7 +105,9 @@ const AdminFinalAssessmentUpload: React.FC<{ defaultExamId?: string; readOnly?: 
       { questionType: "MCQ", question: "Which language runs in a web browser?", option1: "Java", option2: "C++", option3: "JavaScript", option4: "Python", correctAnswer: "C" },
       { questionType: "FILL", question: "The process of converting source code to machine code is called ___.", option1: "", option2: "", option3: "", option4: "", correctAnswer: "Compilation" },
       { questionType: "FILL", question: "HTML stands for ___ Markup Language.", option1: "", option2: "", option3: "", option4: "", correctAnswer: "HyperText" },
-      { questionType: "CODE", question: "Read two integers from standard input and print their sum.", testInput1: "3 5", expectedOutput1: "8", testInput2: "-2 7", expectedOutput2: "5" },
+      // Tests 1–2 are shown to students as examples; 3–5 stay hidden, so an answer that only
+      // prints the example outputs doesn't pass
+      { questionType: "CODE", question: "Read two integers from standard input and print their sum.", testInput1: "3 5", expectedOutput1: "8", testInput2: "-2 7", expectedOutput2: "5", testInput3: "100 250", expectedOutput3: "350", testInput4: "0 0", expectedOutput4: "0" },
     ];
     const ws = XLSX.utils.json_to_sheet(templateRows);
     const wb = XLSX.utils.book_new();
@@ -57,498 +115,321 @@ const AdminFinalAssessmentUpload: React.FC<{ defaultExamId?: string; readOnly?: 
     XLSX.writeFile(wb, "quiz_template.xlsx");
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFile(e.target.files?.[0] || null);
-    setPreview([]);
+  // Read and check every row as soon as a file is chosen
+  const takeFile = async (f: File | null) => {
+    setFile(f);
+    setRows([]);
     setResult(null);
     setError(null);
-  };
-
-  const handlePreview = async () => {
-    if (!file) return;
-
-    try {
-      const buf = await file.arrayBuffer();
-      const workbook = XLSX.read(buf, { type: "array" });
-      const firstSheet = workbook.SheetNames[0];
-      const rows = XLSX.utils.sheet_to_json(
-        workbook.Sheets[firstSheet],
-        { defval: "" }
-      );
-      setPreview(rows.slice(0, 5));
-    } catch (err: any) {
-      setError("Preview failed: " + err.message);
-    }
-  };
-
-  const handleUpload = async () => {
-    /* ✅ ADD HERE (TOP OF FUNCTION) */
-    if (!examId) {
-      alert("Please select exam");
+    setShowOnlyProblems(false);
+    if (!f) return;
+    if (!/\.(xlsx|xls)$/i.test(f.name)) {
+      setError("Please choose an Excel file (.xlsx or .xls).");
       return;
     }
+    try {
+      const workbook = XLSX.read(await f.arrayBuffer(), { type: "array" });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const data = XLSX.utils.sheet_to_json<Record<string, any>>(sheet, { defval: "" })
+        .filter((r) => Object.values(r).some((v) => String(v).trim() !== ""));
+      if (!data.length) {
+        setError("The first sheet has no rows. Use the template’s column names in the first row.");
+        return;
+      }
+      setRows(data.map(checkRow));
+    } catch (err: any) {
+      setError("Couldn’t read this file: " + (err?.message || "unknown error"));
+    }
+  };
 
-    if (!file) return;
+  const good = rows.filter((r) => r.problems.length === 0);
+  const bad = rows.filter((r) => r.problems.length > 0);
+  const byType = useMemo(() => {
+    const c: Record<RowType, number> = { MCQ: 0, FILL: 0, CODE: 0 };
+    good.forEach((r) => { c[r.type]++; });
+    return c;
+  }, [rows]);
+  const visible = showOnlyProblems ? bad : rows;
 
+  // Upload only the rows that passed the check: they're written to a fresh workbook first
+  const handleUpload = async () => {
+    if (!examId || !good.length) return;
     setUploading(true);
     setError(null);
-    setResult(null);
-
     try {
-      const presignRes = await axios.post(
+      const ws = XLSX.utils.json_to_sheet(good.map((r) => r.raw));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Questions");
+      const out = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+      const type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+      const upload = new File([out], (file?.name || "questions.xlsx").replace(/\.xls$/i, ".xlsx"), { type });
+
+      const presign = await axios.post(
         `${baseURL}/api/final-assessment/generate-presigned-url`,
-        {
-          fileName: file.name,
-          fileType: file.type,
-          courseTitle: "FinalAssessment",
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${user?.token}`,
-          },
-        }
+        { fileName: upload.name, fileType: type, courseTitle: "FinalAssessment" },
+        { headers: { Authorization: `Bearer ${user?.token}` } }
       );
-
-      const { uploadUrl, fileUrl } = presignRes.data;
-
-      await fetch(uploadUrl, {
-        method: "PUT",   // ✅ MUST BE PUT
-        body: file,
-        headers: {
-          "Content-Type": file.type,
-        },
-      });
+      const { uploadUrl, fileUrl } = presign.data;
+      const put = await fetch(uploadUrl, { method: "PUT", body: upload, headers: { "Content-Type": type } });
+      if (!put.ok) throw new Error("The file couldn’t be uploaded to storage");
 
       const resp = await axios.post(
         `${baseURL}/api/final-assessment/upload-final-assessment`,
         { fileUrl, examId },
-        {
-          headers: {
-            Authorization: `Bearer ${user?.token}`,
-          },
-        }
+        { headers: { Authorization: `Bearer ${user?.token}` } }
       );
-
-      /* ✅ UPDATED RESULT */
+      const sheets: any[] = resp.data.data || [];
       setResult({
-        message: "Upload Success",
-        count: resp.data.inserted || 0,
-        details: resp.data.data || []
+        inserted: resp.data.inserted || 0,
+        duplicates: sheets.reduce((t, s) => t + (s.duplicates || 0), 0),
+        rejected: sheets.flatMap((s) => s.errorRows || []),
       });
-
+      setFile(null);
+      setRows([]);
+      if (fileRef.current) fileRef.current.value = "";
     } catch (err: any) {
-      const msg =
-        err?.response?.data?.message ||
-        err?.message ||
-        "Upload failed";
-      setError(msg);
+      const data = err?.response?.data;
+      const dupes = (data?.data || []).reduce((t: number, s: any) => t + (s.duplicates || 0), 0);
+      setError(dupes && dupes === good.length
+        ? "All of these questions are already in this exam — nothing new to add."
+        : data?.message || err?.message || "Upload failed");
     } finally {
       setUploading(false);
     }
   };
 
+  const reset = () => {
+    setResult(null);
+    setError(null);
+    setFile(null);
+    setRows([]);
+    if (fileRef.current) fileRef.current.value = "";
+  };
+
   return (
-    <div className="assessment-upload-container">
-      <Card className="upload-card">
-        <Card.Body className="card-body-custom">
+    <div className="aui-page aqu">
+      {readOnly && (
+        <div className="aqu-lock"><FaLock /> Students have started this round — new questions can’t be added.</div>
+      )}
 
-          {/* ================= EXAM SELECT (hidden when pre-selected) ================= */}
-          {!defaultExamId && (
-            <Form.Group className="mb-3">
-              <Form.Label>Select Exam</Form.Label>
-              <Form.Control
-                as="select"
-                value={examId}
-                onChange={(e) => setExamId(e.target.value)}
-              >
-                <option value="">-- Select Exam --</option>
-                {exams.map((exam: any) => (
-                  <option key={exam._id} value={exam._id}>
-                    {exam.title}
-                  </option>
-                ))}
-              </Form.Control>
-              {!examId && (
-                <small className="text-danger">⚠ Please select an exam before uploading</small>
-              )}
-            </Form.Group>
-          )}
+      {!defaultExamId && (
+        <div className="aqu-card">
+          <label className="aui-label" htmlFor="aqu-exam">Exam</label>
+          <select id="aqu-exam" className="aui-input" value={examId} onChange={(e) => setExamId(e.target.value)}>
+            <option value="">Select an exam…</option>
+            {exams.map((exam) => <option key={exam._id} value={exam._id}>{exam.title}</option>)}
+          </select>
+        </div>
+      )}
 
-          {/* ================= HEADER ================= */}
-          <div className="upload-header">
-            <FaFileExcel className="upload-icon" />
-            <div>
-              <h5 className="upload-title">Upload Quiz Questions (MCQ, Fill in the Blank + Programming)</h5>
-              <p className="upload-subtitle">
-                Upload Excel (.xlsx, .xls) — supports MCQ, fill-in-the-blank, and auto-graded programming questions
-              </p>
-            </div>
+      {/* Result of the last upload */}
+      {result && (
+        <div className="aqu-result">
+          <span className="aqu-result-icon"><FaCheckCircle /></span>
+          <div className="aqu-result-text">
+            <strong>{result.inserted} question{result.inserted === 1 ? "" : "s"} added</strong>
+            <span>
+              {result.duplicates > 0 && `${result.duplicates} already in this exam were skipped. `}
+              {result.rejected.length > 0 && `${result.rejected.length} row${result.rejected.length > 1 ? "s were" : " was"} rejected by the server.`}
+              {!result.duplicates && !result.rejected.length && "Close this window to see them in the exam."}
+            </span>
+            {result.rejected.length > 0 && (
+              <ul className="aqu-rejected">
+                {result.rejected.slice(0, 8).map((r) => <li key={r.row}>Row {r.row}: {r.error}</li>)}
+              </ul>
+            )}
           </div>
+          <button type="button" className="aui-btn" onClick={reset}><FaRedo size={11} /> Upload another file</button>
+        </div>
+      )}
 
-          {/* ================= FORMAT GUIDE ================= */}
-          <div style={{ background: '#0d0d0d', border: '1px solid #2a2a2a', borderRadius: '8px', padding: '0.85rem 1rem', marginBottom: '1rem', fontSize: '0.8rem', color: '#888' }}>
-            <div style={{ color: '#ff7a00', fontWeight: 700, marginBottom: '0.4rem' }}>📋 Excel Column Format</div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.3rem 1.5rem' }}>
-              <span><b style={{ color: '#ccc' }}>questionType</b> — MCQ, FILL, or CODE</span>
-              <span><b style={{ color: '#ccc' }}>question</b> — Question text</span>
-              <span><b style={{ color: '#ccc' }}>option1–4</b> — Options (MCQ only)</span>
-              <span><b style={{ color: '#ccc' }}>correctAnswer</b> — A/B/C/D for MCQ, text for FILL</span>
-              <span><b style={{ color: '#ccc' }}>testInput1–5</b> — Standard input for CODE</span>
-              <span><b style={{ color: '#ccc' }}>expectedOutput1–5</b> — Expected output for each CODE test</span>
-            </div>
-            <div style={{ marginTop: '0.75rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ color: '#555' }}>💡 CODE questions are run and graded automatically; test cases are hidden from students.</span>
-              <button onClick={handleDownloadTemplate} style={{ background: 'transparent', border: '1px solid #ff7a00', color: '#ff7a00', borderRadius: '6px', padding: '0.3rem 0.75rem', fontSize: '0.78rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 600 }}>
-                <FaDownload size={11} /> Download Template
-              </button>
-            </div>
-          </div>
-
-          {/* ================= ERROR ================= */}
-          {error && (
-            <Alert variant="danger" className="custom-alert error-alert">
-              <FaTimesCircle className="alert-icon" />
-              <div>{error}</div>
-            </Alert>
-          )}
-
-          {/* ================= SUCCESS ================= */}
-          {result && (
-            <Alert variant="success" className="custom-alert success-alert">
-              <FaCheckCircle className="alert-icon" />
+      {!result && (
+        <>
+          {/* 1 · Template */}
+          <div className="aqu-card">
+            <div className="aqu-step-head">
+              <span className="aqu-step-num">1</span>
               <div>
-                <strong>Upload Successful 🎉</strong>
-                <div>Inserted Questions: {result.count}</div>
+                <h4>Fill in the template</h4>
+                <p>One question per row. The <b>questionType</b> column says which kind it is.</p>
               </div>
-            </Alert>
-          )}
-
-          {/* ================= FILE INPUT ================= */}
-          <Form.Group className="mb-4">
-            <Form.Label className="form-label-custom">
-              <FaFileExcel className="label-icon" />
-              Select Excel File
-            </Form.Label>
-
-            <Form.Control
-              ref={fileRef}
-              type="file"
-              accept=".xlsx,.xls"
-              onChange={handleFileChange}
-              className="file-input-custom"
-            />
-
-            <small className="form-text text-muted">
-              Only Excel files are supported
-            </small>
-          </Form.Group>
-
-          {/* ================= BUTTONS ================= */}
-          {readOnly && (
-            <div style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid #ef444430', borderRadius: 8, padding: '0.65rem 1rem', marginBottom: '1rem', color: '#ef4444', fontSize: '0.85rem', fontWeight: 600 }}>
-              🔒 Exam is in progress — uploading is disabled.
+              <button type="button" className="aui-btn aqu-template-btn" onClick={handleDownloadTemplate}><FaDownload size={11} /> Download template</button>
             </div>
-          )}
-          <div className="button-group">
-            <Button
-              variant="secondary"
-              className="preview-btn"
-              disabled={!file || uploading || !!readOnly}
-              onClick={handlePreview}
-            >
-              <FaEye className="me-2" />
-              Preview
-            </Button>
+            <div className="aqu-types">
+              {(Object.keys(TYPE_INFO) as RowType[]).map((t) => {
+                const info = TYPE_INFO[t];
+                const Icon = info.icon;
+                return (
+                  <div key={t} className="aqu-type" style={{ "--aqu-tone": info.tone } as React.CSSProperties}>
+                    <div className="aqu-type-head"><span className="aqu-type-icon"><Icon /></span><strong>{info.label}</strong><code>{t}</code></div>
+                    <div className="aqu-type-cols">{info.columns}</div>
+                    <div className="aqu-type-eg">e.g. {info.example}</div>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="aqu-note">Programming questions are graded by running the student’s code against your test cases. Tests 1–2 are shown to students as examples; add 1–3 more (tests 3–5) that stay hidden, so an answer that just prints the example outputs can’t pass.</p>
+          </div>
 
-            <Button
-              variant="primary"
-              className="upload-btn"
-              disabled={!file || !examId || uploading || !!readOnly}
-              onClick={handleUpload}
+          {/* 2 · File */}
+          <div className="aqu-card">
+            <div className="aqu-step-head">
+              <span className="aqu-step-num">2</span>
+              <div>
+                <h4>Choose your Excel file</h4>
+                <p>Every row is checked straight away — nothing is saved until you upload.</p>
+              </div>
+            </div>
+            <label
+              className={`aqu-drop${dragging ? " is-drag" : ""}${file ? " has-file" : ""}${readOnly ? " is-disabled" : ""}`}
+              onDragOver={(e) => { e.preventDefault(); if (!readOnly) setDragging(true); }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => { e.preventDefault(); setDragging(false); if (!readOnly) takeFile(e.dataTransfer.files?.[0] || null); }}
             >
-              {uploading ? (
+              <input ref={fileRef} type="file" accept=".xlsx,.xls" disabled={!!readOnly} onChange={(e) => takeFile(e.target.files?.[0] || null)} />
+              {file ? (
                 <>
-                  <Spinner size="sm" animation="border" className="me-2" />
-                  Uploading...
+                  <FaFileExcel className="aqu-drop-icon is-file" />
+                  <strong>{file.name}</strong>
+                  <span>{(file.size / 1024).toFixed(1)} KB · {rows.length} row{rows.length === 1 ? "" : "s"} · click to choose a different file</span>
                 </>
               ) : (
                 <>
-                  <FaUpload className="me-2" />
-                  Upload
+                  <FaCloudUploadAlt className="aqu-drop-icon" />
+                  <strong>Drop the Excel file here, or click to browse</strong>
+                  <span>.xlsx or .xls · first sheet is read</span>
                 </>
               )}
-            </Button>
+            </label>
+            {error && <div className="aui-alert aqu-error"><FaTimesCircle /> <span>{error}</span></div>}
           </div>
 
-          {/* ================= FILE INFO ================= */}
-          {file && (
-            <div className="file-info">
-              <FaFileExcel className="file-icon" />
-              <div>
-                <div className="file-name">{file.name}</div>
-                <div className="file-size">
-                  {(file.size / 1024).toFixed(2)} KB
+          {/* 3 · Check & upload */}
+          {rows.length > 0 && (
+            <div className="aqu-card">
+              <div className="aqu-step-head">
+                <span className="aqu-step-num">3</span>
+                <div>
+                  <h4>Check and upload</h4>
+                  <p>{bad.length ? "Rows that need fixing are skipped — fix them in the sheet and upload again later." : "Every row looks good."}</p>
                 </div>
               </div>
-            </div>
-          )}
 
-          {/* ================= PREVIEW ================= */}
-          {preview.length > 0 && (
-            <div className="preview-section">
-              <hr className="preview-divider" />
+              <div className="aqu-summary">
+                <span className="aqu-chip is-ok"><FaCheckCircle /> {good.length} ready</span>
+                {bad.length > 0 && <span className="aqu-chip is-bad"><FaExclamationTriangle /> {bad.length} need fixing</span>}
+                <span className="aqu-chip-sep" />
+                {(Object.keys(TYPE_INFO) as RowType[]).filter((t) => byType[t]).map((t) => (
+                  <span key={t} className="aqu-chip" style={{ "--aqu-tone": TYPE_INFO[t].tone } as React.CSSProperties}>{byType[t]} {TYPE_INFO[t].label}</span>
+                ))}
+                {bad.length > 0 && (
+                  <label className="aqu-filter">
+                    <input type="checkbox" checked={showOnlyProblems} onChange={(e) => setShowOnlyProblems(e.target.checked)} /> Show only rows to fix
+                  </label>
+                )}
+              </div>
 
-              <h6 className="preview-title">
-                <FaEye className="me-2" />
-                Preview (First 5 Rows)
-              </h6>
-
-              <div className="table-responsive">
-                <Table className="preview-table" bordered size="sm">
+              <div className="aqu-table-wrap">
+                <table className="aqu-table">
                   <thead>
-                    <tr>
-                      {Object.keys(preview[0]).map((h) => (
-                        <th key={h}>{h}</th>
-                      ))}
-                    </tr>
+                    <tr><th>Row</th><th>Type</th><th>Question</th><th>Answer / tests</th><th>Status</th></tr>
                   </thead>
                   <tbody>
-                    {preview.map((r, i) => (
-                      <tr key={i}>
-                        {Object.keys(preview[0]).map((h) => (
-                          <td key={h}>{String(r[h] ?? "")}</td>
-                        ))}
+                    {visible.map((r) => (
+                      <tr key={r.rowNumber} className={r.problems.length ? "is-bad" : ""}>
+                        <td className="aqu-rownum">{r.rowNumber}</td>
+                        <td><span className="aqu-type-tag" style={{ "--aqu-tone": TYPE_INFO[r.type].tone } as React.CSSProperties}>{TYPE_INFO[r.type].label}</span></td>
+                        <td className="aqu-q">{r.question || <em>empty</em>}</td>
+                        <td className="aqu-a">{r.answer}</td>
+                        <td>
+                          {r.problems.length
+                            ? <span className="aqu-status is-bad">{r.problems.join(" · ")}</span>
+                            : <span className="aqu-status is-ok"><FaCheckCircle /> Ready</span>}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
-                </Table>
+                </table>
+              </div>
+
+              <div className="aqu-actions">
+                <button type="button" className="aui-btn" onClick={reset} disabled={uploading}>Clear</button>
+                <button type="button" className="aui-btn aui-btn-primary" onClick={handleUpload} disabled={uploading || !good.length || !examId || !!readOnly}>
+                  {uploading
+                    ? <><FaSpinner className="aui-spin" style={{ color: "#fff" }} /> Uploading…</>
+                    : <><FaUpload size={11} /> Upload {good.length} question{good.length === 1 ? "" : "s"}{bad.length ? ` (skip ${bad.length})` : ""}</>}
+                </button>
               </div>
             </div>
           )}
-
-        </Card.Body>
-      </Card>
+        </>
+      )}
 
       <style>{`
-        .assessment-upload-container {
-          background: transparent;
-        }
+        .aqu { display: flex; flex-direction: column; gap: 1rem; max-width: 1100px; margin: 0 auto; }
+        .aqu-card { padding: 1.1rem 1.25rem; border: 1px solid #25282b; border-radius: 14px; background: #0e1012; }
+        .aqu-step-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 0.9rem; }
+        .aqu-step-head > div { flex: 1; min-width: 0; }
+        .aqu-step-head h4 { margin: 0; color: #f1f5f9; font-size: 0.95rem; font-weight: 750; }
+        .aqu-step-head p { margin: 2px 0 0; color: #858a90; font-size: 0.78rem; }
+        .aqu-step-head p b { color: #c4c8cd; }
+        .aqu-step-num { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 28px; border-radius: 50%; background: rgba(255,122,0,0.14); color: #ff9a3c; font-size: 0.8rem; font-weight: 800; }
+        .aqu-template-btn { flex-shrink: 0; }
+        .aqu-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; }
+        .aqu-type { padding: 0.75rem 0.85rem; border: 1px solid #25282b; border-radius: 11px; background: #111315; }
+        .aqu-type-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .aqu-type-head strong { flex: 1; color: #e5e7eb; font-size: 0.82rem; }
+        .aqu-type-head code { padding: 1px 6px; border-radius: 5px; background: color-mix(in srgb, var(--aqu-tone) 14%, transparent); color: var(--aqu-tone); font-size: 0.7rem; }
+        .aqu-type-icon { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: color-mix(in srgb, var(--aqu-tone) 14%, transparent); color: var(--aqu-tone); font-size: 0.7rem; }
+        .aqu-type-cols { color: #a3a8ae; font-size: 0.74rem; line-height: 1.5; }
+        .aqu-type-eg { margin-top: 4px; color: #6b7280; font-size: 0.7rem; }
+        .aqu-note { margin: 0.75rem 0 0; color: #6b7280; font-size: 0.74rem; }
 
-        .upload-card {
-          background: #0a0a0a;
-          border: 1px solid #1f1f1f;
-          border-radius: 12px;
-          overflow: hidden;
-        }
+        .aqu-drop { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; padding: 1.75rem 1rem; border: 1.5px dashed #34383d; border-radius: 12px; background: #111315; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+        .aqu-drop input { display: none; }
+        .aqu-drop:hover, .aqu-drop.is-drag { border-color: #ff7a00; background: rgba(255,122,0,0.05); }
+        .aqu-drop.has-file { border-style: solid; border-color: rgba(34,197,94,0.4); }
+        .aqu-drop.is-disabled { opacity: 0.5; cursor: not-allowed; }
+        .aqu-drop strong { color: #e5e7eb; font-size: 0.88rem; }
+        .aqu-drop span { color: #6b7280; font-size: 0.74rem; }
+        .aqu-drop-icon { margin-bottom: 4px; color: #ff9a3c; font-size: 1.8rem; }
+        .aqu-drop-icon.is-file { color: #22c55e; }
+        .aqu-error { margin: 0.75rem 0 0 !important; }
 
-        .card-body-custom {
-          padding: 1.5rem;
-        }
+        .aqu-summary { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 0.75rem; }
+        .aqu-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid color-mix(in srgb, var(--aqu-tone, #6b7280) 40%, transparent); border-radius: 99px; color: var(--aqu-tone, #c4c8cd); font-size: 0.74rem; font-weight: 700; }
+        .aqu-chip.is-ok { --aqu-tone: #22c55e; }
+        .aqu-chip.is-bad { --aqu-tone: #f87171; }
+        .aqu-chip-sep { width: 1px; height: 18px; background: #2c3034; }
+        .aqu-filter { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 0 auto; color: #a3a8ae; font-size: 0.76rem; cursor: pointer; }
 
-        .upload-header {
-          display: flex;
-          align-items: center;
-          gap: 1rem;
-          margin-bottom: 1.5rem;
-          padding-bottom: 1rem;
-          border-bottom: 1px solid #1f1f1f;
-        }
+        .aqu-table-wrap { max-height: 380px; overflow: auto; border: 1px solid #25282b; border-radius: 11px; }
+        .aqu-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+        .aqu-table th { position: sticky; top: 0; z-index: 1; padding: 0.55rem 0.75rem; background: #17191b; color: #858a90; font-size: 0.66rem; font-weight: 750; letter-spacing: 0.05em; text-align: left; text-transform: uppercase; }
+        .aqu-table td { padding: 0.55rem 0.75rem; border-top: 1px solid #1d2023; color: #c4c8cd; vertical-align: top; }
+        .aqu-table tr.is-bad td { background: rgba(248,113,113,0.05); }
+        .aqu-rownum { width: 48px; color: #6b7280 !important; }
+        .aqu-q { min-width: 260px; color: #e5e7eb !important; }
+        .aqu-q em { color: #f87171; }
+        .aqu-a { min-width: 140px; }
+        .aqu-type-tag { padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, var(--aqu-tone) 14%, transparent); color: var(--aqu-tone); font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
+        .aqu-status { display: inline-flex; align-items: center; gap: 5px; }
+        .aqu-status.is-ok { color: #4ade80; white-space: nowrap; }
+        .aqu-status.is-bad { color: #fca5a5; }
+        .aqu-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 0.9rem; }
 
-        .upload-icon {
-          font-size: 2rem;
-          color: #ff7a00;
-        }
+        .aqu-result { display: flex; align-items: flex-start; gap: 14px; padding: 1.1rem 1.25rem; border: 1px solid rgba(34,197,94,0.35); border-radius: 14px; background: rgba(34,197,94,0.06); }
+        .aqu-result-icon { color: #22c55e; font-size: 1.5rem; }
+        .aqu-result-text { display: flex; flex: 1; flex-direction: column; gap: 3px; }
+        .aqu-result-text strong { color: #fff; font-size: 1rem; }
+        .aqu-result-text > span { color: #a3a8ae; font-size: 0.8rem; }
+        .aqu-rejected { margin: 6px 0 0; padding-left: 1.1rem; color: #fca5a5; font-size: 0.76rem; }
+        .aqu-lock { display: flex; align-items: center; gap: 8px; padding: 0.7rem 1rem; border: 1px solid rgba(248,113,113,0.3); border-radius: 11px; background: rgba(248,113,113,0.07); color: #fca5a5; font-size: 0.82rem; font-weight: 600; }
 
-        .upload-title {
-          color: #ffffff;
-          font-size: 1.25rem;
-          font-weight: 600;
-          margin: 0;
-        }
-
-        .upload-subtitle {
-          color: #8a8a8a;
-          font-size: 0.85rem;
-          margin: 0.25rem 0 0 0;
-        }
-
-        .custom-alert {
-          display: flex;
-          align-items: flex-start;
-          gap: 0.75rem;
-          margin-bottom: 1rem;
-          padding: 1rem;
-          border-radius: 8px;
-        }
-
-        .error-alert {
-          background: rgba(220, 53, 69, 0.1);
-          border: 1px solid #dc3545;
-          color: #ff6b6b;
-        }
-
-        .success-alert {
-          background: rgba(40, 167, 69, 0.1);
-          border: 1px solid #28a745;
-          color: #28a745;
-        }
-
-        .alert-icon {
-          font-size: 1.25rem;
-          flex-shrink: 0;
-        }
-
-        .result-preview {
-          background: #000000;
-          color: #e5e5e5;
-          padding: 0.5rem;
-          border-radius: 6px;
-          margin-top: 0.5rem;
-          font-size: 0.75rem;
-          overflow-x: auto;
-        }
-
-        .form-label-custom {
-          color: #ff7a00;
-          font-weight: 500;
-          margin-bottom: 0.5rem;
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-        }
-
-        .label-icon {
-          font-size: 0.9rem;
-        }
-
-        .file-input-custom {
-          background: #000000;
-          border: 1px solid #2c2c2c;
-          color: #ffffff;
-          padding: 0.625rem;
-          border-radius: 8px;
-        }
-
-        .file-input-custom:focus {
-          background: #141414;
-          border-color: #ff7a00;
-          box-shadow: 0 0 0 0.2rem rgba(255, 122, 0, 0.25);
-        }
-
-        .button-group {
-          display: flex;
-          gap: 1rem;
-          margin-bottom: 1rem;
-        }
-
-        .preview-btn {
-          background: #2c2c2c;
-          border: none;
-          padding: 0.625rem 1.5rem;
-          border-radius: 8px;
-          color: #ffffff;
-          transition: all 0.2s ease;
-        }
-
-        .preview-btn:hover:not(:disabled) {
-          background: #3a3a3a;
-        }
-
-        .upload-btn {
-          background: linear-gradient(135deg, #ff7a00 0%, #ff944d 100%);
-          border: none;
-          padding: 0.625rem 1.5rem;
-          border-radius: 8px;
-          color: #000000;
-          font-weight: 600;
-          transition: all 0.2s ease;
-        }
-
-        .upload-btn:hover:not(:disabled) {
-          transform: translateY(-2px);
-          box-shadow: 0 4px 12px rgba(255, 122, 0, 0.4);
-        }
-
-        .file-info {
-          background: #000000;
-          border: 1px solid #2c2c2c;
-          border-radius: 8px;
-          padding: 0.75rem;
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          margin-top: 1rem;
-        }
-
-        .file-icon {
-          color: #ff7a00;
-          font-size: 1.25rem;
-        }
-
-        .file-name {
-          color: #ffffff;
-          font-weight: 500;
-        }
-
-        .file-size {
-          color: #8a8a8a;
-          font-size: 0.8rem;
-        }
-
-        .preview-section {
-          margin-top: 1.5rem;
-        }
-
-        .preview-divider {
-          border-color: #2c2c2c;
-          margin: 1rem 0;
-        }
-
-        .preview-title {
-          color: #ff7a00;
-          font-size: 0.9rem;
-          font-weight: 600;
-          margin-bottom: 1rem;
-          display: flex;
-          align-items: center;
-        }
-
-        .preview-table {
-          background: #000000;
-          color: #e5e5e5;
-        }
-
-        .preview-table thead th {
-          background: #0a0a0a;
-          color: #ff7a00;
-          border-bottom: 2px solid #ff7a00;
-        }
-
-        .preview-table tbody td {
-          border-color: #2c2c2c;
-        }
-
-        .preview-table tbody tr:hover {
-          background: #141414;
-        }
-
-        @media (max-width: 768px) {
-          .card-body-custom {
-            padding: 1rem;
-          }
-
-          .button-group {
-            flex-direction: column;
-          }
-
-          .preview-btn, .upload-btn {
-            width: 100%;
-          }
-
-          .upload-header {
-            flex-direction: column;
-            text-align: center;
-          }
+        @media (max-width: 767.98px) {
+          .aqu-types { grid-template-columns: 1fr; }
+          .aqu-step-head { flex-wrap: wrap; }
+          .aqu-filter { margin-left: 0; }
         }
       `}</style>
     </div>
