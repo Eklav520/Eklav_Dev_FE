@@ -1,5 +1,18 @@
-
 User-agent: *
 Allow: /
+
+# Signed-in areas of the app — nothing public to index there
+Disallow: /student/
+Disallow: /institute/
+Disallow: /eklavadmin/
+Disallow: /admin/
+Disallow: /tutor/
+Disallow: /hr/
+Disallow: /shop/
+Disallow: /instructor/
+
+# Account utility pages
+Disallow: /auth/forgot-password
+Disallow: /delete-account
 
 Sitemap: https://www.eklav.in/sitemap.xml

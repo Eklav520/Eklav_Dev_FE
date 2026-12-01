@@ -2,6 +2,7 @@ import AdminCreateProblem from '@/app/student/payment-info/components/AdminCreat
 import { lazy } from 'react'
 import { Navigate, type RouteProps } from 'react-router-dom'
 import RoleRedirect from './RoleRedirect'
+import SEO from '@/components/SEO'
 import { Material } from 'three/src/Three.Core.js'
 
 
@@ -504,41 +505,81 @@ const otherRoutes: RoutesProps[] = [
   },
 ]
 
+// The pages anyone (and search engines) can open without signing in. Each has its own title and
+// description; utility pages are kept out of search results (noindex). Everything else in the app
+// needs a sign-in, so search engines only ever see these.
 export const authRoutes: RoutesProps[] = [
   {
     path: '/privacy-policy',
     name: 'Privacy Policy',
-    element: <PrivacyPolicy />,
+    element: <>
+      <SEO
+        title="Privacy Policy – Eklav"
+        description="How Eklav collects, uses and protects your personal data on its AI-powered learning and placement preparation platform."
+        path="/privacy-policy"
+      />
+      <PrivacyPolicy />
+    </>,
   },
   {
     path: '/delete-account',
     name: 'Delete Account',
-    element: <DeleteAccountPublic />,
+    element: <>
+      <SEO title="Delete Your Account – Eklav" description="Request deletion of your Eklav account and the data linked to it." path="/delete-account" noindex />
+      <DeleteAccountPublic />
+    </>,
   },
   {
     path: '/post-job',
     name: 'Post a Job',
-    element: <PostJobPublic />,
+    element: <>
+      <SEO
+        title="Post a Job and Hire Campus Talent – Eklav"
+        description="Post jobs and internships on Eklav to reach placement-ready students, assessed on aptitude, coding, communication and interviews."
+        path="/post-job"
+      />
+      <PostJobPublic />
+    </>,
   },
   {
     path: '/hr/accept-invite/:token',
     name: 'HR Accept Invite',
-    element: <HRAcceptInvitePage />,
+    element: <>
+      <SEO title="Accept Your Invitation – Eklav" description="Join your organisation's hiring team on Eklav." path="/hr/accept-invite" noindex />
+      <HRAcceptInvitePage />
+    </>,
   },
   {
     path: '/auth/sign-in',
     name: 'Sign In',
-    element: <SignIn />,
+    element: <>
+      <SEO
+        title="Sign In – Eklav | AI-Powered Learning & Placement Preparation"
+        description="Sign in to Eklav to practise aptitude, coding and English communication, take AI-powered mock interviews and track your placement readiness."
+        path="/auth/sign-in"
+      />
+      <SignIn />
+    </>,
   },
   {
     path: '/auth/sign-up',
     name: 'Sign Up',
-    element: <SignUp />,
+    element: <>
+      <SEO
+        title="Create Your Eklav Account – Start Placement Preparation"
+        description="Join Eklav to prepare for campus placements with aptitude practice, coding challenges, English communication skills and AI mock interviews."
+        path="/auth/sign-up"
+      />
+      <SignUp />
+    </>,
   },
   {
     path: '/auth/forgot-password',
     name: 'Forgot Password',
-    element: <ForgotPassword />,
+    element: <>
+      <SEO title="Reset Your Password – Eklav" description="Reset the password for your Eklav account." path="/auth/forgot-password" noindex />
+      <ForgotPassword />
+    </>,
   },
 ]
 

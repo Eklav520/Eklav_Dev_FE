@@ -1,10 +1,36 @@
-
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The pages anyone can open without signing in. Everything else in the app needs a sign-in,
+     so it's not listed (and robots.txt keeps crawlers out of those areas). -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 
     <url>
         <loc>https://www.eklav.in/</loc>
         <changefreq>weekly</changefreq>
         <priority>1.0</priority>
+    </url>
+
+    <url>
+        <loc>https://www.eklav.in/auth/sign-up</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.9</priority>
+    </url>
+
+    <url>
+        <loc>https://www.eklav.in/auth/sign-in</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+
+    <url>
+        <loc>https://www.eklav.in/post-job</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+
+    <url>
+        <loc>https://www.eklav.in/privacy-policy</loc>
+        <changefreq>yearly</changefreq>
+        <priority>0.3</priority>
     </url>
 
 </urlset>
