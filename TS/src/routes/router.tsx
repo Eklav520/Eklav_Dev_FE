@@ -7,10 +7,13 @@ import {
   InstituteAdminRoutes,
   facultyAdminRoutes,
   hrRoutes,
+  publicSiteRoutes,
   shopRoutes,
   studentRoutes,
   tutorRoutes
 } from '@/routes/index'
+import { PublicSiteLayout, NotFoundPage, HomePage } from '@/app/(public)/site/PublicSite'
+import RoleRedirect from './RoleRedirect'
 
 import AdminLayout from '@/layouts/AdminLayout'
 import ShopLayout from '@/layouts/ShopLayout'
@@ -56,6 +59,21 @@ const AppRouter = (props: RouteProps) => {
   return (
 
     <Routes>
+
+      {/* "/" — the public homepage for visitors; signed-in users go straight to their dashboard */}
+      <Route
+        path="/"
+        element={isAuthenticated ? <RoleRedirect /> : <PublicSiteLayout><HomePage /></PublicSiteLayout>}
+      />
+
+      {/* Public site — About, Courses, Aptitude, Coding, AI interview (no sign-in) */}
+      {(publicSiteRoutes || []).map((route, idx) => (
+        <Route
+          key={idx + route.name}
+          path={route.path}
+          element={<PublicSiteLayout>{route.element}</PublicSiteLayout>}
+        />
+      ))}
 
       {/* Auth Routes */}
       {(authRoutes || []).map((route, idx) => (
@@ -203,6 +221,9 @@ const AppRouter = (props: RouteProps) => {
           }
         />
       ))}
+
+      {/* Any other URL: a proper "page not found" instead of a blank screen */}
+      <Route path="*" element={<PublicSiteLayout><NotFoundPage /></PublicSiteLayout>} />
 
     </Routes>
 

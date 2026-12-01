@@ -3,6 +3,7 @@ import { lazy } from 'react'
 import { Navigate, type RouteProps } from 'react-router-dom'
 import RoleRedirect from './RoleRedirect'
 import SEO from '@/components/SEO'
+import { AboutPage, CoursesPage, AptitudePage, CodingPage, AiInterviewPage } from '@/app/(public)/site/PublicSite'
 import { Material } from 'three/src/Three.Core.js'
 
 
@@ -232,13 +233,9 @@ export type RoutesProps = {
   exact?: boolean
 }
 
-const initialRoutes: RoutesProps[] = [
-  {
-    path: '/',
-    name: 'root',
-    element: <RoleRedirect />,
-  },
-]
+// "/" is handled in router.tsx: the public homepage for visitors, the dashboard (RoleRedirect) for
+// signed-in users
+const initialRoutes: RoutesProps[] = []
 
 export const demosRoutes: RoutesProps[] = [
   {
@@ -503,6 +500,18 @@ const otherRoutes: RoutesProps[] = [
     name: 'Create Course',
     element: <InstructorCreateCourse />,
   },
+]
+
+// Eklav's public marketing pages (About, Courses, Aptitude, Coding, AI interview) — open to everyone,
+// shown in PublicSiteLayout, each with its own SEO title/description
+export const publicSiteRoutes: RoutesProps[] = [
+  { path: '/about', name: 'About', element: <AboutPage /> },
+  { path: '/courses', name: 'Courses', element: <CoursesPage /> },
+  { path: '/aptitude-preparation', name: 'Aptitude Preparation', element: <AptitudePage /> },
+  // Older link → the aptitude page's address
+  { path: '/aptitude', name: 'Aptitude (old link)', element: <Navigate to="/aptitude-preparation" replace /> },
+  { path: '/coding-practice', name: 'Coding Practice', element: <CodingPage /> },
+  { path: '/ai-mock-interview', name: 'AI Mock Interview', element: <AiInterviewPage /> },
 ]
 
 // The pages anyone (and search engines) can open without signing in. Each has its own title and
