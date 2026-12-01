@@ -1,117 +1,38 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react'
 import { Spinner } from 'react-bootstrap'
-import { FaTrash, FaUpload, FaPlus, FaBookOpen, FaSpellCheck, FaExchangeAlt, FaRandom, FaEnvelope, FaPen, FaCheckCircle, FaDownload } from 'react-icons/fa'
+import {
+  FaTrash, FaUpload, FaPlus, FaDownload, FaHeadphones, FaMicrophone, FaBookOpen, FaSpellCheck, FaPen,
+  FaImage, FaMusic, FaCheckCircle, FaExclamationTriangle, FaRobot, FaClock,
+} from 'react-icons/fa'
 import { useAuthContext } from '@/context/useAuthContext'
+import {
+  SECTIONS, SKILL_GROUPS, SECTION_BY_KEY, SCORING_LABEL, groupColor,
+  type EnglishSection, type SkillGroup,
+} from './englishSections'
 
 const baseURL = import.meta.env.VITE_API_BASE_URL || ''
 
-// ── CSV Templates per section ─────────────────────────────────────────────────
-const CSV_TEMPLATES: Record<string, string> = {
-  reading_comprehension: [
-    'section,passage,question,optionA,optionB,optionC,optionD,correctOptionKey,explanation,marks',
-    '"reading_comprehension","Artificial Intelligence is transforming industries by automating repetitive tasks and improving decision-making. Companies are increasingly adopting AI to enhance productivity and customer satisfaction.","What is the main idea of the passage?","AI is replacing all jobs","AI is transforming industries through automation","AI is only used in tech","AI reduces productivity","B","The passage states AI transforms industries",2',
-    '"reading_comprehension","","Why are companies adopting AI?","To reduce salaries","To enhance productivity and satisfaction","To avoid teamwork","To slow down production","B","Paragraph explicitly states companies adopt AI to enhance productivity",2',
-    '"reading_comprehension","","What does \'enhance\' mean in the passage?","Reduce","Damage","Improve","Ignore","C","Enhance means to improve or increase quality",1',
-  ].join('\n'),
-
-  verbal_ability: [
-    'section,passage,question,optionA,optionB,optionC,optionD,correctOptionKey,explanation,marks',
-    '"verbal_ability","","Choose the synonym of \'Abundant\'","Scarce","Plenty","Weak","Rare","B","Abundant means plentiful or in large quantity",1',
-    '"verbal_ability","","Choose the antonym of \'Expand\'","Grow","Increase","Contract","Improve","C","Contract is the opposite of Expand",1',
-    '"verbal_ability","","Fill in the blank: The manager _____ the proposal before approving it.","reviewed","review","reviewing","reviews","A","Past tense is needed here",1',
-    '"verbal_ability","","Choose the correctly spelled word:","Accomodation","Accommodation","Acomodation","Acommodation","B","Accommodation has double c and double m",1',
-  ].join('\n'),
-
-  sentence_correction: [
-    'section,passage,question,optionA,optionB,optionC,optionD,correctOptionKey,explanation,marks',
-    '"sentence_correction","","Identify the grammatically correct sentence:","She don\'t like coffee.","She doesn\'t likes coffee.","She doesn\'t like coffee.","She not like coffee.","C","Use \'doesn\'t\' with third person singular + base verb",2',
-    '"sentence_correction","","Identify the correct sentence:","He go to school everyday.","He goes to school everyday.","He going to school everyday.","He gone to school everyday.","B","Third person singular takes \'goes\'",2',
-    '"sentence_correction","","Choose the correct sentence:","They was playing cricket.","They were playing cricket.","They is playing cricket.","They are plays cricket.","B","\'They\' takes \'were\' in past tense",2',
-  ].join('\n'),
-
-  error_detection: [
-    'section,passage,question,optionA,optionB,optionC,optionD,correctOptionKey,explanation,marks',
-    '"error_detection","","Find the error: Neither the manager nor the employees (A) was (B) present (C) at the meeting (D).","Neither","was","present","No Error","B","\'Neither...nor\' with plural noun takes plural verb \'were\'",2',
-    '"error_detection","","Find the error: Each of the students (A) have (B) submitted (C) their assignment (D).","Each of","have","submitted","assignment","B","\'Each\' is singular and takes \'has\'",2',
-    '"error_detection","","Find the error: He is one of those students (A) who works (B) very hard (C) every day (D).","students","works","very hard","every day","B","\'Who\' refers to \'students\' (plural) so use \'work\'",2',
-  ].join('\n'),
-
-  para_jumbles: [
-    'section,passage,question,optionA,optionB,optionC,optionD,correctOptionKey,explanation,marks',
-    '"para_jumbles","","Arrange: (P) He entered the room. (Q) Everyone greeted him. (R) The meeting had already started. (S) He apologized for being late.","P-Q-R-S","P-R-S-Q","R-P-S-Q","Q-P-R-S","C","Logical order: meeting started → he entered → apologized → greeted",2',
-    '"para_jumbles","","Arrange: (P) She opened the letter. (Q) She was shocked to read it. (R) The postman delivered a letter. (S) It contained bad news.","R-P-Q-S","P-R-Q-S","R-P-S-Q","S-P-R-Q","C","Logical order: postman delivers → she opens → bad news → shocked",2',
-  ].join('\n'),
-}
-
-// Combined master template (all 5 MCQ sections in one CSV)
-const MASTER_TEMPLATE = [
-  'section,passage,question,optionA,optionB,optionC,optionD,correctOptionKey,explanation,marks',
-  '# ── READING COMPREHENSION (passage on first row only; leave blank for follow-up questions) ──',
-  '"reading_comprehension","Artificial Intelligence is transforming industries by automating repetitive tasks and improving decision-making. Companies are increasingly adopting AI to enhance productivity and customer satisfaction.","What is the main idea of the passage?","AI is replacing all jobs","AI is transforming industries through automation","AI is only used in tech","AI reduces productivity","B","The passage states AI transforms industries",2',
-  '"reading_comprehension","","Why are companies adopting AI?","To reduce salaries","To enhance productivity and satisfaction","To avoid teamwork","To slow down production","B","Paragraph explicitly states companies adopt AI to enhance productivity",2',
-  '"reading_comprehension","","What does \'enhance\' mean in the passage?","Reduce","Damage","Improve","Ignore","C","Enhance means to improve or increase quality",1',
-  '# ── VERBAL ABILITY ──',
-  '"verbal_ability","","Choose the synonym of \'Abundant\'","Scarce","Plenty","Weak","Rare","B","Abundant means plentiful or in large quantity",1',
-  '"verbal_ability","","Choose the antonym of \'Expand\'","Grow","Increase","Contract","Improve","C","Contract is the opposite of Expand",1',
-  '"verbal_ability","","Fill in the blank: The manager _____ the proposal before approving it.","reviewed","review","reviewing","reviews","A","Past tense is needed here",1',
-  '# ── SENTENCE CORRECTION ──',
-  '"sentence_correction","","Identify the grammatically correct sentence:","She don\'t like coffee.","She doesn\'t likes coffee.","She doesn\'t like coffee.","She not like coffee.","C","Use doesn\'t with third person singular + base verb",2',
-  '"sentence_correction","","Identify the correct sentence:","He go to school everyday.","He goes to school everyday.","He going to school everyday.","He gone to school everyday.","B","Third person singular takes goes",2',
-  '# ── ERROR DETECTION ──',
-  '"error_detection","","Find the error: Neither the manager nor the employees (A) was (B) present (C) at the meeting (D).","Neither","was","present","No Error","B","Neither...nor with plural noun takes plural verb were",2',
-  '"error_detection","","Find the error: Each of the students (A) have (B) submitted (C) their assignment (D).","Each of","have","submitted","assignment","B","Each is singular and takes has",2',
-  '# ── PARA JUMBLES ──',
-  '"para_jumbles","","Arrange: (P) He entered the room. (Q) Everyone greeted him. (R) The meeting had already started. (S) He apologized for being late.","P-Q-R-S","P-R-S-Q","R-P-S-Q","Q-P-R-S","C","Logical order: meeting started — he entered — apologized — greeted",2',
-  '"para_jumbles","","Arrange: (P) She opened the letter. (Q) She was shocked. (R) The postman delivered a letter. (S) It contained bad news.","R-P-Q-S","P-R-Q-S","R-P-S-Q","S-P-R-Q","C","Logical order: postman delivers — she opens — bad news — shocked",2',
-].join('\n')
-
-function downloadCSV(section: string, _label: string) {
-  const content = section === 'all' ? MASTER_TEMPLATE : CSV_TEMPLATES[section]
-  if (!content) return
-  const blob = new Blob([content], { type: 'text/csv' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = section === 'all' ? 'english_all_sections_template.csv' : `template_${section}.csv`
-  a.click()
-  URL.revokeObjectURL(url)
-}
-
-type Section =
-  | 'reading_comprehension'
-  | 'verbal_ability'
-  | 'sentence_correction'
-  | 'error_detection'
-  | 'para_jumbles'
-  | 'email_writing'
-  | 'essay_writing'
-
-const SECTIONS: { key: Section; label: string; icon: React.ReactNode; color: string; isMCQ: boolean; desc: string }[] = [
-  { key: 'reading_comprehension', label: 'Reading Comprehension', icon: <FaBookOpen />, color: '#3b82f6', isMCQ: true,  desc: 'Passage-based MCQ questions' },
-  { key: 'verbal_ability',        label: 'Verbal Ability',        icon: <FaSpellCheck />, color: '#8b5cf6', isMCQ: true,  desc: 'Synonyms, Antonyms, Fill-in-the-blank' },
-  { key: 'sentence_correction',   label: 'Sentence Correction',   icon: <FaCheckCircle />, color: '#22c55e', isMCQ: true,  desc: 'Identify the grammatically correct sentence' },
-  { key: 'error_detection',       label: 'Error Detection',       icon: <FaExchangeAlt />, color: '#f59e0b', isMCQ: true,  desc: 'Find the error in a sentence' },
-  { key: 'para_jumbles',          label: 'Para Jumbles',          icon: <FaRandom />, color: '#ef4444', isMCQ: true,  desc: 'Rearrangement / sentence ordering (MCQ)' },
-  { key: 'email_writing',         label: 'Email Writing',         icon: <FaEnvelope />, color: '#06b6d4', isMCQ: false, desc: 'Business email scenario prompt' },
-  { key: 'essay_writing',         label: 'Essay Writing',         icon: <FaPen />, color: '#ec4899', isMCQ: false, desc: 'Essay topic with AI evaluation' },
-]
-
-const EVAL_CRITERIA_OPTIONS = ['Grammar', 'Vocabulary', 'Clarity', 'Structure', 'Professional Tone', 'Relevance', 'Conclusion']
+// The exam's English part: admins add each section's questions here (one at a time, or by CSV
+// for text-only sections). Students only see sections that have questions.
 
 interface EnglishQuestion {
   _id: string
-  section: Section
-  passage?: string
+  section: EnglishSection
   question: string
-  optionA?: string
-  optionB?: string
-  optionC?: string
-  optionD?: string
+  passage?: string
+  optionA?: string; optionB?: string; optionC?: string; optionD?: string
   correctOptionKey?: string
+  correctAnswer?: string
   explanation?: string
+  sentence?: string
+  audioUrl?: string
+  imageUrl?: string
+  points?: string[]
+  parts?: string[]
   prompt?: string
   evaluationCriteria?: string[]
   maxWords?: number
+  timeLimit?: number
   marks: number
 }
 
@@ -120,543 +41,645 @@ interface Props {
   readOnly?: boolean
 }
 
+const GROUP_ICON: Record<SkillGroup, React.ReactNode> = {
+  listening: <FaHeadphones />, speaking: <FaMicrophone />, reading: <FaBookOpen />, grammar: <FaSpellCheck />, writing: <FaPen />,
+}
+const EVAL_CRITERIA_OPTIONS = ['Grammar', 'Vocabulary', 'Clarity', 'Structure', 'Professional Tone', 'Relevance', 'Conclusion']
+const TIME_OPTIONS = [15, 30, 45, 60, 90, 120, 180]
+
+// ── CSV helpers ───────────────────────────────────────────────────────────────
+// Handles quoted values with commas, "" escapes and new lines inside quotes
+function parseCSV(text: string): string[][] {
+  const rows: string[][] = []
+  let row: string[] = [], cur = '', q = false
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (q) {
+      if (c === '"' && text[i + 1] === '"') { cur += '"'; i++ }
+      else if (c === '"') q = false
+      else cur += c
+    } else if (c === '"') q = true
+    else if (c === ',') { row.push(cur); cur = '' }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++
+      row.push(cur); rows.push(row); row = []; cur = ''
+    } else cur += c
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row) }
+  return rows.filter(r => r.some(v => v.trim()) && !r[0]?.trim().startsWith('#'))
+}
+function downloadTemplate(section: EnglishSection) {
+  const info = SECTION_BY_KEY[section]
+  if (!info.csv) return
+  const content = [info.csv.join(','), ...(info.csvExample || [])].join('\n')
+  const url = URL.createObjectURL(new Blob([content], { type: 'text/csv' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `english_${section}_template.csv`
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+// A labelled form field (module level, so its input keeps focus while typing)
+function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
+  return (
+    <div className="ex-field">
+      <span className="ex-label">{label}</span>
+      {children}
+      {hint && <span className="ex-hint">{hint}</span>}
+    </div>
+  )
+}
+
+const emptyForm = (section: EnglishSection) => ({
+  question: '', passage: '', sentence: '', prompt: '',
+  optionA: '', optionB: '', optionC: '', optionD: '', correctOptionKey: '', correctAnswer: '', explanation: '',
+  audioUrl: '', imageUrl: '', points: '', parts: '',
+  maxWords: section === 'essay_writing' ? 400 : 200,
+  evaluationCriteria: section === 'email_writing' ? ['Grammar', 'Professional Tone', 'Clarity', 'Structure'] : ['Grammar', 'Vocabulary', 'Structure', 'Relevance'],
+  marks: SECTION_BY_KEY[section].defaults.marks,
+  timeLimit: SECTION_BY_KEY[section].defaults.timeLimit || 0,
+  grammarType: 'mcq' as 'mcq' | 'fill',
+})
+type Form = ReturnType<typeof emptyForm>
+
 export default function EnglishRoundConfig({ defaultExamId, readOnly }: Props) {
   const { user } = useAuthContext()
-  const headers = { Authorization: `Bearer ${user?.token}` }
+  const authHeaders = { Authorization: `Bearer ${user?.token}` }
+  const examId = defaultExamId
 
-  const [activeSection, setActiveSection] = useState<Section>('reading_comprehension')
+  const [group, setGroup] = useState<SkillGroup>('listening')
+  const [section, setSection] = useState<EnglishSection>('listen_repeat')
   const [questions, setQuestions] = useState<EnglishQuestion[]>([])
   const [loading, setLoading] = useState(false)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [form, setForm] = useState<Form>(() => emptyForm('listen_repeat'))
+  const [saving, setSaving] = useState(false)
+  const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
+  const [uploadingMedia, setUploadingMedia] = useState<'image' | 'audio' | null>(null)
+  const [csvBusy, setCsvBusy] = useState(false)
+  const csvRef = useRef<HTMLInputElement>(null)
 
-  // CSV upload state
-  const [csvFile, setCsvFile] = useState<File | null>(null)
-  const [uploading, setUploading] = useState(false)
-  const [uploadMsg, setUploadMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
-  const fileRef = useRef<HTMLInputElement>(null)
+  useInsertionEffect(() => {
+    let el = document.getElementById('ex-admin-styles') as HTMLStyleElement | null
+    if (!el) { el = document.createElement('style'); el.id = 'ex-admin-styles'; document.head.appendChild(el) }
+    if (el.textContent !== EX_CSS) el.textContent = EX_CSS
+  }, [])
 
-  // Writing prompt form
-  const [promptForm, setPromptForm] = useState({
-    question: '', prompt: '', maxWords: 300, marks: 15,
-    evaluationCriteria: ['Grammar', 'Vocabulary', 'Clarity'],
-  })
-  const [savingPrompt, setSavingPrompt] = useState(false)
-  const [promptMsg, setPromptMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+  const info = SECTION_BY_KEY[section]
+  const color = groupColor(info.group)
+  const sectionQs = questions.filter(q => q.section === section)
+  const countBy = (s: EnglishSection) => questions.filter(q => q.section === s).length
+  const marksBy = (s: EnglishSection) => questions.filter(q => q.section === s).reduce((t, q) => t + (q.marks || 0), 0)
+  const totalMarks = questions.reduce((t, q) => t + (q.marks || 0), 0)
 
-  const examId = defaultExamId
-  const sectionInfo = SECTIONS.find(s => s.key === activeSection)!
-  const sectionQuestions = questions.filter(q => q.section === activeSection)
+  // Passages already added (Listening passage / Reading comprehension) — new questions can join one
+  const existingPassages = useMemo(() => {
+    const key = section === 'listening_passage' ? 'audioUrl' : section === 'reading_comprehension' ? 'passage' : null
+    if (!key) return []
+    return [...new Set(sectionQs.map(q => (q as any)[key]).filter(Boolean))] as string[]
+  }, [section, questions])
 
   const fetchQuestions = async () => {
     if (!examId) return
     setLoading(true)
     try {
-      const res = await fetch(`${baseURL}/api/assessment/admin/exam/${examId}/english-questions`, { headers })
+      const res = await fetch(`${baseURL}/api/assessment/admin/exam/${examId}/english-questions`, { headers: authHeaders })
       const data = await res.json()
       if (data.success) setQuestions(data.questions || [])
-    } catch {}
+    } catch { }
     setLoading(false)
   }
-
   useEffect(() => { fetchQuestions() }, [examId])
 
-  // ── Shared CSV parser + uploader ───────────────────────────────────────────
-  const parseAndUpload = async (text: string, fallbackSection: string) => {
-    const lines = text.split('\n').map(l => l.trim()).filter(Boolean)
-    const csvHeaders = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/"/g, ''))
-    const parsed: any[] = []
-    const lastPassageBySection: Record<string, string> = {}
-    for (let i = 1; i < lines.length; i++) {
-      if (lines[i].startsWith('#')) continue
-      const vals = lines[i].match(/(".*?"|[^,]+)(?=,|$)/g)?.map(v => v.trim().replace(/^"|"$/g, '')) || lines[i].split(',').map(v => v.trim())
-      const row: any = {}
-      csvHeaders.forEach((h, idx) => { row[h] = vals[idx] || '' })
-      if (!row.question) continue
-      const rowSection = row.section || fallbackSection
-      if (row.passage && row.passage.trim()) lastPassageBySection[rowSection] = row.passage.trim()
-      parsed.push({
-        section: rowSection,
-        passage: lastPassageBySection[rowSection] || '',
-        question: row.question,
-        optionA: row.optiona || row.optionA || '',
-        optionB: row.optionb || row.optionB || '',
-        optionC: row.optionc || row.optionC || '',
-        optionD: row.optiond || row.optionD || '',
-        correctOptionKey: (row.correctoptionkey || row.correctOptionKey || '').toUpperCase(),
-        explanation: row.explanation || '',
-        marks: Number(row.marks) || 1,
-      })
+  const pickSection = (s: EnglishSection) => {
+    setSection(s); setGroup(SECTION_BY_KEY[s].group); setForm(emptyForm(s)); setMsg(null)
+  }
+  const pickGroup = (g: SkillGroup) => {
+    const first = SECTIONS.find(s => s.group === g)!
+    pickSection(first.key)
+  }
+  const set = (patch: Partial<Form>) => setForm(f => ({ ...f, ...patch }))
+
+  // ── Media upload (picture / audio) ──
+  const uploadMedia = async (file: File, kind: 'image' | 'audio') => {
+    setUploadingMedia(kind); setMsg(null)
+    try {
+      const fd = new FormData()
+      fd.append('file', file)
+      const res = await fetch(`${baseURL}/api/assessment/admin/english-media`, { method: 'POST', headers: authHeaders, body: fd })
+      const data = await res.json()
+      if (!data.success) throw new Error(data.message || 'Upload failed')
+      set(kind === 'image' ? { imageUrl: data.url } : { audioUrl: data.url })
+    } catch (e: any) {
+      setMsg({ type: 'err', text: e.message || 'Upload failed' })
     }
-    if (!parsed.length) {
-      setUploadMsg({ type: 'error', text: 'No valid questions found in CSV.' })
-      return
-    }
-    const res = await fetch(`${baseURL}/api/assessment/admin/exam/${examId}/english-questions/bulk`, {
-      method: 'POST',
-      headers: { ...headers, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ questions: parsed }),
-    })
-    const data = await res.json()
-    if (data.success) {
-      // Count per section
-      const counts: Record<string, number> = {}
-      parsed.forEach(q => { counts[q.section] = (counts[q.section] || 0) + 1 })
-      const summary = Object.entries(counts).map(([s, n]) => `${s.replace(/_/g, ' ')}: ${n}`).join(', ')
-      setUploadMsg({ type: 'success', text: `✅ Uploaded ${data.inserted} questions (${summary})` })
-      fetchQuestions()
-    } else {
-      setUploadMsg({ type: 'error', text: data.message || 'Upload failed.' })
-    }
+    setUploadingMedia(null)
   }
 
-  // Master upload (all sections in one CSV)
-  const handleMasterUpload = async (file: File) => {
+  // ── Add one question ──
+  const save = async () => {
     if (!examId) return
-    setUploading(true)
-    setUploadMsg(null)
-    try {
-      await parseAndUpload(await file.text(), activeSection)
-    } catch (e: any) {
-      setUploadMsg({ type: 'error', text: e.message || 'Upload error.' })
+    setSaving(true); setMsg(null)
+    const isFill = section === 'grammar' && form.grammarType === 'fill'
+    const body: any = {
+      section,
+      question: form.question, passage: form.passage, sentence: form.sentence, prompt: form.prompt,
+      optionA: isFill ? '' : form.optionA, optionB: isFill ? '' : form.optionB,
+      optionC: isFill ? '' : form.optionC, optionD: isFill ? '' : form.optionD,
+      correctOptionKey: isFill ? '' : form.correctOptionKey,
+      correctAnswer: isFill ? form.correctAnswer : '',
+      explanation: form.explanation,
+      audioUrl: form.audioUrl, imageUrl: form.imageUrl,
+      points: form.points, parts: form.parts,
+      evaluationCriteria: form.evaluationCriteria, maxWords: form.maxWords,
+      marks: form.marks, timeLimit: form.timeLimit || undefined,
     }
-    setUploading(false)
+    try {
+      const res = await fetch(`${baseURL}/api/assessment/admin/exam/${examId}/english-questions/item`, {
+        method: 'POST', headers: { ...authHeaders, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      })
+      const data = await res.json()
+      if (!data.success) throw new Error(data.message || 'Could not save')
+      setMsg({ type: 'ok', text: `Added to ${info.label}.` })
+      // Keep the shared passage / audio so the next question can join it
+      setForm(f => ({ ...emptyForm(section), passage: f.passage, audioUrl: section === 'listening_passage' ? f.audioUrl : '', grammarType: f.grammarType, marks: f.marks, timeLimit: f.timeLimit }))
+      fetchQuestions()
+    } catch (e: any) {
+      setMsg({ type: 'err', text: e.message })
+    }
+    setSaving(false)
   }
 
-  // ── CSV Upload (section tab) ────────────────────────────────────────────────
-  const handleCSVUpload = async () => {
-    if (!csvFile || !examId) return
-    setUploading(true)
-    setUploadMsg(null)
+  // ── CSV upload (text-only sections) ──
+  const uploadCSV = async (file: File) => {
+    if (!examId || !info.csv) return
+    setCsvBusy(true); setMsg(null)
     try {
-      await parseAndUpload(await csvFile.text(), activeSection)
-      setCsvFile(null)
-      if (fileRef.current) fileRef.current.value = ''
+      const rows = parseCSV(await file.text())
+      if (rows.length < 2) throw new Error('The file has no question rows.')
+      const head = rows[0].map(h => h.trim().toLowerCase())
+      let lastPassage = ''
+      const items = rows.slice(1).map(r => {
+        const get = (k: string) => (r[head.indexOf(k.toLowerCase())] ?? '').trim()
+        const item: any = { section }
+        info.csv!.forEach(col => { item[col] = get(col) })
+        if (section === 'reading_comprehension') {
+          if (item.passage) lastPassage = item.passage
+          item.passage = lastPassage
+        }
+        return item
+      })
+      const res = await fetch(`${baseURL}/api/assessment/admin/exam/${examId}/english-questions/bulk`, {
+        method: 'POST', headers: { ...authHeaders, 'Content-Type': 'application/json' }, body: JSON.stringify({ questions: items }),
+      })
+      const data = await res.json()
+      if (!data.success) throw new Error(data.message || 'Upload failed')
+      const skipped: any[] = data.skipped || []
+      setMsg({
+        type: skipped.length ? 'err' : 'ok',
+        text: `Added ${data.inserted} question${data.inserted === 1 ? '' : 's'} to ${info.label}.` +
+          (skipped.length ? ` Skipped ${skipped.length}: ${skipped.slice(0, 3).map(s => `row ${s.row + 1} (${s.reason})`).join(', ')}${skipped.length > 3 ? '…' : ''}` : ''),
+      })
+      fetchQuestions()
     } catch (e: any) {
-      setUploadMsg({ type: 'error', text: e.message || 'Upload error.' })
+      setMsg({ type: 'err', text: e.message || 'Upload failed' })
     }
-    setUploading(false)
+    setCsvBusy(false)
+    if (csvRef.current) csvRef.current.value = ''
   }
 
-  // ── Delete ──────────────────────────────────────────────────────────────────
-  const handleDelete = async (id: string) => {
+  const remove = async (id: string) => {
     if (!confirm('Delete this question?')) return
     setDeletingId(id)
     try {
-      await fetch(`${baseURL}/api/assessment/admin/english-questions/${id}`, { method: 'DELETE', headers })
+      await fetch(`${baseURL}/api/assessment/admin/english-questions/${id}`, { method: 'DELETE', headers: authHeaders })
       setQuestions(q => q.filter(x => x._id !== id))
-    } catch {}
+    } catch { }
     setDeletingId(null)
   }
 
-  // ── Save Writing Prompt ─────────────────────────────────────────────────────
-  const handleSavePrompt = async () => {
-    if (!examId || !promptForm.question.trim()) return
-    setSavingPrompt(true)
-    setPromptMsg(null)
-    try {
-      const res = await fetch(`${baseURL}/api/assessment/admin/exam/${examId}/english-questions/prompt`, {
-        method: 'POST',
-        headers: { ...headers, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...promptForm, section: activeSection }),
-      })
-      const data = await res.json()
-      if (data.success) {
-        setPromptMsg({ type: 'success', text: '✅ Prompt saved successfully.' })
-        setPromptForm({ question: '', prompt: '', maxWords: 300, marks: 15, evaluationCriteria: ['Grammar', 'Vocabulary', 'Clarity'] })
-        fetchQuestions()
-      } else {
-        setPromptMsg({ type: 'error', text: data.message || 'Save failed.' })
-      }
-    } catch (e: any) {
-      setPromptMsg({ type: 'error', text: e.message })
-    }
-    setSavingPrompt(false)
-  }
-
-  const toggleCriteria = (c: string) => {
-    setPromptForm(f => ({
-      ...f,
-      evaluationCriteria: f.evaluationCriteria.includes(c)
-        ? f.evaluationCriteria.filter(x => x !== c)
-        : [...f.evaluationCriteria, c],
-    }))
-  }
-
-  const inputStyle: React.CSSProperties = {
-    background: '#0d0d0d', border: '1px solid #222', borderRadius: 8,
-    color: '#fff', padding: '8px 12px', fontSize: '0.85rem', width: '100%', outline: 'none',
-  }
-
   if (readOnly) {
+    return <div className="ex-locked">🔒 Exam is in progress — editing is disabled.</div>
+  }
+
+  // ── Form fields per section ──
+  const marksAndTime = (withTime: boolean) => (
+    <div className="ex-row">
+      <Field label="Marks">
+        <input type="number" min={1} max={100} className="ex-input" value={form.marks} onChange={e => set({ marks: Number(e.target.value) })} />
+      </Field>
+      {withTime && (
+        <Field label="Recording time">
+          <select className="ex-input" value={form.timeLimit} onChange={e => set({ timeLimit: Number(e.target.value) })}>
+            {TIME_OPTIONS.map(t => <option key={t} value={t}>{t < 60 ? `${t} seconds` : `${t / 60} min${t > 60 ? 's' : ''}`}</option>)}
+          </select>
+        </Field>
+      )}
+    </div>
+  )
+  const mcqFields = () => (
+    <>
+      <Field label="Question"><textarea rows={2} className="ex-input" value={form.question} onChange={e => set({ question: e.target.value })} placeholder="Type the question" /></Field>
+      <div className="ex-opts">
+        {(['A', 'B', 'C', 'D'] as const).map(k => (
+          <div key={k} className={'ex-opt' + (form.correctOptionKey === k ? ' on' : '')}>
+            <button type="button" className="ex-opt-key" onClick={() => set({ correctOptionKey: k })} title="Mark as the correct answer">{k}</button>
+            <input className="ex-input" value={(form as any)[`option${k}`]} onChange={e => set({ [`option${k}`]: e.target.value } as any)} placeholder={`Option ${k}${k > 'B' ? ' (optional)' : ''}`} />
+          </div>
+        ))}
+      </div>
+      <span className="ex-hint">Click a letter to mark the correct answer{form.correctOptionKey ? ` — ${form.correctOptionKey} is correct` : ''}.</span>
+      <Field label="Explanation (optional)"><input className="ex-input" value={form.explanation} onChange={e => set({ explanation: e.target.value })} placeholder="Why this answer is correct" /></Field>
+    </>
+  )
+  const mediaPicker = (kind: 'image' | 'audio') => {
+    const url = kind === 'image' ? form.imageUrl : form.audioUrl
     return (
-      <div style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid #ef444430', borderRadius: 8, padding: '0.75rem 1rem', marginBottom: '1rem', color: '#ef4444', fontSize: '0.85rem', fontWeight: 600 }}>
-        🔒 Exam is in progress — editing is disabled.
+      <div className="ex-media">
+        {url ? (
+          kind === 'image' ? <img src={url} alt="" className="ex-media-img" /> : <audio src={url} controls className="ex-media-audio" />
+        ) : (
+          <div className="ex-media-empty">{kind === 'image' ? <FaImage /> : <FaMusic />} No {kind === 'image' ? 'picture' : 'audio'} yet</div>
+        )}
+        <label className="ex-btn ghost">
+          {uploadingMedia === kind ? <Spinner size="sm" animation="border" /> : <FaUpload />}
+          {url ? 'Replace' : `Upload ${kind === 'image' ? 'picture' : 'audio'}`}
+          <input type="file" accept={kind === 'image' ? 'image/*' : 'audio/*'} hidden onChange={e => { const f = e.target.files?.[0]; if (f) uploadMedia(f, kind); e.target.value = '' }} />
+        </label>
       </div>
     )
   }
 
+  const formBody = () => {
+    switch (section) {
+      case 'listen_repeat':
+        return <>
+          <Field label="Audio clip">{mediaPicker('audio')}</Field>
+          <Field label="What the audio says" hint="The student's repetition is compared word by word with this. Students don't see it.">
+            <textarea rows={2} className="ex-input" value={form.sentence} onChange={e => set({ sentence: e.target.value })} placeholder="e.g. Please submit the report before Friday." />
+          </Field>
+          {marksAndTime(true)}
+        </>
+      case 'listening_passage':
+        return <>
+          <Field label="Passage audio">
+            {existingPassages.length > 0 && (
+              <select className="ex-input" value={existingPassages.includes(form.audioUrl) ? form.audioUrl : ''} onChange={e => set({ audioUrl: e.target.value })} style={{ marginBottom: 8 }}>
+                <option value="">— New passage (upload audio below) —</option>
+                {existingPassages.map((u, i) => <option key={u} value={u}>Passage {i + 1} (add another question to it)</option>)}
+              </select>
+            )}
+            {mediaPicker('audio')}
+          </Field>
+          {mcqFields()}
+          {marksAndTime(false)}
+        </>
+      case 'read_aloud':
+        return <>
+          <Field label="Sentence to read aloud"><textarea rows={2} className="ex-input" value={form.sentence} onChange={e => set({ sentence: e.target.value })} placeholder="e.g. Regular exercise helps people maintain a healthy lifestyle." /></Field>
+          {marksAndTime(true)}
+        </>
+      case 'speaking_topic':
+        return <>
+          <Field label="Topic"><textarea rows={2} className="ex-input" value={form.prompt} onChange={e => set({ prompt: e.target.value })} placeholder="e.g. Should exams be conducted online?" /></Field>
+          {marksAndTime(true)}
+        </>
+      case 'story_telling':
+        return <>
+          <Field label="Picture">{mediaPicker('image')}</Field>
+          <Field label="Story title / prompt"><input className="ex-input" value={form.prompt} onChange={e => set({ prompt: e.target.value })} placeholder="e.g. Saving the Turtle" /></Field>
+          <Field label="Points to include" hint="One point per line.">
+            <textarea rows={4} className="ex-input" value={form.points} onChange={e => set({ points: e.target.value })} placeholder={'A boy was walking along the beach.\nHe noticed a small turtle near some plastic waste.\nMoral of the story.'} />
+          </Field>
+          {marksAndTime(true)}
+        </>
+      case 'reading_comprehension':
+        return <>
+          <Field label="Passage">
+            {existingPassages.length > 0 && (
+              <select className="ex-input" value={existingPassages.includes(form.passage) ? form.passage : ''} onChange={e => set({ passage: e.target.value })} style={{ marginBottom: 8 }}>
+                <option value="">— New passage —</option>
+                {existingPassages.map((p, i) => <option key={i} value={p}>Passage {i + 1}: {p.slice(0, 60)}…</option>)}
+              </select>
+            )}
+            <textarea rows={4} className="ex-input" value={form.passage} onChange={e => set({ passage: e.target.value })} placeholder="Paste the passage" />
+          </Field>
+          {mcqFields()}
+          {marksAndTime(false)}
+        </>
+      case 'jumbled_sentence': {
+        const parts = form.parts.split('\n').map(s => s.trim()).filter(Boolean)
+        return <>
+          <Field label="Parts in the correct order" hint="One part per line. Students get them shuffled.">
+            <textarea rows={4} className="ex-input" value={form.parts} onChange={e => set({ parts: e.target.value })} placeholder={'The children\ncharged\nthe batteries\nwith careful attention'} />
+          </Field>
+          {parts.length > 1 && <div className="ex-preview"><b>Correct sentence:</b> {parts.join(' ')}</div>}
+          {marksAndTime(false)}
+        </>
+      }
+      case 'grammar':
+        return <>
+          <div className="ex-toggle">
+            <button type="button" className={form.grammarType === 'mcq' ? 'on' : ''} onClick={() => set({ grammarType: 'mcq' })}>Multiple choice</button>
+            <button type="button" className={form.grammarType === 'fill' ? 'on' : ''} onClick={() => set({ grammarType: 'fill' })}>Fill in the blank</button>
+          </div>
+          {form.grammarType === 'mcq' ? mcqFields() : <>
+            <Field label="Question" hint="Use ___ for the blank."><textarea rows={2} className="ex-input" value={form.question} onChange={e => set({ question: e.target.value })} placeholder="e.g. He ___ (go) to school every day." /></Field>
+            <Field label="Correct answer" hint="Matched ignoring capitals and punctuation."><input className="ex-input" value={form.correctAnswer} onChange={e => set({ correctAnswer: e.target.value })} placeholder="e.g. goes" /></Field>
+          </>}
+          {marksAndTime(false)}
+        </>
+      case 'email_writing':
+      case 'essay_writing':
+        return <>
+          <Field label={section === 'email_writing' ? 'Task' : 'Essay topic'}><input className="ex-input" value={form.question} onChange={e => set({ question: e.target.value })} placeholder={section === 'email_writing' ? 'e.g. Write an email to HR requesting an interview reschedule' : 'e.g. Impact of Artificial Intelligence on Future Jobs'} /></Field>
+          <Field label={section === 'email_writing' ? 'Scenario' : 'Instructions'}><textarea rows={3} className="ex-input" value={form.prompt} onChange={e => set({ prompt: e.target.value })} placeholder="Context or instructions for the student" /></Field>
+          <Field label="What the AI should look for">
+            <div className="ex-chips">
+              {EVAL_CRITERIA_OPTIONS.map(c => (
+                <button type="button" key={c} className={form.evaluationCriteria.includes(c) ? 'on' : ''}
+                  onClick={() => set({ evaluationCriteria: form.evaluationCriteria.includes(c) ? form.evaluationCriteria.filter(x => x !== c) : [...form.evaluationCriteria, c] })}>{c}</button>
+              ))}
+            </div>
+          </Field>
+          <div className="ex-row">
+            <Field label="Max words"><input type="number" min={50} max={2000} className="ex-input" value={form.maxWords} onChange={e => set({ maxWords: Number(e.target.value) })} /></Field>
+            <Field label="Marks"><input type="number" min={1} max={100} className="ex-input" value={form.marks} onChange={e => set({ marks: Number(e.target.value) })} /></Field>
+          </div>
+        </>
+      default:
+        return <>{mcqFields()}{marksAndTime(false)}</>
+    }
+  }
+
+  // ── One added question, as a compact card ──
+  const itemBody = (q: EnglishQuestion) => {
+    const opts = (['A', 'B', 'C', 'D'] as const).filter(k => (q as any)[`option${k}`])
+    switch (q.section) {
+      case 'listen_repeat':
+        return <>{q.audioUrl && <audio src={q.audioUrl} controls className="ex-item-audio" />}<div className="ex-item-sub">Audio says: “{q.sentence}”</div></>
+      case 'read_aloud':
+        return <div className="ex-item-main">“{q.sentence}”</div>
+      case 'speaking_topic':
+        return <div className="ex-item-main">{q.prompt}</div>
+      case 'story_telling':
+        return (
+          <div className="ex-story">
+            {q.imageUrl && <img src={q.imageUrl} alt="" />}
+            <div>
+              {q.prompt && <div className="ex-item-main">{q.prompt}</div>}
+              {(q.points || []).length > 0 && <ul>{q.points!.map((p, i) => <li key={i}>{p}</li>)}</ul>}
+            </div>
+          </div>
+        )
+      case 'jumbled_sentence':
+        return <div className="ex-parts">{(q.parts || []).map((p, i) => <span key={i}><b>{i + 1}</b>{p}</span>)}</div>
+      case 'email_writing':
+      case 'essay_writing':
+        return <>
+          <div className="ex-item-main">{q.question}</div>
+          {q.prompt && <div className="ex-item-sub">{q.prompt}</div>}
+          <div className="ex-chips small">{(q.evaluationCriteria || []).map(c => <span key={c}>{c}</span>)}</div>
+        </>
+      default:
+        return <>
+          <div className="ex-item-main">{q.question}</div>
+          {q.section === 'grammar' && !opts.length
+            ? <div className="ex-item-sub">Answer: <b className="ok">{q.correctAnswer}</b></div>
+            : <div className="ex-item-opts">{opts.map(k => <span key={k} className={q.correctOptionKey === k ? 'ok' : ''}>{k}. {(q as any)[`option${k}`]}</span>)}</div>}
+        </>
+    }
+  }
+
+  // Group passage-based questions under their passage / audio
+  const groupedList = () => {
+    const key = section === 'reading_comprehension' ? 'passage' : section === 'listening_passage' ? 'audioUrl' : null
+    if (!key) return [{ head: null as string | null, items: sectionQs }]
+    const out: { head: string | null; items: EnglishQuestion[] }[] = []
+    sectionQs.forEach(q => {
+      const h = (q as any)[key] || ''
+      const g = out.find(x => x.head === h)
+      if (g) g.items.push(q); else out.push({ head: h, items: [q] })
+    })
+    return out
+  }
+
   return (
-    <div style={{ color: '#f0f0f0', fontFamily: 'inherit' }}>
-
-      {/* ── Master Upload Banner ── */}
-      <div style={{ background: 'linear-gradient(135deg, rgba(168,85,247,0.1), rgba(59,130,246,0.08))', border: '1px solid rgba(168,85,247,0.3)', borderRadius: 12, padding: '14px 18px', marginBottom: 20, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-        <div style={{ flex: 1, minWidth: 200 }}>
-          <div style={{ fontWeight: 800, fontSize: '0.9rem', color: '#f0f0f0', marginBottom: 3 }}>
-            Upload All Sections at Once
-          </div>
-          <div style={{ fontSize: '0.76rem', color: '#777', lineHeight: 1.5 }}>
-            Use a single CSV with a <code style={{ color: '#f59e0b', background: 'rgba(245,158,11,0.1)', padding: '0 4px', borderRadius: 3 }}>section</code> column to upload questions for multiple sections in one go. Reading Comprehension passage only needs to be written once per paragraph.
-          </div>
-        </div>
-        <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
-          <button
-            type="button"
-            onClick={() => downloadCSV('all', 'all')}
-            style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '8px 16px', borderRadius: 8, background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.35)', color: '#22c55e', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}
-          >
-            <FaDownload style={{ fontSize: '0.75rem' }} /> Download Master Template
-          </button>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '8px 16px', borderRadius: 8, background: 'rgba(168,85,247,0.12)', border: '1px solid rgba(168,85,247,0.35)', color: '#a855f7', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>
-            <FaUpload style={{ fontSize: '0.75rem' }} /> Upload Master CSV
-            <input type="file" accept=".csv" style={{ display: 'none' }} onChange={e => {
-              const f = e.target.files?.[0]
-              if (f) handleMasterUpload(f)
-              e.target.value = ''
-            }} />
-          </label>
-        </div>
-      </div>
-
-      {uploadMsg && (
-        <div style={{ marginBottom: 14, padding: '8px 14px', borderRadius: 8, fontSize: '0.82rem', fontWeight: 600, background: uploadMsg.type === 'success' ? 'rgba(34,197,94,0.08)' : 'rgba(239,68,68,0.08)', color: uploadMsg.type === 'success' ? '#22c55e' : '#ef4444', border: `1px solid ${uploadMsg.type === 'success' ? '#22c55e30' : '#ef444430'}` }}>
-          {uploadMsg.text}
-        </div>
-      )}
-
-      {/* ── Section Nav ── */}
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 20 }}>
-        {SECTIONS.map(s => {
-          const count = questions.filter(q => q.section === s.key).length
-          const active = activeSection === s.key
+    <div className="ex" style={{ ['--c' as any]: color }}>
+      {/* Overview: every skill with its questions and marks */}
+      <div className="ex-overview">
+        {SKILL_GROUPS.map(g => {
+          const secs = SECTIONS.filter(s => s.group === g.key)
+          const n = secs.reduce((t, s) => t + countBy(s.key), 0)
+          const m = secs.reduce((t, s) => t + marksBy(s.key), 0)
           return (
-            <button
-              key={s.key}
-              onClick={() => setActiveSection(s.key)}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px',
-                background: active ? `${s.color}18` : '#0d0d0d',
-                border: `1.5px solid ${active ? s.color : '#1f1f1f'}`,
-                borderRadius: 20, cursor: 'pointer', fontSize: '0.8rem', fontWeight: 700,
-                color: active ? s.color : '#555', transition: 'all 0.15s',
-              }}
-            >
-              <span style={{ fontSize: '0.75rem' }}>{s.icon}</span>
-              {s.label}
-              {count > 0 && (
-                <span style={{ background: active ? s.color : '#1f1f1f', color: active ? '#fff' : '#555', fontSize: '0.7rem', fontWeight: 800, borderRadius: 10, padding: '1px 7px', minWidth: 20, textAlign: 'center' }}>
-                  {count}
-                </span>
-              )}
+            <button key={g.key} type="button" className={'ex-skill' + (group === g.key ? ' on' : '')} style={{ ['--g' as any]: g.color }} onClick={() => pickGroup(g.key)}>
+              <span className="ex-skill-ic">{GROUP_ICON[g.key]}</span>
+              <span className="ex-skill-txt"><b>{g.label}</b><small>{n ? `${n} question${n === 1 ? '' : 's'} · ${m} marks` : 'Not added'}</small></span>
             </button>
           )
         })}
+        <div className="ex-total"><small>English part total</small><b>{questions.length} questions · {totalMarks} marks</b></div>
       </div>
 
-      {/* ── Section header ── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16, padding: '12px 16px', background: `${sectionInfo.color}10`, border: `1px solid ${sectionInfo.color}30`, borderRadius: 10 }}>
-        <span style={{ color: sectionInfo.color, fontSize: '1rem' }}>{sectionInfo.icon}</span>
+      {/* Sections of the chosen skill */}
+      <div className="ex-tabs">
+        {SECTIONS.filter(s => s.group === group).map(s => (
+          <button key={s.key} type="button" className={'ex-tab' + (section === s.key ? ' on' : '')} onClick={() => pickSection(s.key)}>
+            {s.label}{countBy(s.key) > 0 && <span className="ex-count">{countBy(s.key)}</span>}
+          </button>
+        ))}
+      </div>
+
+      {/* Section header */}
+      <div className="ex-head">
         <div>
-          <div style={{ fontWeight: 800, fontSize: '0.95rem', color: '#f0f0f0' }}>{sectionInfo.label}</div>
-          <div style={{ fontSize: '0.75rem', color: '#666', marginTop: 2 }}>{sectionInfo.desc}</div>
+          <h4>{info.label}</h4>
+          <p>{info.short}</p>
         </div>
-        <div style={{ marginLeft: 'auto', fontSize: '0.8rem', color: sectionInfo.color, fontWeight: 700 }}>
-          {sectionQuestions.length} question{sectionQuestions.length !== 1 ? 's' : ''}
-        </div>
+        <span className={'ex-scoring ' + info.scoring}>{info.scoring === 'ai' ? <FaRobot /> : <FaCheckCircle />} {SCORING_LABEL[info.scoring]}</span>
       </div>
 
-      {/* ════ MCQ SECTIONS ════ */}
-      {sectionInfo.isMCQ && (
-        <>
-          {/* CSV Upload box */}
-          <div style={{ background: '#0a0a0a', border: '1px solid #1f1f1f', borderRadius: 10, padding: 16, marginBottom: 16 }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#888' }}>Upload Questions via CSV</div>
-              {CSV_TEMPLATES[activeSection] && (
-                <button
-                  type="button"
-                  onClick={() => downloadCSV(activeSection, sectionInfo.label)}
-                  style={{
-                    display: 'flex', alignItems: 'center', gap: 6,
-                    padding: '5px 12px', borderRadius: 7,
-                    background: 'rgba(34,197,94,0.08)',
-                    border: '1px solid rgba(34,197,94,0.3)',
-                    color: '#22c55e', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer',
-                  }}
-                >
-                  <FaDownload style={{ fontSize: '0.7rem' }} /> Download Template
-                </button>
-              )}
-            </div>
+      {msg && <div className={'ex-msg ' + msg.type}>{msg.type === 'ok' ? <FaCheckCircle /> : <FaExclamationTriangle />} {msg.text}</div>}
 
-            {/* Column guide */}
-            <div style={{ fontSize: '0.73rem', color: '#444', marginBottom: 12, background: '#0d0d0d', borderRadius: 6, padding: '8px 12px', lineHeight: 2, border: '1px solid #1a1a1a' }}>
-              <strong style={{ color: '#555', display: 'block', marginBottom: 4 }}>Required CSV columns:</strong>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 0' }}>
-                {(['section', ...(activeSection === 'reading_comprehension' ? ['passage'] : []), 'question', 'optionA', 'optionB', 'optionC', 'optionD', 'correctOptionKey', 'explanation', 'marks']).map((col, i, arr) => (
-                  <span key={col}>
-                    <code style={{ color: '#f59e0b', background: 'rgba(245,158,11,0.08)', padding: '1px 5px', borderRadius: 4 }}>{col}</code>
-                    {i < arr.length - 1 && <span style={{ color: '#333', margin: '0 3px' }}>,</span>}
-                  </span>
-                ))}
+      <div className="ex-grid">
+        {/* Add form */}
+        <div className="ex-card">
+          <div className="ex-card-title"><FaPlus /> Add a question</div>
+          {formBody()}
+          <button type="button" className="ex-btn primary" onClick={save} disabled={saving}>
+            {saving ? <Spinner size="sm" animation="border" /> : <FaPlus />} {saving ? 'Saving…' : `Add to ${info.label}`}
+          </button>
+
+          {info.csv && (
+            <div className="ex-csv">
+              <div className="ex-csv-head">
+                <span><b>Or upload many at once</b> — CSV with columns: {info.csv.map(c => <code key={c}>{c}</code>)}</span>
               </div>
-              <div style={{ marginTop: 6, color: '#333', fontSize: '0.7rem' }}>
-                💡 <strong style={{ color: '#444' }}>correctOptionKey</strong>: A, B, C, or D &nbsp;|&nbsp;
-                {activeSection === 'reading_comprehension' && <><strong style={{ color: '#444' }}>passage</strong>: write once on first row, leave blank for following questions of same paragraph &nbsp;|&nbsp;</>}
-                <strong style={{ color: '#444' }}>marks</strong>: number (e.g. 1 or 2)
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-              <input
-                ref={fileRef}
-                type="file"
-                accept=".csv"
-                onChange={e => setCsvFile(e.target.files?.[0] || null)}
-                style={{ ...inputStyle, flex: 1, minWidth: 200, padding: '6px 10px', cursor: 'pointer' }}
-              />
-              <button
-                onClick={handleCSVUpload}
-                disabled={!csvFile || uploading}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 7, padding: '8px 18px',
-                  background: !csvFile || uploading ? '#1a1a1a' : sectionInfo.color,
-                  border: 'none', borderRadius: 8, cursor: !csvFile || uploading ? 'not-allowed' : 'pointer',
-                  color: !csvFile || uploading ? '#444' : '#fff', fontWeight: 700, fontSize: '0.83rem',
-                }}
-              >
-                {uploading ? <Spinner size="sm" animation="border" /> : <FaUpload />}
-                {uploading ? 'Uploading…' : 'Upload CSV'}
-              </button>
-            </div>
-
-          </div>
-
-          {/* Questions list */}
-          {loading ? (
-            <div style={{ textAlign: 'center', padding: 40, color: '#444' }}><Spinner animation="border" size="sm" /> Loading…</div>
-          ) : sectionQuestions.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: 32, color: '#333', fontSize: '0.85rem' }}>No questions uploaded yet for this section.</div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {sectionQuestions.map((q, i) => (
-                <div key={q._id} style={{ background: '#0a0a0a', border: '1px solid #1a1a1a', borderRadius: 10, padding: '12px 14px', position: 'relative' }}>
-                  {q.passage && (
-                    <div style={{ fontSize: '0.75rem', color: '#555', marginBottom: 6, padding: '6px 10px', background: '#111', borderRadius: 6, borderLeft: `3px solid ${sectionInfo.color}` }}>
-                      <strong style={{ color: '#666' }}>Passage:</strong> {q.passage.slice(0, 120)}{q.passage.length > 120 ? '…' : ''}
-                    </div>
-                  )}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: '0.82rem', color: '#e0e0e0', marginBottom: 6 }}>
-                        <span style={{ color: '#444', marginRight: 6, fontSize: '0.75rem' }}>Q{i + 1}.</span>{q.question}
-                      </div>
-                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                        {(['A', 'B', 'C', 'D'] as const).map(k => {
-                          const text = q[`option${k}` as keyof EnglishQuestion] as string
-                          if (!text) return null
-                          const isCorrect = q.correctOptionKey === k
-                          return (
-                            <span key={k} style={{ fontSize: '0.74rem', padding: '2px 8px', borderRadius: 5, background: isCorrect ? 'rgba(34,197,94,0.12)' : '#111', color: isCorrect ? '#22c55e' : '#555', border: `1px solid ${isCorrect ? '#22c55e40' : '#1a1a1a'}`, fontWeight: isCorrect ? 700 : 400 }}>
-                              {k}. {text}
-                            </span>
-                          )
-                        })}
-                        <span style={{ fontSize: '0.72rem', color: '#3b82f6', marginLeft: 'auto' }}>{q.marks} mk</span>
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => handleDelete(q._id)}
-                      disabled={deletingId === q._id}
-                      style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid #ef444430', borderRadius: 6, padding: '5px 8px', cursor: 'pointer', color: '#ef4444', flexShrink: 0 }}
-                    >
-                      {deletingId === q._id ? <Spinner size="sm" animation="border" /> : <FaTrash style={{ fontSize: '0.7rem' }} />}
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </>
-      )}
-
-      {/* ════ WRITING SECTIONS ════ */}
-      {!sectionInfo.isMCQ && (
-        <>
-          {/* Example prompt card */}
-          <div style={{ background: '#0a0a0a', border: `1px solid ${sectionInfo.color}25`, borderRadius: 10, padding: 14, marginBottom: 14 }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#555', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.8 }}>Example</div>
-            {activeSection === 'email_writing' ? (
-              <div style={{ fontSize: '0.8rem', color: '#888', lineHeight: 1.8 }}>
-                <div style={{ color: '#bbb', fontWeight: 700, marginBottom: 4 }}>Title:</div>
-                <div style={{ marginBottom: 8, color: '#ccc' }}>Write a professional email to HR requesting a reschedule of your interview.</div>
-                <div style={{ color: '#bbb', fontWeight: 700, marginBottom: 4 }}>Scenario:</div>
-                <div style={{ marginBottom: 8, color: '#888' }}>You had an interview scheduled for Monday but due to a medical emergency you need to reschedule. Write a formal email to hr@company.com explaining the situation politely.</div>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  {['Grammar', 'Professional Tone', 'Clarity', 'Structure'].map(c => (
-                    <span key={c} style={{ fontSize: '0.7rem', padding: '2px 8px', borderRadius: 10, background: `${sectionInfo.color}10`, color: sectionInfo.color, border: `1px solid ${sectionInfo.color}30` }}>{c}</span>
-                  ))}
-                  <span style={{ fontSize: '0.7rem', color: '#555', marginLeft: 'auto' }}>Max 200 words · 15 marks</span>
-                </div>
-              </div>
-            ) : (
-              <div style={{ fontSize: '0.8rem', color: '#888', lineHeight: 1.8 }}>
-                <div style={{ color: '#bbb', fontWeight: 700, marginBottom: 4 }}>Topic:</div>
-                <div style={{ marginBottom: 8, color: '#ccc' }}>Impact of Artificial Intelligence on Future Jobs</div>
-                <div style={{ color: '#bbb', fontWeight: 700, marginBottom: 4 }}>Instructions:</div>
-                <div style={{ marginBottom: 8, color: '#888' }}>Write a well-structured essay discussing how AI is changing the job market. Include both positive and negative impacts and conclude with your perspective.</div>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  {['Grammar', 'Vocabulary', 'Relevance', 'Conclusion'].map(c => (
-                    <span key={c} style={{ fontSize: '0.7rem', padding: '2px 8px', borderRadius: 10, background: `${sectionInfo.color}10`, color: sectionInfo.color, border: `1px solid ${sectionInfo.color}30` }}>{c}</span>
-                  ))}
-                  <span style={{ fontSize: '0.7rem', color: '#555', marginLeft: 'auto' }}>Max 400 words · 15 marks</span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Add prompt form */}
-          <div style={{ background: '#0a0a0a', border: '1px solid #1f1f1f', borderRadius: 10, padding: 16, marginBottom: 16 }}>
-            <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#888', marginBottom: 12 }}>
-              <FaPlus style={{ marginRight: 6 }} />Add Writing Prompt
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div>
-                <label style={{ fontSize: '0.75rem', color: '#555', marginBottom: 4, display: 'block' }}>Title / Question *</label>
-                <input
-                  value={promptForm.question}
-                  onChange={e => setPromptForm(f => ({ ...f, question: e.target.value }))}
-                  placeholder={activeSection === 'email_writing' ? 'e.g. Write an email to HR requesting interview reschedule' : 'e.g. Impact of Artificial Intelligence on Future Jobs'}
-                  style={inputStyle}
-                />
-              </div>
-
-              <div>
-                <label style={{ fontSize: '0.75rem', color: '#555', marginBottom: 4, display: 'block' }}>
-                  {activeSection === 'email_writing' ? 'Scenario Description' : 'Topic Details / Instructions'}
+              {section === 'jumbled_sentence' && <span className="ex-hint">Separate the parts with | in the correct order.</span>}
+              {section === 'reading_comprehension' && <span className="ex-hint">Write the passage once; leave it blank for the next questions of the same passage.</span>}
+              {section === 'grammar' && <span className="ex-hint">Multiple choice: fill the options and correctOptionKey. Fill in the blank: leave options empty and fill correctAnswer.</span>}
+              <div className="ex-csv-actions">
+                <button type="button" className="ex-btn ghost" onClick={() => downloadTemplate(section)}><FaDownload /> Template</button>
+                <label className="ex-btn ghost">
+                  {csvBusy ? <Spinner size="sm" animation="border" /> : <FaUpload />} Upload CSV
+                  <input ref={csvRef} type="file" accept=".csv" hidden onChange={e => { const f = e.target.files?.[0]; if (f) uploadCSV(f) }} />
                 </label>
-                <textarea
-                  value={promptForm.prompt}
-                  onChange={e => setPromptForm(f => ({ ...f, prompt: e.target.value }))}
-                  rows={3}
-                  placeholder="Additional context or instructions for the student..."
-                  style={{ ...inputStyle, resize: 'vertical' }}
-                />
               </div>
-
-              <div style={{ display: 'flex', gap: 12 }}>
-                <div style={{ flex: 1 }}>
-                  <label style={{ fontSize: '0.75rem', color: '#555', marginBottom: 4, display: 'block' }}>Max Words</label>
-                  <input
-                    type="number" min={50} max={2000}
-                    value={promptForm.maxWords}
-                    onChange={e => setPromptForm(f => ({ ...f, maxWords: Number(e.target.value) }))}
-                    style={inputStyle}
-                  />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <label style={{ fontSize: '0.75rem', color: '#555', marginBottom: 4, display: 'block' }}>Marks</label>
-                  <input
-                    type="number" min={1} max={100}
-                    value={promptForm.marks}
-                    onChange={e => setPromptForm(f => ({ ...f, marks: Number(e.target.value) }))}
-                    style={inputStyle}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label style={{ fontSize: '0.75rem', color: '#555', marginBottom: 6, display: 'block' }}>Evaluation Criteria</label>
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  {EVAL_CRITERIA_OPTIONS.map(c => {
-                    const selected = promptForm.evaluationCriteria.includes(c)
-                    return (
-                      <button
-                        key={c} type="button" onClick={() => toggleCriteria(c)}
-                        style={{
-                          padding: '4px 12px', borderRadius: 16, fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer',
-                          background: selected ? `${sectionInfo.color}18` : '#111',
-                          border: `1.5px solid ${selected ? sectionInfo.color : '#1f1f1f'}`,
-                          color: selected ? sectionInfo.color : '#444',
-                        }}
-                      >
-                        {c}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-
-              <button
-                onClick={handleSavePrompt}
-                disabled={!promptForm.question.trim() || savingPrompt}
-                style={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-                  padding: '10px 20px', background: !promptForm.question.trim() || savingPrompt ? '#1a1a1a' : sectionInfo.color,
-                  border: 'none', borderRadius: 8, cursor: !promptForm.question.trim() || savingPrompt ? 'not-allowed' : 'pointer',
-                  color: !promptForm.question.trim() || savingPrompt ? '#444' : '#fff', fontWeight: 700, fontSize: '0.85rem',
-                }}
-              >
-                {savingPrompt ? <Spinner size="sm" animation="border" /> : <FaPlus />}
-                {savingPrompt ? 'Saving…' : 'Save Prompt'}
-              </button>
-
-              {promptMsg && (
-                <div style={{ padding: '7px 12px', borderRadius: 7, fontSize: '0.8rem', fontWeight: 600, background: promptMsg.type === 'success' ? 'rgba(34,197,94,0.08)' : 'rgba(239,68,68,0.08)', color: promptMsg.type === 'success' ? '#22c55e' : '#ef4444', border: `1px solid ${promptMsg.type === 'success' ? '#22c55e30' : '#ef444430'}` }}>
-                  {promptMsg.text}
-                </div>
-              )}
             </div>
-          </div>
+          )}
+        </div>
 
-          {/* Writing prompts list */}
+        {/* Added questions */}
+        <div className="ex-card">
+          <div className="ex-card-title">
+            Questions in {info.label}
+            <span className="ex-card-meta">{sectionQs.length} · {marksBy(section)} marks</span>
+          </div>
           {loading ? (
-            <div style={{ textAlign: 'center', padding: 40, color: '#444' }}><Spinner animation="border" size="sm" /> Loading…</div>
-          ) : sectionQuestions.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: 32, color: '#333', fontSize: '0.85rem' }}>No prompts added yet for this section.</div>
+            <div className="ex-empty"><Spinner size="sm" animation="border" /> Loading…</div>
+          ) : sectionQs.length === 0 ? (
+            <div className="ex-empty">No questions yet. Add one on the left — this section is left out of the exam until it has questions.</div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {sectionQuestions.map((q, i) => (
-                <div key={q._id} style={{ background: '#0a0a0a', border: `1px solid ${sectionInfo.color}25`, borderRadius: 10, padding: '14px 16px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#f0f0f0', marginBottom: 4 }}>
-                        <span style={{ color: '#444', marginRight: 6, fontSize: '0.75rem' }}>{i + 1}.</span>{q.question}
+            <div className="ex-list">
+              {groupedList().map((g, gi) => (
+                <div key={gi} className={g.head ? 'ex-group' : ''}>
+                  {g.head && (section === 'listening_passage'
+                    ? <div className="ex-group-head"><span>Passage {gi + 1}</span><audio src={g.head} controls /></div>
+                    : <div className="ex-group-head"><span>Passage {gi + 1}</span><p>{g.head}</p></div>)}
+                  {g.items.map((q, i) => (
+                    <div key={q._id} className="ex-item">
+                      <span className="ex-item-no">{i + 1}</span>
+                      <div className="ex-item-body">
+                        {itemBody(q)}
+                        <div className="ex-item-meta">
+                          <span>{q.marks} mark{q.marks === 1 ? '' : 's'}</span>
+                          {q.timeLimit ? <span><FaClock /> {q.timeLimit}s</span> : null}
+                          {q.maxWords ? <span>max {q.maxWords} words</span> : null}
+                        </div>
                       </div>
-                      {q.prompt && (
-                        <div style={{ fontSize: '0.76rem', color: '#666', marginBottom: 8, lineHeight: 1.6 }}>{q.prompt}</div>
-                      )}
-                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                        {q.evaluationCriteria?.map(c => (
-                          <span key={c} style={{ fontSize: '0.7rem', padding: '2px 8px', borderRadius: 10, background: `${sectionInfo.color}10`, color: sectionInfo.color, border: `1px solid ${sectionInfo.color}30` }}>{c}</span>
-                        ))}
-                        <span style={{ fontSize: '0.72rem', color: '#555', marginLeft: 'auto' }}>Max {q.maxWords} words · {q.marks} marks</span>
-                      </div>
+                      <button type="button" className="ex-del" onClick={() => remove(q._id)} disabled={deletingId === q._id} title="Delete">
+                        {deletingId === q._id ? <Spinner size="sm" animation="border" /> : <FaTrash />}
+                      </button>
                     </div>
-                    <button
-                      onClick={() => handleDelete(q._id)}
-                      disabled={deletingId === q._id}
-                      style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid #ef444430', borderRadius: 6, padding: '5px 8px', cursor: 'pointer', color: '#ef4444', flexShrink: 0 }}
-                    >
-                      {deletingId === q._id ? <Spinner size="sm" animation="border" /> : <FaTrash style={{ fontSize: '0.7rem' }} />}
-                    </button>
-                  </div>
+                  ))}
                 </div>
               ))}
             </div>
           )}
-        </>
-      )}
+        </div>
+      </div>
     </div>
   )
 }
+
+const EX_CSS = `
+  .ex { color: #e5e7eb; font-family: inherit; }
+  .ex, .ex * { box-sizing: border-box; }
+  .ex-locked { padding: 12px 16px; border-radius: 10px; background: rgba(239,68,68,.08); border: 1px solid rgba(239,68,68,.3); color: #f87171; font-weight: 600; }
+  .ex-overview { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(170px, auto); gap: 10px; margin-bottom: 16px; }
+  .ex-skill { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid #23262d; border-radius: 12px; background: #0f1115; color: inherit; text-align: left; cursor: pointer; transition: border-color .15s, background .15s; min-width: 0; }
+  .ex-skill:hover { border-color: #353a44; }
+  .ex-skill.on { border-color: var(--g); background: color-mix(in srgb, var(--g) 10%, #0f1115); }
+  .ex-skill-ic { display: inline-grid; place-items: center; width: 34px; height: 34px; flex-shrink: 0; border-radius: 9px; background: color-mix(in srgb, var(--g) 16%, transparent); color: var(--g); font-size: 15px; }
+  .ex-skill-txt { display: flex; flex-direction: column; min-width: 0; }
+  .ex-skill-txt b { font-size: 13.5px; color: #f3f4f6; }
+  .ex-skill-txt small { font-size: 11.5px; color: #8b93a1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ex-total { display: flex; flex-direction: column; justify-content: center; padding: 10px 14px; border-radius: 12px; background: #15171c; border: 1px dashed #2a2e36; }
+  .ex-total small { color: #8b93a1; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
+  .ex-total b { color: #fff; font-size: 13.5px; margin-top: 2px; }
+
+  .ex-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .ex-tab { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border: 1px solid #23262d; border-radius: 999px; background: #0f1115; color: #9aa3b2; font-size: 13px; font-weight: 650; cursor: pointer; }
+  .ex-tab:hover { color: #e5e7eb; }
+  .ex-tab.on { border-color: var(--c); color: #fff; background: color-mix(in srgb, var(--c) 14%, #0f1115); }
+  .ex-count { min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--c); color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; }
+
+  .ex-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 14px 18px; margin-bottom: 14px; border-radius: 12px; background: color-mix(in srgb, var(--c) 8%, #0f1115); border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); }
+  .ex-head h4 { margin: 0 0 4px; font-size: 16px; font-weight: 800; color: #fff; }
+  .ex-head p { margin: 0; color: #a3abb8; font-size: 13px; line-height: 1.5; }
+  .ex-scoring { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .ex-scoring.auto, .ex-scoring.match { background: rgba(34,197,94,.12); color: #4ade80; }
+  .ex-scoring.ai { background: rgba(168,85,247,.14); color: #c084fc; }
+
+  .ex-msg { display: flex; align-items: center; gap: 8px; padding: 9px 14px; margin-bottom: 14px; border-radius: 9px; font-size: 13px; font-weight: 600; }
+  .ex-msg.ok { background: rgba(34,197,94,.08); color: #4ade80; border: 1px solid rgba(34,197,94,.25); }
+  .ex-msg.err { background: rgba(239,68,68,.08); color: #f87171; border: 1px solid rgba(239,68,68,.25); }
+
+  .ex-grid { display: grid; grid-template-columns: minmax(340px, 440px) 1fr; gap: 14px; align-items: start; }
+  .ex-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 12px; background: #0f1115; border: 1px solid #1f2229; min-width: 0; }
+  .ex-card-title { display: flex; align-items: center; gap: 8px; color: #f3f4f6; font-size: 14px; font-weight: 750; }
+  .ex-card-meta { margin-left: auto; color: #8b93a1; font-size: 12px; font-weight: 600; }
+  .ex-field { display: flex; flex-direction: column; gap: 6px; margin: 0; min-width: 0; flex: 1; }
+  .ex-label { color: #9aa3b2; font-size: 12px; font-weight: 700; }
+  .ex-hint { color: #6b7280; font-size: 11.5px; line-height: 1.45; }
+  .ex-input { width: 100%; padding: 9px 12px; border: 1px solid #262a32; border-radius: 9px; background: #0a0b0e; color: #f3f4f6; font-size: 13.5px; outline: none; font-family: inherit; resize: vertical; }
+  .ex-input:focus { border-color: var(--c); }
+  .ex-row { display: flex; gap: 10px; }
+  .ex-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ex-opt { display: flex; align-items: center; gap: 6px; }
+  .ex-opt-key { flex-shrink: 0; width: 30px; height: 30px; border: 1px solid #2a2e36; border-radius: 8px; background: #15171c; color: #9aa3b2; font-weight: 800; cursor: pointer; }
+  .ex-opt.on .ex-opt-key { background: #22c55e; border-color: #22c55e; color: #fff; }
+  .ex-opt.on .ex-input { border-color: rgba(34,197,94,.5); }
+  .ex-toggle { display: inline-flex; padding: 3px; border-radius: 9px; background: #0a0b0e; border: 1px solid #262a32; align-self: flex-start; }
+  .ex-toggle button { height: 30px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; color: #8b93a1; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .ex-toggle button.on { background: var(--c); color: #fff; }
+  .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ex-chips button, .ex-chips span { padding: 4px 11px; border-radius: 999px; border: 1px solid #262a32; background: #0a0b0e; color: #8b93a1; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .ex-chips button.on { border-color: var(--c); color: #fff; background: color-mix(in srgb, var(--c) 18%, transparent); }
+  .ex-chips.small span { cursor: default; font-size: 11px; padding: 2px 9px; }
+  .ex-preview { padding: 9px 12px; border-radius: 9px; background: rgba(34,197,94,.08); color: #bbf7d0; font-size: 13px; }
+  .ex-media { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .ex-media-img { width: 120px; height: 80px; object-fit: cover; border-radius: 8px; border: 1px solid #262a32; }
+  .ex-media-audio { height: 36px; max-width: 100%; }
+  .ex-media-empty { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 9px; border: 1px dashed #2a2e36; color: #6b7280; font-size: 12.5px; }
+
+  .ex-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; border: 1px solid transparent; margin: 0; }
+  .ex-btn.primary { background: var(--c); color: #fff; }
+  .ex-btn.primary:disabled { opacity: .6; cursor: not-allowed; }
+  .ex-btn.ghost { background: #15171c; border-color: #262a32; color: #d1d5db; }
+  .ex-btn.ghost:hover { border-color: #3a3f48; }
+  .ex-csv { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px dashed #23262d; }
+  .ex-csv-head { color: #9aa3b2; font-size: 12px; line-height: 1.7; }
+  .ex-csv-head b { color: #d1d5db; }
+  .ex-csv-head code { margin: 0 3px; padding: 1px 6px; border-radius: 5px; background: rgba(245,158,11,.1); color: #fbbf24; font-size: 11px; }
+  .ex-csv-actions { display: flex; gap: 8px; }
+
+  .ex-empty { padding: 26px 12px; text-align: center; color: #6b7280; font-size: 13px; }
+  .ex-list { display: flex; flex-direction: column; gap: 10px; max-height: 620px; overflow-y: auto; padding-right: 2px; }
+  .ex-group { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 11px; border: 1px solid #1f2229; background: #0b0c10; }
+  .ex-group-head { display: flex; flex-direction: column; gap: 6px; }
+  .ex-group-head span { color: var(--c); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+  .ex-group-head p { margin: 0; color: #a3abb8; font-size: 12.5px; line-height: 1.55; max-height: 80px; overflow: auto; }
+  .ex-group-head audio { height: 34px; }
+  .ex-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border-radius: 10px; background: #13151a; border: 1px solid #1f2229; }
+  .ex-item-no { flex-shrink: 0; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: #1d2027; color: #8b93a1; font-size: 11.5px; font-weight: 800; }
+  .ex-item-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .ex-item-main { color: #f3f4f6; font-size: 13.5px; line-height: 1.5; }
+  .ex-item-sub { color: #9aa3b2; font-size: 12.5px; line-height: 1.5; }
+  .ex-item-sub .ok, .ex-item-opts .ok { color: #4ade80; }
+  .ex-item-opts { display: flex; flex-wrap: wrap; gap: 5px; }
+  .ex-item-opts span { padding: 2px 8px; border-radius: 6px; background: #0a0b0e; border: 1px solid #1f2229; color: #8b93a1; font-size: 12px; }
+  .ex-item-opts span.ok { border-color: rgba(34,197,94,.4); background: rgba(34,197,94,.08); font-weight: 700; }
+  .ex-item-audio { height: 32px; max-width: 100%; }
+  .ex-item-meta { display: flex; gap: 10px; color: #6b7280; font-size: 11.5px; }
+  .ex-item-meta span { display: inline-flex; align-items: center; gap: 4px; }
+  .ex-parts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ex-parts span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 7px; background: #0a0b0e; border: 1px solid #262a32; color: #e5e7eb; font-size: 12.5px; }
+  .ex-parts b { color: var(--c); font-size: 11px; }
+  .ex-story { display: flex; gap: 12px; }
+  .ex-story img { width: 110px; height: 76px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+  .ex-story ul { margin: 4px 0 0; padding-left: 18px; color: #a3abb8; font-size: 12.5px; }
+  .ex-del { flex-shrink: 0; display: inline-grid; place-items: center; width: 30px; height: 30px; border: 1px solid rgba(239,68,68,.3); border-radius: 8px; background: rgba(239,68,68,.08); color: #f87171; cursor: pointer; }
+  .ex-del:hover { background: rgba(239,68,68,.16); }
+
+  @media (max-width: 1100px) {
+    .ex-overview { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ex-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .ex-overview { grid-template-columns: 1fr 1fr; }
+    .ex-opts { grid-template-columns: 1fr; }
+  }
+`

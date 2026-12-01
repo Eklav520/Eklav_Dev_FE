@@ -1,3 +1,4 @@
+import InterviewScreen from '../components/interview/InterviewScreen'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { ProgressBar, Spinner, Alert, Modal, Button, Form } from 'react-bootstrap'
 import {
@@ -52,7 +53,6 @@ export default function HRRound({ examId, duration = 30 * 60, onSubmitted, baseU
   const timerRef = useRef<NodeJS.Timeout | null>(null)
 
   // Topics
-  const [availableTopics, setAvailableTopics] = useState<string[]>([])
   const [selectedTopics, setSelectedTopics] = useState<string[]>([])
   const [loadingTopics, setLoadingTopics] = useState(false)
   const [loadErr, setLoadErr] = useState('')
@@ -153,30 +153,20 @@ export default function HRRound({ examId, duration = 30 * 60, onSubmitted, baseU
     }
   }, [])
 
-  // ===== FETCH AVAILABLE TOPICS =====
+  // ===== THE ADMIN'S QUESTIONS FOR THIS EXAM (no topic choice for the student) =====
+  const [setup, setSetup] = useState<{ questionCount: number; uploadedCount: number } | null>(null)
   useEffect(() => {
-    const fetchTopics = async () => {
-      if (!token) return
-      setLoadingTopics(true)
-      try {
-        const res = await fetch(`${baseURL}/api/hr/topics`, {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        const data = await res.json()
-        if (data.success) {
-          setAvailableTopics(data.topics || [])
-        } else {
-          setLoadErr(data?.error || 'Failed to load topics')
-        }
-      } catch (err) {
-        console.error('Failed to fetch topics', err)
-        setLoadErr('Failed to load topics')
-      } finally {
-        setLoadingTopics(false)
-      }
-    }
-    fetchTopics()
-  }, [token, baseURL])
+    if (!token || !examId) return
+    setLoadingTopics(true)
+    fetch(`${baseURL}/api/hr/interview-setup?examId=${examId}`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(r => r.json())
+      .then(d => {
+        if (!d.success) throw new Error(d.message || 'Could not load the interview')
+        setSetup({ questionCount: d.questionCount, uploadedCount: d.uploadedCount })
+      })
+      .catch(e => setLoadErr(e.message || 'Could not load the interview'))
+      .finally(() => setLoadingTopics(false))
+  }, [token, baseURL, examId])
 
   useEffect(() => {
     if (videoEl && cameraStream) {
@@ -243,6 +233,16 @@ export default function HRRound({ examId, duration = 30 * 60, onSubmitted, baseU
   }
 
   // ===== TIMER FUNCTIONS =====
+  // A restored session (page reloaded mid-interview) brings the questions back without going through
+  // "Start Interview" — start the camera for it too
+  const cameraAutoStartedRef = useRef(false)
+  useEffect(() => {
+    if (qs.length > 0 && !cameraStream && !startingInterview && !cameraAutoStartedRef.current) {
+      cameraAutoStartedRef.current = true
+      startCameraRecording()
+    }
+  }, [qs.length, cameraStream, startingInterview])
+
   const startTimer = () => {
     setTimerActive(true)
     timerRef.current = setInterval(() => {
@@ -271,14 +271,6 @@ export default function HRRound({ examId, duration = 30 * 60, onSubmitted, baseU
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
   }
 
-  // ===== TOGGLE TOPIC =====
-  const toggleTopic = (topic: string) => {
-    setSelectedTopics(prev =>
-      prev.includes(topic)
-        ? prev.filter(t => t !== topic)
-        : [...prev, topic]
-    )
-  }
 
   /* ======================= Generate Questions ======================= */
   const generateQuestions = async () => {
@@ -288,9 +280,10 @@ export default function HRRound({ examId, duration = 30 * 60, onSubmitted, baseU
     setUiErr('')
 
     try {
+      // This exam's questions, across all topics, as many as the round asks for
       const params = new URLSearchParams({
-        topics: selectedTopics.join(','),
-        count: '10'
+        examId,
+        count: String(setup?.questionCount || 10),
       })
       const res = await fetch(`${baseURL}/api/hr/questions?${params}`, {
         method: 'GET',
@@ -307,6 +300,8 @@ export default function HRRound({ examId, duration = 30 * 60, onSubmitted, baseU
 
       setQs(data.questions || [])
       setIdx(0)
+      // The topics this interview covers (shown in the header and sent with the submission)
+      setSelectedTopics([...new Set<string>(data.questions.map((q: HRQuestion) => q.topic).filter(Boolean))])
 
       const init: Record<string, string> = {}
       data.questions.forEach((q: HRQuestion) => (init[q._id] = ''))
@@ -446,8 +441,8 @@ export default function HRRound({ examId, duration = 30 * 60, onSubmitted, baseU
 
   /* ======================= Flow control ======================= */
   const handleStartInterview = async () => {
-    if (selectedTopics.length === 0) {
-      setUiErr('Please select at least one topic')
+    if (!setup || setup.uploadedCount === 0) {
+      setUiErr('No interview questions have been set for this exam yet. Please contact your institute.')
       return
     }
 
@@ -622,45 +617,31 @@ export default function HRRound({ examId, duration = 30 * 60, onSubmitted, baseU
   // this as `const X = () => (...)` inside the parent's render body used to
   // make React treat <X /> as a brand-new component type every re-render,
   // forcing an unmount/remount of the subtree on any parent state change.
+  // The questions are the admin's — the student just starts the interview
   const topicSelectionEl = (
     <div className="topic-selection-section">
       <div className="topic-selection-header">
         <FaList className="topic-header-icon" />
         <div>
-          <h4 className="topic-title">Select HR Topics</h4>
-          <p className="topic-subtitle">Choose topics for your HR interview questions</p>
+          <h4 className="topic-title">{setup && setup.uploadedCount === 0 ? 'Interview not ready yet' : 'Ready to start your HR interview'}</h4>
+          <p className="topic-subtitle">
+            {loadingTopics || !setup ? 'Preparing your interview…'
+              : setup.uploadedCount === 0 ? "Your institute hasn't added the interview questions yet. Please contact them."
+              : <>Your institute has prepared <strong>{setup.questionCount} question{setup.questionCount === 1 ? '' : 's'}</strong>. Answer each one aloud on camera.</>}
+          </p>
         </div>
       </div>
 
-      <div className="topics-grid">
-        {loadingTopics ? (
-          <div className="topic-loading">
-            <Spinner animation="border" size="sm" />
-            <span>Loading topics...</span>
-          </div>
-        ) : (
-          availableTopics.map((topic) => (
-            <button
-              key={topic}
-              className={`topic-chip ${selectedTopics.includes(topic) ? 'selected' : ''}`}
-              onClick={() => toggleTopic(topic)}
-            >
-              {topic}
-            </button>
-          ))
-        )}
-      </div>
-
-      {selectedTopics.length > 0 && (
-        <div className="selected-topics-summary">
-          <FaCheckCircle className="summary-icon" />
-          <span>{selectedTopics.length} topic{selectedTopics.length !== 1 ? 's' : ''} selected</span>
+      {loadingTopics && (
+        <div className="topic-loading">
+          <Spinner animation="border" size="sm" />
+          <span>Loading…</span>
         </div>
       )}
 
       <button
         className="start-interview-btn-custom"
-        disabled={selectedTopics.length === 0 || startingInterview}
+        disabled={!setup || setup.uploadedCount === 0 || startingInterview}
         onClick={handleStartInterview}
       >
         {startingInterview ? (
@@ -671,7 +652,7 @@ export default function HRRound({ examId, duration = 30 * 60, onSubmitted, baseU
         ) : (
           <>
             <FaPlay className="me-2" />
-            Start Interview ({selectedTopics.length} topics)
+            Start Interview
           </>
         )}
       </button>
@@ -681,7 +662,7 @@ export default function HRRound({ examId, duration = 30 * 60, onSubmitted, baseU
   return (
     <>
       {/* Camera Error Modal */}
-      <Modal show={!!cameraError} centered backdrop="static" onHide={() => setCameraError(null)}>
+      <Modal show={!!cameraError} centered backdrop="static" onHide={() => setCameraError(null)} container={document.body} style={{ zIndex: 10000001 }}>
         <Modal.Body style={{ background: "#111", color: "#fff", border: "1px solid #ff6b35" }} className="text-center">
           <h5 style={{ color: "#ff6b35" }}>📹 Camera Required</h5>
           <p>{cameraError}</p>
@@ -713,7 +694,7 @@ export default function HRRound({ examId, duration = 30 * 60, onSubmitted, baseU
             <div>
               <h1 className="modal-title-custom">HR Interview</h1>
               <p className="modal-subtitle">
-                {selectedTopics.length > 0 ? `${selectedTopics.length} topics selected` : 'Select topics for your interview'}
+                {qs.length > 0 ? `${qs.length} questions · ${selectedTopics.length} topic${selectedTopics.length === 1 ? '' : 's'}` : 'Questions set by your institute'}
               </p>
             </div>
             {timerActive && (
@@ -777,230 +758,38 @@ export default function HRRound({ examId, duration = 30 * 60, onSubmitted, baseU
             </div>
           )}
 
-          {!!qs.length && !reviewing && !startingInterview && (
-            <div className="interview-grid">
-              <div className="interview-left">
-                <div className="question-container-custom">
-                  <div className="question-header-custom">
-                    <div className="progress-area">
-                      <span className="question-count">
-                        Question {idx + 1} / {qs.length}
-                      </span>
-                      <ProgressBar now={progress} className="progress-bar-custom" />
-                    </div>
-                    {selectedTopics.length > 0 && (
-                      <div className="selected-topics-badge">
-                        <FaList className="me-1" /> {selectedTopics.length} topics
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="question-card-custom">
-                    <div className="question-source">
-                      <small>HR Interview Question</small>
-                    </div>
-                    <h3 className="question-text-custom">{current?.question}</h3>
-
-                    <div className="answer-section-custom">
-                      <label>Your Answer</label>
-                      <textarea
-                        placeholder="Speak (Start) or type freely…"
-                        value={committedValue}
-                        onChange={(e) => {
-                          if (!current) return
-                          interimRef.current[current._id] = ''
-                          setTextAnswers((prev) => ({ ...prev, [current._id]: e.target.value }))
-                          tick((x) => x + 1)
-                        }}
-                        rows={14}
-                        className="answer-textarea-custom"
-                      />
-                      {currentInterim && (
-                        <div className="interim-line-custom">
-                          <em>{currentInterim}</em>
-                        </div>
-                      )}
-                      <div className="helper-text">{dictating ? "Listening… you can pause; text won't reset." : 'Press Start to speak.'}</div>
-                    </div>
-
-                    <div className="audio-controls-custom">
-                      {!dictating ? (
-                        <button className="record-btn-custom" onClick={startDictation}>
-                          <FaMicrophone className="me-2" /> Start
-                        </button>
-                      ) : (
-                        <button className="stop-record-btn-custom" onClick={stopDictation}>
-                          <FaStop className="me-2" /> Stop
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="nav-controls-custom">
-                    <button className="nav-btn prev" onClick={handlePrev} disabled={idx === 0}>
-                      <FaArrowLeft className="me-2" /> Previous
-                    </button>
-                    {!isLastQuestion ? (
-                      <button className="nav-btn next" onClick={handleNext} disabled={idx === qs.length - 1}>
-                        Next <FaArrowRight className="ms-2" />
-                      </button>
-                    ) : (
-                      <button className="review-btn" onClick={() => setReviewing(true)}>
-                        Review Answers
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="interview-right">
-                <div className="video-panel">
-                  <div className="video-section-custom">
-                    <h4><FaVideo className="me-2" /> Camera Recording</h4>
-                    <div className="video-preview-custom camera-preview">
-                      <video
-                        ref={setVideoEl}
-                        autoPlay
-                        muted
-                        playsInline
-                        className="video-element"
-                      />
-                      {gaze.isReady && (
-                        <GazeScanOverlay
-                          landmarks={gaze.landmarks}
-                          faceDetected={gaze.faceDetected}
-                          direction={gaze.direction}
-                          isLookingAway={gaze.isLookingAway}
-                          violationCount={gaze.violationCount}
-                          lookAwaySeconds={gaze.lookAwaySeconds}
-                          headDirection={gaze.headDirection}
-                          isHeadTurned={gaze.isHeadTurned}
-                          headViolationCount={gaze.headViolationCount}
-                          headAwaySeconds={gaze.headAwaySeconds}
-                          maskDetected={gaze.maskDetected}
-                          maskViolationCount={gaze.maskViolationCount}
-                          maskAwaySeconds={gaze.maskAwaySeconds}
-                          widen={1}
-                        />
-                      )}
-                      {!isRecording && !cameraStream && (
-                        <div className="video-placeholder-custom">
-                          <div>Camera not started</div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="recording-status">
-                    <span className={`status-dot ${isRecording ? 'active' : ''}`}></span>
-                    <span>{isRecording ? 'Camera is recording' : 'Recording stopped'}</span>
-                  </div>
-
-                  {/* Gaze/head-pose/mask proctoring status — same detector
-                      as the MCQ/coding rounds, condensed since this panel
-                      is small. */}
-                  {gaze.isReady && (
-                    <div style={{
-                      padding: '6px 10px', fontSize: '11px', fontWeight: 600, textAlign: 'center', borderRadius: 8,
-                      color: !gaze.faceDetected || gaze.maskDetected || gaze.isLookingAway || gaze.isHeadTurned ? '#fff' : '#28a745',
-                      background: !gaze.faceDetected || gaze.maskDetected || gaze.isLookingAway || gaze.isHeadTurned ? '#dc3545' : 'rgba(40,167,69,0.12)',
-                    }}>
-                      {!gaze.faceDetected
-                        ? `⚠ Face not visible — remove any covering (${gaze.noFaceSeconds}s)`
-                        : gaze.maskDetected
-                          ? `⚠ Mouth/nose covered — remove mask (${gaze.maskAwaySeconds}s)`
-                          : gaze.isLookingAway
-                            ? `⚠ Look at the screen (${gaze.lookAwaySeconds}s)`
-                            : gaze.isHeadTurned
-                              ? `⚠ Face the camera (${gaze.headAwaySeconds}s)`
-                              : '✓ Face tracking OK'}
-                    </div>
-                  )}
-                  {faceViolationCount > 0 && (
-                    <div style={{ padding: '4px 10px', fontSize: '10.5px', fontWeight: 600, textAlign: 'center', color: '#f59e0b', background: 'rgba(245,158,11,0.12)', borderRadius: 8 }}>
-                      Face/gaze violations noted: {faceViolationCount}
-                    </div>
-                  )}
-
-                  {timerActive && (
-                    <div className="timer-panel-custom">
-                      <FaClock className="timer-icon" />
-                      <strong>Time: {formatTime(timeLeft)}</strong>
-                      {isLastQuestion && (
-                        <div className="final-note">This is the final question. Click "Review Answers" to submit.</div>
-                      )}
-                    </div>
-                  )}
-
-                  {selectedTopics.length > 0 && (
-                    <div className="topics-summary-custom">
-                      <h5><FaList className="me-2" /> Selected Topics</h5>
-                      <div className="topics-tags-compact">
-                        {selectedTopics.slice(0, 8).map((topic) => (
-                          <span key={topic} className="topic-tag-compact">{topic}</span>
-                        ))}
-                        {selectedTopics.length > 8 && (
-                          <span className="topic-tag-compact">+{selectedTopics.length - 8} more</span>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {!!qs.length && reviewing && !startingInterview && (
-            <div className="review-section">
-              <div className="review-container">
-                <div className="review-header">
-                  <h3>Review your answers</h3>
-                  <p>Click any question to edit, then submit.</p>
-                  {timerActive && (
-                    <div className="timer-review-custom">
-                      <FaClock className="timer-icon" />
-                      <strong>Time Remaining: {formatTime(timeLeft)}</strong>
-                    </div>
-                  )}
-                </div>
-
-                <div className="review-list">
-                  {qs.map((q, i) => {
-                    const ans = (textAnswers[q._id] || '').trim()
-                    return (
-                      <div key={q._id} className="review-item">
-                        <div
-                          className="review-question"
-                          onClick={() => {
-                            setReviewing(false)
-                            setIdx(i)
-                          }}
-                        >
-                          Q{i + 1}. {q.question}
-                        </div>
-                        <div className={`review-answer ${!ans ? 'empty' : ''}`}>
-                          {ans || <span>No answer provided</span>}
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-
-                <div className="review-actions">
-                  <button className="back-btn" onClick={() => setReviewing(false)}>
-                    <FaArrowLeft className="me-2" /> Back to questions
-                  </button>
-                  <button
-                    className="final-submit-btn"
-                    onClick={handleSubmit}
-                    disabled={(!allAnswered) || submitting}
-                  >
-                    {submitting ? <FaSpinner className="spinner-icon" /> : <FaCheckCircle className="me-2" />}
-                    {submitting ? 'Submitting...' : 'Final Submit'}
-                  </button>
-                </div>
-              </div>
-            </div>
+          {/* Answering + review — the shared interview screen (same layout as the other exam parts) */}
+          {!!qs.length && !startingInterview && (
+            <InterviewScreen
+              title="HR Interview"
+              source="Set by your institute"
+              questions={qs}
+              idx={idx}
+              onGo={(i) => setIdx(Math.max(0, Math.min(qs.length - 1, i)))}
+              isAnswered={(q) => !!(textAnswers[q._id] || '').trim()}
+              timeLeft={timeLeft}
+              value={committedValue}
+              onChange={(v) => {
+                if (!current) return
+                interimRef.current[current._id] = ''
+                setTextAnswers((prev) => ({ ...prev, [current._id]: v }))
+                tick((x) => x + 1)
+              }}
+              interim={currentInterim}
+              recording={dictating}
+              onStartRecording={startDictation}
+              onStopRecording={stopDictation}
+              reviewing={reviewing}
+              onReview={setReviewing}
+              onSubmit={handleSubmit}
+              submitting={submitting}
+              allAnswered={allAnswered}
+              answerOf={(q) => textAnswers[q._id] || ''}
+              setVideoEl={setVideoEl}
+              cameraOn={!!cameraStream || isRecording}
+              gaze={gaze}
+              extra={selectedTopics.length ? { title: 'Topics covered', items: selectedTopics } : undefined}
+            />
           )}
         </Modal.Body>
       </Modal>

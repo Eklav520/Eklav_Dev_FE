@@ -178,6 +178,9 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
     const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
     const [uploadRound, setUploadRound] = useState<RoundType | null>(null);
     const [questionCounts, setQuestionCounts] = useState<Record<string, number>>({});
+    // Interview rounds: 'uploaded' questions or 'resume' (Technical only) — a resume-based round needs no questions
+    const [questionSources, setQuestionSources] = useState<Record<string, string>>({});
+    const fromResume = (t: string) => questionSources[t] === 'resume';
     // Rounds a student has actually started/completed — used instead of the
     // scheduled start time to decide whether editing should be locked, so a
     // round doesn't lock the instant its start time passes with nobody
@@ -337,7 +340,10 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                 { headers: { Authorization: `Bearer ${user?.token}` } }
             );
             const data = await res.json();
-            if (data.success) setQuestionCounts(data.counts || {});
+            if (data.success) {
+                setQuestionCounts(data.counts || {});
+                setQuestionSources(data.sources || {});
+            }
         } catch {}
         fetchReadiness();
     };
@@ -664,7 +670,7 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
     const selectedExam = examList.find((e) => e._id === examId);
     // Questions missing in any picked round — checked here too, so a stale or unreachable server
     // can never make an empty exam look publishable
-    const emptyRounds = rounds.filter((r) => r.enabled && savedRoundTypes.has(r.roundType) && (questionCounts[r.roundType] ?? 0) === 0);
+    const emptyRounds = rounds.filter((r) => r.enabled && savedRoundTypes.has(r.roundType) && !fromResume(r.roundType) && (questionCounts[r.roundType] ?? 0) === 0);
     const canPublish = !!readiness?.ready && emptyRounds.length === 0;
     const enabledCount = rounds.filter((r) => r.enabled).length;
     const combined = format === "combined";
@@ -1106,8 +1112,13 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                                             </small>
                                         </div>
                                         <div className="afc-round-badges">
-                                            <span className={`aui-badge ${count > 0 ? 'aui-badge-blue' : 'aui-badge-muted'}`}>{count} in bank</span>
-                                            {saved && (count === 0
+                                            {fromResume(round.roundType) ? (
+                                                // Questions come from each student's resume — nothing to upload
+                                                <span className="aui-badge aui-badge-blue">From student's resume</span>
+                                            ) : (
+                                                <span className={`aui-badge ${count > 0 ? 'aui-badge-blue' : 'aui-badge-muted'}`}>{count} in bank</span>
+                                            )}
+                                            {saved && (count === 0 && !fromResume(round.roundType)
                                                 ? <span className="aui-badge aui-badge-red"><FaTimesCircle size={8} /> No questions</span>
                                                 : !readiness
                                                     ? null
@@ -1123,8 +1134,8 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                                             ) : (
                                                 <>
                                                     {count > 0 && <button type="button" className="aui-btn aui-btn-soft" onClick={openQuestions}><FaListUl size={11} /> View / Edit</button>}
-                                                    <button type="button" className="aui-btn aui-btn-primary" onClick={() => setUploadRound(round.roundType)}>
-                                                        <FaUpload size={11} /> {round.roundType === 'english' ? 'Manage sections' : count > 0 ? 'Upload more' : 'Upload questions'}
+                                                    <button type="button" className={`aui-btn ${fromResume(round.roundType) ? 'aui-btn-soft' : 'aui-btn-primary'}`} onClick={() => setUploadRound(round.roundType)}>
+                                                        <FaUpload size={11} /> {round.roundType === 'english' ? 'Manage sections' : fromResume(round.roundType) ? 'Change setting' : count > 0 ? 'Upload more' : 'Upload questions'}
                                                     </button>
                                                 </>
                                             )}

@@ -1,3 +1,4 @@
+import InterviewScreen from '../interview/InterviewScreen'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import Editor from '@monaco-editor/react'
 import { ProgressBar, Spinner, Alert, Modal, Button, Form } from 'react-bootstrap'
@@ -38,9 +39,14 @@ type Props = {
   // bubble steals window focus and can force fullscreen to exit, which
   // would otherwise be mistaken for the student tabbing away.
   onBeforeCameraRequest?: () => void
+  // Pause / resume proctoring around the resume file picker (the OS dialog takes focus away)
+  disarmProctor?: () => void
+  armProctor?: () => void
 }
 
-type QuestionGenerationMode = 'resume' | 'topic'
+// 'uploaded' = the admin's uploaded questions (all topics); 'resume' = generated from the resume.
+// ('topic' only remains for sessions saved before the admin chose how questions are asked.)
+type QuestionGenerationMode = 'uploaded' | 'resume' | 'topic'
 
 // ---- Code editor language options (Example/Code panel) ----
 const CODE_LANGUAGES: { id: string; name: string }[] = [
@@ -67,17 +73,37 @@ function getMonacoLanguage(lang: string) {
   return map[lang] || 'plaintext'
 }
 
-export default function TechnicalRound({ examId, duration = 45 * 60, onSubmitted, baseURL = import.meta.env.VITE_API_BASE_URL, tabSwitchViolationCount = 0, onBeforeCameraRequest }: Props) {
+export default function TechnicalRound({ examId, duration = 45 * 60, onSubmitted, baseURL = import.meta.env.VITE_API_BASE_URL, tabSwitchViolationCount = 0, onBeforeCameraRequest, disarmProctor, armProctor }: Props) {
   const { user } = useAuthContext()
   const token = user?.token
   const [open, setOpen] = useState(true)
 
-  // ===== MODE SELECTION =====
+  // ===== HOW QUESTIONS ARE ASKED (set by the admin) =====
   const [generationMode, setGenerationMode] = useState<QuestionGenerationMode | null>(null)
+  const [setup, setSetup] = useState<{ questionSource: 'uploaded' | 'resume'; questionCount: number; uploadedCount: number } | null>(null)
+  const [setupErr, setSetupErr] = useState('')
+  useEffect(() => {
+    if (!token || !examId) return
+    fetch(`${baseURL}/api/tr/interview-setup?examId=${examId}`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(r => r.json())
+      .then(d => {
+        if (!d.success) throw new Error(d.message || 'Could not load the interview')
+        setSetup({ questionSource: d.questionSource, questionCount: d.questionCount, uploadedCount: d.uploadedCount })
+        // A restored session keeps its own mode
+        setGenerationMode(m => m || (d.questionSource === 'resume' ? 'resume' : 'uploaded'))
+      })
+      .catch(e => setSetupErr(e.message || 'Could not load the interview'))
+  }, [token, examId, baseURL])
+
+  // The resume file picker takes focus away from the page — pause proctoring until the student is back
+  const pauseProctorForFilePicker = () => {
+    disarmProctor?.()
+    const resume = () => { window.removeEventListener('focus', resume); setTimeout(() => armProctor?.(), 600) }
+    window.addEventListener('focus', resume)
+  }
+  // Only used by sessions saved in the older topic-based mode
   const [selectedTopic, setSelectedTopic] = useState('')
-  const [availableTopics, setAvailableTopics] = useState<string[]>([])
-  const [topicQuestionsCount, setTopicQuestionsCount] = useState(15)
-  const [loadingTopics, setLoadingTopics] = useState(false)
+  const [topicQuestionsCount] = useState(15)
 
   // ===== TIMER STATE =====
   const [timeLeft, setTimeLeft] = useState(duration)
@@ -194,28 +220,6 @@ export default function TechnicalRound({ examId, duration = 45 * 60, onSubmitted
     }
   }, [])
 
-  // ===== FETCH AVAILABLE TOPICS =====
-  useEffect(() => {
-    const fetchTopics = async () => {
-      if (!token) return
-      setLoadingTopics(true)
-      try {
-        const res = await fetch(`${baseURL}/api/tr/topics?examId=${examId}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        const data = await res.json()
-        if (data.success) {
-          setAvailableTopics(data.topics || [])
-        }
-      } catch (err) {
-        console.error('Failed to fetch topics', err)
-      } finally {
-        setLoadingTopics(false)
-      }
-    }
-    fetchTopics()
-  }, [token, baseURL, examId])
-
   useEffect(() => {
     if (videoEl && cameraStream) {
       console.log("🎯 Attaching stream to video")
@@ -285,6 +289,16 @@ export default function TechnicalRound({ examId, duration = 45 * 60, onSubmitted
   }
 
   // ===== TIMER FUNCTIONS =====
+  // A restored session (page reloaded mid-interview) brings the questions back without going through
+  // "Start Interview" — start the camera for it too
+  const cameraAutoStartedRef = useRef(false)
+  useEffect(() => {
+    if (qs.length > 0 && !cameraStream && !startingInterview && !cameraAutoStartedRef.current) {
+      cameraAutoStartedRef.current = true
+      startCameraRecording()
+    }
+  }, [qs.length, cameraStream, startingInterview])
+
   const startTimer = () => {
     setTimerActive(true)
     timerRef.current = setInterval(() => {
@@ -359,6 +373,10 @@ export default function TechnicalRound({ examId, duration = 45 * 60, onSubmitted
         if (!interviewId) throw new Error('Please upload and analyze resume first')
         endpoint = `${baseURL}/api/tr/resume/start`
         payload = { interviewId, examId }
+      } else if (generationMode === 'uploaded') {
+        // The admin's uploaded questions, across all topics
+        endpoint = `${baseURL}/api/tr/topic/generate`
+        payload = { examId, questionCount: setup?.questionCount || 10 }
       } else if (generationMode === 'topic') {
         if (!selectedTopic) throw new Error('Please select a topic')
         endpoint = `${baseURL}/api/tr/topic/generate`
@@ -372,6 +390,9 @@ export default function TechnicalRound({ examId, duration = 45 * 60, onSubmitted
       const data = await res.json()
       if (!data?.questions || !Array.isArray(data.questions)) {
         throw new Error(data.message || 'Failed to generate questions')
+      }
+      if (data.questions.length === 0) {
+        throw new Error('No interview questions have been set for this exam yet. Please contact your institute.')
       }
       setQs(data.questions || [])
       setIdx(0)
@@ -609,7 +630,8 @@ export default function TechnicalRound({ examId, duration = 45 * 60, onSubmitted
         qid: q._id,
         questionText: q.question,
         textAnswer: (textAnswers[q._id] || '').trim(),
-        exampleAnswer: (exampleAnswers[q._id] || '').trim()
+        exampleAnswer: (exampleAnswers[q._id] || '').trim(),
+        codeLanguage: (exampleAnswers[q._id] || '').trim() ? codeLanguage : '',
       }))
       const res = await fetch(`${baseURL}/api/tr/submit`, {
         method: 'POST',
@@ -705,55 +727,6 @@ export default function TechnicalRound({ examId, duration = 45 * 60, onSubmitted
   // an unmount/remount of the subtree — which is what snapped the topic
   // <select> shut the instant it was opened (a re-render while the native
   // dropdown was open remounted the element out from under it).
-  const modeSelectionEl = (
-    <div className="mode-selection-section">
-      <div className="mode-selection-header">
-        <h3 className="mode-title">Choose Question Generation Method</h3>
-        <p className="mode-subtitle">Select how you want to generate your technical interview questions</p>
-      </div>
-      <div className="mode-options">
-        <div className={`mode-card ${generationMode === 'resume' ? 'active' : ''}`} onClick={() => setGenerationMode('resume')}>
-          <div className="mode-icon-wrapper"><FaUserGraduate className="mode-icon" /></div>
-          <div className="mode-card-content">
-            <h4 className="mode-card-title">Resume-Based Questions</h4>
-            <p className="mode-card-description">Upload your resume and get personalized questions based on your skills and experience</p>
-            <div className="mode-features"><span>✓ Personalized questions</span><span>✓ Based on your skills</span><span>✓ Industry-relevant topics</span></div>
-          </div>
-        </div>
-        <div className={`mode-card ${generationMode === 'topic' ? 'active' : ''}`} onClick={() => setGenerationMode('topic')}>
-          <div className="mode-icon-wrapper"><FaBook className="mode-icon" /></div>
-          <div className="mode-card-content">
-            <h4 className="mode-card-title">Topic-Based Questions</h4>
-            <p className="mode-card-description">Select a specific topic and get questions from our question bank</p>
-            <div className="mode-features"><span>✓ Specific topic focus</span><span>✓ Choose question count</span><span>✓ Standardized questions</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-
-  const topicSelectionEl = (
-    <div className="topic-selection-section">
-      <div className="topic-selection-header"><FaQuestionCircle className="topic-header-icon" /><div><h4 className="topic-title">Select a Topic</h4><p className="topic-subtitle">Choose a technical topic for your interview questions</p></div></div>
-      <Form.Group className="topic-select-group">
-        <Form.Label className="topic-label">Technical Topic</Form.Label>
-        {loadingTopics ? (
-          <div className="topic-loading"><Spinner animation="border" size="sm" /><span>Loading topics...</span></div>
-        ) : (
-          <Form.Control as="select" value={selectedTopic} onChange={(e) => setSelectedTopic(e.target.value)} className="topic-select">
-            <option value="">-- Select a topic --</option>
-            {availableTopics.map((topic) => (<option key={topic} value={topic}>{topic}</option>))}
-          </Form.Control>
-        )}
-      </Form.Group>
-      <Form.Group className="question-count-group">
-        <Form.Label className="topic-label">Number of Questions</Form.Label>
-        <Form.Control type="number" min={5} max={30} value={topicQuestionsCount} onChange={(e) => setTopicQuestionsCount(Math.min(30, Math.max(5, parseInt(e.target.value) || 15)))} className="question-count-input" />
-        <small className="count-hint">Choose between 5-30 questions</small>
-      </Form.Group>
-    </div>
-  )
-
   const resumeUploadEl = (
     <div className="upload-section">
       <div className="upload-card">
@@ -761,7 +734,7 @@ export default function TechnicalRound({ examId, duration = 45 * 60, onSubmitted
         <h3 className="upload-title">Upload Your Resume</h3>
         <p className="upload-subtitle">Upload your resume (PDF, DOC, DOCX). We'll analyze it and generate personalized interview questions.</p>
         <div className="upload-area">
-          <input type="file" accept=".pdf,.doc,.docx" className="file-input-custom" onChange={handleFileChange} disabled={uploadingResume} id="resume-upload" />
+          <input type="file" accept=".pdf,.doc,.docx" className="file-input-custom" onClick={pauseProctorForFilePicker} onChange={handleFileChange} disabled={uploadingResume} id="resume-upload" />
           <label htmlFor="resume-upload" className="file-label"><FaUpload className="me-2" /> Choose File</label>
           {resumeFile && (<div className="file-info-custom"><strong>Selected:</strong> {resumeFile.name}<span className="file-size">({(resumeFile.size / 1024).toFixed(1)} KB)</span></div>)}
           <button className="analyze-btn-custom" onClick={uploadResume} disabled={!resumeFile || uploadingResume}>
@@ -782,7 +755,7 @@ export default function TechnicalRound({ examId, duration = 45 * 60, onSubmitted
 
   return (
     <>
-      <Modal show={!!cameraError} centered backdrop="static" onHide={() => setCameraError(null)}>
+      <Modal show={!!cameraError} centered backdrop="static" onHide={() => setCameraError(null)} container={document.body} style={{ zIndex: 10000001 }}>
         <Modal.Body style={{ background: "#111", color: "#fff", border: "1px solid #ff6b35" }} className="text-center">
           <h5 style={{ color: "#ff6b35" }}>📹 Camera Required</h5>
           <p>{cameraError}</p>
@@ -796,7 +769,7 @@ export default function TechnicalRound({ examId, duration = 45 * 60, onSubmitted
           <div className="header-content-custom">
             <div>
               <h1 className="modal-title-custom">Technical Interview (TR)</h1>
-              <p className="modal-subtitle">{generationMode === 'resume' ? 'Resume-based personalized interview' : generationMode === 'topic' ? `Topic-based interview - ${selectedTopic || 'Select topic'}` : 'Choose how to generate questions'}</p>
+              <p className="modal-subtitle">{generationMode === 'resume' ? 'Questions based on your resume' : generationMode === 'topic' ? `Topic-based interview - ${selectedTopic}` : 'Questions set by your institute'}</p>
             </div>
             {timerActive && (<div className="timer-display-custom"><FaClock className="timer-icon" /><span className={timeLeft < 300 ? 'time-warning' : ''}>{formatTime(timeLeft)}</span></div>)}
           </div>
@@ -816,12 +789,30 @@ export default function TechnicalRound({ examId, duration = 45 * 60, onSubmitted
           {loadErr && (<Alert variant="danger" className="alert-custom alert-danger"><FaExclamationTriangle className="alert-icon" /><span>{loadErr}</span></Alert>)}
           {uiErr && (<Alert variant="warning" className="alert-custom alert-warning"><FaExclamationTriangle className="alert-icon" /><span>{uiErr}</span></Alert>)}
 
-          {(!generationMode || generationMode === null) && !qs.length && !startingInterview && modeSelectionEl}
+          {/* How questions are asked is set by the admin — no choice screen for the student */}
+          {!generationMode && !qs.length && !startingInterview && (
+            setupErr
+              ? <Alert variant="danger" className="alert-custom alert-danger"><FaExclamationTriangle className="alert-icon" /><span>{setupErr}</span></Alert>
+              : <div className="topic-loading" style={{ justifyContent: 'center', padding: 40 }}><Spinner animation="border" size="sm" /><span>Preparing your interview…</span></div>
+          )}
           {generationMode === 'resume' && !qs.length && !startingInterview && resumeSkills.length === 0 && resumeUploadEl}
-          {generationMode === 'topic' && !qs.length && !startingInterview && !selectedTopic && topicSelectionEl}
 
           {generationMode && !qs.length && !startingInterview && (
             <div className="start-interview-container">
+              {generationMode === 'uploaded' && (
+                <div className="ready-section"><div className="ready-card">
+                  <FaQuestionCircle className="ready-icon" />
+                  <h4>{setup && setup.uploadedCount === 0 ? 'Interview not ready yet' : 'Ready to Start!'}</h4>
+                  {setup && setup.uploadedCount === 0 ? (
+                    <p>Your institute hasn't added the interview questions yet. Please contact them.</p>
+                  ) : (
+                    <p>Your institute has prepared <strong>{setup?.questionCount || ''} question{setup?.questionCount === 1 ? '' : 's'}</strong> for this interview. Answer each one aloud on camera.</p>
+                  )}
+                  <button className="start-interview-btn-custom" disabled={startingInterview || !setup || setup.uploadedCount === 0} onClick={handleStartInterview}>
+                    {startingInterview ? (<><FaSpinner className="spinner-icon" /> Setting Up Interview...</>) : (<><FaQuestionCircle className="me-2" /> Start Interview</>)}
+                  </button>
+                </div></div>
+              )}
               {generationMode === 'resume' && resumeSkills.length > 0 && (
                 <div className="ready-section"><div className="ready-card"><FaCheckCircle className="ready-icon" /><h4>Ready to Start!</h4><p>Your resume has been analyzed. {resumeSkills.length} skills detected.</p><button className="start-interview-btn-custom" disabled={startingInterview} onClick={handleStartInterview}>{startingInterview ? (<><FaSpinner className="spinner-icon" /> Setting Up Interview...</>) : (<><FaUserGraduate className="me-2" /> Start Resume-Based Interview</>)}</button></div></div>
               )}
@@ -835,194 +826,66 @@ export default function TechnicalRound({ examId, duration = 45 * 60, onSubmitted
             <div className="loading-section"><div className="loading-card"><h3 className="loading-title">Setting Up Interview</h3><div className="loading-spinner-custom"><FaSpinner className="spinner-large" /></div><p className="loading-text">Please wait while we set up your interview session...</p><div className="loading-steps-custom"><div className="loading-step done"><FaCheckCircle className="step-icon" /><span>{generationMode === 'resume' ? 'Resume Analyzed' : 'Topic Selected'}</span></div><div className={`loading-step ${isRecording ? 'done' : ''}`}><span className="step-icon">{isRecording ? '✓' : '...'}</span><span>Camera Setup</span></div><div className={`loading-step ${qs.length > 0 ? 'done' : ''}`}><span className="step-icon">{qs.length > 0 ? '✓' : '...'}</span><span>Generating Questions</span></div></div></div></div>
           )}
 
-          {!!qs.length && !reviewing && !startingInterview && (
-            <div className="interview-grid">
-              <div className="interview-left">
-                <div className="question-container-custom">
-                  <div className="question-header-custom">
-                    <div className="progress-area"><span className="question-count">Question {idx + 1} / {qs.length}</span><ProgressBar now={progress} className="progress-bar-custom" /></div>
-                    {generationMode === 'resume' && resumeSkills.length > 0 && (<div className="skills-tags-small">{resumeSkills.slice(0, 5).map((skill) => (<span key={skill} className="skill-tag-small">{skill}</span>))}</div>)}
-                    {generationMode === 'topic' && selectedTopic && (<div className="topic-badge"><FaBook className="me-1" /> {selectedTopic}</div>)}
+          {/* Answering + review — the shared interview screen (same layout as the other exam parts) */}
+          {!!qs.length && !startingInterview && (
+            <InterviewScreen
+              title="Technical Interview"
+              source={generationMode === 'resume' ? 'From your resume' : generationMode === 'topic' ? `Topic: ${selectedTopic}` : 'Set by your institute'}
+              questions={qs}
+              idx={idx}
+              onGo={(i) => setIdx(Math.max(0, Math.min(qs.length - 1, i)))}
+              isAnswered={(q) => !!(textAnswers[q._id] || '').trim()}
+              timeLeft={timeLeft}
+              // While speaking: the finished words here, the words still being heard on the live line below
+              value={recording ? finalTranscriptRef.current : (textAnswers[current?._id] || '')}
+              onChange={(v) => {
+                if (!current) return
+                finalTranscriptRef.current = v
+                setTextAnswers((prev) => ({ ...prev, [current._id]: v }))
+              }}
+              interim={currentInterim}
+              recording={recording}
+              onStartRecording={startDictation}
+              onStopRecording={stopDictation}
+              tab={answerTab}
+              onTab={setAnswerTab}
+              codeTab={
+                <>
+                  <div className="iv-code-bar">
+                    <span>Write code to support your answer (optional)</span>
+                    <label className="iv-select-wrap">
+                      <span>Language</span>
+                      <select value={codeLanguage} onChange={(e) => setCodeLanguage(e.target.value)} className="iv-select">
+                        {CODE_LANGUAGES.map((l) => (<option key={l.id} value={l.id}>{l.name}</option>))}
+                      </select>
+                    </label>
                   </div>
-
-                  <div className="question-card-custom">
-                    <div className="question-source"><small>Generated from {generationMode === 'resume' ? 'your resume' : `topic: ${selectedTopic}`}</small></div>
-                    <h3 className="question-text-custom">{current?.question}</h3>
-
-                    <div className="answer-tabs-container">
-                      <div className="answer-tabs-header">
-                        <button
-                          type="button"
-                          className={`answer-tab-btn ${answerTab === 'answer' ? 'active' : ''}`}
-                          onClick={() => setAnswerTab('answer')}
-                        >
-                          <span className="terminal-prompt">$</span> Answer
-                        </button>
-                        <button
-                          type="button"
-                          className={`answer-tab-btn ${answerTab === 'code' ? 'active' : ''}`}
-                          onClick={() => setAnswerTab('code')}
-                        >
-                          <FaCode className="me-2" /> Code
-                        </button>
-                      </div>
-
-                      {answerTab === 'answer' && (
-                        <div className="answer-tab-panel">
-                          <textarea
-                            placeholder="Speak (Start) or type freely..."
-                            value={
-                              recording
-                                ? (finalTranscriptRef.current + " " + interimTranscriptRef.current)
-                                : (textAnswers[current?._id] || "")
-                            }
-                            onChange={(e) => {
-                              if (!current) return
-                              finalTranscriptRef.current = e.target.value
-                              setTextAnswers((prev) => ({ ...prev, [current._id]: e.target.value }))
-                            }}
-                            rows={14}
-                            className="answer-textarea-terminal"
-                          />
-                          {recording && currentInterim && (
-                            <div className="interim-line-terminal"><span className="terminal-prompt-small"></span><em>{currentInterim}</em><span className="cursor-blink">_</span></div>
-                          )}
-
-                          <div className="audio-controls-custom">
-                            {!recording ? (
-                              <button className="record-btn-custom" onClick={startDictation}><FaMicrophone className="me-2" /> Start Speaking</button>
-                            ) : (
-                              <div className="mic-active-container">
-                                <button className="stop-record-btn-custom" onClick={stopDictation}><FaStop className="me-2" /> Stop Recording</button>
-                                <div className="mic-status-indicator">
-                                  <span className="mic-dot listening"></span>
-                                  <span className="mic-status-text">🎤 Listening...</span>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      )}
-
-                      {answerTab === 'code' && (
-                        <div className="answer-tab-panel">
-                          <div className="code-editor-toolbar">
-                            <span className="code-editor-toolbar-label">Language</span>
-                            <select
-                              value={codeLanguage}
-                              onChange={(e) => setCodeLanguage(e.target.value)}
-                              className="code-lang-select"
-                            >
-                              {CODE_LANGUAGES.map((l) => (<option key={l.id} value={l.id}>{l.name}</option>))}
-                            </select>
-                          </div>
-                          <div className="code-editor-wrapper">
-                            <Editor
-                              height="360px"
-                              language={getMonacoLanguage(codeLanguage)}
-                              value={exampleAnswers[current?._id] || ''}
-                              onChange={(value) => { if (!current) return; setExampleAnswers(prev => ({ ...prev, [current._id]: value || '' })) }}
-                              theme="vs"
-                              options={{
-                                minimap: { enabled: false },
-                                fontSize: 13,
-                                fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
-                                lineNumbers: 'on',
-                                scrollBeyondLastLine: false,
-                                automaticLayout: true,
-                                wordWrap: 'on',
-                                padding: { top: 10, bottom: 10 },
-                                renderLineHighlight: 'all',
-                                scrollbar: { verticalScrollbarSize: 6, horizontalScrollbarSize: 6 },
-                              }}
-                            />
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="nav-controls-custom">
-                    <button className="nav-btn prev" onClick={handlePrev} disabled={idx === 0}><FaArrowLeft className="me-2" /> Previous</button>
-                    {!isLastQuestion ? (
-                      <button className="nav-btn next" onClick={handleNext} disabled={idx === qs.length - 1}>Next <FaArrowRight className="ms-2" /></button>
-                    ) : (
-                      <button className="review-btn" onClick={() => setReviewing(true)}>Review Answers</button>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="interview-right">
-                <div className="video-panel">
-                  <div className="video-section-custom"><h4><FaVideo className="me-2" /> Camera Recording</h4>
-                    <div className="video-preview-custom camera-preview">
-                      {/* Mirror wrapper — the video is flipped for a natural
-                          "look in a mirror" preview; the gaze overlay must
-                          flip with it so the mesh stays aligned to the face
-                          instead of floating off to the wrong side. */}
-                      <div style={{ position: 'relative', width: '100%', height: '100%', transform: 'scaleX(-1)' }}>
-                        <video ref={setVideoEl} autoPlay playsInline muted className="video-element" style={{ width: '100%', height: '100%', objectFit: 'cover', backgroundColor: '#000' }} />
-                        {gaze.isReady && (
-                          <GazeScanOverlay
-                            landmarks={gaze.landmarks}
-                            faceDetected={gaze.faceDetected}
-                            direction={gaze.direction}
-                            isLookingAway={gaze.isLookingAway}
-                            violationCount={gaze.violationCount}
-                            lookAwaySeconds={gaze.lookAwaySeconds}
-                            headDirection={gaze.headDirection}
-                            isHeadTurned={gaze.isHeadTurned}
-                            headViolationCount={gaze.headViolationCount}
-                            headAwaySeconds={gaze.headAwaySeconds}
-                            maskDetected={gaze.maskDetected}
-                            maskViolationCount={gaze.maskViolationCount}
-                            maskAwaySeconds={gaze.maskAwaySeconds}
-                            widen={1}
-                          />
-                        )}
-                      </div>
-                      {!isRecording && !cameraStream && (<div className="video-placeholder-custom"><FaVideo size={32} /><div>Camera not started</div></div>)}
-                    </div>
-                  </div>
-                  <div className="recording-status"><span className={`status-dot ${isRecording ? 'active' : ''}`}></span><span>{isRecording ? 'Camera is recording' : 'Recording stopped'}</span></div>
-                  {gaze.isReady && (
-                    <div style={{
-                      padding: '6px 10px', fontSize: '11px', fontWeight: 600, textAlign: 'center', borderRadius: 8,
-                      color: !gaze.faceDetected || gaze.maskDetected || gaze.isLookingAway || gaze.isHeadTurned ? '#fff' : '#28a745',
-                      background: !gaze.faceDetected || gaze.maskDetected || gaze.isLookingAway || gaze.isHeadTurned ? '#dc3545' : 'rgba(40,167,69,0.12)',
-                    }}>
-                      {!gaze.faceDetected
-                        ? `⚠ Face not visible — remove any covering (${gaze.noFaceSeconds}s)`
-                        : gaze.maskDetected
-                          ? `⚠ Mouth/nose covered — remove mask (${gaze.maskAwaySeconds}s)`
-                          : gaze.isLookingAway
-                            ? `⚠ Look at the screen (${gaze.lookAwaySeconds}s)`
-                            : gaze.isHeadTurned
-                              ? `⚠ Face the camera (${gaze.headAwaySeconds}s)`
-                              : '✓ Face tracking OK'}
-                    </div>
-                  )}
-                  {faceViolationCount > 0 && (
-                    <div style={{ padding: '4px 10px', fontSize: '10.5px', fontWeight: 600, textAlign: 'center', color: '#f59e0b', background: 'rgba(245,158,11,0.12)', borderRadius: 8 }}>
-                      Face/gaze violations noted: {faceViolationCount}
-                    </div>
-                  )}
-                  {timerActive && (<div className="timer-panel-custom"><FaClock className="timer-icon" /><strong>Time: {formatTime(timeLeft)}</strong>{isLastQuestion && (<div className="final-note">This is the final question. Click "Review Answers" to submit.</div>)}</div>)}
-                  {generationMode === 'resume' && resumeSkills.length > 0 && (<div className="skills-summary-custom"><h5><FaCode className="me-2" /> Resume Skills</h5><div className="skills-tags-compact">{resumeSkills.slice(0, 8).map((skill) => (<span key={skill} className="skill-tag-compact">{skill}</span>))}{resumeSkills.length > 8 && (<span className="skill-tag-compact">+{resumeSkills.length - 8} more</span>)}</div></div>)}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {!!qs.length && reviewing && !startingInterview && (
-            <div className="review-section">
-              <div className="review-container">
-                <div className="review-header"><h3>Review your answers</h3><p>Click any question to edit, then submit.</p>{timerActive && (<div className="timer-review-custom"><FaClock className="timer-icon" /><strong>Time Remaining: {formatTime(timeLeft)}</strong></div>)}</div>
-                <div className="review-list">{qs.map((q, i) => { const ans = (textAnswers[q._id] || '').trim(); return (<div key={q._id} className="review-item"><div className="review-question" onClick={() => { setReviewing(false); setIdx(i) }}>Q{i + 1}. {q.question}</div><div className={`review-answer ${!ans ? 'empty' : ''}`}>{ans || <span>No answer provided</span>}</div></div>) })}</div>
-                <div className="review-actions"><button className="back-btn" onClick={() => setReviewing(false)}><FaArrowLeft className="me-2" /> Back to questions</button><button className="final-submit-btn" onClick={handleSubmit} disabled={(!allAnswered) || submitting}>{submitting ? <FaSpinner className="spinner-icon" /> : <FaCheckCircle className="me-2" />}{submitting ? 'Submitting...' : 'Final Submit'}</button></div>
-              </div>
-            </div>
+                  <Editor
+                    height="340px"
+                    language={getMonacoLanguage(codeLanguage)}
+                    value={exampleAnswers[current?._id] || ''}
+                    onChange={(value) => { if (!current) return; setExampleAnswers(prev => ({ ...prev, [current._id]: value || '' })) }}
+                    theme="vs-dark"
+                    options={{
+                      minimap: { enabled: false }, fontSize: 13.5, fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
+                      lineNumbers: 'on', scrollBeyondLastLine: false, automaticLayout: true, wordWrap: 'on',
+                      padding: { top: 12, bottom: 12 }, scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 },
+                    }}
+                  />
+                </>
+              }
+              reviewing={reviewing}
+              onReview={setReviewing}
+              onSubmit={handleSubmit}
+              submitting={submitting}
+              allAnswered={allAnswered}
+              answerOf={(q) => textAnswers[q._id] || ''}
+              setVideoEl={setVideoEl}
+              cameraOn={!!cameraStream || isRecording}
+              gaze={gaze}
+              mirror
+              extra={generationMode === 'resume' && resumeSkills.length ? { title: 'Your resume skills', items: resumeSkills } : undefined}
+            />
           )}
         </Modal.Body>
       </Modal>

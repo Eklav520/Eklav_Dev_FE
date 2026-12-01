@@ -1,4 +1,6 @@
 import AnswerCard, { AnswerCardStyles } from './AnswerCard';
+import EnglishAnswerCard from './EnglishAnswerCard';
+import InterviewAnswers, { type InterviewData } from './InterviewAnswers';
 import React, { useEffect, useState } from 'react';
 import {
   Table, Badge, Modal, Spinner, Alert, Form, Button
@@ -953,6 +955,9 @@ const AdminResults: React.FC<{ defaultExamId?: string; hideHeader?: boolean; hid
   };
 
   const [englishAnswers, setEnglishAnswers] = useState<any[]>([]);
+  // Technical / HR interviews: answers, AI scores and the session video
+  const [trInterview, setTrInterview] = useState<InterviewData | null>(null);
+  const [hrInterview, setHrInterview] = useState<InterviewData | null>(null);
   const [codeSubmissions, setCodeSubmissions] = useState<any[]>([]);
   const [aiEvaluating, setAiEvaluating] = useState<string | null>(null);
 
@@ -961,6 +966,8 @@ const AdminResults: React.FC<{ defaultExamId?: string; hideHeader?: boolean; hid
       setAnswersLoading(true);
       setDetailedAnswers([]);
       setEnglishAnswers([]);
+      setTrInterview(null);
+      setHrInterview(null);
       setCodeSubmissions([]);
       setDetailExam(null);
       setDetailCompleted([]);
@@ -971,6 +978,8 @@ const AdminResults: React.FC<{ defaultExamId?: string; hideHeader?: boolean; hid
         const d = res.data.data || {};
         setDetailedAnswers(d.detailedAnswers || []);
         setEnglishAnswers(d.englishAnswers || []);
+        setTrInterview(d.trInterview || null);
+        setHrInterview(d.hrInterview || null);
         setCodeSubmissions(d.codeSubmissions || []);
         setDetailExam(d.examDetails?.rounds ? { format: d.examDetails.format || 'separate', rounds: d.examDetails.rounds } : null);
         setDetailCompleted(d.completedRounds || []);
@@ -2013,22 +2022,61 @@ const AdminResults: React.FC<{ defaultExamId?: string; hideHeader?: boolean; hid
                 )}
               </div>}
 
+              {/* Technical / HR interview answers */}
+              {([['tr', trInterview, 'Technical'], ['hr', hrInterview, 'HR']] as const).map(([t, iv, name]) =>
+                (!filterRoundType || filterRoundType === t) && (partSubmitted(t) || iv) ? (
+                  <div key={t} className="info-card" style={{ marginBottom: '20px', order: partIndex(t) }}>
+                    <h5 className="section-title part-head">
+                      <span>
+                        <FaBookOpen className="me-2" /> {partLabel(t)} — Interview answers
+                        {iv && <small className="part-sub">{iv.answers.length} question{iv.answers.length === 1 ? '' : 's'}</small>}
+                      </span>
+                      <span className="part-head-right"><PartScore t={t} /><EditScoreButton t={t} /></span>
+                    </h5>
+                    {gradedNote(t)}
+                    {scoreEditorFor(t)}
+                    {answersLoading ? (
+                      <div style={{ textAlign: 'center', padding: '24px', color: '#8a8a8a' }}>
+                        <Spinner animation="border" size="sm" style={{ color: '#ff7a00' }} />
+                        <span style={{ marginLeft: '10px' }}>Loading the interview…</span>
+                      </div>
+                    ) : iv ? (
+                      <InterviewAnswers data={iv} />
+                    ) : (
+                      <div className="srx-empty">
+                        <FaExclamationTriangle />
+                        <div>
+                          <b>No interview answers found</b>
+                          <span>The {name} interview's answers weren't saved for this attempt. Give a score with Edit score if you assessed it another way.</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : null
+              )}
+
               {/* English Round Answers */}
               {(!filterRoundType || filterRoundType === 'english') && (() => {
                 const engResult = (selectedResult.roundResults || []).find((r: any) => r.roundType === 'english');
                 if (!engResult) return null;
                 return (
                   <div className="info-card" style={{ marginBottom: '20px', order: partIndex('english') }}>
-                    <h5 className="section-title">
-                      <span style={{ marginRight: 8 }}>🇬🇧</span> {partLabel('english')} — Answers
-                      {englishAnswers.length > 0 && (
-                        <span style={{ marginLeft: 'auto', fontSize: '13px', color: '#8a8a8a', fontWeight: 400 }}>
-                          {englishAnswers.filter((a: any) => a.isCorrect === true).length} / {englishAnswers.filter((a: any) => a.answerType === 'mcq').length} MCQ correct
-                        </span>
-                      )}
+                    <h5 className="section-title part-head">
+                      <span>
+                        <FaBookOpen className="me-2" /> {partLabel('english')} — Answers
+                        {englishAnswers.length > 0 && (
+                          <small className="part-sub">{englishAnswers.length} question{englishAnswers.length === 1 ? '' : 's'}</small>
+                        )}
+                      </span>
+                      <span className="part-head-right"><PartScore t="english" /><EditScoreButton t="english" /></span>
                     </h5>
+                    {gradedNote('english')}
+                    {scoreEditorFor('english')}
                     {englishAnswers.length > 0 ? (
-                      <InstituteEnglishAnswersView answers={englishAnswers} />
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        <AnswerCardStyles />
+                        {englishAnswers.map((a: any, i: number) => <EnglishAnswerCard key={i} ans={a} index={i} />)}
+                      </div>
                     ) : (
                       <div style={{ padding: '1.5rem', textAlign: 'center' }}>
                         <p style={{ color: '#aaa', fontSize: '0.88rem', marginBottom: 10 }}>
@@ -3063,88 +3111,6 @@ const AdminResults: React.FC<{ defaultExamId?: string; hideHeader?: boolean; hid
           }
         }
       `}</style>
-    </div>
-  );
-};
-
-const ENGLISH_SECTION_META: Record<string, { label: string; emoji: string; color: string }> = {
-  reading_comprehension: { label: 'Reading Comprehension', emoji: '📖', color: '#3b82f6' },
-  verbal_ability:        { label: 'Verbal Ability',        emoji: '🔤', color: '#8b5cf6' },
-  sentence_correction:   { label: 'Sentence Correction',   emoji: '✅', color: '#22c55e' },
-  error_detection:       { label: 'Error Detection',       emoji: '🔍', color: '#f59e0b' },
-  para_jumbles:          { label: 'Para Jumbles',          emoji: '🔀', color: '#ef4444' },
-  email_writing:         { label: 'Email Writing',         emoji: '✉️', color: '#06b6d4' },
-  essay_writing:         { label: 'Essay Writing',         emoji: '✍️', color: '#ec4899' },
-};
-
-const InstituteEnglishAnswersView: React.FC<{ answers: any[] }> = ({ answers }) => {
-  if (!answers.length) return null;
-  const grouped: Record<string, any[]> = {};
-  for (const a of answers) {
-    const s = a.section || 'unknown';
-    if (!grouped[s]) grouped[s] = [];
-    grouped[s].push(a);
-  }
-  const OPTIONS = ['A', 'B', 'C', 'D'];
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      {Object.entries(grouped).map(([section, qs]) => {
-        const meta = ENGLISH_SECTION_META[section] || { label: section, emoji: '📄', color: '#888' };
-        const isMCQ = qs[0]?.answerType !== 'writing';
-        const correct = isMCQ ? qs.filter((q: any) => q.isCorrect).length : 0;
-        return (
-          <div key={section}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, padding: '8px 12px', background: `${meta.color}10`, border: `1px solid ${meta.color}30`, borderRadius: 8 }}>
-              <span>{meta.emoji}</span>
-              <span style={{ fontWeight: 700, fontSize: '0.88rem', color: meta.color }}>{meta.label}</span>
-              {isMCQ && <span style={{ marginLeft: 'auto', fontSize: '0.75rem', color: '#666' }}>{correct}/{qs.length} correct</span>}
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {qs.map((ans: any, qi: number) => {
-                if (ans.answerType === 'writing') {
-                  return (
-                    <div key={qi} style={{ background: '#0d0d0d', border: `1px solid ${meta.color}25`, borderRadius: 8, padding: '12px 14px' }}>
-                      <div style={{ fontSize: '0.8rem', fontWeight: 700, color: meta.color, marginBottom: 6 }}>{ans.questionText}</div>
-                      {ans.prompt && <div style={{ background: '#141414', borderRadius: 6, padding: '8px 10px', fontSize: '0.8rem', color: '#bbb', lineHeight: 1.6, marginBottom: 8 }}>{ans.prompt}</div>}
-                      {ans.writtenAnswer ? (
-                        <div style={{ background: '#111', border: `1px solid #2a2a2a`, borderRadius: 6, padding: '10px 12px', fontSize: '0.83rem', color: '#ddd', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>
-                          {ans.writtenAnswer}
-                          <div style={{ marginTop: 6, fontSize: '0.68rem', color: '#555' }}>{ans.writtenAnswer.trim().split(/\s+/).length} words</div>
-                        </div>
-                      ) : <div style={{ color: '#555', fontSize: '0.78rem', fontStyle: 'italic' }}>No answer submitted</div>}
-                    </div>
-                  );
-                }
-                const borderColor = ans.isCorrect === true ? '#28a745' : ans.isCorrect === false ? '#dc3545' : '#2c2c2c';
-                return (
-                  <div key={qi} style={{ background: '#0d0d0d', border: `1px solid ${borderColor}`, borderRadius: 8, padding: '10px 14px' }}>
-                    <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-                      <span style={{ color: '#555', fontSize: '12px', minWidth: 22 }}>Q{qi + 1}.</span>
-                      <span style={{ color: '#e0e0e0', fontSize: '13.5px', lineHeight: 1.55 }}>{ans.questionText}</span>
-                      <span style={{ marginLeft: 'auto', fontSize: '18px', color: ans.isCorrect === true ? '#28a745' : '#dc3545' }}>{ans.isCorrect === true ? '✓' : ans.isCorrect === false ? '✗' : ''}</span>
-                    </div>
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', paddingLeft: 30 }}>
-                      {OPTIONS.map(opt => {
-                        const text = ans[`option${opt}`];
-                        if (!text) return null;
-                        const isSel = (ans.selectedOption || '').toUpperCase() === opt;
-                        const isCorr = (ans.correctAnswer || '').toUpperCase() === opt;
-                        return (
-                          <div key={opt} style={{ padding: '4px 10px', borderRadius: 5, fontSize: '12px', border: `1px solid ${isCorr ? '#28a745' : isSel ? '#dc3545' : '#252525'}`, background: isCorr ? 'rgba(40,167,69,0.08)' : isSel ? 'rgba(220,53,69,0.08)' : '#111', color: isCorr ? '#28a745' : isSel ? '#dc3545' : '#666' }}>
-                            {isSel && !isCorr ? '✗ ' : isCorr ? '✓ ' : ''}{opt}: {text}
-                          </div>
-                        );
-                      })}
-                    </div>
-                    {ans.explanation && <div style={{ marginTop: 6, paddingLeft: 30, fontSize: '11px', color: '#22c55e' }}>💡 {ans.explanation}</div>}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        );
-      })}
     </div>
   );
 };

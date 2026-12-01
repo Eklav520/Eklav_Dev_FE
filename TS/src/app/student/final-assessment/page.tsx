@@ -3512,6 +3512,8 @@ export default function StudentAssessmentController() {
             onSubmitted={handleRoundSubmit}
             tabSwitchViolationCount={proctor.violationCount}
             onBeforeCameraRequest={proctor.suppressBlurBriefly}
+            disarmProctor={proctor.disarm}
+            armProctor={proctor.arm}
           />
         </div>
       )}
