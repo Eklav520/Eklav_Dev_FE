@@ -18,7 +18,9 @@ export type CoachState = 'idle' | 'listening' | 'thinking' | 'speaking'
 export type CoachClip = { buffer: AudioBuffer; words: string[]; wtimes: number[]; wdurations: number[] }
 export interface CoachAvatarHandle {
   /** Decode the clip and work out word timings — call before the <audio> starts so the mouth starts with it. */
-  prepare: (audioUrl: string, text?: string) => Promise<CoachClip | null>
+  prepare: (audioUrl: string, text?: string, playbackRate?: number) => Promise<CoachClip | null>
+  /** Lip-sync without a clip (e.g. the browser's own voice is speaking) — mouth moves for about durationMs. */
+  speakText: (text: string, durationMs: number) => void
   /** Start lip-syncing a prepared clip (call when the page's audio starts playing). */
   start: (clip: CoachClip) => void
   stop: () => void
@@ -319,13 +321,19 @@ const CoachAvatar3D = forwardRef<CoachAvatarHandle, { state: CoachState; gender?
 
   useImperativeHandle(ref, () => ({
     isReady: () => !!headRef.current && ready,
-    prepare: async (audioUrl, text) => {
+    prepare: async (audioUrl, text, playbackRate = 1) => {
       const head = headRef.current
       if (!head || !ready) return null
       try {
         if (head.audioCtx.state === 'suspended') await head.audioCtx.resume().catch(() => { })
         const data = await (await fetch(audioUrl)).arrayBuffer()
-        const buffer: AudioBuffer = await head.audioCtx.decodeAudioData(data)
+        let buffer: AudioBuffer = await head.audioCtx.decodeAudioData(data)
+        // The page plays the clip faster / slower: the avatar's copy is silent anyway, so give it a
+        // silent buffer of the real playing length and stretch the word timings to match.
+        if (playbackRate > 0 && Math.abs(playbackRate - 1) > 0.01) {
+          const len = Math.max(1, Math.ceil((buffer.duration / playbackRate) * buffer.sampleRate))
+          buffer = head.audioCtx.createBuffer(1, len, buffer.sampleRate)
+        }
         return { buffer, ...estimateTimings(text || '', buffer.duration * 1000) }
       } catch (err) {
         console.warn('Coach avatar could not prepare clip', err)
@@ -338,6 +346,17 @@ const CoachAvatar3D = forwardRef<CoachAvatarHandle, { state: CoachState; gender?
       try {
         head.stopSpeaking()
         head.speakAudio(clip.words.length ? { audio: clip.buffer, words: clip.words, wtimes: clip.wtimes, wdurations: clip.wdurations } : { audio: clip.buffer }, { lipsyncLang: 'en' })
+      } catch (err) { console.warn('Coach avatar lip-sync failed', err) }
+    },
+    speakText: (text, durationMs) => {
+      const head = headRef.current
+      if (!head || !ready || durationMs <= 0) return
+      try {
+        const rate = head.audioCtx.sampleRate || 44100
+        const buffer = head.audioCtx.createBuffer(1, Math.max(1, Math.ceil((durationMs / 1000) * rate)), rate)
+        const t = estimateTimings(text, durationMs)
+        head.stopSpeaking()
+        head.speakAudio(t.words.length ? { audio: buffer, ...t } : { audio: buffer }, { lipsyncLang: 'en' })
       } catch (err) { console.warn('Coach avatar lip-sync failed', err) }
     },
     stop: () => { try { headRef.current?.stopSpeaking() } catch { /* nothing playing */ } },

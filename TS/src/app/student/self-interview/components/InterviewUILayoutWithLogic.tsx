@@ -8,6 +8,7 @@ import html2canvas from 'html2canvas'
 import './InterviewLayout.css'
 import VideoRecorderUpdated from './VideoRecorderUpdated'
 import RobotAvatarSVG from './RobotAvatarSVG'
+import CoachAvatar3D, { CoachAvatarHandle } from '../../speaking-practice/components/CoachAvatar3D'
 import Avatar from './LetterAvatar'
 import CircularScore from './CircularScore'
 import GlowMic from './GlowMic'
@@ -291,6 +292,13 @@ const InterviewUILayoutWithLogic: React.FC<Props> = ({ interviewId, questions, t
   // ROBOT UI
   const [isSpeaking, setIsSpeaking] = useState(false)
   const [robotStatus, setRobotStatus] = useState<'idle' | 'speaking' | 'listening' | 'processing'>('idle')
+  // 3D interviewer (the Speaking Practice coach) — lip-syncs to the same question audio; falls back to the robot
+  const coachRef = useRef<CoachAvatarHandle>(null)
+  const [coachFailed, setCoachFailed] = useState(false)
+  // The camera column ends exactly on the footer's divider after "Eye Detection" (it moves with the
+  // footer text, so it's measured rather than a fixed width)
+  const statusBarRef = useRef<HTMLDivElement>(null)
+  const [camPanelW, setCamPanelW] = useState<number | null>(null)
   const [ledColor, setLedColor] = useState<'blue' | 'green' | 'yellow' | 'red'>('blue')
   const [eyeMovement, setEyeMovement] = useState({ left: 0, right: 0 })
   const eyeRef = useRef<number | null>(null)
@@ -806,10 +814,12 @@ const InterviewUILayoutWithLogic: React.FC<Props> = ({ interviewId, questions, t
     u.pitch = pitch
     u.onstart = () => {
       setIsSpeaking(true); setRobotStatus('speaking')
-      onStart?.((text.length / (BROWSER_VOICE_CHARS_PER_SEC * rate)) * 1000)
+      const ms = (text.length / (BROWSER_VOICE_CHARS_PER_SEC * rate)) * 1000
+      coachRef.current?.speakText(text, ms)
+      onStart?.(ms)
     }
-    u.onend = () => { setIsSpeaking(false); setRobotStatus('listening'); onDone() }
-    u.onerror = () => { setIsSpeaking(false); setRobotStatus('idle'); onDone() }
+    u.onend = () => { coachRef.current?.stop(); setIsSpeaking(false); setRobotStatus('listening'); onDone() }
+    u.onerror = () => { coachRef.current?.stop(); setIsSpeaking(false); setRobotStatus('idle'); onDone() }
     const voices = window.speechSynthesis.getVoices()
     const voice = voices.find((v) => (v.name || '').includes('Zira') || (v.name || '').includes('Google UK English Female') || (v.name || '').includes('Samantha'))
       ?? voices.find((v) => (v.name || '').includes('Google') || (v.lang || '').includes('en'))
@@ -850,10 +860,15 @@ const InterviewUILayoutWithLogic: React.FC<Props> = ({ interviewId, questions, t
         // The server voice was noticeably faster-paced than the typewriter could
         // comfortably match — 0.9x is a slight, still-natural-sounding slowdown.
         audio.playbackRate = rate
+        // the interviewer avatar decodes the same clip (in parallel with the boost) so her lips move with it;
+        // capped so a slow decode never holds the question back
+        const clipPromise = coachRef.current?.prepare(data.audio, text, rate) ?? Promise.resolve(null)
         await applyVoiceBoost(audio) // louder + a bit more bass, see applyVoiceBoost above
+        const clip = await Promise.race([clipPromise, new Promise<null>((r) => setTimeout(() => r(null), 1500))])
         if (speechEpochRef.current !== epoch) return // superseded while the boost was resolving
         serverAudioRef.current = audio
         audio.onplay = () => {
+          if (clip) coachRef.current?.start(clip)
           setIsSpeaking(true); setRobotStatus('speaking')
           // audio.duration is the clip's native length — at a slower playbackRate it
           // actually takes duration/rate real-world seconds to finish playing.
@@ -903,6 +918,7 @@ const InterviewUILayoutWithLogic: React.FC<Props> = ({ interviewId, questions, t
     if ('speechSynthesis' in window) window.speechSynthesis.cancel()
     serverAudioRef.current?.pause()
     serverAudioRef.current = null
+    coachRef.current?.stop()
   }
 
   // Fetches TTS audio directly (no epoch/playback handling) — used to prefetch the
@@ -1665,6 +1681,22 @@ const InterviewUILayoutWithLogic: React.FC<Props> = ({ interviewId, questions, t
   // Gaze detection (runs whenever we have a live video element)
   // Typing a code answer means legitimately looking at the editor/keyboard —
   // exempt that from eye/head "away" violations.
+  useEffect(() => {
+    const bar = statusBarRef.current
+    if (!bar || typeof ResizeObserver === 'undefined') return
+    const measure = () => {
+      const divider = bar.children[1] as HTMLElement | undefined // right border of the Eye Detection item
+      if (!divider) return
+      const w = Math.round(divider.getBoundingClientRect().right - bar.getBoundingClientRect().left)
+      if (w > 200) setCamPanelW((prev) => (prev !== null && Math.abs(prev - w) < 2 ? prev : w))
+    }
+    const ro = new ResizeObserver(measure)
+    ro.observe(bar)
+    Array.from(bar.children).forEach((c) => ro.observe(c))
+    measure()
+    return () => ro.disconnect()
+  }, [interviewFinished])
+
   const gaze = useGazeDetection(videoElement, !interviewFinished, answerTab === 'code' && !showFeedback)
 
   // Average scores across ALL completed questions (not just the current one)
@@ -1782,7 +1814,7 @@ const InterviewUILayoutWithLogic: React.FC<Props> = ({ interviewId, questions, t
         <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
 
           {/* LEFT: Video Panel */}
-          <div className="ai-interview-video-panel" style={{ width: '32%', flexShrink: 0, background: '#0a0d14', display: 'flex', flexDirection: 'column', borderRight: '1px solid #1e2432', position: 'relative' }}>
+          <div className="ai-interview-video-panel" style={{ width: camPanelW ? camPanelW : 'calc(32% - 54px)', flexShrink: 0, background: '#0a0d14', display: 'flex', flexDirection: 'column', borderRight: '1px solid #1e2432', position: 'relative' }}>
             {/* LIVE badge */}
             <div style={{ position: 'absolute', top: 10, left: 10, zIndex: 10, display: 'flex', alignItems: 'center', gap: 4, background: 'rgba(220,38,38,0.9)', borderRadius: 5, padding: '3px 8px' }}>
               <div style={{ width: 5, height: 5, borderRadius: '50%', background: '#fff' }} />
@@ -1794,8 +1826,8 @@ const InterviewUILayoutWithLogic: React.FC<Props> = ({ interviewId, questions, t
                 <div key={i} style={{ width: 4, height: h, background: '#22c55e', borderRadius: 2 }} />
               ))}
             </div>
-            {/* Video */}
-            <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
+            {/* Video (top half) */}
+            <div style={{ flex: 1, minHeight: 0, position: 'relative', overflow: 'hidden' }}>
               <VideoRecorderUpdated
                 interviewId={interviewId}
                 token={token}
@@ -1818,25 +1850,39 @@ const InterviewUILayoutWithLogic: React.FC<Props> = ({ interviewId, questions, t
                 maskDetected={gaze.maskDetected}
                 maskViolationCount={gaze.maskViolationCount}
                 maskAwaySeconds={gaze.maskAwaySeconds}
+                widen={1}
+                matchVideo
+                calm
               />
-              {/* Look-away / head-turn / mask warning banner */}
-              {(gaze.isLookingAway || gaze.isHeadTurned || gaze.maskDetected || !gaze.faceDetected) && (
-                <div style={{ position: 'absolute', top: 48, left: '50%', transform: 'translateX(-50%)', zIndex: 8, background: 'rgba(239,68,68,0.95)', color: '#fff', borderRadius: 8, padding: '5px 14px', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', boxShadow: '0 2px 12px rgba(0,0,0,0.4)', display: 'flex', gap: 10 }}>
-                  {!gaze.faceDetected && <span>No face: {gaze.noFaceSeconds}s (×{gaze.noFaceViolationCount})</span>}
-                  {gaze.faceDetected && gaze.maskDetected && <span>Mouth/nose covered: {gaze.maskAwaySeconds}s (×{gaze.maskViolationCount})</span>}
-                  {gaze.faceDetected && gaze.isLookingAway && <span>Eye away: {gaze.lookAwaySeconds}s (×{gaze.violationCount})</span>}
-                  {gaze.faceDetected && gaze.isHeadTurned  && <span>Head turned: {gaze.headAwaySeconds}s (×{gaze.headViolationCount})</span>}
+              {/* violations are counted in the status bar below — no banners over the student's face */}
+              <div className="ai-iv-tile-label">You</div>
+            </div>
+            {/* AI interviewer — the 3D coach from Speaking Practice, seated across the desk */}
+            <div className="ai-iv-interviewer">
+              {/* same blurred office backdrop as the Speaking Practice coach */}
+              <div className="ai-iv-office" />
+              {coachFailed ? (
+                <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <RobotAvatarSVG size={120} status={robotStatus} />
+                </div>
+              ) : (
+                <div style={{ position: 'absolute', inset: 0 }}>
+                  <CoachAvatar3D
+                    ref={coachRef}
+                    gender="female"
+                    outfit="tshirt"
+                    state={isSpeaking ? 'speaking' : loadingEvaluation ? 'thinking' : isListening ? 'listening' : 'idle'}
+                    onError={() => setCoachFailed(true)}
+                  />
                 </div>
               )}
-              {/* Violation toast */}
-              {(gaze.violationCount + gaze.headViolationCount + gaze.maskViolationCount + gaze.noFaceViolationCount) > 0 && (
-                <div style={{ position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)', zIndex: 9, background: 'rgba(239,68,68,0.92)', color: '#fff', borderRadius: 8, padding: '4px 12px', fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap' }}>
-                  Violations — Eye: {gaze.violationCount} · Head: {gaze.headViolationCount} · Mask: {gaze.maskViolationCount} · No face: {gaze.noFaceViolationCount}
-                </div>
-              )}
-              {/* Robot avatar overlay */}
-              <div style={{ position: 'absolute', bottom: 10, right: 10, width: 116, height: 116, borderRadius: 14, border: '2px solid rgba(255,165,0,0.8)', background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 7 }}>
-                <RobotAvatarSVG size={82} status={robotStatus} />
+              <div className="ai-iv-tile-label">AI Interviewer</div>
+              <div className={`ai-iv-status ${isSpeaking ? 'is-speaking' : isListening ? 'is-listening' : loadingEvaluation ? 'is-thinking' : ''}`}>
+                <span className="ai-iv-dot" />
+                {isSpeaking ? 'Asking the question' : isListening ? 'Listening to you' : loadingEvaluation ? 'Reviewing your answer' : 'Waiting'}
+                {isSpeaking && (
+                  <span className="ai-iv-wave">{[5, 9, 6, 11, 7, 4].map((h, i) => <i key={i} style={{ height: h, animationDelay: `${i * 0.09}s` }} />)}</span>
+                )}
               </div>
             </div>
             {/* Monitoring Active + gaze status */}
@@ -2214,7 +2260,7 @@ const InterviewUILayoutWithLogic: React.FC<Props> = ({ interviewId, questions, t
 
       {/* BOTTOM PROCTORING STATUS BAR */}
       {!interviewFinished && (
-        <div style={{ display: 'flex', alignItems: 'center', padding: '7px 24px', background: '#0d1117', borderTop: '1px solid #1e2432', gap: 0, flexShrink: 0, overflowX: 'auto', justifyContent: 'space-between' }}>
+        <div ref={statusBarRef} style={{ display: 'flex', alignItems: 'center', padding: '7px 24px', background: '#0d1117', borderTop: '1px solid #1e2432', gap: 0, flexShrink: 0, overflowX: 'auto', justifyContent: 'space-between' }}>
           {([
             {
               label: 'Face Detection',

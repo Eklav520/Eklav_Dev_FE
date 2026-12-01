@@ -82,6 +82,9 @@ interface Props {
   // sidebar camera) should pass 1 (no stretch) so the mesh/corner brackets
   // actually match the visible face instead of overflowing past its edges.
   widen?: number
+  // Size the drawing to the camera's real frame and crop it like an object-fit: cover video,
+  // so the mesh stays on the face in any tile shape
+  matchVideo?: boolean
   // Exam view: always the same steady blue mesh — no red alerts, timers, violation counts
   // or "no face" warning, so the preview never distracts the student (detection still runs)
   calm?: boolean
@@ -115,6 +118,7 @@ const GazeScanOverlay: React.FC<Props> = ({
   headDirection, isHeadTurned, headViolationCount, headAwaySeconds,
   maskDetected = false, maskViolationCount = 0, maskAwaySeconds = 0,
   widen = 1.85,
+  matchVideo = false,
   calm = false,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -140,6 +144,12 @@ const GazeScanOverlay: React.FC<Props> = ({
       if (!running) return
       animRef.current = requestAnimationFrame(loop)
 
+      if (matchVideo) {
+        const v = canvas.parentElement?.querySelector('video')
+        if (v && v.videoWidth && v.videoHeight && (canvas.width !== v.videoWidth || canvas.height !== v.videoHeight)) {
+          canvas.width = v.videoWidth; canvas.height = v.videoHeight
+        }
+      }
       const ctx = canvas.getContext('2d')
       if (!ctx) return
       const W = canvas.width
@@ -340,6 +350,7 @@ const GazeScanOverlay: React.FC<Props> = ({
         position: 'absolute',
         top: 0, left: 0,
         width: '100%', height: '100%',
+        objectFit: matchVideo ? 'cover' : undefined,
         pointerEvents: 'none',
         zIndex: 6,
       }}
