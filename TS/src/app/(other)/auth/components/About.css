@@ -3823,3 +3823,212 @@
     justify-content: center;
   }
 }
+
+/* ── Advisory panel "Expert Perspectives" (between Popular Courses and Success Stories) ── */
+.advisors-section {
+  position: relative;
+  padding: 60px 0 110px !important; /* the site theme pads every <section>; room at the bottom for the waves */
+  overflow: hidden;
+  color: #f0f4ff;
+  background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(40, 46, 90, 0.35), transparent 70%), #05060d;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+.advisors-section .stories-glow { opacity: 0.18; }
+.advisors-section .stories-waves { height: 170px; }
+/* wider than the site container: the cards use the full width instead of leaving empty sides */
+.advisors-section .advisors-container { max-width: 1680px; padding-left: 28px; padding-right: 28px; }
+.advisors-heading { max-width: 1100px; margin: 0 auto 1.8rem; text-align: center; }
+.advisors-badge {
+  display: inline-flex; align-items: center; gap: 10px; margin-bottom: 0.9rem; padding: 9px 24px;
+  border: 2px solid #ff7a00; border-radius: 999px; background: rgba(255, 122, 0, 0.08);
+  color: #fff; font-size: 0.95rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  box-shadow: 0 0 18px rgba(255, 122, 0, 0.35), inset 0 0 12px rgba(255, 122, 0, 0.12);
+}
+.advisors-badge svg { color: #ff7a00; font-size: 1.15rem; }
+.advisors-heading h2 {
+  margin: 0; color: #fff; font-size: clamp(1.8rem, 3.4vw, 3rem); font-weight: 800; letter-spacing: -0.015em; line-height: 1.15;
+}
+.advisors-accent {
+  position: relative; display: inline-block;
+  background: linear-gradient(90deg, #ff7a00, #ff9a2e); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+/* the orange swoosh under "Industry" */
+.advisors-accent::after {
+  content: ""; position: absolute; right: -2%; bottom: -8px; width: 52%; height: 10px;
+  border-top: 3px solid #ff7a00; border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  filter: drop-shadow(0 0 4px rgba(255, 122, 0, 0.6));
+}
+.advisors-heading p { margin: 1rem auto 0; max-width: 900px; color: #d5d9e4; font-size: clamp(0.95rem, 1.2vw, 1.12rem); line-height: 1.6; }
+
+.advisors-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 26px; }
+.advisor-card {
+  position: relative; margin: 0; padding: 14px 24px 12px; border-radius: 16px;
+  display: flex; flex-direction: column;
+  border: 1.5px solid color-mix(in srgb, var(--adv) 75%, transparent);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--adv) 14%, transparent), color-mix(in srgb, var(--adv) 4%, transparent) 70%),
+    rgba(10, 12, 22, 0.88);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--adv) 30%, transparent), inset 0 0 26px color-mix(in srgb, var(--adv) 10%, transparent);
+  transition: transform .25s, box-shadow .25s;
+}
+/* bright glow line along the top edge */
+.advisor-card::before {
+  content: ""; position: absolute; top: -1px; left: 18%; right: 18%; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--adv), transparent);
+  box-shadow: 0 0 12px var(--adv);
+}
+.advisor-card:hover { transform: translateY(-4px); box-shadow: 0 0 34px color-mix(in srgb, var(--adv) 45%, transparent), inset 0 0 26px color-mix(in srgb, var(--adv) 12%, transparent); }
+.advisor-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.advisor-group {
+  display: inline-flex; align-items: center; gap: 8px; padding: 4px 15px; border-radius: 999px;
+  font-size: 0.86rem; font-weight: 800; color: #fff;
+  background: color-mix(in srgb, var(--adv) 28%, transparent); border: 1.5px solid color-mix(in srgb, var(--adv) 75%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--adv) 30%, transparent);
+}
+.advisor-group svg { font-size: 1.05rem; color: var(--adv); }
+.advisor-profile-link {
+  display: inline-flex; align-items: center; gap: 6px; color: #ff9a2e; font-size: 0.86rem; font-weight: 800;
+  text-decoration: none; transition: gap .2s, color .2s;
+}
+.advisor-profile-link:hover { color: #ffb45e; gap: 9px; }
+.advisor-profile-link svg { font-size: 0.8rem; }
+
+.advisor-person { display: flex; align-items: center; gap: 0; padding: 14px 0; }
+.advisor-avatar {
+  flex-shrink: 0; width: 96px; height: 96px; border-radius: 50%; object-fit: cover;
+  display: grid; place-items: center; font-weight: 800; font-size: 1.8rem; color: #fff;
+  background: linear-gradient(135deg, var(--adv), color-mix(in srgb, var(--adv) 40%, #111827));
+  border: 3px solid var(--adv);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--adv) 60%, transparent);
+}
+.advisor-person-copy { min-width: 0; margin-left: 20px; padding-left: 20px; border-left: 1px solid rgba(255, 255, 255, 0.22); }
+.advisor-person strong { display: block; color: #fff; font-size: 1.2rem; font-weight: 800; line-height: 1.25; }
+.advisor-verified { color: #ff9a2e; font-size: 0.85em; margin-left: 6px; vertical-align: -0.08em; }
+.advisor-person small { display: block; color: #d0d5e0; font-size: 0.86rem; line-height: 1.35; margin: 3px 0 6px; }
+.advisor-person em {
+  display: inline-flex; align-items: center; gap: 8px; color: #ff9a2e; font-size: 0.92rem; font-style: normal; font-weight: 800;
+}
+.advisor-person em svg { font-size: 1.05rem; flex-shrink: 0; }
+
+/* the statement sits in its own inset box, quote mark on the left */
+.advisor-card blockquote.advisor-quote {
+  position: relative; flex: 1; display: flex; gap: 12px; margin: 0; padding: 12px 16px;
+  border-radius: 12px; background: rgba(255, 255, 255, 0.035);
+  border: 1px solid color-mix(in srgb, var(--adv) 28%, rgba(255, 255, 255, 0.06));
+  color: #eef1f7; font-size: 0.95rem; line-height: 1.5; font-style: italic;
+}
+.advisor-quote-icon { font-size: 22px; color: var(--adv); flex-shrink: 0; margin-top: 2px; }
+
+/* orange lines either side of the intro line */
+.advisors-sub { display: flex; align-items: center; justify-content: center; gap: 22px; }
+.advisors-sub i {
+  flex: 0 1 90px; height: 2px; margin-top: 1rem; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #ff7a00); box-shadow: 0 0 8px rgba(255, 122, 0, 0.6);
+}
+.advisors-sub i:last-child { background: linear-gradient(90deg, #ff7a00, transparent); }
+
+@media (max-width: 1199px) { .advisors-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 575px) {
+  .advisors-section { padding: 44px 0 90px !important; }
+  .advisors-section .advisors-container { padding-left: 14px; padding-right: 14px; }
+  .advisors-grid { grid-template-columns: 1fr; gap: 18px; }
+  .advisor-card { padding: 16px 14px 14px; }
+  .advisor-avatar { width: 70px; height: 70px; font-size: 1.35rem; }
+  .advisor-person-copy { margin-left: 14px; padding-left: 14px; }
+  .advisor-person strong { font-size: 1.05rem; }
+  .advisor-card-top { flex-wrap: wrap; }
+  .advisors-sub i { display: none; }
+  .advisors-accent::after { display: none; }
+}
+
+/* More than one page of advisors: side arrows, dots and a count */
+.advisors-carousel { position: relative; }
+.advisors-grid { animation: advisors-page-in .45s ease; }
+@keyframes advisors-page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.advisors-arrow {
+  position: absolute; top: 50%; z-index: 2; width: 42px; height: 42px; margin-top: -21px; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer; color: #fff; font-size: 15px;
+  background: rgba(15, 17, 30, 0.92); border: 1.5px solid rgba(255, 122, 0, 0.8);
+  box-shadow: 0 0 14px rgba(255, 122, 0, 0.35); transition: background .2s, transform .2s;
+}
+.advisors-arrow:hover { background: #ff7a00; transform: scale(1.06); }
+.advisors-arrow.is-prev { left: -22px; }
+.advisors-arrow.is-next { right: -22px; }
+.advisors-pager { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 22px; }
+.advisors-dots { display: flex; gap: 8px; }
+.advisors-dots button {
+  width: 9px; height: 9px; padding: 0; border: none; border-radius: 99px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.28); transition: width .25s, background .25s;
+}
+.advisors-dots button.active { width: 28px; background: #ff7a00; }
+.advisors-count { color: #9aa3b5; font-size: 0.8rem; font-weight: 600; }
+@media (max-width: 575px) {
+  .advisors-arrow { top: auto; bottom: -58px; margin-top: 0; width: 38px; height: 38px; }
+  .advisors-arrow.is-prev { left: 4px; }
+  .advisors-arrow.is-next { right: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .advisors-grid { animation: none; } }
+
+/* ── Fewer cards on the page: wider cards (1 → one horizontal card, 2–3 → one row) ── */
+.advisors-grid.is-count-1 { grid-template-columns: 1fr; max-width: 1340px; margin: 0 auto; }
+.advisors-grid.is-count-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 1340px; margin: 0 auto; }
+.advisors-grid.is-count-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.advisor-link-corner { position: absolute; top: 16px; right: 22px; z-index: 1; }
+.advisor-card.is-duo .advisor-person-copy .advisor-group,
+.advisor-card.is-solo .advisor-person-copy .advisor-group { margin-bottom: 8px; }
+.advisor-card.is-duo { padding: 18px 22px 18px; }
+.advisor-card.is-duo .advisor-person { padding: 0 0 16px; }
+.advisor-card.is-duo .advisor-avatar { width: 124px; height: 124px; font-size: 2.2rem; }
+.advisor-card.is-duo .advisor-person-copy { border-left: none; margin-left: 22px; padding-left: 0; }
+.advisor-card.is-duo .advisor-person strong { font-size: 1.45rem; }
+.advisor-card.is-duo .advisor-person small { font-size: 0.95rem; }
+.advisor-card.is-duo .advisor-person em { font-size: 1rem; }
+.advisor-card.is-duo .advisor-quote { font-size: 1rem; padding: 14px 18px; }
+.advisor-card.is-duo .advisor-quote-icon { font-size: 28px; }
+/* three across: a little more compact */
+.advisors-grid.is-count-3 .advisor-card.is-duo .advisor-avatar { width: 100px; height: 100px; font-size: 1.9rem; }
+.advisors-grid.is-count-3 .advisor-card.is-duo .advisor-person-copy { margin-left: 18px; }
+.advisors-grid.is-count-3 .advisor-card.is-duo .advisor-person strong { font-size: 1.3rem; }
+
+.advisor-card.is-solo { flex-direction: row; align-items: center; padding: 30px 36px; gap: 0; }
+.advisor-card.is-solo .advisor-person { flex: 0 1 auto; padding: 0; }
+.advisor-card.is-solo .advisor-avatar { width: 160px; height: 160px; font-size: 2.8rem; }
+.advisor-card.is-solo .advisor-person-copy { margin-left: 26px; padding-left: 26px; }
+.advisor-card.is-solo .advisor-person strong { font-size: 1.65rem; }
+.advisor-card.is-solo .advisor-person small { font-size: 1rem; }
+.advisor-card.is-solo .advisor-person em { font-size: 1.08rem; }
+.advisor-card.is-solo blockquote.advisor-quote {
+  flex: 1; margin-left: 30px; padding: 6px 30px 6px 30px; background: none; border: none; border-left: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 0; font-size: 1.28rem; line-height: 1.6;
+}
+.advisor-card.is-solo .advisor-quote-icon { font-size: 36px; }
+
+@media (max-width: 1199px) {
+  .advisors-grid.is-count-3 { grid-template-columns: 1fr; max-width: 760px; margin: 0 auto; }
+  .advisors-grid.is-count-2 { grid-template-columns: 1fr; max-width: 760px; }
+  .advisor-card.is-solo { flex-direction: column; align-items: stretch; padding: 22px; }
+  .advisor-card.is-solo .advisor-person { padding: 0 0 16px; }
+  .advisor-card.is-solo .advisor-avatar { width: 124px; height: 124px; font-size: 2.2rem; }
+  .advisor-card.is-solo .advisor-person-copy { border-left: none; margin-left: 22px; padding-left: 0; }
+  .advisor-card.is-solo blockquote.advisor-quote {
+    margin-left: 0; padding: 14px 18px; border: 1px solid color-mix(in srgb, var(--adv) 28%, rgba(255, 255, 255, 0.06));
+    border-radius: 12px; background: rgba(255, 255, 255, 0.035); font-size: 1rem;
+  }
+  .advisor-card.is-solo .advisor-quote-icon { font-size: 28px; }
+}
+@media (max-width: 575px) {
+  .advisor-link-corner { position: static; margin-bottom: 10px; text-align: right; }
+  .advisor-card.is-duo, .advisor-card.is-solo { padding: 16px 14px 14px; }
+  .advisor-card.is-duo .advisor-avatar, .advisor-card.is-solo .advisor-avatar { width: 78px; height: 78px; font-size: 1.5rem; }
+  .advisor-card.is-duo .advisor-person-copy, .advisor-card.is-solo .advisor-person-copy { margin-left: 14px; padding-right: 0; }
+  .advisor-card.is-duo .advisor-person strong, .advisor-card.is-solo .advisor-person strong { font-size: 1.12rem; }
+  .advisor-card.is-duo .advisor-person small, .advisor-card.is-solo .advisor-person small { font-size: 0.85rem; }
+  .advisor-card.is-duo .advisor-person em, .advisor-card.is-solo .advisor-person em { font-size: 0.9rem; }
+}
+
+/* closing quote mark at the end of the statement — the same size as the opening one in every layout.
+   Top-aligned with a negative bottom margin so the big mark doesn't push the last line down. */
+.advisor-quote-close { display: inline-block; margin-left: 10px; color: var(--adv); font-size: 22px; vertical-align: top; margin-top: 2px; margin-bottom: -10px; }
+.advisor-card.is-duo .advisor-quote-close { font-size: 28px; margin-bottom: -14px; }
+.advisor-card.is-solo .advisor-quote-close { font-size: 36px; margin-top: 0; margin-bottom: -16px; }
+@media (max-width: 1199px) { .advisor-card.is-solo .advisor-quote-close { font-size: 28px; margin-top: 2px; margin-bottom: -14px; } }

@@ -252,6 +252,13 @@ export const EKLAVADMIN_MENU_ITEMS: MenuItemType[] = [
     parentKey: 'eklavadmin',
   },
   {
+    key: 'expertAdvisors',
+    label: 'Expert Advisors',
+    icon: BsPersonWorkspace,
+    url: '/eklavadmin/advisors',
+    parentKey: 'eklavadmin',
+  },
+  {
     key: 'supportGroup',
     label: 'Support',
     icon: BsChatDots,

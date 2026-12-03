@@ -4,6 +4,7 @@ import {
   FaArrowRight, FaBookOpen, FaChartLine, FaChevronLeft, FaChevronRight,
   FaBolt, FaCheckCircle, FaClock, FaCode, FaDatabase, FaLayerGroup, FaPlay,
   FaQuoteLeft, FaStar, FaTerminal, FaTrophy, FaUser, FaBriefcase,
+  FaUsers, FaGraduationCap, FaUniversity, FaQuoteRight,
 } from "react-icons/fa";
 import logoLight from "@/assets/images/logo_white.png";
 import heroStudent from "@/assets/images/hero-student.png";
@@ -704,6 +705,147 @@ const SuccessStoriesSection = () => {
   );
 };
 
+/* ── Advisory panel "Expert Perspectives": professors, HR leaders and educators whose advice shaped Eklav ──
+   Managed by the Eklav admin (Eklav Admin → Expert Advisors). Up to 6 show at once (2 rows of 3);
+   with more, the cards page through with arrows / dots. Hidden until at least one advisor is added. */
+type AdvisorGroup = "professor" | "hr" | "education";
+type OrgType = "institution" | "company" | "guidance";
+type PublicAdvisor = { _id: string; name: string; designation: string; organisation?: string; orgType?: OrgType; group: AdvisorGroup; quote: string; photoUrl?: string; profileUrl?: string };
+const ADVISOR_GROUPS: Record<AdvisorGroup, { label: string; icon: JSX.Element }> = {
+  professor: { label: "Professor", icon: <FaGraduationCap /> },
+  hr: { label: "HR & Recruitment", icon: <FaUsers /> },
+  education: { label: "Education Expert", icon: <FaLayerGroup /> },
+};
+const ORG_ICONS: Record<OrgType, JSX.Element> = { institution: <FaUniversity />, company: <FaBriefcase />, guidance: <FaGraduationCap /> };
+// every card gets its own colour (in order); the chip still says which group the person is from
+const ADVISOR_CARD_COLORS = ["#b26bff", "#22b8ff", "#34d058", "#ff5fa8", "#f5b31c", "#14d6c4"];
+const advisorInitials = (name: string) =>
+  name.replace(/^(Dr|Prof|Mr|Ms|Mrs)\.?\s+/i, "").split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+
+// cards per page: 2 rows of 3 on desktop, 2 rows of 2 on tablets, 3 stacked on phones
+const advisorsPerPage = () => (typeof window === "undefined" || window.innerWidth >= 1200 ? 6 : window.innerWidth >= 576 ? 4 : 3);
+
+/* Card layouts: "grid" (4+ on the page — chip on top, statement in a box below),
+   "duo" (2–3 on the page — wide card, chip beside the photo, statement box below),
+   "solo" (1 on the page — one wide horizontal card: photo | details | statement) */
+type AdvisorLayout = "grid" | "duo" | "solo";
+const AdvisorCard = ({ a, color, layout }: { a: PublicAdvisor; color: string; layout: AdvisorLayout }) => {
+  const g = ADVISOR_GROUPS[a.group] || ADVISOR_GROUPS.professor;
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const chip = <span className="advisor-group">{g.icon} {g.label}</span>;
+  const link = a.profileUrl ? (
+    <a className="advisor-profile-link" href={a.profileUrl} target="_blank" rel="noopener noreferrer" aria-label={`View profile of ${a.name}`}>
+      View Profile <FaArrowRight />
+    </a>
+  ) : null;
+  return (
+    <figure className={`advisor-card is-${layout}`} style={{ ["--adv" as string]: color }}>
+      {layout === "grid"
+        ? <div className="advisor-card-top">{chip}{link}</div>
+        : link && <div className="advisor-link-corner">{link}</div>}
+      <figcaption className="advisor-person">
+        {a.photoUrl && !photoFailed
+          ? <img className="advisor-avatar" src={a.photoUrl} alt={a.name} loading="lazy" onError={() => setPhotoFailed(true)} />
+          : <span className="advisor-avatar" aria-hidden="true">{advisorInitials(a.name)}</span>}
+        <span className="advisor-person-copy">
+          {layout !== "grid" && chip}
+          <strong>{a.name} <FaCheckCircle className="advisor-verified" title="Eklav advisor" /></strong>
+          <small>{a.designation}</small>
+          {a.organisation && <em>{ORG_ICONS[a.orgType || "institution"]} {a.organisation}</em>}
+        </span>
+      </figcaption>
+      <blockquote className="advisor-quote">
+        <FaQuoteLeft className="advisor-quote-icon" aria-hidden="true" />
+        <span>{a.quote}<FaQuoteRight className="advisor-quote-close" aria-hidden="true" /></span>
+      </blockquote>
+    </figure>
+  );
+};
+
+const AdvisorsSection = () => {
+  const baseURL = import.meta.env.VITE_API_BASE_URL;
+  const [advisors, setAdvisors] = useState<PublicAdvisor[]>([]);
+  const [perPage, setPerPage] = useState(advisorsPerPage);
+  const [page, setPage] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${baseURL}/advisors/public`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`Could not load advisors (${r.status})`))))
+      .then((data: { advisors?: PublicAdvisor[] }) => { if (!cancelled) setAdvisors(Array.isArray(data?.advisors) ? data.advisors : []); })
+      .catch((error: unknown) => console.error("Failed to load advisors:", error));
+    return () => { cancelled = true; };
+  }, [baseURL]);
+
+  useEffect(() => {
+    const onResize = () => setPerPage(advisorsPerPage());
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const pages = Math.max(1, Math.ceil(advisors.length / perPage));
+  useEffect(() => { if (page >= pages) setPage(0); }, [page, pages]);
+
+  // more than one page: move on every 9 s, unless the visitor is hovering / reading a card
+  useEffect(() => {
+    if (pages < 2 || paused) return;
+    const t = window.setTimeout(() => setPage((p) => (p + 1) % pages), 9000);
+    return () => window.clearTimeout(t);
+  }, [page, pages, paused]);
+
+  if (advisors.length === 0) return null;
+  const current = Math.min(page, pages - 1);
+  const shown = advisors.slice(current * perPage, current * perPage + perPage);
+  const go = (dir: -1 | 1) => setPage((p) => (p + dir + pages) % pages);
+
+  return (
+    <section className="advisors-section" aria-labelledby="advisors-title">
+      <StoriesBackdrop />
+      <Container className="advisors-container" style={{ position: "relative", zIndex: 1 }}>
+        <div className="advisors-heading">
+          <span className="advisors-badge"><FaUsers /> Expert Perspectives</span>
+          <h2 id="advisors-title">Built with Advice from <span className="advisors-accent">Educators &amp; Industry</span></h2>
+          <div className="advisors-sub">
+            <i aria-hidden="true" />
+            <p>Before building Eklav, we sat down with professors, HR leaders and education experts to understand how today&apos;s students think, learn and get hired, so every feature fits what students really need.</p>
+            <i aria-hidden="true" />
+          </div>
+        </div>
+
+        <div className="advisors-carousel" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+          {pages > 1 && (
+            <button type="button" className="advisors-arrow is-prev" onClick={() => go(-1)} aria-label="Previous advisors"><FaChevronLeft /></button>
+          )}
+          <div className={`advisors-grid is-count-${Math.min(shown.length, 4)}`} key={current}>
+            {shown.map((a, i) => (
+              <AdvisorCard key={a._id} a={a} layout={shown.length === 1 ? "solo" : shown.length <= 3 ? "duo" : "grid"}
+                color={ADVISOR_CARD_COLORS[(current * perPage + i) % ADVISOR_CARD_COLORS.length]} />
+            ))}
+          </div>
+          {pages > 1 && (
+            <button type="button" className="advisors-arrow is-next" onClick={() => go(1)} aria-label="More advisors"><FaChevronRight /></button>
+          )}
+        </div>
+
+        {pages > 1 && (
+          <div className="advisors-pager">
+            <div className="advisors-dots" aria-label="Choose a page of advisors">
+              {Array.from({ length: pages }, (_, i) => (
+                <button key={i} type="button" className={i === current ? "active" : ""} onClick={() => setPage(i)}
+                  aria-label={`Show advisors page ${i + 1}`} aria-current={i === current ? "true" : undefined} />
+              ))}
+            </div>
+            <span className="advisors-count">
+              {current * perPage + 1}–{Math.min(advisors.length, (current + 1) * perPage)} of {advisors.length} advisors
+            </span>
+          </div>
+        )}
+      </Container>
+    </section>
+  );
+};
+
 /* ── Main About ── */
 const About = ({ onStartJourneyClick, onCourseClick }: AboutProps) => {
   const navigate = useNavigate();
@@ -1112,6 +1254,9 @@ const About = ({ onStartJourneyClick, onCourseClick }: AboutProps) => {
       )}
 
       <PublicCourseCatalog onCourseClick={onCourseClick} />
+
+      {/* ── ADVISORY PANEL (between Popular Courses and Success Stories) ── */}
+      <AdvisorsSection />
 
       {/* ── MISSION ── */}
       <section className="neo-mission">

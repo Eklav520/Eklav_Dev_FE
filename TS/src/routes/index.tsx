@@ -94,6 +94,7 @@ const Earnings = lazy(() => import('@/app/eklavadmin/earning/page'))
 const StudentsList = lazy(() => import('@/app/eklavadmin/student-list/page'))
 const TicketManagement = lazy(() => import('@/app/eklavadmin/ticket-management/page'))
 const SuccessStories = lazy(() => import('@/app/eklavadmin/success-stories/page'))
+const ExpertAdvisors = lazy(() => import('@/app/eklavadmin/advisors/page'))
 const Orders = lazy(() => import('@/app/eklavadmin/order/page'))
 const InstructorReviews = lazy(() => import('@/app/eklavadmin/review/page'))
 // Kept for later (Payout, Edit Profile); uncomment with their routes below
@@ -684,6 +685,11 @@ export const EklavAdminRoutes: RoutesProps[] = [
     path: '/eklavadmin/success-stories',
     name: 'Success Stories',
     element: <SuccessStories />,
+  },
+  {
+    path: '/eklavadmin/advisors',
+    name: 'Expert Advisors',
+    element: <ExpertAdvisors />,
   },
   {
     path: '/eklavadmin/student-quiz-result',
