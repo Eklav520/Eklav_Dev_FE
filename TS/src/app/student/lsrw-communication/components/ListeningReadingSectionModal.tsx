@@ -84,6 +84,7 @@ type Props = {
   onClose: () => void
   onSubmitted?: (result?: { scoreAwarded: number; totalMarks: number; submissionId: string }) => void
   practiceMode?: boolean
+  setNo?: number | null
 }
 
 type PracticeResultItem = {
@@ -99,7 +100,7 @@ type PracticeResultItem = {
   accentReview?: { score: number; points: string[] } | null
 }
 
-const ListeningReadingSectionModal = ({ show, onClose, onSubmitted, practiceMode }: Props) => {
+const ListeningReadingSectionModal = ({ show, onClose, onSubmitted, practiceMode, setNo }: Props) => {
   const { user } = useAuthContext()
   const baseURL = import.meta.env.VITE_API_BASE_URL
 
@@ -149,7 +150,7 @@ const ListeningReadingSectionModal = ({ show, onClose, onSubmitted, practiceMode
   useEffect(() => {
     if (!show || !user?.token) return
     setShowResults(false)
-    fetch(`${baseURL}/api/student/lsrw-content`, { headers: { Authorization: `Bearer ${user.token}` } })
+    fetch(`${baseURL}/api/student/lsrw-content${!practiceMode && setNo ? `?set=${setNo}` : ''}`, { headers: { Authorization: `Bearer ${user.token}` } })
       .then((r) => r.json())
       .then((data) => {
         if (!data.success) return

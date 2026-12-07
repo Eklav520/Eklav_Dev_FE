@@ -61,9 +61,10 @@ type Props = {
   onClose: () => void
   onSubmitted?: (result?: { scoreAwarded: number; totalMarks: number; submissionId: string }) => void
   practiceMode?: boolean
+  setNo?: number | null
 }
 
-const GrammarSectionModal = ({ show, onClose, onSubmitted, practiceMode }: Props) => {
+const GrammarSectionModal = ({ show, onClose, onSubmitted, practiceMode, setNo }: Props) => {
   const { user } = useAuthContext()
   const baseURL = import.meta.env.VITE_API_BASE_URL
 
@@ -80,7 +81,7 @@ const GrammarSectionModal = ({ show, onClose, onSubmitted, practiceMode }: Props
     if (!show || !user?.token) return
     setShowResults(false)
     submittedRef.current = false
-    fetch(`${baseURL}/api/student/lsrw-grammar-content${practiceMode ? '?practice=true' : ''}`, { headers: { Authorization: `Bearer ${user.token}` } })
+    fetch(`${baseURL}/api/student/lsrw-grammar-content${practiceMode ? '?practice=true' : setNo ? `?set=${setNo}` : ''}`, { headers: { Authorization: `Bearer ${user.token}` } })
       .then((r) => r.json())
       .then((data) => { if (data.success) setItems(data.items) })
       .catch(() => {})

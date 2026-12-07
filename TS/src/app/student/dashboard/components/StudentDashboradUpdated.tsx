@@ -152,6 +152,43 @@ const StudentDashboardUpdated: React.FC = () => {
   const { data: engData } = useEnglishDashboardHistory()
   const baseURL = import.meta.env.VITE_API_BASE_URL
 
+  // Next scheduled final assessment: the live one first, otherwise the soonest upcoming.
+  type NextExam = { _id: string; title: string; isFree: boolean; start: Date; end: Date; rounds: number }
+  const [nextExam, setNextExam] = useState<NextExam | null>(null)
+  const [nowTick, setNowTick] = useState(() => Date.now())
+  useEffect(() => {
+    if (!user?.token) return
+    let cancelled = false
+    fetch(`${baseURL}/api/assessment/admin/exams`, { headers: { Authorization: `Bearer ${user.token}` } })
+      .then(r => r.json())
+      .then(data => {
+        if (cancelled || !data?.success) return
+        const now = Date.now()
+        const list: NextExam[] = (data.exams || []).map((e: any) => {
+          const rs = (e.rounds || []).filter((r: any) => r.startDateTime && r.endDateTime)
+          if (!rs.length) return null
+          return {
+            _id: e._id, title: e.title, isFree: !!e.isFree, rounds: rs.length,
+            start: new Date(Math.min(...rs.map((r: any) => new Date(r.startDateTime).getTime()))),
+            end: new Date(Math.max(...rs.map((r: any) => new Date(r.endDateTime).getTime()))),
+          }
+        }).filter((e: NextExam | null): e is NextExam => !!e && e.end.getTime() > now)
+        list.sort((a, b) => {
+          const al = a.start.getTime() <= now, bl = b.start.getTime() <= now
+          if (al !== bl) return al ? -1 : 1
+          return a.start.getTime() - b.start.getTime()
+        })
+        setNextExam(list[0] || null)
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [user?.token, baseURL])
+  useEffect(() => {
+    if (!nextExam) return
+    const t = setInterval(() => setNowTick(Date.now()), 30000)
+    return () => clearInterval(t)
+  }, [nextExam])
+
   // The student's own progress report (same rows as the admin progress view). The server
   // ignores the userId and always returns the logged-in student's report.
   const fetchMyReport = async (_id: string, from?: string, to?: string): Promise<Report | null> => {
@@ -688,6 +725,24 @@ const StudentDashboardUpdated: React.FC = () => {
       .sd-list-text small svg { vertical-align: -1px; }
       @media (max-width: 1199.98px) { .sd-news-grid { grid-template-columns: 1fr !important; } }
       @media (max-width: 767.98px) { .sd-jobs { grid-template-columns: 1fr; } }
+      .sd-exam-block { padding: 18px 28px 0; background: ${CARD_BG}; }
+      .sd-exam { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border: 1px solid rgba(255,122,0,0.35); border-radius: 14px; background: rgba(255,122,0,0.07); }
+      .sd-exam.is-live { border-color: rgba(22,163,74,0.4); background: rgba(22,163,74,0.07); }
+      .sd-exam-icon { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; flex-shrink: 0; border-radius: 12px; background: #ff7a00; color: #fff; }
+      .sd-exam.is-live .sd-exam-icon { background: #16a34a; }
+      .sd-exam-text { flex: 1; min-width: 0; }
+      .sd-exam-kicker { font-size: 0.72rem; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; color: #ea580c; }
+      .sd-exam.is-live .sd-exam-kicker { color: #16a34a; }
+      .sd-exam h4 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 2px 0 4px; font-size: 1.05rem; font-weight: 800; color: ${TEXT}; }
+      .sd-exam-pill { padding: 2px 9px; border-radius: 20px; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; }
+      .sd-exam-pill.free { background: #dcfce7; color: #15803d; }
+      .sd-exam-pill.paid { background: #f1f5f9; color: #475569; }
+      .sd-exam-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8rem; color: ${GRAY}; }
+      .sd-exam-meta span { display: inline-flex; align-items: center; gap: 5px; }
+      .sd-exam-btn { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; padding: 9px 18px; border-radius: 10px; background: #ff7a00; color: #fff !important; font-size: 0.85rem; font-weight: 700; text-decoration: none; }
+      .sd-exam.is-live .sd-exam-btn { background: #16a34a; }
+      .sd-exam-btn:hover { filter: brightness(0.95); }
+      @media (max-width: 640px) { .sd-exam { flex-wrap: wrap; } .sd-exam-btn { width: 100%; justify-content: center; } }
       .sd-progress-block { padding: 18px 28px 22px; background: ${CARD_BG}; border-bottom: 1px solid ${BORDER}; }
       .sd-eng-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; margin-bottom: 12px; }
       .sd-eng-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px 12px; border: 1px solid #f1f5f9; border-radius: 12px; background: #fcfcfd; min-width: 0; text-align: center; }
@@ -762,6 +817,37 @@ const StudentDashboardUpdated: React.FC = () => {
 
       {/* ── STATS ROW: overall progress ring + the stat cards (rendered by My Progress below) ── */}
       <div ref={setHeroEl} className="sd-hero-slot" />
+
+      {/* ── Next scheduled final assessment ── */}
+      {nextExam && (() => {
+        const live = nextExam.start.getTime() <= nowTick
+        const ms = Math.max(0, (live ? nextExam.end : nextExam.start).getTime() - nowTick)
+        const d = Math.floor(ms / 86400000), h = Math.floor(ms / 3600000) % 24, m = Math.floor(ms / 60000) % 60
+        const left = d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${Math.max(1, m)}m`
+        const when = nextExam.start.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+        return (
+          <div className="sd-exam-block">
+            <div className={`sd-exam${live ? ' is-live' : ''}`}>
+              <span className="sd-exam-icon"><FiAward size={20} /></span>
+              <div className="sd-exam-text">
+                <span className="sd-exam-kicker">{live ? '● Final assessment live now' : 'Upcoming final assessment'}</span>
+                <h4>
+                  {nextExam.title}
+                  <span className={`sd-exam-pill ${nextExam.isFree ? 'free' : 'paid'}`}>{nextExam.isFree ? 'Free' : 'Paid'}</span>
+                </h4>
+                <div className="sd-exam-meta">
+                  <span><FiCalendar size={12} /> {when}</span>
+                  <span><MdOutlineTimer size={13} /> {live ? `Ends in ${left}` : `Starts in ${left}`}</span>
+                  <span>{nextExam.rounds} round{nextExam.rounds !== 1 ? 's' : ''}</span>
+                </div>
+              </div>
+              <Link to="/student/final-assessment" className="sd-exam-btn">
+                {live ? 'Start now' : 'View details'} <FiArrowRight size={13} />
+              </Link>
+            </div>
+          </div>
+        )
+      })()}
 
       {/* ════ My progress — one row per section (same view as the admin progress report) ════ */}
       {user?.token && (

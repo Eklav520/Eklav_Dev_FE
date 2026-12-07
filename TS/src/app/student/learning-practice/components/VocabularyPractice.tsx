@@ -10,6 +10,9 @@ import {
   FaClone, FaMicrophone, FaPencilAlt,
 } from "react-icons/fa"
 import { useAuthContext } from "@/context/useAuthContext"
+import { FaLayerGroup as HeroLevelsIcon, FaChartLine as HeroProgressIcon } from 'react-icons/fa'
+import { usePracticeLevel } from "../levels"
+import LevelPicker from "./LevelPicker"
 import bookImg from "@/assets/images/vacabularybook.png"
 
 interface WordProgress {
@@ -260,6 +263,8 @@ const VocabularyPractice: React.FC = () => {
   const [wordOfDayLoading, setWordOfDayLoading] = useState(true)
   const [addingToMyWords, setAddingToMyWords] = useState(false)
   const [activeTopic, setActiveTopic] = useState('Daily Use')
+  // Level comes from the overview card (?level=) and stays in the URL.
+  const [level, setLevel] = usePracticeLevel()
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false)
 
   // Vocabulary Practice table state (post-"Start" screen)
@@ -331,7 +336,7 @@ const VocabularyPractice: React.FC = () => {
     setWords([])
 
     try {
-      const params = new URLSearchParams({ topic: useTopic })
+      const params = new URLSearchParams({ topic: useTopic, level })
       const res = await fetch(`${baseURL}/learning/vocab/daily?${params}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
@@ -454,10 +459,8 @@ const VocabularyPractice: React.FC = () => {
   const PURPLE = '#8b5cf6'
 
   const FEATURES_HERO = [
-    { Icon: FaBook,          label: 'Contextual Learning', sub: 'Learn with real\nlife examples'   },
-    { Icon: FaBrain,         label: 'Daily Words',         sub: '10 new words\nevery day'          },
-    { Icon: FaQuestionCircle,label: 'Smart Quizzes',       sub: 'Test and improve\nyour knowledge' },
-    { Icon: FaChartLine,     label: 'Track Progress',      sub: 'Monitor your\ngrowth'             },
+    { Icon: HeroLevelsIcon,   label: 'Level-wise Practice', sub: 'From basics to\nprofessional English' },
+    { Icon: HeroProgressIcon, label: 'Track Progress',      sub: 'See your scores improve\nlevel by level' },
   ]
 
   const TOPICS = [
@@ -487,7 +490,7 @@ const VocabularyPractice: React.FC = () => {
         <div style={{
           display: 'flex', alignItems: 'stretch', justifyContent: 'space-between',
           background: 'linear-gradient(120deg, #f5f3ff 0%, #ede9fe 55%, #ddd6fe 100%)',
-          borderBottom: '1px solid #e9d5ff', minHeight: 220,
+          borderBottom: '1px solid #e9d5ff', minHeight: 272 /* = English Practice HEADER_HEIGHT */,
           position: 'relative', overflow: 'hidden',
         }}>
           <div style={{ position: 'absolute', inset: 0, opacity: 0.10, backgroundImage: 'radial-gradient(circle, #7c3aed 1.5px, transparent 1.5px)', backgroundSize: '20px 20px', pointerEvents: 'none' }} />
@@ -583,6 +586,21 @@ const VocabularyPractice: React.FC = () => {
                 </div>
               )}
             </div>
+          </div>
+
+          {/* Choose a Difficulty Level */}
+          <div style={{ padding: '20px 24px 0' }}>
+            <LevelPicker
+              value={level}
+              onChange={setLevel}
+              color={PURPLE}
+              subtitle="Words and quiz questions are picked for the level you choose"
+              descriptions={{
+                beginner: 'Common everyday words with simple meanings',
+                intermediate: 'Useful words for college, interviews and work',
+                advanced: 'Precise professional and academic words',
+              }}
+            />
           </div>
 
           {/* Choose a Topic */}

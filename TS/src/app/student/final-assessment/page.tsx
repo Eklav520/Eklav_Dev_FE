@@ -37,6 +37,7 @@ type Round = {
 type Assessment = {
   _id: string
   title: string
+  isFree?: boolean
   description?: string
   activeRound: RoundKey | null
   createdAt: string
@@ -342,6 +343,10 @@ export default function StudentAssessmentController() {
   useEffect(fetchModuleAccess, [fetchModuleAccess])
 
   const hasAccess = moduleInfo ? (moduleInfo.fullAccess || moduleInfo.active) : user?.status?.toLowerCase() === 'approved'
+  // An exam the admin marked free can be taken without buying Final Assessment (server-checked too)
+  const canTakeSelected = hasAccess || !!selectedAssessment?.isFree
+  // Public (free) exams are open to everyone — even profiles still awaiting approval.
+  const pendingForSelected = isPending && !selectedAssessment?.isFree
   const modulePurchased = !!moduleInfo?.active && !moduleInfo?.fullAccess
 
   const buyModule = (plan: ModulePlan) => {
@@ -672,11 +677,11 @@ export default function StudentAssessmentController() {
   }
 
   const handleStartRound = async (round: Round): Promise<boolean> => {
-    if (isPending) {
+    if (pendingForSelected) {
       alert('Your profile is awaiting admin approval. Assessments unlock once you are enrolled.')
       return false
     }
-    if (!hasAccess) {
+    if (!canTakeSelected) {
       alert('Unlock Final Assessment, or subscribe to a full plan, to start.')
       return false
     }
@@ -1732,6 +1737,7 @@ export default function StudentAssessmentController() {
                       <div style={{ flex: 1 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
                           <h2 className="ss-title">{selectedAssessment.title}</h2>
+                          {selectedAssessment.isFree && <span className="fa-free-badge" title="Free exam — no purchase needed">Free</span>}
                           <span className={'ap-status-chip ap-status-' + (isLiveNow ? 'live' : 'upcoming')}>{isLiveNow ? 'Live Now' : 'Scheduled'}</span>
                         </div>
                         <div className="ap-card-meta-row" style={{ marginBottom: 8 }}>
@@ -1914,11 +1920,11 @@ export default function StudentAssessmentController() {
                                   if (live && !done) {
                                     return (
                                       <button
-                                        className={'ss-rt-btn continue' + (agreedToTerms && hasAccess ? '' : ' disabled')}
-                                        disabled={!agreedToTerms || startingRound === r.roundType || !hasAccess}
+                                        className={'ss-rt-btn continue' + (agreedToTerms && canTakeSelected ? '' : ' disabled')}
+                                        disabled={!agreedToTerms || startingRound === r.roundType || !canTakeSelected}
                                         onClick={() => agreedToTerms && handleStartRound(r)}
                                       >
-                                        {startingRound === r.roundType ? 'Starting…' : !hasAccess ? '🔒 Locked' : 'Start Assessment'} <FaChevronRight style={{ fontSize: 10, marginLeft: 4 }} />
+                                        {startingRound === r.roundType ? 'Starting…' : !canTakeSelected ? '🔒 Locked' : 'Start Assessment'} <FaChevronRight style={{ fontSize: 10, marginLeft: 4 }} />
                                       </button>
                                     )
                                   }
@@ -1974,11 +1980,11 @@ export default function StudentAssessmentController() {
                               All {rounds.length} parts run back to back · about <b>{totalMin} min</b> in total. Submitting submits every part together.
                             </span>
                             <button
-                              className={'ss-rt-btn continue' + (agreedToTerms && hasAccess ? '' : ' disabled')}
-                              disabled={!agreedToTerms || !!startingRound || !hasAccess || isPending}
+                              className={'ss-rt-btn continue' + (agreedToTerms && canTakeSelected ? '' : ' disabled')}
+                              disabled={!agreedToTerms || !!startingRound || !canTakeSelected || pendingForSelected}
                               onClick={() => agreedToTerms && handleStartRound(nextPart)}
                             >
-                              {startingRound ? 'Starting…' : !hasAccess ? '🔒 Locked' : 'Start Assessment'}
+                              {startingRound ? 'Starting…' : !canTakeSelected ? '🔒 Locked' : 'Start Assessment'}
                               <FaChevronRight style={{ fontSize: 10, marginLeft: 4 }} />
                             </button>
                           </div>
@@ -2359,7 +2365,7 @@ export default function StudentAssessmentController() {
           {isPending && (
             <div className="ap-pending-banner">
               <LockIcon />
-              <span><strong>Enrollment required:</strong> Final assessments are available only for enrolled students.</span>
+              <span><strong>Enrollment required:</strong> Final assessments are available only for enrolled students. Exams marked <b>Free</b> are open to you now.</span>
             </div>
           )}
 
@@ -2442,6 +2448,7 @@ export default function StudentAssessmentController() {
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                         <h2 className="fa-feat-title">{fa.title}</h2>
+                        {fa.isFree && <span className="fa-free-badge" title="Free exam — no purchase needed">Free</span>}
                         <span className={'fa-feat-badge ' + faStatus}>{faStatus === 'live' ? 'Live Now' : faStatus === 'completed' ? 'Completed' : faStatus === 'past' ? 'Ended' : 'Upcoming'}</span>
                       </div>
                       <div className="fa-feat-meta">
@@ -2455,7 +2462,7 @@ export default function StudentAssessmentController() {
                       </div>
                     </div>
                   </div>
-                  {faCombined && faOpen && !isPending ? (
+                  {faCombined && faOpen && !(isPending && !fa.isFree) ? (
                     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                       {faCompletedTypes.length > 0 && (isReportReady(fa._id) ? (
                         <button className="fa-feat-details-btn" style={{ color: '#ea580c', borderColor: '#fed7aa', background: '#fff7ed' }} onClick={() => openReport(fa)}>
@@ -2767,7 +2774,7 @@ export default function StudentAssessmentController() {
                   : null
 
                 return (
-                  <div key={assessment._id} className={['ap-card', isPending ? 'ap-disabled' : '', asmStatus === 'live' ? 'ap-card-live' : ''].filter(Boolean).join(' ')}>
+                  <div key={assessment._id} className={['ap-card', isPending && !assessment.isFree ? 'ap-disabled' : '', asmStatus === 'live' ? 'ap-card-live' : ''].filter(Boolean).join(' ')}>
                     {/* Main row */}
                     <div style={{ display: 'flex', alignItems: 'center', padding: '18px 24px', gap: 18 }}>
                       {/* Logo */}
@@ -2777,6 +2784,7 @@ export default function StudentAssessmentController() {
                       <div className="ap-card-info">
                         <div className="ap-card-title-row">
                           <h3 className="ap-card-title">{assessment.title}</h3>
+                          {assessment.isFree && <span className="fa-free-badge" title="Free exam — no purchase needed">Free</span>}
                           <span className={'ap-status-chip ap-status-' + asmStatus}>
                             {asmStatus === 'live' ? <>Live Now</> : asmStatus === 'completed' ? <><FaCheckCircle style={{ marginRight: 4 }} />Completed</> : asmStatus === 'past' ? <><FaTimesCircle style={{ marginRight: 4 }} />Ended</> : <><FaCalendarAlt style={{ marginRight: 4 }} />Scheduled</>}
                           </span>
@@ -2931,7 +2939,7 @@ export default function StudentAssessmentController() {
                             const e = r.endDateTime ? new Date(r.endDateTime) : null
                             return s && e && now >= s && now <= e
                           })
-                          if (isPending) return <button className="ap-btn ap-btn-disabled" disabled><LockIcon /> Enroll</button>
+                          if (isPending && !assessment.isFree) return <button className="ap-btn ap-btn-disabled" disabled><LockIcon /> Enroll</button>
                           if (hasLiveIncomplete) return <button className="ap-btn ap-btn-start" onClick={() => handleSelectAssessment(assessment)}><FaPlay style={{ marginRight: 5 }} />Start Assessment</button>
                           if (allRoundsDone && isReportReady(assessment._id)) return <button className="ap-btn ap-btn-report" onClick={() => openReport(assessment)}>View Report</button>
                           if (asmStatus === 'live') return <button className="ap-btn ap-btn-start" onClick={() => handleSelectAssessment(assessment)}><FaPlay style={{ marginRight: 5 }} />Start Assessment</button>
@@ -3054,6 +3062,7 @@ export default function StudentAssessmentController() {
               <thead>
                 <tr>
                   <th>Company / Assessment</th>
+                  <th>Access</th>
                   <th>Rounds</th>
                   <th>Progress</th>
                   <th>Your Score</th>
@@ -3064,7 +3073,7 @@ export default function StudentAssessmentController() {
               <tbody>
                 {tblPaged.length === 0 && (
                   <tr>
-                    <td colSpan={6}>
+                    <td colSpan={7}>
                       <div className="fa-tbl-empty">
                         <div className="fa-tbl-empty-icon">📋</div>
                         <div className="fa-tbl-empty-title">No Assessments Scheduled</div>
@@ -3107,6 +3116,13 @@ export default function StudentAssessmentController() {
                         </div>
                       </td>
 
+                      {/* Access */}
+                      <td>
+                        {assessment.isFree
+                          ? <span className="fa-access-pill public" title="Anyone can take this exam — no purchase needed">Free</span>
+                          : <span className="fa-access-pill private" title="Only for students who purchased Final Assessment">Paid</span>}
+                      </td>
+
                       {/* Rounds */}
                       <td className="fa-tbl-rounds">{aRounds.length} Round{aRounds.length !== 1 ? 's' : ''}</td>
 
@@ -3146,7 +3162,7 @@ export default function StudentAssessmentController() {
 
                       {/* Next Round / Action */}
                       <td>
-                        {isPending ? (
+                        {isPending && !assessment.isFree ? (
                           <span className="fa-tbl-action locked" title="Your profile is awaiting admin approval">
                             <LockIcon /> Enrollment Required
                           </span>
@@ -3342,17 +3358,17 @@ export default function StudentAssessmentController() {
 
                         {/* Right: CTA button */}
                         <button
-                          className={'am-cta' + (isActive && !isCompleted && !isPending && hasAccess ? ' enabled' : '')}
-                          disabled={!isActive || isCompleted || isPending || !hasAccess}
+                          className={'am-cta' + (isActive && !isCompleted && !pendingForSelected && canTakeSelected ? ' enabled' : '')}
+                          disabled={!isActive || isCompleted || pendingForSelected || !canTakeSelected}
                           onClick={() => handleStartRound(round)}
                         >
                           {startingRound === round.roundType ? (
                             <Spinner animation="border" size="sm" />
                           ) : isCompleted ? (
                             <><CheckIcon /> Completed</>
-                          ) : isPending ? (
+                          ) : pendingForSelected ? (
                             <><LockIcon /> Enrollment Required</>
-                          ) : !hasAccess ? (
+                          ) : !canTakeSelected ? (
                             <><LockIcon /> Locked — Unlock to Start</>
                           ) : isActive ? (
                             <><UnlockIcon /> Start Round</>
@@ -3892,6 +3908,10 @@ export default function StudentAssessmentController() {
         .fa-tbl-action.report:hover { border-color: #f97316; background: #ffedd5; }
         .fa-tbl-action.report .fa-tbl-chevron { margin: 0; font-size: 10px; }
         .fa-tbl-action.date { color: var(--dash-gray, #475569); font-weight: 500; cursor: default; }
+        .fa-access-pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+        .fa-access-pill.public { background: #dcfce7; color: #15803d; }
+        .fa-access-pill.private { background: #f1f5f9; color: #475569; }
+        .fa-free-badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 20px; background: #dcfce7; color: #15803d; font-size: 10.5px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; white-space: nowrap; }
         .fa-tbl-action.locked { color: #94a3b8; font-weight: 500; cursor: not-allowed; }
         .fa-tbl-chevron { font-size: 12px; flex-shrink: 0; margin-left: 2px; }
 

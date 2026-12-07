@@ -174,6 +174,8 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
     const [description, setDescription] = useState("");
     const [branch, setBranch] = useState<string[]>([]);
     const [joiningYear, setJoiningYear] = useState<string[]>([]);
+    const [isFree, setIsFree] = useState(false);
+    const [savingAccess, setSavingAccess] = useState(false);
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
     const [uploadRound, setUploadRound] = useState<RoundType | null>(null);
@@ -247,6 +249,7 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
             setDescription("");
             setBranch([]);
             setJoiningYear([]);
+            setIsFree(false);
             setSavedRoundTypes(new Set());
             setStep(1);
             setFormat("separate");
@@ -291,6 +294,7 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                     setDescription(exam.description || "");
                     setBranch(Array.isArray(exam.branch) ? exam.branch : (exam.branch ? [exam.branch] : []));
                     setJoiningYear(Array.isArray(exam.joiningYear) ? exam.joiningYear : (exam.joiningYear ? [exam.joiningYear] : []));
+                    setIsFree(!!exam.isFree);
 
                     // Always start from clean defaults — never carry over previous exam's state
                     const freshDefaults: RoundConfig[] = [
@@ -366,6 +370,28 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
             const data = await res.json();
             if (data.success) setReadiness(data);
         } catch {}
+    };
+
+    const saveAccess = async (free: boolean) => {
+        if (!examId) { setIsFree(free); return; }
+        setSavingAccess(true);
+        try {
+            const res = await fetch(
+                `${import.meta.env.VITE_API_BASE_URL}/api/assessment/admin/exam/${examId}/access`,
+                { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user?.token}` }, body: JSON.stringify({ isFree: free }) }
+            );
+            const data = await res.json();
+            if (data.success) {
+                setIsFree(free);
+                setExamList((list) => list.map((e) => (e._id === examId ? { ...e, isFree: free } : e)));
+            }
+            setMessage({ type: data.success ? 'success' : 'error', text: data.message || (data.success ? (free ? 'Exam is now Public — anyone can take it' : 'Exam is now Private — Final Assessment buyers only') : 'Could not update access') });
+        } catch {
+            setMessage({ type: 'error', text: 'Something went wrong. Please try again.' });
+        } finally {
+            setSavingAccess(false);
+            setTimeout(() => setMessage(null), 5000);
+        }
     };
 
     const setPublished = async (published: boolean) => {
@@ -637,6 +663,7 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                     format: combined ? "combined" : "separate",
                     branch,
                     joiningYear,
+                    isFree,
                 }),
             });
             const data = await res.json();
@@ -805,6 +832,8 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                                 <b>{branch.length ? branch.join(', ') : 'All branches'}</b>
                                 <i>·</i>
                                 <b>{joiningYear.length ? `${[...joiningYear].sort().reverse().join(', ')} batch${joiningYear.length > 1 ? 'es' : ''}` : 'All batches'}</b>
+                                <i>·</i>
+                                <b>{isFree ? 'Public' : 'Private'}</b>
                             </span>
                         </div>
                         {([
@@ -829,6 +858,28 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                                 </div>
                             </div>
                         ))}
+                        <div className="afc-aud-row">
+                            <div className="afc-aud-label">
+                                <strong>Access</strong>
+                                <small>Public or private</small>
+                            </div>
+                            <div className="afc-chips">
+                                <button type="button" className={`afc-chip${!isFree ? ' is-active' : ''}`} aria-pressed={!isFree} onClick={() => setIsFree(false)}>
+                                    {!isFree && <FaCheck size={9} />} Private
+                                    <span className="afc-tip" tabIndex={0} aria-label="Private: only students who purchased Final Assessment can take this exam" onClick={(e) => e.stopPropagation()}>
+                                        <FaInfoCircle size={11} />
+                                        <span className="afc-tip-box" role="tooltip"><b>Private</b>Only students who purchased Final Assessment can take this exam.</span>
+                                    </span>
+                                </button>
+                                <button type="button" className={`afc-chip afc-chip-free${isFree ? ' is-active' : ''}`} aria-pressed={isFree} onClick={() => setIsFree(true)}>
+                                    {isFree && <FaCheck size={9} />} Public
+                                    <span className="afc-tip" tabIndex={0} aria-label="Public: any student can take this exam, even without purchasing" onClick={(e) => e.stopPropagation()}>
+                                        <FaInfoCircle size={11} />
+                                        <span className="afc-tip-box" role="tooltip"><b>Public</b>Any student in the selected branches and batches can take this exam — no purchase needed.</span>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
                     <div className="afc-step-foot">
@@ -1201,6 +1252,15 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                             <span>This exam is <b>visible to students</b> but {emptyRounds.map((r) => roundIcons[r.roundType].label).join(' and ')} {emptyRounds.length > 1 ? 'have' : 'has'} no questions. Move it to draft until the questions are added.</span>
                         </div>
                     )}
+                    <div className="afc-access">
+                        <div>
+                            <strong>Access: {isFree ? 'Public' : 'Private'}</strong>
+                            <small>{isFree ? 'Any student in the selected branches and batches can take it, even without buying Final Assessment.' : 'Only students who bought Final Assessment can take it.'}</small>
+                        </div>
+                        <button type="button" className={`aui-btn${isFree ? '' : ' afc-access-free'}`} onClick={() => saveAccess(!isFree)} disabled={savingAccess}>
+                            {savingAccess ? <><FaSpinner className="aui-spin" /> Saving…</> : isFree ? 'Make it private' : 'Make it public'}
+                        </button>
+                    </div>
                     {readiness && (
                     <div className="afc-check">
                         {readiness.examIssues.length > 0 && (
@@ -1396,6 +1456,16 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                 .afc-aud-label strong { color: #e5e7eb; font-size: 0.8rem; font-weight: 650; }
                 .afc-aud-label small { color: #6b7280; font-size: 0.7rem; }
                 .afc-chip-sep { width: 1px; height: 20px; margin: 0 4px; align-self: center; background: #2c3034; }
+                .afc-tip { position: relative; display: inline-flex; align-items: center; margin-left: 4px; color: #6b7280; cursor: help; outline: none; }
+                .afc-tip:hover, .afc-tip:focus { color: #e5e7eb; }
+                .afc-tip-box { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); z-index: 20; width: 240px; padding: 8px 10px; border: 1px solid #2c3034; border-radius: 8px; background: #0f1113; box-shadow: 0 8px 24px rgba(0,0,0,0.45); color: #a6abb0; font-size: 0.72rem; font-weight: 500; line-height: 1.45; text-align: left; white-space: normal; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .12s; }
+                .afc-tip-box b { display: block; margin-bottom: 2px; color: #f1f5f9; font-weight: 650; }
+                .afc-tip:hover .afc-tip-box, .afc-tip:focus .afc-tip-box { opacity: 1; visibility: visible; }
+                .afc-chip-free.is-active { border-color: rgba(34,197,94,0.55); background: rgba(34,197,94,0.12); color: #86efac; }
+                .afc-access { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 0 0 1rem; padding: 0.75rem 1rem; border: 1px solid #2a2d31; border-radius: 10px; background: #15171a; }
+                .afc-access strong { display: block; color: #e5e7eb; font-size: 0.82rem; font-weight: 650; }
+                .afc-access small { color: #8b9096; font-size: 0.72rem; }
+                .afc-access-free { border-color: rgba(34,197,94,0.5) !important; color: #86efac !important; }
                 .afc-chip-all.is-active { border-color: rgba(56,189,248,0.55); background: rgba(56,189,248,0.12); color: #7dd3fc; }
                 .afc-delete:hover:not(:disabled) { border-color: rgba(251,95,103,0.55) !important; color: #fb737a !important; }
 

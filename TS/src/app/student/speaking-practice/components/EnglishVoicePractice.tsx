@@ -99,6 +99,9 @@ const buildCoachAdvice = (tips: string[], score: number) => {
   return `You scored ${score} percent this time. Don't worry, here is how you can improve. ${parts.join(' ')} Keep practising, and you will do better next time.`
 }
 
+
+// Practice Topics carousel + Performance Over Time graph on the start screen — hidden for now.
+const SHOW_TOPICS_AND_GRAPH = false
 const EnglishVoicePractice: React.FC = () => {
   const baseURL = import.meta.env.VITE_API_BASE_URL
   const { user } = useAuthContext()
@@ -2368,7 +2371,7 @@ const EnglishVoicePractice: React.FC = () => {
           )}
 
           {/* Hero banner */}
-          <div style={{ flex: 1, background: 'linear-gradient(135deg, #fce7f3 0%, #f9a8d4 60%, #f472b6 100%)', borderRadius: 20, padding: '40px 32px', marginBottom: 24, position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 230 }}>
+          <div style={{ flex: 1, background: 'linear-gradient(135deg, #fce7f3 0%, #f9a8d4 60%, #f472b6 100%)', borderRadius: 20, padding: '40px 32px', marginBottom: 0, position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 230 }}>
             <div style={{ maxWidth: 640, position: 'relative', zIndex: 2 }}>
               {/* Fixed dark text — this banner's pink background never changes with theme */}
               <h2 style={{ fontSize: 28, fontWeight: 900, color: '#1e293b', margin: '0 0 8px', lineHeight: 1.2 }}>Practice. Speak. Improve.</h2>
@@ -2481,8 +2484,8 @@ const EnglishVoicePractice: React.FC = () => {
         {/* Right sidebar */}
         <div style={{ width: 280, flexShrink: 0, padding: '20px 20px 20px 0', display: 'flex', flexDirection: 'column', gap: 16 }}>
 
-          {/* Your Speaking Progress */}
-          <div style={{ background: CARD_BG, border: '1.5px solid #e2e8f0', borderRadius: 16, padding: '18px 16px' }}>
+          {/* Your Speaking Progress — stretches so its bottom lines up with the hero banner */}
+          <div style={{ flex: 1, background: CARD_BG, border: '1.5px solid #e2e8f0', borderRadius: 16, padding: '18px 16px' }}>
             <div style={{ fontSize: 14, fontWeight: 800, color: PAGE_TEXT, marginBottom: 4 }}>Your Speaking Progress</div>
             <div style={{ fontSize: 11, color: '#94a3b8', marginBottom: 10 }}>This Month · {history?.attemptsUsed ?? 0} session{history?.attemptsUsed !== 1 ? 's' : ''}</div>
 
@@ -2587,6 +2590,8 @@ const EnglishVoicePractice: React.FC = () => {
         </div>
         </div>{/* end header + hero + sidebar row */}
 
+        {/* Practice Topics + Performance Over Time graph — hidden for now (set SHOW_TOPICS_AND_GRAPH to true to bring them back) */}
+        {SHOW_TOPICS_AND_GRAPH && (<>
         {/* Practice Topics */}
         <div style={{ padding: '0 24px', marginBottom: 24 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
@@ -2803,6 +2808,7 @@ const EnglishVoicePractice: React.FC = () => {
             )
           })()}
         </div>
+        </>)}
       </div>
 
       <style>{`

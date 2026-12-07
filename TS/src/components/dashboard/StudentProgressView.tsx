@@ -170,6 +170,7 @@ const StudentProgressView = ({ studentId, name = 'Student', fetchReport, theme =
   const [overallReady, setOverallReady] = useState(false)
   const [points, setPoints] = useState<MonthPoint[]>([])
   const [loading, setLoading] = useState(false)
+  const [allCourses, setAllCourses] = useState(false)
   const [error, setError] = useState('')
 
   // 1) All-time report: the till-date totals, and the joining date (its period starts at onboarding)
@@ -288,7 +289,7 @@ const StudentProgressView = ({ studentId, name = 'Student', fetchReport, theme =
   const shownCourses = r ? [
     ...r.courses.filter((c) => c.progress > 0).sort((a, b) => b.progress - a.progress || time(b.lastAccessedAt) - time(a.lastAccessedAt)),
     ...r.courses.filter((c) => c.progress <= 0).sort((a, b) => time(b.enrolledAt) - time(a.enrolledAt)),
-  ].slice(0, MAX_COURSES) : []
+  ].slice(0, allCourses ? undefined : MAX_COURSES) : []
 
   const ringValue = useCountUp(Math.round(r?.overallScore || 0), 1600)
 
@@ -397,8 +398,13 @@ const StudentProgressView = ({ studentId, name = 'Student', fetchReport, theme =
                   </li>
                 ))}
               </ul>
-              {r.courses.length > shownCourses.length && (
-                <p className="spx-courses-more">Showing {shownCourses.length} of {r.courses.length} courses · courses in progress first, then the latest enrolled</p>
+              {r.courses.length > MAX_COURSES && (
+                <p className="spx-courses-more">
+                  Showing {shownCourses.length} of {r.courses.length} courses · courses in progress first, then the latest enrolled
+                  <button type="button" className="spx-courses-toggle" onClick={() => setAllCourses((v) => !v)}>
+                    {allCourses ? 'Show fewer' : `Show all ${r.courses.length}`}
+                  </button>
+                </p>
               )}
               </>
             ) : <p className="spx-empty is-center">Not enrolled in any course yet.</p>}
@@ -659,6 +665,8 @@ const StudentProgressView = ({ studentId, name = 'Student', fetchReport, theme =
         .spx-row-main > .spx-courses:has(li:nth-child(5)) { align-content: space-evenly; }
         .spx-courses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 2rem; margin: 0.25rem 0 0.5rem; padding: 0; list-style: none; }
         .spx-courses-more { margin: 0.25rem 0 0.5rem; color: #6b7280; font-size: 0.72rem; }
+        .spx-courses-toggle { margin-left: 0.5rem; padding: 0; border: 0; background: none; color: #38bdf8; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+        .spx-courses-toggle:hover { text-decoration: underline; }
         .spx-root.is-light .spx-courses-more { color: var(--dash-gray, #64748b); }
         .spx-courses li { display: grid; grid-template-columns: minmax(0, 1fr) 110px 42px 86px; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid #17191c; }
         .spx-course-name { overflow: hidden; color: #d1d5db; font-size: 0.82rem; text-overflow: ellipsis; white-space: nowrap; }

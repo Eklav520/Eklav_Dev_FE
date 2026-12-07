@@ -49,7 +49,7 @@ const buildQuestions = (topics: TopicItem[]) => {
 
 const fmtTime = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
 
-type Props = { show: boolean; onClose: () => void; onSubmitted?: (result?: { scoreAwarded: number; totalMarks: number; submissionId: string }) => void; practiceMode?: boolean }
+type Props = { show: boolean; onClose: () => void; onSubmitted?: (result?: { scoreAwarded: number; totalMarks: number; submissionId: string }) => void; practiceMode?: boolean; setNo?: number | null }
 
 type PracticeResultItem = {
   itemId: string
@@ -61,7 +61,7 @@ type PracticeResultItem = {
   sampleAnswer: string
 }
 
-const SpeakingSectionModal = ({ show, onClose, onSubmitted, practiceMode }: Props) => {
+const SpeakingSectionModal = ({ show, onClose, onSubmitted, practiceMode, setNo }: Props) => {
   const { user } = useAuthContext()
   const baseURL = import.meta.env.VITE_API_BASE_URL
 
@@ -134,7 +134,7 @@ const SpeakingSectionModal = ({ show, onClose, onSubmitted, practiceMode }: Prop
   useEffect(() => {
     if (!show || !user?.token) return
     setShowResults(false)
-    fetch(`${baseURL}/api/student/lsrw-speaking-content`, { headers: { Authorization: `Bearer ${user.token}` } })
+    fetch(`${baseURL}/api/student/lsrw-speaking-content${!practiceMode && setNo ? `?set=${setNo}` : ''}`, { headers: { Authorization: `Bearer ${user.token}` } })
       .then((r) => r.json())
       .then((data) => { if (data.success) setTopics(data.items) })
       .catch(() => {})

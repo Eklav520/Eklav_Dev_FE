@@ -1,5 +1,8 @@
 import type { MegaMenuType, MenuItemType } from '@/types/menu'
 import {
+  BsSpellcheck,
+  BsHeadphones,
+  BsBookHalf,
   BsBasket,
   BsBasketFill,
   BsBook,
@@ -56,6 +59,7 @@ import {
   BsUiChecksGrid,
   BsUiRadiosGrid,
   BsWallet2,
+  BsTranslate,
 } from 'react-icons/bs'
 import { HiOutlineCodeBracketSquare, HiOutlinePuzzlePiece, HiOutlineUserGroup } from 'react-icons/hi2'
 import { FaUserCog, FaChalkboardTeacher, FaVideo, FaFileUpload, FaComments, FaLaptopCode } from 'react-icons/fa'
@@ -380,6 +384,41 @@ export const EKLAVADMIN_MENU_ITEMS: MenuItemType[] = [
         label: 'LSRW Results',
         icon: BsClipboardCheck,
         url: '/eklavadmin/lsrw-submissions',
+        parentKey: 'eklavadmin',
+      },
+    ],
+  },
+  {
+    key: 'englishPracticeGroup',
+    label: 'English Practice',
+    icon: BsTranslate,
+    children: [
+      {
+        key: 'grammarExamBank',
+        label: 'Grammar Exam Bank',
+        icon: BsSpellcheck,
+        url: '/eklavadmin/grammar-exams',
+        parentKey: 'eklavadmin',
+      },
+      {
+        key: 'listeningExamBank',
+        label: 'Listening Exam Bank',
+        icon: BsHeadphones,
+        url: '/eklavadmin/listening-exams',
+        parentKey: 'eklavadmin',
+      },
+      {
+        key: 'readingExamBank',
+        label: 'Reading Exam Bank',
+        icon: BsBookHalf,
+        url: '/eklavadmin/reading-exams',
+        parentKey: 'eklavadmin',
+      },
+      {
+        key: 'writingTaskBank',
+        label: 'Writing Task Bank',
+        icon: BsPencilSquare,
+        url: '/eklavadmin/writing-tasks',
         parentKey: 'eklavadmin',
       },
     ],

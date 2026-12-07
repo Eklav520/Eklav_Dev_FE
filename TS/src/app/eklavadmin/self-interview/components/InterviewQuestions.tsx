@@ -12,7 +12,7 @@ const SAMPLE_ROWS = [
 
 type UploadResult = { inserted?: number; updated?: number; skipped?: number; message?: string };
 
-const InterviewQuestions: React.FC = () => {
+const InterviewQuestions: React.FC<{ onUploaded?: () => void }> = ({ onUploaded }) => {
   const baseURL = import.meta.env.VITE_API_BASE_URL;
   const { user } = useAuthContext();
   const token = user?.token;
@@ -73,6 +73,7 @@ const InterviewQuestions: React.FC = () => {
 
       setResult({ inserted: data.inserted ?? 0, updated: data.updated ?? 0, skipped: data.skipped ?? 0, message: data.message });
       setFile(null);
+      onUploaded?.();
     } catch (err) {
       console.error(err);
       setError(err instanceof Error ? err.message : "Upload failed. Please check the template and try again.");

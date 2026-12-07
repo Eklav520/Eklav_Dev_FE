@@ -89,6 +89,10 @@ const AdminFinalAssessmentUpload = lazy(() => import('@/app/eklavadmin/final-ass
 const AdminFinalAssessmentDetails = lazy(() => import('@/app/eklavadmin/final-assessment-details/page'))
 const AdminLSRWContent = lazy(() => import('@/app/eklavadmin/lsrw-content/page'))
 const AdminLSRWSubmissions = lazy(() => import('@/app/eklavadmin/lsrw-submissions/page'))
+const AdminGrammarExams = lazy(() => import('@/app/eklavadmin/grammar-exams/page'))
+const AdminListeningExams = lazy(() => import('@/app/eklavadmin/listening-exams/page'))
+const AdminReadingExams = lazy(() => import('@/app/eklavadmin/reading-exams/page'))
+const AdminWritingTasks = lazy(() => import('@/app/eklavadmin/writing-tasks/page'))
 const Quiz = lazy(() => import('@/app/eklavadmin/quiz/page'))
 const Earnings = lazy(() => import('@/app/eklavadmin/earning/page'))
 const StudentsList = lazy(() => import('@/app/eklavadmin/student-list/page'))
@@ -183,6 +187,7 @@ const JustAMinute = lazy(() => import('@/app/student/just-a-minute/page'))
 const LearningPractice = lazy(() => import('@/app/student/learning-practice/page'))
 const WritingPractice = lazy(() => import('@/app/student/writing-practice/pages'))
 const LSRWCommunicationSkills = lazy(() => import('@/app/student/lsrw-communication/page'))
+const GrammarLessons = lazy(() => import('@/app/student/grammar-lessons/page'))
 const StudentCollegeLabs = lazy(() => import('@/app/student/college-labs/page'))
 const StudentAchievements = lazy(() => import('@/app/student/achievements/page'))
 const StudentPlacement = lazy(() => import('@/app/student/placement/page'))
@@ -672,6 +677,26 @@ export const EklavAdminRoutes: RoutesProps[] = [
     element: <AdminLSRWSubmissions />,
   },
   {
+    path: '/eklavadmin/grammar-exams',
+    name: 'Grammar Exam Bank',
+    element: <AdminGrammarExams />,
+  },
+  {
+    path: '/eklavadmin/listening-exams',
+    name: 'Listening Exam Bank',
+    element: <AdminListeningExams />,
+  },
+  {
+    path: '/eklavadmin/reading-exams',
+    name: 'Reading Exam Bank',
+    element: <AdminReadingExams />,
+  },
+  {
+    path: '/eklavadmin/writing-tasks',
+    name: 'Writing Task Bank',
+    element: <AdminWritingTasks />,
+  },
+  {
     path: '/eklavadmin/student-list',
     name: 'Students List',
     element: <StudentsList />,
@@ -1131,6 +1156,11 @@ export const studentRoutes: RoutesProps[] = [
     path: '/student/lsrwCommunication',
     name: 'LSRW Skill Practice',
     element: <LSRWCommunicationSkills />,
+  },
+  {
+    path: '/student/grammar-lessons',
+    name: 'Grammar Lessons',
+    element: <GrammarLessons />,
   },
   {
     path: '/student/college-labs',

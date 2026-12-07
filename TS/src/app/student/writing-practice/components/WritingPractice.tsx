@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react'
 import { Container, Spinner, Modal } from 'react-bootstrap'
-import { FaFeatherAlt, FaRedo, FaCheckCircle, FaPenAlt, FaEnvelope, FaFileAlt, FaLightbulb, FaClipboardList, FaSearch, FaBullseye, FaEdit, FaClock, FaBold, FaItalic, FaUnderline, FaListUl, FaListOl, FaAlignLeft, FaAlignCenter, FaAlignRight, FaLink, FaUndoAlt, FaRedoAlt, FaStar } from 'react-icons/fa'
+import { FaFeatherAlt, FaRedo, FaCheckCircle, FaPenAlt, FaEnvelope, FaFileAlt, FaLightbulb, FaClipboardList, FaBullseye, FaEdit, FaClock, FaBold, FaItalic, FaUnderline, FaListUl, FaListOl, FaAlignLeft, FaAlignCenter, FaAlignRight, FaLink, FaUndoAlt, FaRedoAlt, FaPlay, FaMagic, FaRegClock, FaArrowRight, FaArrowLeft, FaChartLine, FaLayerGroup } from 'react-icons/fa'
 import { useAuthContext } from '@/context/useAuthContext'
+import LevelPicker from '@/app/student/learning-practice/components/LevelPicker'
+import { usePracticeLevel } from '@/app/student/learning-practice/levels'
 
 // ─── Interfaces ───────────────────────────────────────────────────────────────
 
@@ -23,9 +25,43 @@ interface WritingAttempt {
   _id?: string
   mode: string
   prompt: string
+  title?: string
+  level?: string
+  taskId?: string
   score?: number
   createdAt?: string
 }
+
+/** A task from the admin bank (/eklavadmin/writing-tasks), as listed for a level. */
+interface WritingTaskSummary {
+  id: string
+  mode: ModeType
+  level: string
+  title: string
+  promptPreview: string
+  minWords: number
+  maxWords: number
+  timeMin: number
+  bestPercent: number | null
+  lastPercent: number | null
+  attempts: number
+}
+
+/** The task being written: a bank task (id set) or a quick AI task. */
+interface ActiveTask {
+  id?: string
+  mode: ModeType
+  level: string
+  title: string
+  prompt: string
+  sourceText: string
+  minWords: number
+  maxWords: number
+  timeMin: number
+}
+
+const PASS = 60
+const LEVEL_NAME: Record<string, string> = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' }
 
 interface WritingHistoryUI {
   monthlyLimit: number
@@ -79,49 +115,7 @@ const MODES: Record<ModeType, ModeConfig> = {
   },
 }
 
-interface TipConfig {
-  Icon: React.ElementType
-  iconColor: string
-  iconBg: string
-  title: string
-  desc: string
-}
-
-const TIPS: TipConfig[] = [
-  { Icon: FaLightbulb,     iconColor: '#f59e0b', iconBg: '#fffbeb', title: 'Plan Before You Write',  desc: 'Organize your ideas before starting to write.' },
-  { Icon: FaClipboardList, iconColor: '#10b981', iconBg: '#f0fdf4', title: 'Use Clear Structure',    desc: 'Introduction, Body, and Conclusion.' },
-  { Icon: FaSearch,        iconColor: '#3b82f6', iconBg: '#eff6ff', title: 'Review & Edit',          desc: 'Always proofread your writing.' },
-  { Icon: FaBullseye,      iconColor: '#ef4444', iconBg: '#fff1f2', title: 'Practice Regularly',     desc: 'Write a little every day to see big improvements.' },
-]
-
-const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December']
-const DAY_LABELS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
-
-// ─── Calendar helpers ─────────────────────────────────────────────────────────
-
-function buildCalendar(year: number, month: number, attempts: WritingAttempt[]) {
-  const firstDay = new Date(year, month, 1).getDay()
-  const startOffset = firstDay === 0 ? 6 : firstDay - 1
-  const daysInMonth = new Date(year, month + 1, 0).getDate()
-  const scoreMap: Record<number, number> = {}
-  attempts.forEach(a => {
-    if (!a.createdAt) return
-    const d = new Date(a.createdAt)
-    if (d.getFullYear() === year && d.getMonth() === month) {
-      const day = d.getDate()
-      const raw = a.score ?? 0
-      const score = raw <= 10 ? raw * 10 : raw
-      if (!scoreMap[day] || score > scoreMap[day]) scoreMap[day] = score
-    }
-  })
-  return { startOffset, daysInMonth, scoreMap }
-}
-
-function dotColor(score: number) {
-  if (score >= 80) return '#16a34a'   // green  – good
-  if (score >= 60) return '#f59e0b'   // yellow – average
-  return '#f97316'                     // orange – attempted but low score
-}
+const WORD_LIMITS: Record<ModeType, number> = { essay: 300, email: 200, summary: 150 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -291,10 +285,6 @@ const WritingPractice: React.FC = () => {
   // (light-mode values as fallback), so this page re-themes along with
   // the rest of the portal without needing its own theme plumbing.
   const PAGE_BG     = 'var(--dash-page-bg, #f8fafc)'
-  const CARD_BG     = 'var(--dash-card-bg, #ffffff)'
-  const PAGE_BORDER = 'var(--dash-border, #f1f5f9)'
-  const PAGE_TEXT   = 'var(--dash-text, #0f172a)'
-  const PAGE_GRAY   = 'var(--dash-gray, #64748b)'
 
   const [started, setStarted] = useState(false)
   const [mode, setMode] = useState<ModeType>('essay')
@@ -310,36 +300,92 @@ const WritingPractice: React.FC = () => {
   const [timeLeft, setTimeLeft] = useState(30 * 60)
   const [idealExpanded, setIdealExpanded] = useState(false)
   const [feedbackTab, setFeedbackTab] = useState<'model' | 'mistakes' | 'overall'>('model')
+  // Level-wise task bank
+  const [level, setLevel] = usePracticeLevel()
+  const [typeTab, setTypeTab] = useState<ModeType>('essay')
+  const [view, setView] = useState<'overview' | 'tasks'>('overview')
+  const [tasks, setTasks] = useState<WritingTaskSummary[] | null>(null)
+  const [tasksError, setTasksError] = useState(false)
+  const [task, setTask] = useState<ActiveTask | null>(null)
+  const [taskError, setTaskError] = useState('')
 
   const editorRef = React.useRef<HTMLDivElement>(null)
 
-  const now = new Date()
-  const [calYear, setCalYear] = useState(now.getFullYear())
-  const [calMonth, setCalMonth] = useState(now.getMonth())
-
   // ─── API functions ────────────────────────────────────────────────────────
 
+  const resetSession = () => {
+    setFeedback(null)
+    setSubmitted(false)
+    setText('')
+    setPrompt('')
+    setTask(null)
+    setTaskError('')
+    if (editorRef.current) editorRef.current.innerHTML = ''
+  }
+  const applyTask = (t: ActiveTask) => {
+    setTask(t)
+    setPrompt(t.prompt)
+    setTimeLeft(t.timeMin * 60)
+  }
+
+  /** Quick AI practice: a fresh task of this type for the chosen level. */
   const startWriting = async (selectedMode?: ModeType) => {
     const m = selectedMode ?? mode
     if (!canWriteMode(m)) return
     setMode(m)
     setStarted(true)
-    setFeedback(null)
-    setText('')
-    setPrompt('')
+    resetSession()
     setFetchingPrompt(true)
     try {
-      const res = await fetch(`${baseURL}/writing/prompt/${m}`, {
+      const res = await fetch(`${baseURL}/writing/prompt/${m}?level=${level}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       const data = await res.json()
-      setPrompt(data?.prompt || 'Write about a topic of your choice.')
+      if (!res.ok || !data?.prompt) throw new Error()
+      applyTask({
+        mode: m, level, title: data.title || '', prompt: data.prompt, sourceText: data.sourceText || '',
+        minWords: data.minWords || 0, maxWords: data.maxWords || WORD_LIMITS[m], timeMin: data.timeMin || 30,
+      })
     } catch {
-      setPrompt('Write about a topic of your choice.')
+      setTaskError('We could not create a task right now. Try again in a moment.')
     } finally {
       setFetchingPrompt(false)
     }
   }
+
+  /** A task from the admin bank (the attempt is counted when the student submits). */
+  const startTask = async (t: WritingTaskSummary) => {
+    if (!canWriteMode(t.mode)) return
+    setMode(t.mode)
+    setStarted(true)
+    resetSession()
+    setFetchingPrompt(true)
+    try {
+      const res = await fetch(`${baseURL}/writing/tasks/${t.id}`, { headers: { Authorization: `Bearer ${token}` } })
+      const data = await res.json()
+      if (!res.ok || !data.success) throw new Error(data.message || data.error)
+      applyTask(data.task)
+    } catch (e: any) {
+      setTaskError(e?.message || 'We could not load this task. Try again.')
+    } finally {
+      setFetchingPrompt(false)
+    }
+  }
+
+  const loadTasks = React.useCallback(async () => {
+    if (!token) return
+    setTasksError(false)
+    try {
+      const res = await fetch(`${baseURL}/writing/tasks?level=${level}`, { headers: { Authorization: `Bearer ${token}` } })
+      const data = await res.json()
+      if (!res.ok || !data.success) throw new Error()
+      setTasks(data.tasks || [])
+    } catch {
+      setTasks([])
+      setTasksError(true)
+    }
+  }, [baseURL, token, level])
+  useEffect(() => { setTasks(null); loadTasks() }, [loadTasks])
 
   const fetchWritingHistory = async () => {
     if (!token || !user?.id) return
@@ -406,8 +452,8 @@ const WritingPractice: React.FC = () => {
   const formatTime = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')} : ${String(s % 60).padStart(2, '0')}`
   const wordCount = text.trim() ? text.trim().split(/\s+/).filter(Boolean).length : 0
   const charCount = text.length
-  const WORD_LIMITS: Record<ModeType, number> = { essay: 300, email: 200, summary: 150 }
-  const wordLimit = WORD_LIMITS[mode]
+  const wordLimit = task?.maxWords || WORD_LIMITS[mode]
+  const minWords = task?.minWords || Math.max(0, wordLimit - 50)
   const modeCfg = MODES[mode]
 
   const applyFmt = (cmd: string, val?: string) => {
@@ -430,7 +476,11 @@ const WritingPractice: React.FC = () => {
       const res = await fetch(`${baseURL}/writing/submit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ studentId: user?.id, mode, prompt, text }),
+        body: JSON.stringify({
+          studentId: user?.id, mode, prompt, text,
+          level: task?.level ?? level, taskId: task?.id, title: task?.title,
+          sourceText: task?.id ? undefined : task?.sourceText,
+        }),
       })
       const data = await res.json()
       if (data.error) throw new Error(data.error)
@@ -443,6 +493,7 @@ const WritingPractice: React.FC = () => {
       setSubmitted(true)
       fetchWritingHistory()
       fetchBonusRemaining(mode)
+      if (task?.id) loadTasks()
     } catch (err) {
       console.error('Error submitting writing:', err)
     } finally {
@@ -452,32 +503,15 @@ const WritingPractice: React.FC = () => {
 
   const restartPractice = () => {
     setStarted(false)
-    setFeedback(null)
-    setSubmitted(false)
-    setPrompt('')
-    setText('')
-    if (editorRef.current) editorRef.current.innerHTML = ''
+    resetSession()
   }
 
-  const fetchNewTopic = async () => {
-    setFeedback(null)
-    setSubmitted(false)
-    setText('')
-    setPrompt('')
-    setTimeLeft(30 * 60)
-    if (editorRef.current) editorRef.current.innerHTML = ''
-    setFetchingPrompt(true)
-    try {
-      const res = await fetch(`${baseURL}/writing/prompt/${mode}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      const data = await res.json()
-      setPrompt(data?.prompt || 'Write about a topic of your choice.')
-    } catch {
-      setPrompt('Write about a topic of your choice.')
-    } finally {
-      setFetchingPrompt(false)
-    }
+  /** Bank task → the next task of the same type; quick practice → a fresh AI task. */
+  const fetchNewTopic = () => {
+    if (task?.id) {
+      const nx = nextTaskAfter(task.id)
+      if (nx) startTask(nx)
+    } else startWriting(mode)
   }
 
   const getScoreVariant = (score: number) => score >= 80 ? 'success' : score >= 60 ? 'warning' : 'danger'
@@ -521,61 +555,60 @@ const WritingPractice: React.FC = () => {
 
   // ─── Derived values ───────────────────────────────────────────────────────
 
-  const essayCount = rawAttempts.filter(a => a.mode === 'essay').length
-  const emailCount = rawAttempts.filter(a => a.mode === 'email').length
-  const summaryCount = rawAttempts.filter(a => a.mode === 'summary').length
-
-  const [historyFilter, setHistoryFilter] = useState<'all' | ModeType>('all')
-  const [historyPage, setHistoryPage] = useState(1)
-  const [rowsPerPage, setRowsPerPage] = useState(5)
-
-  const allAttempts = [...rawAttempts].reverse()
-  const filteredAttempts = historyFilter === 'all' ? allAttempts : allAttempts.filter(a => a.mode === historyFilter)
-  const historyTotalPages = Math.max(1, Math.ceil(filteredAttempts.length / rowsPerPage))
-  const pagedAttempts = filteredAttempts.slice((historyPage - 1) * rowsPerPage, historyPage * rowsPerPage)
-
-  const recentAttempts = [...rawAttempts].reverse().slice(0, 5)
-
   const normalizeScore = (s: number) => s <= 10 ? s * 10 : s
-  const bestScoreComputed = rawAttempts.length > 0
-    ? Math.max(...rawAttempts.map(a => normalizeScore(a.score ?? 0)))
-    : null
-  const avgScore = rawAttempts.length
-    ? Math.round(rawAttempts.reduce((sum, a) => sum + normalizeScore(a.score ?? 0), 0) / rawAttempts.length)
-    : 0
-  const modeAvg = (m: ModeType) => {
-    const arr = rawAttempts.filter(a => a.mode === m)
-    return arr.length ? Math.round(arr.reduce((s, a) => s + normalizeScore(a.score ?? 0), 0) / arr.length) : null
+  const rating = (v: number | null) =>
+    v === null ? { text: 'Not started', fg: '#64748b', bg: '#f1f5f9' }
+      : v >= 80 ? { text: 'Excellent', fg: '#15803d', bg: '#dcfce7' }
+      : v >= PASS ? { text: 'Good', fg: '#1d4ed8', bg: '#dbeafe' }
+      : { text: 'Keep going', fg: '#c2410c', bg: '#ffedd5' }
+
+  // ─── Task bank (level-wise) ───────────────────────────────────────────────
+  const levelName = LEVEL_NAME[level] ?? 'Beginner'
+  const tasksOf = (m: ModeType) => (tasks ?? []).filter(t => t.mode === m)
+  const doneOf = (m: ModeType) => tasksOf(m).filter(t => t.attempts > 0).length
+  const visibleTasks = tasksOf(typeTab)
+  const nextUp = visibleTasks.find(t => !t.attempts) ?? visibleTasks.find(t => (t.bestPercent ?? 0) < PASS) ?? visibleTasks[0]
+  function nextTaskAfter(id: string) {
+    const cur = (tasks ?? []).find(t => t.id === id)
+    const list = cur ? tasksOf(cur.mode) : []
+    const i = list.findIndex(t => t.id === id)
+    if (i < 0) return undefined
+    return list.slice(i + 1).find(t => (t.bestPercent ?? 0) < PASS) ?? list[i + 1]
   }
-  const essayAvg = modeAvg('essay')
-  const emailAvg = modeAvg('email')
-  const summaryAvg = modeAvg('summary')
-
-  const { startOffset, daysInMonth, scoreMap } = buildCalendar(calYear, calMonth, rawAttempts)
-  const isCurrentMonth = calYear === now.getFullYear() && calMonth === now.getMonth()
-  const cells: (number | null)[] = []
-  for (let i = 0; i < startOffset; i++) cells.push(null)
-  for (let d = 1; d <= daysInMonth; d++) cells.push(d)
-  while (cells.length % 7 !== 0) cells.push(null)
-
-  const navBtnStyle: React.CSSProperties = {
-    width: 26, height: 26, borderRadius: '50%', border: '1px solid #e2e8f0',
-    background: '#f8fafc', cursor: 'pointer', display: 'flex', alignItems: 'center',
-    justifyContent: 'center', fontSize: '1rem', color: '#374151', fontWeight: 700,
-    lineHeight: 1, padding: 0,
+  // Sidebar / scores table: open that writing type (levels + tasks)
+  const openType = (m: ModeType) => {
+    setTypeTab(m)
+    setView('tasks')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   // ─── JSX ──────────────────────────────────────────────────────────────────
 
   return (
-    <Container fluid style={{ padding: '20px 24px', background: PAGE_BG, minHeight: '100vh' }}>
+    <Container fluid style={{ padding: 0, background: PAGE_BG, minHeight: '100vh' }}>
 
       {/* ════ START SCREEN ════ */}
-      <div style={{ display: 'flex', gap: 20 }}>
+      <style>{WX_CSS}</style>
+      <div className="wp-layout">
 
-        {/* LEFT COLUMN */}
-        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {/* Sidebar — one card per writing type */}
+        <aside className="wp-side">
+          <button type="button" className={`wp-side-head ${view === 'overview' ? 'is-on' : ''}`} onClick={() => setView('overview')}><FaFeatherAlt /> Writing Practice</button>
+          {(Object.entries(MODES) as [ModeType, ModeConfig][]).map(([key, cfg]) => (
+            <div key={key} role="button" tabIndex={0} aria-pressed={view === 'tasks' && typeTab === key}
+              className={`wp-side-card ${view === 'tasks' && typeTab === key ? 'is-on' : ''}`} style={{ ['--tc' as any]: cfg.color, ['--tb' as any]: cfg.bg }}
+              onClick={() => openType(key)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openType(key) } }}>
+              <div className="wp-side-top"><span className="wp-side-ico"><cfg.Icon /></span><b>{cfg.label}</b></div>
+              <p>{cfg.desc}</p>
+              <span className="wp-side-go"><FaArrowRight /></span>
+            </div>
+          ))}
+        </aside>
 
+        {/* MAIN */}
+        <div className="wp-main-col">
+
+          {view === 'overview' && (<>
           {/* Hero Card */}
           <div style={{ background: 'linear-gradient(120deg, #fff7f0 0%, #ffedd5 45%, #fed7aa 75%, #fb923c 100%)', border: '1px solid #fdba74', borderRadius: 16, padding: '40px 28px', minHeight: 240, display: 'flex', alignItems: 'center', justifyContent: 'space-between', overflow: 'hidden', position: 'relative' }}>
 
@@ -590,16 +623,16 @@ const WritingPractice: React.FC = () => {
             <div style={{ position: 'absolute', right: 200, bottom: -60, width: 240, height: 240, borderRadius: '50%', border: '2px solid rgba(234,88,12,0.06)', pointerEvents: 'none' }} />
 
             <div style={{ position: 'relative', zIndex: 1 }}>
-              <h2 style={{ fontWeight: 800, fontSize: '1.5rem', color: '#0f172a', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                Improve Your Writing Skills
+              <h2 style={{ fontWeight: 800, fontSize: '1.9rem', color: '#0f172a', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                Writing Practice
                 {!hasAccess && (
                   <span title="Unlock this module, or subscribe to a full plan" style={{ fontSize: '0.68rem', fontWeight: 800, background: '#ea580c', color: '#fff', borderRadius: 20, padding: '4px 12px', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                     🔒 PREMIUM MODULE
                   </span>
                 )}
               </h2>
-              <p style={{ color: '#7c3d12', fontSize: '0.86rem', marginBottom: 18, lineHeight: 1.6 }}>
-                Practice different types of writing, get AI feedback,<br />and improve your communication.
+              <p style={{ color: '#7c3d12', fontSize: '0.9rem', marginBottom: 18, lineHeight: 1.6 }}>
+                Practice daily. Improve steadily. Excel confidently.
               </p>
               {!hasAccess && (() => {
                 const price6 = (moduleInfo?.plans?.['6months'] ?? 19900) / 100
@@ -655,19 +688,18 @@ const WritingPractice: React.FC = () => {
                   </div>
                 )
               })()}
-              <div style={{ display: 'flex', gap: 28 }}>
-                {([
-                  { Icon: MODES.essay.statIcon,   count: essayCount,   label: 'Essays Written',     color: '#3b82f6', bg: 'rgba(59,130,246,0.12)' },
-                  { Icon: MODES.email.statIcon,   count: emailCount,   label: 'Emails Written',     color: '#10b981', bg: 'rgba(16,185,129,0.12)' },
-                  { Icon: MODES.summary.statIcon, count: summaryCount, label: 'Summaries Written',  color: '#8b5cf6', bg: 'rgba(139,92,246,0.12)' },
-                ] as { Icon: React.ElementType; count: number; label: string; color: string; bg: string }[]).map(s => (
-                  <div key={s.label} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <div style={{ width: 36, height: 36, borderRadius: 10, background: s.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, backdropFilter: 'blur(4px)' }}>
-                      <s.Icon style={{ fontSize: '0.95rem', color: s.color }} />
+              <div style={{ display: 'flex', gap: 28, flexWrap: 'wrap' }}>
+                {[
+                  { Icon: FaLayerGroup, label: 'Level-wise Practice', sub: 'From simple tasks to\nprofessional writing' },
+                  { Icon: FaChartLine,  label: 'Track Progress',      sub: 'See your scores improve\nlevel by level' },
+                ].map(({ Icon: BIcon, label, sub }) => (
+                  <div key={label} style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                    <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(255,122,0,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <BIcon style={{ color: '#ea580c', fontSize: 16 }} />
                     </div>
                     <div>
-                      <div style={{ fontWeight: 800, fontSize: '1.1rem', color: '#0f172a', lineHeight: 1 }}>{s.count}</div>
-                      <div style={{ fontSize: '0.68rem', color: '#7c3d12', marginTop: 2 }}>{s.label}</div>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>{label}</div>
+                      <div style={{ fontSize: 11, color: '#7c3d12', lineHeight: 1.5, whiteSpace: 'pre-line' }}>{sub}</div>
                     </div>
                   </div>
                 ))}
@@ -701,391 +733,171 @@ const WritingPractice: React.FC = () => {
             </div>
           </div>
 
-          {/* Choose a Writing Type */}
-          <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <span style={{ fontWeight: 700, fontSize: '1rem', color: PAGE_TEXT }}>Choose a Writing Type</span>
-              <span style={{ fontSize: '0.8rem', color: '#ff7a00', fontWeight: 600, cursor: 'pointer' }}>View All →</span>
+          {/* Your Scores — one row per writing type */}
+          <div className="wp-scores">
+            <div className="wp-scores-head">
+              <span className="wp-scores-ico"><FaChartLine /></span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <b>Your Scores</b>
+                <small>Best and latest score in every writing type. Pick a type on the left to practise.</small>
+              </div>
+              {history && (
+                <span className="wp-scores-pill">{Math.min(history.attemptsUsed, maxAllowedAttempts)} / {maxAllowedAttempts} attempts used this month</span>
+              )}
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14 }}>
-              {(Object.entries(MODES) as [ModeType, typeof MODES.essay][]).map(([key, cfg]) => (
-                <div key={key} style={{ background: CARD_BG, border: `1px solid ${PAGE_BORDER}`, borderRadius: 14, padding: '18px 16px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <div style={{ width: 48, height: 48, borderRadius: 14, background: cfg.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <cfg.Icon style={{ fontSize: '1.3rem', color: cfg.color }} />
-                  </div>
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: '0.9rem', color: PAGE_TEXT, marginBottom: 4 }}>{cfg.label}</div>
-                    <div style={{ fontSize: '0.77rem', color: PAGE_GRAY, lineHeight: 1.55 }}>{cfg.desc}</div>
-                  </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                    {cfg.tags.map(t => (
-                      <span key={t} style={{ fontSize: '0.68rem', fontWeight: 600, color: cfg.color, background: cfg.bg, borderRadius: 20, padding: '2px 8px' }}>{t}</span>
-                    ))}
-                  </div>
-                  {/* One button per card, per writing type: starts the
-                      attempt once one's available for THIS type (full
-                      access, or this type's own bought bonus), otherwise
-                      IS that type's own ₹9 single-attempt purchase —
-                      buying Email doesn't unlock Essay/Summary. */}
-                  {(() => {
-                    const canWrite = canWriteMode(key)
+            <div style={{ overflowX: 'auto' }}>
+              <table>
+                <thead>
+                  <tr>{['Writing type', 'Progress', 'Best score', 'Last score', 'Performance', ''].map((h, i) => <th key={i}>{h}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {(Object.entries(MODES) as [ModeType, ModeConfig][]).map(([key, cfg]) => {
+                    const list = tasksOf(key)
+                    const done = doneOf(key)
+                    const scores = rawAttempts.filter(a => a.mode === key).map(a => normalizeScore(a.score ?? 0))
+                    const best = scores.length ? Math.max(...scores) : null
+                    const last = scores.length ? scores[scores.length - 1] : null
+                    const r = rating(best)
                     const isBuying = buyingAttemptFor === key
                     return (
-                      <button
-                        disabled={canWrite ? false : isBuying}
-                        onClick={() => { if (canWrite) startWriting(key); else buySingleAttempt(key) }}
-                        style={{ marginTop: 'auto', width: '100%', padding: '10px 0', borderRadius: 10, border: 'none', background: cfg.color, color: '#fff', fontSize: '0.82rem', fontWeight: 700, cursor: (!canWrite && isBuying) ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, opacity: (!canWrite && isBuying) ? 0.6 : 1, transition: 'opacity 0.15s, box-shadow 0.15s', letterSpacing: '0.01em' }}
-                      >
-                        {canWrite
-                          ? <>Start Practice &nbsp;→</>
-                          : isBuying
-                            ? 'Processing…'
-                            : <>Just want to try once? &nbsp;₹{SINGLE_ATTEMPT_PRICE_RUPEES}</>}
-                      </button>
+                      <tr key={key} style={{ ['--tc' as any]: cfg.color, ['--tb' as any]: cfg.bg }}>
+                        <td>
+                          <div className="wp-sec">
+                            <span className="wp-sec-ico"><cfg.Icon /></span>
+                            <div><b>{cfg.label}</b><small>{scores.length} written · 3 levels</small></div>
+                          </div>
+                        </td>
+                        <td style={{ minWidth: 190 }}>
+                          <b className="wp-main">{tasks === null ? '--' : list.length ? `${done} / ${list.length} tasks` : 'No tasks yet'}</b>
+                          <small className="wp-sub">{levelName} level</small>
+                          {list.length > 0 && <div className="wp-bar"><i style={{ width: `${Math.round((done / list.length) * 100)}%` }} /></div>}
+                        </td>
+                        <td>
+                          {best === null ? <span className="wp-none">--</span> : (
+                            <div>
+                              <span className="wp-best">{best}</span><span className="wp-pct">%</span>
+                              <div className="wp-bar is-small"><i style={{ width: `${best}%` }} /></div>
+                            </div>
+                          )}
+                        </td>
+                        <td>{last === null ? <span className="wp-none">--</span> : <><span className="wp-last">{last}</span><span className="wp-pct">%</span></>}</td>
+                        <td><span className="wp-rate" style={{ color: r.fg, background: r.bg }}>{r.text}</span></td>
+                        <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                          {canWriteMode(key) ? (
+                            <button type="button" className="wp-go" onClick={() => openType(key)}>
+                              {best === null ? 'Start' : 'Practice'} <FaArrowRight size={10} />
+                            </button>
+                          ) : (
+                            <button type="button" className="wp-try" disabled={isBuying} onClick={() => buySingleAttempt(key)} title={`Try 1 ${cfg.label} attempt without committing to a plan`}>
+                              {isBuying ? 'Processing…' : <>Try once · ₹{SINGLE_ATTEMPT_PRICE_RUPEES}</>}
+                            </button>
+                          )}
+                        </td>
+                      </tr>
                     )
-                  })()}
-                </div>
-              ))}
+                  })}
+                </tbody>
+              </table>
             </div>
           </div>
+          </>)}
 
-          {/* Recent Writing Practice */}
-          <div style={{ background: CARD_BG, border: `1px solid ${PAGE_BORDER}`, borderRadius: 14, overflow: 'hidden', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
+          {view === 'tasks' && (<>
+          {/* Writing-type header — levels and tasks live only here, not on the overview */}
+          <div className="wp-type-head" style={{ ['--tc' as any]: MODES[typeTab].color, ['--tb' as any]: MODES[typeTab].bg }}>
+            <button type="button" className="wp-back" onClick={() => setView('overview')}><FaArrowLeft size={10} /> All writing types</button>
+            <div className="wp-type-row">
+              <span className="wp-type-ico">{React.createElement(MODES[typeTab].Icon)}</span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <h2>{MODES[typeTab].label}</h2>
+                <p>{MODES[typeTab].desc} Pick a level, then a task.</p>
+              </div>
+              {!canWriteMode(typeTab) && (
+                <button type="button" className="wp-try" disabled={buyingAttemptFor === typeTab} onClick={() => buySingleAttempt(typeTab)}>
+                  {buyingAttemptFor === typeTab ? 'Processing…' : <>Try once · ₹{SINGLE_ATTEMPT_PRICE_RUPEES}</>}
+                </button>
+              )}
+            </div>
+          </div>
+          {/* Level → writing type → tasks (admin bank: /eklavadmin/writing-tasks) */}
+          <div className="wx" id="wx-tasks">
+            <LevelPicker
+              value={level}
+              onChange={setLevel}
+              color="#ff7a00"
+              subtitle="Tasks, word limits and AI scoring follow the level you choose"
+              descriptions={{
+                beginner: 'Short everyday tasks with simple words',
+                intermediate: 'Longer tasks with reasons and examples',
+                advanced: 'Professional tasks that argue and persuade',
+              }}
+            />
 
-            {/* Header — title, filter chips, and View All all on one row to keep this compact */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', gap: 16, flexWrap: 'wrap' }}>
+            <div className="wx-head">
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 2 }}>
-                  <span style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(255,122,0,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <FaEdit style={{ color: '#ff7a00', fontSize: '0.85rem' }} />
-                  </span>
-                  <span style={{ fontWeight: 700, fontSize: '1rem', color: PAGE_TEXT }}>Recent Writing Practice</span>
-                </div>
-                <div style={{ fontSize: '0.78rem', color: PAGE_GRAY, paddingLeft: 42 }}>Track your latest writing practice and performance.</div>
+                <h3>{levelName} {MODES[typeTab].label} Tasks</h3>
+                <p>
+                  {tasks === null ? 'Loading tasks…'
+                    : visibleTasks.length ? <>{visibleTasks.length} task{visibleTasks.length === 1 ? '' : 's'} · {doneOf(typeTab)} done · pass mark {PASS}%</>
+                    : 'New tasks for this level are on the way.'}
+                </p>
               </div>
-
-              {/* Filter chips */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                {([
-                  { key: 'all',     label: 'All',             count: allAttempts.length },
-                  { key: 'essay',   label: 'Essay Writing',   count: essayCount },
-                  { key: 'email',   label: 'Email Writing',   count: emailCount },
-                  { key: 'summary', label: 'Summary Writing', count: summaryCount },
-                ] as { key: 'all' | ModeType; label: string; count: number }[]).map(f => {
-                  const active = historyFilter === f.key
-                  return (
-                    <button key={f.key} onClick={() => { setHistoryFilter(f.key); setHistoryPage(1) }}
-                      style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 20, border: `1.5px solid ${active ? '#ff7a00' : PAGE_BORDER}`, background: active ? 'rgba(255,122,0,0.07)' : CARD_BG, color: active ? '#ff7a00' : PAGE_GRAY, fontSize: '0.78rem', fontWeight: active ? 700 : 500, cursor: 'pointer', whiteSpace: 'nowrap' }}>
-                      {f.label}
-                      <span style={{ background: active ? '#ff7a00' : PAGE_BG, color: active ? '#fff' : PAGE_GRAY, borderRadius: 10, padding: '1px 7px', fontSize: '0.68rem', fontWeight: 700 }}>
-                        {f.count}
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-
-              <button disabled style={{ padding: '6px 14px', borderRadius: 20, border: '1px solid #e5e7eb', background: 'transparent', color: '#cbd5e1', fontSize: '0.78rem', fontWeight: 600, cursor: 'not-allowed', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 5 }}>
-                View All <span>→</span>
-              </button>
+              {visibleTasks.length > 0 && (
+                <button type="button" className="wx-ai" onClick={() => startWriting(typeTab)} disabled={!canWriteMode(typeTab)} title="A brand-new AI task every time">
+                  <FaMagic size={11} /> Quick AI practice
+                </button>
+              )}
             </div>
 
-            {pagedAttempts.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '32px 16px', color: '#94a3b8', fontSize: '0.82rem' }}>
-                {rawAttempts.length === 0 ? 'No writing practice yet. Start your first session!' : 'No entries for this filter.'}
+            {tasks === null ? (
+              <div className="wx-grid">{Array.from({ length: 3 }, (_, i) => <div key={i} className="wx-card is-skeleton" />)}</div>
+            ) : visibleTasks.length === 0 ? (
+              <div className="wx-empty">
+                <span className="wx-empty-ico" style={{ color: MODES[typeTab].color, background: MODES[typeTab].bg }}>{React.createElement(MODES[typeTab].Icon)}</span>
+                <b>{tasksError ? 'Tasks could not be loaded' : `${levelName} ${MODES[typeTab].label.toLowerCase()} tasks are being added`}</b>
+                <p>{tasksError ? 'Check your connection and try again.' : 'Meanwhile, practise with a fresh AI task at this level — new every time.'}</p>
+                {tasksError
+                  ? <button type="button" className="wx-btn" onClick={loadTasks}><FaRedo size={11} /> Try again</button>
+                  : <button type="button" className="wx-btn is-primary" onClick={() => startWriting(typeTab)} disabled={!canWriteMode(typeTab)}><FaMagic size={11} /> Start AI practice</button>}
               </div>
             ) : (
-              <>
-                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                  <thead>
-                    <tr style={{ background: PAGE_BG, borderTop: '1px solid #edf2f7', borderBottom: '1px solid #edf2f7' }}>
-                      {['#', 'TYPE', 'TOPIC / TITLE', 'SCORE', 'DATE'].map((h, hi) => (
-                        <th key={h} style={{ padding: '10px 16px', fontSize: '0.7rem', fontWeight: 700, color: PAGE_GRAY, textAlign: hi === 0 ? 'center' : 'left', whiteSpace: 'nowrap', letterSpacing: '0.04em' }}>{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pagedAttempts.map((a, i) => {
-                      const cfg = MODES[a.mode as ModeType] ?? MODES.essay
-                      const rawScore = a.score
-                      const score = rawScore !== undefined ? (rawScore <= 10 ? rawScore * 10 : rawScore) : null
-                      const scoreBg = score !== null ? (score >= 80 ? 'rgba(22,163,74,0.1)' : score >= 60 ? 'rgba(245,158,11,0.1)' : 'rgba(220,38,38,0.1)') : '#f1f5f9'
-                      const scoreColor = score !== null ? (score >= 80 ? '#16a34a' : score >= 60 ? '#d97706' : '#dc2626') : '#94a3b8'
-                      const dt = a.createdAt ? new Date(a.createdAt) : null
-                      const dateStr = dt ? dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'
-                      const timeStr = dt ? dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : ''
-                      const title = a.prompt?.length > 52 ? a.prompt.slice(0, 52) + '…' : (a.prompt || '—')
-                      const rowNum = (historyPage - 1) * rowsPerPage + i + 1
-                      return (
-                        <tr key={a._id ?? i} style={{ borderBottom: '1px solid #edf2f7', transition: 'background 0.15s' }}
-                          onMouseEnter={e => (e.currentTarget.style.background = 'var(--dash-page-bg, #fafafa)')}
-                          onMouseLeave={e => (e.currentTarget.style.background = '')}>
-                          {/* # */}
-                          <td style={{ padding: '14px 16px', textAlign: 'center', width: 48 }}>
-                            <span style={{ fontSize: '0.82rem', color: PAGE_GRAY, fontWeight: 600 }}>{rowNum}</span>
-                          </td>
-                          {/* TYPE */}
-                          <td style={{ padding: '14px 16px', whiteSpace: 'nowrap' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-                              <span style={{ width: 32, height: 32, borderRadius: 8, background: cfg.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                                <cfg.Icon style={{ fontSize: '0.85rem', color: cfg.color }} />
-                              </span>
-                              <span style={{ fontSize: '0.82rem', fontWeight: 600, color: PAGE_TEXT }}>{cfg.label}</span>
-                            </div>
-                          </td>
-                          {/* TOPIC / TITLE */}
-                          <td style={{ padding: '14px 16px', maxWidth: 260 }}>
-                            <div style={{ fontSize: '0.82rem', color: PAGE_TEXT, fontWeight: 500, marginBottom: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</div>
-                            <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 5, background: cfg.bg, color: cfg.color, fontSize: '0.68rem', fontWeight: 600 }}>{cfg.label}</span>
-                          </td>
-                          {/* SCORE */}
-                          <td style={{ padding: '14px 16px', whiteSpace: 'nowrap' }}>
-                            <span style={{ display: 'inline-block', padding: '4px 12px', borderRadius: 7, background: scoreBg, color: scoreColor, fontWeight: 700, fontSize: '0.82rem' }}>
-                              {score !== null ? `${score}/100` : '—'}
-                            </span>
-                          </td>
-                          {/* DATE */}
-                          <td style={{ padding: '14px 16px', whiteSpace: 'nowrap' }}>
-                            <div style={{ fontSize: '0.8rem', color: PAGE_TEXT, fontWeight: 500 }}>{dateStr}</div>
-                            <div style={{ fontSize: '0.72rem', color: PAGE_GRAY, marginTop: 2 }}>{timeStr}</div>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-
-                {/* Pagination */}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 20px', borderTop: '1px solid #edf2f7', background: PAGE_BG, flexWrap: 'wrap', gap: 8 }}>
-                  {/* Left: rows per page */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span style={{ fontSize: '0.78rem', color: PAGE_GRAY }}>Rows per page:</span>
-                    <select value={rowsPerPage} onChange={e => { setRowsPerPage(Number(e.target.value)); setHistoryPage(1) }}
-                      style={{ border: '1px solid #e2e8f0', borderRadius: 7, padding: '3px 8px', fontSize: '0.78rem', color: PAGE_TEXT, background: CARD_BG, cursor: 'pointer', outline: 'none' }}>
-                      {[5, 10, 20, 50].map(n => <option key={n} value={n}>{n}</option>)}
-                    </select>
-                  </div>
-
-                  {/* Center: page buttons */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <button onClick={() => setHistoryPage(p => Math.max(1, p - 1))} disabled={historyPage === 1}
-                      style={{ width: 30, height: 30, border: '1px solid #e2e8f0', borderRadius: 7, background: CARD_BG, color: historyPage === 1 ? '#cbd5e1' : PAGE_TEXT, cursor: historyPage === 1 ? 'default' : 'pointer', fontSize: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>‹</button>
-                    {Array.from({ length: historyTotalPages }, (_, i) => i + 1)
-                      .filter(p => p === 1 || p === historyTotalPages || Math.abs(p - historyPage) <= 1)
-                      .reduce<(number | '...')[]>((acc, p, idx, arr) => {
-                        if (idx > 0 && typeof arr[idx - 1] === 'number' && (p as number) - (arr[idx - 1] as number) > 1) acc.push('...')
-                        acc.push(p); return acc
-                      }, [])
-                      .map((p, idx) => p === '...'
-                        ? <span key={`e${idx}`} style={{ padding: '0 4px', fontSize: '0.8rem', color: PAGE_GRAY }}>...</span>
-                        : <button key={p} onClick={() => setHistoryPage(p as number)}
-                            style={{ width: 30, height: 30, border: `1px solid ${p === historyPage ? '#ff7a00' : '#e2e8f0'}`, borderRadius: 7, background: p === historyPage ? '#ff7a00' : CARD_BG, color: p === historyPage ? '#fff' : PAGE_TEXT, cursor: 'pointer', fontSize: '0.75rem', fontWeight: p === historyPage ? 700 : 400, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{p}</button>
-                      )}
-                    <button onClick={() => setHistoryPage(p => Math.min(historyTotalPages, p + 1))} disabled={historyPage === historyTotalPages}
-                      style={{ width: 30, height: 30, border: '1px solid #e2e8f0', borderRadius: 7, background: CARD_BG, color: historyPage === historyTotalPages ? '#cbd5e1' : PAGE_TEXT, cursor: historyPage === historyTotalPages ? 'default' : 'pointer', fontSize: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>›</button>
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* RIGHT COLUMN */}
-        <div style={{ width: 310, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
-
-          {/* Writing Calendar */}
-          <div style={{ background: CARD_BG, border: `1px solid ${PAGE_BORDER}`, borderRadius: 14, overflow: 'hidden', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
-            <div style={{ padding: '14px 16px 10px', borderBottom: '1px solid #edf2f7' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
-                <span style={{ fontSize: '0.9rem' }}>📅</span>
-                <span style={{ fontWeight: 700, fontSize: '0.9rem', color: PAGE_TEXT }}>Your Writing Calendar</span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <button
-                  style={navBtnStyle}
-                  onClick={() => { const d = new Date(calYear, calMonth - 1); setCalYear(d.getFullYear()); setCalMonth(d.getMonth()) }}
-                >‹</button>
-                <span style={{ fontWeight: 700, fontSize: '0.85rem', color: PAGE_TEXT }}>{MONTH_NAMES[calMonth]} {calYear}</span>
-                <button
-                  style={navBtnStyle}
-                  onClick={() => { const d = new Date(calYear, calMonth + 1); setCalYear(d.getFullYear()); setCalMonth(d.getMonth()) }}
-                >›</button>
-              </div>
-            </div>
-            <div style={{ padding: '8px 12px 0' }}>
-              {/* Day headers */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 2, marginBottom: 2 }}>
-                {DAY_LABELS.map(d => (
-                  <div key={d} style={{ textAlign: 'center', fontSize: '0.62rem', fontWeight: 700, color: PAGE_GRAY, padding: '2px 0' }}>{d}</div>
-                ))}
-              </div>
-              {/* Day cells */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 2, paddingBottom: 10 }}>
-                {cells.map((day, idx) => {
-                  if (!day) return <div key={idx} />
-                  const isToday = isCurrentMonth && day === now.getDate()
-                  const score = scoreMap[day]
-                  const dc = score !== undefined ? dotColor(score) : undefined
-                  const isPastDay = isCurrentMonth
-                    ? day < now.getDate()
-                    : calYear < now.getFullYear() || (calYear === now.getFullYear() && calMonth < now.getMonth())
-                  const isMissed = isPastDay && !isToday && score === undefined
-                  const bgColor = isToday ? '#6c63ff' : dc ?? (isMissed ? '#dc2626' : 'transparent')
-                  const textColor = (isToday || dc || isMissed) ? '#fff' : PAGE_TEXT
+              <div className="wx-grid">
+                {visibleTasks.map((t, i) => {
+                  const cfg = MODES[t.mode]
+                  const passed = (t.bestPercent ?? 0) >= PASS
                   return (
-                    <div key={idx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '2px 0' }}>
-                      <span style={{
-                        width: 26, height: 26, borderRadius: '50%',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        fontSize: '0.68rem', fontWeight: (isToday || dc || isMissed) ? 700 : 500,
-                        color: textColor,
-                        background: bgColor,
-                      }}>{day}</span>
+                    <div key={t.id} className={`wx-card ${nextUp?.id === t.id ? 'is-next' : ''}`} style={{ ['--tc' as any]: cfg.color, ['--tb' as any]: cfg.bg }}>
+                      <div className="wx-card-top">
+                        <span className="wx-card-ico"><cfg.Icon /></span>
+                        <span className="wx-card-no">Task {i + 1}</span>
+                        {t.attempts > 0
+                          ? <span className={`wx-badge ${passed ? 'is-pass' : 'is-try'}`}>{passed ? <FaCheckCircle size={9} /> : null} Best {t.bestPercent}%</span>
+                          : nextUp?.id === t.id ? <span className="wx-badge is-next">Up next</span> : <span className="wx-badge">New</span>}
+                      </div>
+                      <b className="wx-card-title">{t.title}</b>
+                      <p className="wx-card-text">{t.promptPreview}{t.promptPreview.length >= 150 ? '…' : ''}</p>
+                      <span className="wx-card-meta">{t.minWords}–{t.maxWords} words · <FaRegClock size={9} /> {t.timeMin} min</span>
+                      <div className="wx-card-foot">
+                        <span>{t.attempts ? `${t.attempts} attempt${t.attempts === 1 ? '' : 's'} · last ${t.lastPercent}%` : 'Not written yet'}</span>
+                        <button type="button" className={`wx-btn ${t.attempts ? '' : 'is-primary'}`} onClick={() => startTask(t)} disabled={!canWriteMode(t.mode)}>
+                          {t.attempts ? <><FaRedo size={10} /> Rewrite</> : <><FaPlay size={9} /> Start</>}
+                        </button>
+                      </div>
                     </div>
                   )
                 })}
               </div>
-            </div>
-            {/* Legend */}
-            <div style={{ padding: '8px 14px 12px', borderTop: '1px solid #edf2f7', display: 'flex', flexWrap: 'wrap', gap: '5px 12px' }}>
-              {[
-                { color: '#16a34a', label: 'Good (≥80)' },
-                { color: '#f59e0b', label: 'Average (≥60)' },
-                { color: '#f97316', label: 'Low Score' },
-                { color: '#dc2626', label: 'Missed' },
-                { color: '#6c63ff', label: 'Today' },
-              ].map(l => (
-                <div key={l.label} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <span style={{ width: 14, height: 14, borderRadius: '50%', background: l.color, display: 'inline-block', flexShrink: 0 }} />
-                  <span style={{ fontSize: '0.6rem', color: PAGE_GRAY }}>{l.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Writing Progress Card */}
-          <div style={{ background: CARD_BG, border: `1px solid ${PAGE_BORDER}`, borderRadius: 16, padding: '18px 18px 14px', boxShadow: '0 2px 10px rgba(0,0,0,0.06)' }}>
-
-            {/* Header */}
-            <div style={{ marginBottom: 14 }}>
-              <div style={{ fontWeight: 800, fontSize: '0.95rem', color: PAGE_TEXT }}>Your Writing Progress</div>
-              <div style={{ fontSize: '0.75rem', color: PAGE_GRAY, marginTop: 2 }}>
-                This Month · {history?.attemptsUsed ?? 0} sessions
-              </div>
-            </div>
-
-            {/* Attempts row */}
-            <div style={{ background: PAGE_BG, borderRadius: 12, padding: '12px 14px', marginBottom: 16 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                  <FaBullseye style={{ color: '#ff6b00', fontSize: '0.85rem' }} />
-                  <span style={{ fontWeight: 700, fontSize: '0.8rem', color: PAGE_TEXT }}>Attempts This Month</span>
-                </div>
-                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#ff6b00', background: '#fff7f0', padding: '2px 8px', borderRadius: 20, border: '1px solid #fed7aa' }}>
-                  {maxAllowedAttempts - Math.min(history?.attemptsUsed ?? 0, maxAllowedAttempts)} left
-                </span>
-              </div>
-              <div style={{ height: 6, borderRadius: 3, background: PAGE_BORDER, overflow: 'hidden', marginBottom: 4 }}>
-                <div style={{ height: '100%', borderRadius: 3, background: isLimitReached ? '#dc2626' : '#ff6b00', width: `${history ? Math.min((history.attemptsUsed / maxAllowedAttempts) * 100, 100) : 0}%`, transition: 'width 0.5s' }} />
-              </div>
-              <div style={{ textAlign: 'right', fontSize: '0.7rem', color: PAGE_GRAY }}>
-                {Math.min(history?.attemptsUsed ?? 0, maxAllowedAttempts)} / {maxAllowedAttempts} used
-              </div>
-            </div>
-
-            {/* Avg Score + Trend */}
-            {(history?.attemptsUsed ?? 0) > 0 && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18 }}>
-                {/* Circular gauge */}
-                <div style={{ position: 'relative', width: 88, height: 88, flexShrink: 0 }}>
-                  <svg width="88" height="88" viewBox="0 0 88 88">
-                    <circle cx="44" cy="44" r="36" fill="none" stroke="#f1f5f9" strokeWidth="8" />
-                    <circle cx="44" cy="44" r="36" fill="none" stroke="#ff6b00" strokeWidth="8"
-                      strokeLinecap="round"
-                      strokeDasharray={`${2 * Math.PI * 36}`}
-                      strokeDashoffset={`${2 * Math.PI * 36 * (1 - avgScore / 100)}`}
-                      transform="rotate(-90 44 44)"
-                    />
-                  </svg>
-                  <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                    <div style={{ fontSize: '1.15rem', fontWeight: 900, color: PAGE_TEXT, lineHeight: 1 }}>{avgScore}%</div>
-                    <div style={{ fontSize: '0.57rem', color: PAGE_GRAY, marginTop: 2 }}>Avg Score</div>
-                  </div>
-                </div>
-                {/* Trend */}
-                <div>
-                  <div style={{ fontWeight: 800, fontSize: '0.92rem', color: '#ff6b00', marginBottom: 4 }}>
-                    {avgScore >= 80 ? 'Excellent!' : avgScore >= 60 ? 'Good Work!' : avgScore >= 40 ? 'Keep Going!' : 'Keep Practicing!'}
-                  </div>
-                  <div style={{ fontSize: '0.73rem', color: PAGE_GRAY, lineHeight: 1.5 }}>
-                    {history?.trend === 'IMPROVED' ? '↑ Improving this month'
-                      : history?.trend === 'DROPPED' ? '↓ Needs more practice'
-                      : history?.trend === 'FIRST'   ? '🎉 Great start!'
-                      : history?.trend === 'SAME'    ? '→ Staying consistent'
-                      : 'Keep practicing!'}
-                  </div>
-                  {!hasAccess && (
-                    <div style={{ marginTop: 8, fontSize: '0.7rem', color: '#dc2626', background: '#fff1f2', border: '1px solid #fecada', borderRadius: 8, padding: '5px 9px' }}>
-                      🔒 Locked — unlock to start
-                    </div>
-                  )}
-                </div>
-              </div>
             )}
 
-            {/* Score Bars */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 14 }}>
-              {([
-                { label: 'Best Score',      value: bestScoreComputed, color: '#8b5cf6', Icon: FaStar },
-                { label: 'Essay Writing',   value: essayAvg,   color: MODES.essay.color,   Icon: MODES.essay.Icon   },
-                { label: 'Email Writing',   value: emailAvg,   color: MODES.email.color,   Icon: MODES.email.Icon   },
-                { label: 'Summary Writing', value: summaryAvg, color: MODES.summary.color, Icon: MODES.summary.Icon },
-              ] as { label: string; value: number | null; color: string; Icon: React.ElementType }[]).map(({ label, value, color, Icon: BIcon }) => (
-                <div key={label}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                      <div style={{ width: 22, height: 22, borderRadius: 6, background: color + '18', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                        <BIcon style={{ fontSize: '0.62rem', color }} />
-                      </div>
-                      <span style={{ fontSize: '0.78rem', fontWeight: 600, color: PAGE_TEXT }}>{label}</span>
-                    </div>
-                    <span style={{ fontSize: '0.8rem', fontWeight: 700, color: value !== null ? color : PAGE_GRAY }}>
-                      {value !== null ? `${value}%` : '—'}
-                    </span>
-                  </div>
-                  <div style={{ height: 5, borderRadius: 3, background: '#f1f5f9', overflow: 'hidden' }}>
-                    <div style={{ height: '100%', borderRadius: 3, background: color, width: `${value ?? 0}%`, transition: 'width 0.5s' }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Footer button */}
-            <button style={{ width: '100%', padding: '10px', borderRadius: 10, border: '1px solid #e2e8f0', background: PAGE_BG, color: PAGE_TEXT, fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-              View Detailed Feedback <span style={{ fontSize: '0.9rem', marginLeft: 2 }}>›</span>
-            </button>
+            {visibleTasks.length > 0 && (
+              <button type="button" className="wx-start" onClick={() => nextUp && startTask(nextUp)} disabled={!nextUp || !canWriteMode(typeTab)}>
+                <FaPlay size={13} />
+                {!canWriteMode(typeTab) ? (!hasAccess ? 'Locked — unlock Writing Practice to start' : 'Monthly limit reached') : `Start ${nextUp?.attempts ? 'again' : 'next task'}: ${nextUp?.title ?? ''}`}
+              </button>
+            )}
+            <p className="wx-foot-note">Each task you submit uses one of your monthly writing attempts{history ? ` (${history.remainingAttempts} left this month)` : ''}.</p>
           </div>
-
-          {/* Writing Tips */}
-          <div style={{ background: CARD_BG, border: `1px solid ${PAGE_BORDER}`, borderRadius: 14, overflow: 'hidden', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 16px 12px', borderBottom: '1px solid #edf2f7' }}>
-              <span style={{ fontWeight: 700, fontSize: '0.9rem', color: PAGE_TEXT }}>Writing Tips</span>
-              <span style={{ fontSize: '0.8rem', color: '#ff7a00', fontWeight: 600, cursor: 'pointer' }}>View All →</span>
-            </div>
-            <div style={{ padding: '12px 14px 14px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {TIPS.map(t => (
-                <div key={t.title} style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-                  <div style={{ width: 34, height: 34, borderRadius: 10, background: t.iconBg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <t.Icon style={{ fontSize: '0.95rem', color: t.iconColor }} />
-                  </div>
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: '0.82rem', color: PAGE_TEXT, marginBottom: 2 }}>{t.title}</div>
-                    <div style={{ fontSize: '0.74rem', color: PAGE_GRAY, lineHeight: 1.4 }}>{t.desc}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          </>)}
         </div>
       </div>
 
@@ -1101,7 +913,7 @@ const WritingPractice: React.FC = () => {
               </div>
               <div>
                 <div style={{ fontWeight: 700, fontSize: '0.95rem', color: '#0f172a', lineHeight: 1.2 }}>{modeCfg.label}</div>
-                <div style={{ fontSize: '0.71rem', color: '#64748b' }}>{modeCfg.desc}</div>
+                <div style={{ fontSize: '0.71rem', color: '#64748b' }}>{LEVEL_NAME[task?.level ?? level]} level · {task?.id ? 'Task bank' : 'Quick AI practice'}</div>
               </div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginRight: 12 }}>
@@ -1128,22 +940,19 @@ const WritingPractice: React.FC = () => {
             <div style={{ background: '#f8fafc', borderRadius: 14, padding: '14px 16px', border: '1px solid #e2e8f0' }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#6c63ff', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 8 }}>Today's Topic</div>
+                  <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#6c63ff', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 8 }}>{task?.id ? 'Your Task' : "Today's Topic"}</div>
                   {fetchingPrompt ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#6c63ff', fontSize: '0.85rem' }}>
-                      <Spinner animation="border" size="sm" /> Generating your topic…
+                      <Spinner animation="border" size="sm" /> {mode === 'summary' ? 'Preparing the text and your task…' : 'Preparing your task…'}
                     </div>
+                  ) : taskError ? (
+                    <div style={{ color: '#dc2626', fontSize: '0.85rem' }}>{taskError}</div>
                   ) : (
                     <>
                       <div style={{ fontWeight: 800, fontSize: '1.1rem', color: '#0f172a', lineHeight: 1.35, marginBottom: 6 }}>
-                        {prompt.split(/[.!?\n]/)[0]?.trim() || prompt}
+                        {task?.title || prompt.split(/[.!?\n]/)[0]?.trim() || prompt}
                       </div>
-                      {prompt.includes('.') && (
-                        <div style={{ fontSize: '0.8rem', color: '#64748b', lineHeight: 1.6 }}>
-                          {prompt.replace(/^[^.!?\n]+[.!?\n]\s*/, '').slice(0, 220)}
-                          {prompt.length > 220 ? '…' : ''}
-                        </div>
-                      )}
+                      <div style={{ fontSize: '0.84rem', color: '#334155', lineHeight: 1.65, whiteSpace: 'pre-line' }}>{prompt}</div>
                     </>
                   )}
                 </div>
@@ -1153,11 +962,24 @@ const WritingPractice: React.FC = () => {
               </div>
               {/* Info pills */}
               <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginTop: 12 }}>
-                {[`Word Limit: ${wordLimit - 50}–${wordLimit} words`, 'Time: 30 Minutes', 'Focus: Ideas, Structure, Language, Coherence'].map(p => (
+                {[`Level: ${LEVEL_NAME[task?.level ?? level]}`, `Words: ${minWords}–${wordLimit}`, `Time: ${task?.timeMin ?? 30} minutes`, 'Focus: Ideas, Structure, Language, Coherence'].map(p => (
                   <span key={p} style={{ fontSize: '0.7rem', fontWeight: 600, color: '#475569', background: '#fff', border: '1px solid #e2e8f0', borderRadius: 20, padding: '4px 11px' }}>{p}</span>
                 ))}
               </div>
             </div>
+
+            {/* Text to summarise / situation (bank + AI summary tasks) */}
+            {!fetchingPrompt && task?.sourceText && (
+              <div style={{ border: '1px solid #e2e8f0', borderRadius: 14, background: '#fff', flexShrink: 0 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 16px', borderBottom: '1px solid #f1f5f9', fontSize: '0.7rem', fontWeight: 700, color: modeCfg.color, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+                  <span>{mode === 'summary' ? 'Text to summarise' : 'Situation'}</span>
+                  <span style={{ color: '#94a3b8' }}>{task.sourceText.split(/\s+/).filter(Boolean).length} words</span>
+                </div>
+                <div style={{ maxHeight: 280, overflowY: 'auto', padding: '12px 16px', fontSize: '0.86rem', lineHeight: 1.75, color: '#1e293b' }}>
+                  {task.sourceText.split(/\n\s*\n|\n/).filter(x => x.trim()).map((x, k) => <p key={k} style={{ margin: '0 0 10px' }}>{x}</p>)}
+                </div>
+              </div>
+            )}
 
             {/* Answer Section */}
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 0 }}>
@@ -1240,10 +1062,10 @@ const WritingPractice: React.FC = () => {
               </button>
               <button
                 onClick={fetchNewTopic}
-                disabled={fetchingPrompt}
+                disabled={fetchingPrompt || (!!task?.id && !nextTaskAfter(task.id))}
                 style={{ padding: '10px 18px', borderRadius: 10, border: '1.5px solid #e2e8f0', color: '#475569', background: '#f8fafc', fontSize: '0.85rem', fontWeight: 600, cursor: fetchingPrompt ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
               >
-                {fetchingPrompt ? <Spinner animation="border" size="sm" /> : <FaRedo />} New Topic
+                {fetchingPrompt ? <Spinner animation="border" size="sm" /> : <FaRedo />} {task?.id ? 'Next task' : 'New Topic'}
               </button>
             </div>
           </div>
@@ -1431,5 +1253,117 @@ const WritingPractice: React.FC = () => {
     </Container>
   )
 }
+
+const WX_CSS = `
+  .wp-layout { display: flex; align-items: stretch; min-height: 100vh; }
+  .wp-side { width: 250px; flex: 0 0 250px; display: flex; flex-direction: column; gap: 12px; padding: 24px 14px; background: var(--dash-card-bg, #fff); border-right: 1px solid var(--dash-border, #f1f5f9); }
+  .wp-side-head { display: flex; width: 100%; text-align: left; cursor: pointer; align-items: center; gap: 8px; margin-bottom: 6px; padding: 8px 10px; border-radius: 10px; background: transparent; border: 1.5px solid transparent; color: var(--dash-text, #0f172a); font-size: 1rem; font-weight: 800; }
+  .wp-side-head.is-on { background: rgba(255,122,0,.07); border-color: rgba(255,122,0,.3); color: #ea580c; }
+  .wp-side-head svg { color: #ea580c; }
+  .wp-type-head { padding: 18px 24px 20px; border: 1px solid var(--dash-border, #f1f5f9); border-radius: 16px; background: linear-gradient(120deg, var(--tb), var(--dash-card-bg, #fff) 70%); }
+  .wp-back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; padding: 0; border: 0; background: none; color: var(--dash-gray, #64748b); font-size: .76rem; font-weight: 600; cursor: pointer; }
+  .wp-back:hover { color: var(--tc); }
+  .wp-type-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .wp-type-ico { display: grid; place-items: center; width: 52px; height: 52px; flex: 0 0 52px; border-radius: 14px; background: var(--tc); color: #fff; font-size: 1.3rem; }
+  .wp-type-head h2 { margin: 0; color: var(--dash-text, #0f172a); font-size: 1.4rem; font-weight: 800; }
+  .wp-type-head p { margin: 3px 0 0; color: var(--dash-gray, #64748b); font-size: .82rem; }
+  .wp-side-card { padding: 14px 14px 12px; border: 1.5px solid var(--dash-border, #e2e8f0); border-radius: 14px; background: var(--dash-card-bg, #fff); cursor: pointer; transition: all .15s; outline: none; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+  .wp-side-card:hover, .wp-side-card:focus-visible { border-color: var(--tc); }
+  .wp-side-card.is-on { border-color: var(--tc); background: var(--tb); box-shadow: 0 4px 16px rgba(15,23,42,.08); }
+  .wp-side-top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .wp-side-top b { color: var(--dash-text, #0f172a); font-size: .88rem; font-weight: 700; }
+  .wp-side-card.is-on .wp-side-top b { color: var(--tc); }
+  .wp-side-ico { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 38px; border-radius: 10px; background: var(--tb); color: var(--tc); font-size: 1rem; }
+  .wp-side-card p { margin: 0 0 10px; color: var(--dash-gray, #64748b); font-size: .7rem; line-height: 1.5; }
+  .wp-side-go { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--tc); background: var(--tb); color: var(--tc); font-size: .7rem; }
+  .wp-main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 20px 24px; }
+  .wp-scores { background: var(--dash-card-bg, #fff); border: 1px solid var(--dash-border, #f1f5f9); border-radius: 18px; box-shadow: 0 2px 12px rgba(0,0,0,.05); overflow: hidden; }
+  .wp-scores-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 18px 24px; border-bottom: 1px solid var(--dash-border, #f1f5f9); }
+  .wp-scores-head b { display: block; color: var(--dash-text, #0f172a); font-size: 1rem; font-weight: 800; }
+  .wp-scores-head small { display: block; color: var(--dash-gray, #64748b); font-size: .75rem; }
+  .wp-scores-ico { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: #fff7ed; color: #ff7a00; font-size: 1.05rem; }
+  .wp-scores-pill { padding: 5px 12px; border-radius: 20px; background: #fff7ed; border: 1px solid #fed7aa; color: #ea580c; font-size: .74rem; font-weight: 700; white-space: nowrap; }
+  .wp-scores table { width: 100%; min-width: 820px; border-collapse: collapse; }
+  .wp-scores th { padding: 11px 20px; text-align: left; background: var(--dash-page-bg, #f8fafc); border-bottom: 1px solid var(--dash-border, #f1f5f9); color: var(--dash-gray, #64748b); font-size: .68rem; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; white-space: nowrap; }
+  .wp-scores td { padding: 16px 20px; border-bottom: 1px solid var(--dash-border, #f1f5f9); vertical-align: middle; }
+  .wp-scores tr:last-child td { border-bottom: 0; }
+  .wp-sec { display: flex; align-items: center; gap: 12px; }
+  .wp-sec-ico { display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 40px; border-radius: 11px; background: var(--tb); color: var(--tc); font-size: 1.05rem; }
+  .wp-sec b { display: block; color: var(--dash-text, #0f172a); font-size: .88rem; font-weight: 800; }
+  .wp-sec small, .wp-sub { display: block; color: var(--dash-gray, #64748b); font-size: .7rem; }
+  .wp-main { display: block; color: var(--dash-text, #0f172a); font-size: .82rem; font-weight: 700; }
+  .wp-sub { margin-top: 2px; }
+  .wp-bar { margin-top: 7px; max-width: 170px; height: 5px; border-radius: 5px; background: var(--dash-page-bg, #f1f5f9); overflow: hidden; }
+  .wp-bar.is-small { width: 80px; height: 4px; margin-top: 5px; }
+  .wp-bar i { display: block; height: 100%; border-radius: inherit; background: var(--tc); }
+  .wp-none { color: var(--dash-gray, #94a3b8); font-size: 1.2rem; font-weight: 800; }
+  .wp-best { color: var(--tc); font-size: 1.35rem; font-weight: 900; }
+  .wp-last { color: var(--dash-text, #0f172a); font-size: 1.1rem; font-weight: 800; }
+  .wp-pct { color: var(--dash-gray, #64748b); font-size: .78rem; }
+  .wp-rate { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: .72rem; font-weight: 700; white-space: nowrap; }
+  .wp-go { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1.5px solid var(--tc); border-radius: 10px; background: transparent; color: var(--tc); font-size: .78rem; font-weight: 700; cursor: pointer; }
+  .wp-go:hover { background: var(--tb); }
+  .wp-try { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 0; border-radius: 10px; background: var(--tc); color: #fff; font-size: .78rem; font-weight: 700; cursor: pointer; }
+  .wp-try:disabled { opacity: .6; cursor: not-allowed; }
+  #wx-tasks { scroll-margin-top: 80px; }
+  @media (max-width: 991px) {
+    .wp-layout { flex-direction: column; }
+    .wp-side { width: auto; flex: none; flex-direction: row; overflow-x: auto; padding: 14px; border-right: 0; border-bottom: 1px solid var(--dash-border, #f1f5f9); }
+    .wp-side-head { display: none; }
+    .wp-side-card { min-width: 220px; }
+    .wp-main-col { padding: 16px; }
+  }
+  .wx { display: flex; flex-direction: column; }
+  .wx-sec-title { margin: 22px 0 12px; color: var(--dash-text, #0f172a); font-size: 1rem; font-weight: 700; }
+  .wx-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .wx-type { position: relative; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border: 2px solid var(--dash-border, #e2e8f0); border-radius: 14px; background: var(--dash-card-bg, #fff); cursor: pointer; transition: all .15s; outline: none; }
+  .wx-type:hover { border-color: var(--tc); }
+  .wx-type.is-on { border-color: var(--tc); background: var(--tb); box-shadow: 0 4px 14px rgba(15,23,42,.06); }
+  .wx-type:focus-visible { box-shadow: 0 0 0 3px var(--tb); }
+  .wx-type-ico { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 12px; background: var(--tb); color: var(--tc); font-size: 1.1rem; }
+  .wx-type.is-on .wx-type-ico { background: var(--tc); color: #fff; }
+  .wx-type-main { flex: 1; min-width: 0; }
+  .wx-type-main b { display: block; color: var(--dash-text, #0f172a); font-size: .9rem; font-weight: 700; }
+  .wx-type-main small { display: block; color: var(--dash-gray, #64748b); font-size: .74rem; line-height: 1.45; }
+  .wx-type-check { position: absolute; top: 10px; right: 10px; color: var(--tc); font-size: .9rem; }
+  .wx-buy { width: 100%; padding: 7px 0; border: 1.5px dashed var(--tc); border-radius: 9px; background: transparent; color: var(--tc); font-size: .76rem; font-weight: 700; cursor: pointer; }
+  .wx-buy:disabled { opacity: .6; cursor: not-allowed; }
+  .wx-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 22px 0 12px; }
+  .wx-head h3 { margin: 0; color: var(--dash-text, #0f172a); font-size: 1rem; font-weight: 800; }
+  .wx-head p { margin: 3px 0 0; color: var(--dash-gray, #64748b); font-size: .78rem; }
+  .wx-ai { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border: 1.5px dashed #fdba74; border-radius: 10px; background: transparent; color: #ea580c; font-size: .78rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .wx-ai:hover:not(:disabled) { border-style: solid; background: rgba(255,122,0,.06); }
+  .wx-ai:disabled { opacity: .5; cursor: not-allowed; }
+  .wx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .wx-card { display: flex; flex-direction: column; gap: 6px; min-height: 190px; padding: 15px; border: 1.5px solid var(--dash-border, #eef2f7); border-radius: 14px; background: var(--dash-card-bg, #fff); transition: border-color .15s, box-shadow .15s, transform .15s; }
+  .wx-card:hover { border-color: var(--tc); box-shadow: 0 10px 24px rgba(15,23,42,.06); transform: translateY(-1px); }
+  .wx-card.is-next { border-color: var(--tc); }
+  .wx-card.is-skeleton { background: linear-gradient(90deg,#f1f5f9 25%,#f8fafc 50%,#f1f5f9 75%); background-size: 200% 100%; animation: wx-sk 1.2s linear infinite; border-color: transparent; }
+  @keyframes wx-sk { to { background-position: -200% 0; } }
+  .wx-card-top { display: flex; align-items: center; gap: 9px; margin-bottom: 2px; }
+  .wx-card-ico { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--tb); color: var(--tc); font-size: .85rem; }
+  .wx-card-no { color: #94a3b8; font-size: .66rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+  .wx-badge { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 3px 9px; border-radius: 99px; background: #f1f5f9; color: #64748b; font-size: .64rem; font-weight: 800; }
+  .wx-badge.is-pass { background: #dcfce7; color: #15803d; }
+  .wx-badge.is-try { background: #ffedd5; color: #c2410c; }
+  .wx-badge.is-next { background: var(--tc); color: #fff; }
+  .wx-card-title { color: var(--dash-text, #0f172a); font-size: .9rem; font-weight: 800; line-height: 1.35; }
+  .wx-card-text { margin: 0; color: var(--dash-gray, #64748b); font-size: .75rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .wx-card-meta { display: inline-flex; align-items: center; gap: 4px; color: #94a3b8; font-size: .72rem; font-weight: 600; }
+  .wx-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--dash-border, #eef2f7); color: #94a3b8; font-size: .7rem; }
+  .wx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 14px; border: 1.5px solid var(--dash-border, #e2e8f0); border-radius: 9px; background: transparent; color: var(--dash-text, #334155); font-size: .76rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .wx-btn:hover:not(:disabled) { border-color: #ff7a00; color: #ff7a00; }
+  .wx-btn.is-primary { border-color: transparent; background: #ff7a00; color: #fff; }
+  .wx-btn.is-primary:hover:not(:disabled) { background: #ea6a00; color: #fff; }
+  .wx-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .wx-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 30px 16px; border: 1.5px dashed var(--dash-border, #e2e8f0); border-radius: 14px; text-align: center; }
+  .wx-empty-ico { display: grid; place-items: center; width: 50px; height: 50px; margin-bottom: 4px; border-radius: 15px; font-size: 1.2rem; }
+  .wx-empty b { color: var(--dash-text, #0f172a); font-size: .92rem; }
+  .wx-empty p { max-width: 420px; margin: 0 0 8px; color: var(--dash-gray, #64748b); font-size: .8rem; }
+  .wx-start { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 16px; padding: 14px 0; border: 0; border-radius: 12px; background: linear-gradient(90deg,#ff6a00 0%,#ff9a3c 100%); color: #fff; font-size: .95rem; font-weight: 800; cursor: pointer; box-shadow: 0 6px 20px rgba(255,107,0,.25); }
+  .wx-start:disabled { background: #cbd5e1; box-shadow: none; cursor: not-allowed; }
+  .wx-foot-note { margin: 8px 0 0; color: #94a3b8; font-size: .74rem; text-align: center; }
+  @media (max-width: 900px) { .wx-types { grid-template-columns: 1fr; } }
+`
 
 export default WritingPractice

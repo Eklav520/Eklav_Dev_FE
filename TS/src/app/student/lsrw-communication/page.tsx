@@ -12,6 +12,7 @@ import JumbledSentencesModal from './components/JumbledSentencesModal'
 import StoryTellingModal from './components/StoryTellingModal'
 import GrammarSectionModal from './components/GrammarSectionModal'
 import PatternSelectionScreen from './components/PatternSelectionScreen'
+import SetSelectionScreen from './components/SetSelectionScreen'
 import { PATTERN_SECTIONS } from './sectionsConfig'
 
 const PAGE_BG     = 'var(--dash-page-bg, #f8fafc)'
@@ -28,7 +29,7 @@ type SectionResult = { sectionKey: string; label: string; marks: number; scoreAw
 type Attempt = {
   // null until the student completes their first section — selecting a
   // pattern only previews it, nothing is persisted to the DB yet.
-  _id: string | null; patternKey: 1 | 2; sections: SectionResult[]; currentSectionIndex: number
+  _id: string | null; patternKey: 1 | 2; setNo?: number | null; sections: SectionResult[]; currentSectionIndex: number
   totalMarks: number; totalScoreAwarded: number; status: 'in_progress' | 'completed'
   startedAt: string; completedAt: string | null
 }
@@ -44,6 +45,9 @@ const LSRWCommunicationRound = () => {
   // strictly in order (see sectionsConfig.ts PATTERN_SECTIONS).
   const [pattern, setPattern] = useState<1 | 2 | null>(null)
   const [attempt, setAttempt] = useState<Attempt | null>(null)
+  // Picking a pattern first lists its exam sets; the chosen set's questions are used in every section.
+  const [setPickPattern, setSetPickPattern] = useState<1 | 2 | null>(null)
+  const [setNo, setSetNo] = useState<number | null>(null)
   const [loadingAttempt, setLoadingAttempt] = useState(false)
   // Real (non-practice) pattern attempts are capped at 30/month — surfaced
   // from /lsrw-pattern/start's 403 so the selection screen can show it as a
@@ -77,6 +81,7 @@ const LSRWCommunicationRound = () => {
     if (!user?.token || pattern === null) return
     let cancelled = false
     const headers = { Authorization: `Bearer ${user.token}` }
+    const q = setNo ? `?set=${setNo}` : ''
 
     const sumMarksTime = (items: { marks?: number; timeLimit?: number }[]) => ({
       marks: items.reduce((sum, i) => sum + (i.marks || 0), 0),
@@ -85,29 +90,29 @@ const LSRWCommunicationRound = () => {
 
     const fetchers: Record<string, () => Promise<{ marks: number; timeSec: number }>> = {
       listeningReading: async () => {
-        const r = await fetch(`${baseURL}/api/student/lsrw-content`, { headers }).then((res) => res.json())
+        const r = await fetch(`${baseURL}/api/student/lsrw-content${q}`, { headers }).then((res) => res.json())
         return r.success ? sumMarksTime(r.items) : { marks: 0, timeSec: 0 }
       },
       speaking: async () => {
-        const r = await fetch(`${baseURL}/api/student/lsrw-speaking-content`, { headers }).then((res) => res.json())
+        const r = await fetch(`${baseURL}/api/student/lsrw-speaking-content${q}`, { headers }).then((res) => res.json())
         return r.success ? sumMarksTime(r.items) : { marks: 0, timeSec: 0 }
       },
       grammar: async () => {
-        const r = await fetch(`${baseURL}/api/student/lsrw-grammar-content`, { headers }).then((res) => res.json())
+        const r = await fetch(`${baseURL}/api/student/lsrw-grammar-content${q}`, { headers }).then((res) => res.json())
         return r.success ? sumMarksTime(r.items) : { marks: 0, timeSec: 0 }
       },
       jumbled: async () => {
-        const r = await fetch(`${baseURL}/api/student/lsrw-jumbled-content`, { headers }).then((res) => res.json())
+        const r = await fetch(`${baseURL}/api/student/lsrw-jumbled-content${q}`, { headers }).then((res) => res.json())
         return r.success ? sumMarksTime(r.items) : { marks: 0, timeSec: 0 }
       },
       passages: async () => {
-        const r = await fetch(`${baseURL}/api/student/lsrw-passage-content`, { headers }).then((res) => res.json())
+        const r = await fetch(`${baseURL}/api/student/lsrw-passage-content${q}`, { headers }).then((res) => res.json())
         if (!r.success) return { marks: 0, timeSec: 0 }
         const questions = (r.items as { questions: { marks?: number; timeLimit?: number }[] }[]).flatMap((p) => p.questions)
         return sumMarksTime(questions)
       },
       storytelling: async () => {
-        const r = await fetch(`${baseURL}/api/student/lsrw-storytelling-content`, { headers }).then((res) => res.json())
+        const r = await fetch(`${baseURL}/api/student/lsrw-storytelling-content${q}`, { headers }).then((res) => res.json())
         if (!r.success) return { marks: 0, timeSec: 0 }
         return sumMarksTime(r.items)
       },
@@ -123,7 +128,7 @@ const LSRWCommunicationRound = () => {
     })()
 
     return () => { cancelled = true }
-  }, [pattern, user?.token, baseURL])
+  }, [pattern, setNo, user?.token, baseURL])
 
   const sectionMarks = (key: string, fallback: number) => sectionTotals[key]?.marks || fallback
 
@@ -144,18 +149,19 @@ const LSRWCommunicationRound = () => {
     grammar: () => setShowGrammar(true),
   }
 
-  const startAttempt = async (p: 1 | 2) => {
+  const startAttempt = async (p: 1 | 2, set: number) => {
     if (!user?.token) return
     setLoadingAttempt(true)
     try {
       const res = await fetch(`${baseURL}/api/student/lsrw-pattern/start`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}` },
-        body: JSON.stringify({ patternKey: p }),
+        body: JSON.stringify({ patternKey: p, setNo: set }),
       })
       const data = await res.json()
       if (data.success) {
         setAttempt(data.attempt)
+        setSetNo(set)
         setPattern(p)
       } else if (data.limitReached) {
         setLimitMessage(data.message || `You've used all 30 pattern attempts for this month. Try again next month.`)
@@ -166,7 +172,7 @@ const LSRWCommunicationRound = () => {
 
   const handleSelectPattern = (p: 1 | 2) => {
     setLimitMessage(null)
-    startAttempt(p)
+    setSetPickPattern(p)
   }
 
   const handlePracticeSection = (sectionKey: string) => {
@@ -174,9 +180,12 @@ const LSRWCommunicationRound = () => {
     openSection[sectionKey]?.()
   }
 
+  // Leaving an exam goes back to its pattern's set list.
   const backToPatterns = () => {
+    setSetPickPattern(pattern)
     setPattern(null)
     setAttempt(null)
+    setSetNo(null)
   }
 
   const completeSection = async (sectionKey: string, scoreAwarded?: number, submissionId?: string, marks?: number) => {
@@ -191,7 +200,7 @@ const LSRWCommunicationRound = () => {
       const res = await fetch(url, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}` },
-        body: JSON.stringify({ scoreAwarded, patternKey: pattern, submissionId, marks }),
+        body: JSON.stringify({ scoreAwarded, patternKey: pattern, setNo, submissionId, marks }),
       })
       const data = await res.json()
       if (data.success) setAttempt(data.attempt)
@@ -222,6 +231,19 @@ const LSRWCommunicationRound = () => {
   // computed via this helper instead of early-returning, keeping the modals
   // at the bottom of the component's single return always mounted.
   const renderMain = () => {
+    if (pattern === null && setPickPattern !== null) {
+      return (
+        <SetSelectionScreen
+          pattern={setPickPattern}
+          starting={loadingAttempt}
+          limitMessage={limitMessage}
+          onDismissLimitMessage={() => setLimitMessage(null)}
+          onBack={() => { setSetPickPattern(null); setLimitMessage(null) }}
+          onStart={(n) => { setLimitMessage(null); startAttempt(setPickPattern, n) }}
+        />
+      )
+    }
+
     if (pattern === null) {
       return (
         <PatternSelectionScreen
@@ -254,7 +276,7 @@ const LSRWCommunicationRound = () => {
         <div style={{ background: CARD_BG, border: `1px solid ${PAGE_BORDER}`, borderRadius: 14, padding: '12px 20px', marginBottom: 16, boxShadow: '0 1px 4px rgba(0,0,0,0.03)' }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap' as const, gap: 10, marginBottom: 10 }}>
             <div>
-              <h2 style={{ fontWeight: 800, fontSize: '1.15rem', color: PAGE_TEXT, margin: '0 0 2px' }}>LSRW Communication Skills — Pattern {pattern}</h2>
+              <h2 style={{ fontWeight: 800, fontSize: '1.15rem', color: PAGE_TEXT, margin: '0 0 2px' }}>LSRW Communication Skills — Pattern {pattern}{setNo ? ` · Set ${setNo}` : ''}</h2>
               <p style={{ color: PAGE_GRAY, fontSize: 12, margin: 0 }}>Complete all {sectionDefs.length} sections in order to finish this exam</p>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' as const }}>
@@ -275,7 +297,7 @@ const LSRWCommunicationRound = () => {
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' as const, gap: 16, borderTop: `1px solid ${PAGE_BORDER}`, paddingTop: 10 }}>
           {[
-            { label: 'Exam', value: `Pattern ${pattern}` },
+            { label: 'Exam', value: `Pattern ${pattern}${setNo ? ` · Set ${setNo}` : ''}` },
             { label: 'Total Sections', value: String(sectionDefs.length) },
             { label: 'Total Marks', value: String(attempt.totalMarks) },
             { label: 'Passing Marks', value: `${Math.round(attempt.totalMarks * PASSING_PCT / 100)} (${PASSING_PCT}%)` },
@@ -373,7 +395,7 @@ const LSRWCommunicationRound = () => {
               onClick={backToPatterns}
               style={{ background: '#ff7a00', border: 'none', color: '#fff', borderRadius: 10, padding: '10px 24px', fontSize: 13.5, fontWeight: 700, cursor: 'pointer' }}
             >
-              Back to Patterns
+              Back to Sets
             </button>
           </div>
         ) : (
@@ -605,36 +627,42 @@ const LSRWCommunicationRound = () => {
         onClose={() => { setShowListeningReading(false); if (practiceSectionKey === 'listeningReading') setPracticeSectionKey(null) }}
         onSubmitted={(result) => completeSection('listeningReading', result?.scoreAwarded, result?.submissionId, result?.totalMarks)}
         practiceMode={practiceSectionKey === 'listeningReading'}
+        setNo={setNo}
       />
       <SpeakingSectionModal
         show={showSpeaking}
         onClose={() => { setShowSpeaking(false); if (practiceSectionKey === 'speaking') setPracticeSectionKey(null) }}
         onSubmitted={(result) => completeSection('speaking', result?.scoreAwarded, result?.submissionId, result?.totalMarks)}
         practiceMode={practiceSectionKey === 'speaking'}
+        setNo={setNo}
       />
       <ReadingSectionModal
         show={showPassages}
         onClose={() => { setShowPassages(false); if (practiceSectionKey === 'passages') setPracticeSectionKey(null) }}
         onSubmitted={(result) => completeSection('passages', result?.scoreAwarded, result?.submissionId, result?.totalMarks)}
         practiceMode={practiceSectionKey === 'passages'}
+        setNo={setNo}
       />
       <JumbledSentencesModal
         show={showJumbled}
         onClose={() => { setShowJumbled(false); if (practiceSectionKey === 'jumbled') setPracticeSectionKey(null) }}
         onSubmitted={(result) => completeSection('jumbled', result?.scoreAwarded, result?.submissionId, result?.totalMarks)}
         practiceMode={practiceSectionKey === 'jumbled'}
+        setNo={setNo}
       />
       <StoryTellingModal
         show={showStoryTelling}
         onClose={() => { setShowStoryTelling(false); if (practiceSectionKey === 'storytelling') setPracticeSectionKey(null) }}
         onSubmitted={(result) => completeSection('storytelling', result?.scoreAwarded, result?.submissionId, result?.totalMarks)}
         practiceMode={practiceSectionKey === 'storytelling'}
+        setNo={setNo}
       />
       <GrammarSectionModal
         show={showGrammar}
         onClose={() => { setShowGrammar(false); if (practiceSectionKey === 'grammar') setPracticeSectionKey(null) }}
         onSubmitted={(result) => completeSection('grammar', result?.scoreAwarded, result?.submissionId, result?.totalMarks)}
         practiceMode={practiceSectionKey === 'grammar'}
+        setNo={setNo}
       />
     </>
   )
