@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { Fragment, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuthContext } from '@/context/useAuthContext'
 import { useProfile } from './hooks/useProfile'
@@ -146,6 +146,38 @@ const StatCard = ({ iconBg, icon, label, value, customValue, sub }: {
 )
 
 // ─── Main Component ────────────────────────────────────────────────────────────
+/* Live HH:MM:SS countdown for the dashboard exam card. Ticks on its own so the
+   rest of the dashboard doesn't re-render every second. */
+const ExamCountdown = ({ target, live }: { target: Date; live: boolean }) => {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(t)
+  }, [])
+  const ms = Math.max(0, target.getTime() - now)
+  const d = Math.floor(ms / 86400000)
+  const h = Math.floor(ms / 3600000) % 24
+  const m = Math.floor(ms / 60000) % 60
+  const sec = Math.floor(ms / 1000) % 60
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const parts = d > 0
+    ? [[d, 'Days'], [h, 'Hrs'], [m, 'Mins'], [sec, 'Secs']]
+    : [[h, 'Hrs'], [m, 'Mins'], [sec, 'Secs']]
+  return (
+    <div className="sd-exam-cd">
+      <span className="sd-exam-cd-label">{live ? 'Closes in' : 'Starts in'}</span>
+      <div className="sd-exam-cd-digits">
+        {parts.map(([v, l], i) => (
+          <Fragment key={l as string}>
+            {i > 0 && <span className="sd-exam-cd-sep">:</span>}
+            <span className="sd-exam-cd-unit"><b>{pad(v as number)}</b><small>{l}</small></span>
+          </Fragment>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 const StudentDashboardUpdated: React.FC = () => {
   const { user } = useAuthContext()
   const { profile, loading: profileLoading } = useProfile()
@@ -185,7 +217,7 @@ const StudentDashboardUpdated: React.FC = () => {
   }, [user?.token, baseURL])
   useEffect(() => {
     if (!nextExam) return
-    const t = setInterval(() => setNowTick(Date.now()), 30000)
+    const t = setInterval(() => setNowTick(Date.now()), 5000)
     return () => clearInterval(t)
   }, [nextExam])
 
@@ -726,13 +758,17 @@ const StudentDashboardUpdated: React.FC = () => {
       @media (max-width: 1199.98px) { .sd-news-grid { grid-template-columns: 1fr !important; } }
       @media (max-width: 767.98px) { .sd-jobs { grid-template-columns: 1fr; } }
       .sd-exam-block { padding: 18px 28px 0; background: ${CARD_BG}; }
-      .sd-exam { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border: 1px solid rgba(255,122,0,0.35); border-radius: 14px; background: rgba(255,122,0,0.07); }
+      .sd-exam { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 16px 20px; border: 1px solid rgba(255,122,0,0.35); border-radius: 14px; background: rgba(255,122,0,0.07); }
       .sd-exam.is-live { border-color: rgba(22,163,74,0.4); background: rgba(22,163,74,0.07); }
       .sd-exam-icon { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; flex-shrink: 0; border-radius: 12px; background: #ff7a00; color: #fff; }
       .sd-exam.is-live .sd-exam-icon { background: #16a34a; }
       .sd-exam-text { flex: 1; min-width: 0; }
-      .sd-exam-kicker { font-size: 0.72rem; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; color: #ea580c; }
-      .sd-exam.is-live .sd-exam-kicker { color: #16a34a; }
+      .sd-exam-kicker { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid rgba(234,88,12,0.35); border-radius: 20px; background: rgba(234,88,12,0.1); font-size: 0.7rem; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; color: #ea580c; }
+      .sd-exam-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+      .sd-exam.is-live .sd-exam-kicker { border-color: rgba(220,38,38,0.4); background: rgba(220,38,38,0.1); }
+      .sd-exam.is-live .sd-exam-dot { animation: sd-exam-pulse 1.4s ease-in-out infinite; }
+      @keyframes sd-exam-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.55); } 50% { box-shadow: 0 0 0 5px rgba(220,38,38,0); } }
+      .sd-exam.is-live .sd-exam-kicker { color: #dc2626; }
       .sd-exam h4 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 2px 0 4px; font-size: 1.05rem; font-weight: 800; color: ${TEXT}; }
       .sd-exam-pill { padding: 2px 9px; border-radius: 20px; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; }
       .sd-exam-pill.free { background: #dcfce7; color: #15803d; }
@@ -742,7 +778,19 @@ const StudentDashboardUpdated: React.FC = () => {
       .sd-exam-btn { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; padding: 9px 18px; border-radius: 10px; background: #ff7a00; color: #fff !important; font-size: 0.85rem; font-weight: 700; text-decoration: none; }
       .sd-exam.is-live .sd-exam-btn { background: #16a34a; }
       .sd-exam-btn:hover { filter: brightness(0.95); }
-      @media (max-width: 640px) { .sd-exam { flex-wrap: wrap; } .sd-exam-btn { width: 100%; justify-content: center; } }
+      .sd-exam-left { display: flex; align-items: center; gap: 16px; min-width: 0; }
+      .sd-exam-action { display: flex; justify-content: flex-end; }
+      .sd-exam-cd { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 18px; border-radius: 12px; background: rgba(255,122,0,0.1); }
+      .sd-exam.is-live .sd-exam-cd { background: rgba(22,163,74,0.1); }
+      .sd-exam-cd-label { font-size: 0.66rem; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #ea580c; }
+      .sd-exam.is-live .sd-exam-cd-label { color: #16a34a; }
+      .sd-exam-cd-digits { display: flex; align-items: flex-start; gap: 4px; }
+      .sd-exam-cd-unit { display: flex; flex-direction: column; align-items: center; min-width: 34px; }
+      .sd-exam-cd-unit b { font-size: 1.5rem; line-height: 1.1; font-weight: 800; color: #ea580c; font-variant-numeric: tabular-nums; }
+      .sd-exam.is-live .sd-exam-cd-unit b { color: #16a34a; }
+      .sd-exam-cd-unit small { font-size: 0.62rem; font-weight: 700; color: ${TEXT}; }
+      .sd-exam-cd-sep { font-size: 1.3rem; line-height: 1.1; font-weight: 800; color: #94a3b8; }
+      @media (max-width: 900px) { .sd-exam { grid-template-columns: 1fr; } .sd-exam-action { justify-content: stretch; } .sd-exam-btn { width: 100%; justify-content: center; } }
       .sd-progress-block { padding: 18px 28px 22px; background: ${CARD_BG}; border-bottom: 1px solid ${BORDER}; }
       .sd-eng-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; margin-bottom: 12px; }
       .sd-eng-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px 12px; border: 1px solid #f1f5f9; border-radius: 12px; background: #fcfcfd; min-width: 0; text-align: center; }
@@ -821,29 +869,30 @@ const StudentDashboardUpdated: React.FC = () => {
       {/* ── Next scheduled final assessment ── */}
       {nextExam && (() => {
         const live = nextExam.start.getTime() <= nowTick
-        const ms = Math.max(0, (live ? nextExam.end : nextExam.start).getTime() - nowTick)
-        const d = Math.floor(ms / 86400000), h = Math.floor(ms / 3600000) % 24, m = Math.floor(ms / 60000) % 60
-        const left = d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${Math.max(1, m)}m`
         const when = nextExam.start.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
         return (
           <div className="sd-exam-block">
             <div className={`sd-exam${live ? ' is-live' : ''}`}>
+              <div className="sd-exam-left">
               <span className="sd-exam-icon"><FiAward size={20} /></span>
               <div className="sd-exam-text">
-                <span className="sd-exam-kicker">{live ? '● Final assessment live now' : 'Upcoming final assessment'}</span>
+                <span className="sd-exam-kicker"><i className="sd-exam-dot" />{live ? 'Live now' : 'Upcoming'}</span>
                 <h4>
                   {nextExam.title}
                   <span className={`sd-exam-pill ${nextExam.isFree ? 'free' : 'paid'}`}>{nextExam.isFree ? 'Free' : 'Paid'}</span>
                 </h4>
                 <div className="sd-exam-meta">
                   <span><FiCalendar size={12} /> {when}</span>
-                  <span><MdOutlineTimer size={13} /> {live ? `Ends in ${left}` : `Starts in ${left}`}</span>
-                  <span>{nextExam.rounds} round{nextExam.rounds !== 1 ? 's' : ''}</span>
+                  <span><MdOutlineTimer size={13} /> {nextExam.rounds} round{nextExam.rounds !== 1 ? 's' : ''}</span>
                 </div>
               </div>
-              <Link to="/student/final-assessment" className="sd-exam-btn">
-                {live ? 'Start now' : 'View details'} <FiArrowRight size={13} />
-              </Link>
+              </div>
+              <ExamCountdown target={live ? nextExam.end : nextExam.start} live={live} />
+              <div className="sd-exam-action">
+                <Link to="/student/final-assessment" className="sd-exam-btn">
+                  {live ? 'Start now' : 'View details'} <FiArrowRight size={13} />
+                </Link>
+              </div>
             </div>
           </div>
         )
