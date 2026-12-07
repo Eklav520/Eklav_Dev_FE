@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { getTenantHostname } from "./tenantHost";
 
 interface Tenant {
   name: string;
@@ -14,7 +15,7 @@ const useTenant = () => {
   useEffect(() => {
     const fetchTenant = async () => {
       try {
-        const domain = window.location.hostname;
+        const domain = getTenantHostname(); // localhost can act as a college: see utils/tenantHost.ts
 
        /*  console.log("🌍 Frontend Domain:", domain);
         console.log("🌐 API Base URL:", baseURL); */

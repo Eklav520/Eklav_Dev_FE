@@ -3,10 +3,13 @@ import Editor from '@monaco-editor/react'
 import { createPortal } from 'react-dom'
 import { Button, Spinner, Toast } from 'react-bootstrap'
 import {
-  BookOpen, Clock3, FlaskConical, Laptop, PencilLine, Monitor, Search,
+  Laptop, Search,
   Shield, Database, Cloud, Brain, Globe, ChevronDown,
+  Play, Upload, RotateCcw, FileText, ChevronLeft, X, Code2, Terminal, CheckCircle2, Lightbulb, Lock, Printer,
+  FlaskConical as FlaskIcon,
 } from 'lucide-react'
 import { useAuthContext } from '@/context/useAuthContext'
+import { openLabRecord } from './labRecord'
 
 // ================= TYPES =================
 type TestCase = {
@@ -29,6 +32,7 @@ type LabProgram = {
   maxScore?: number
   branch?: string
   year?: string
+  labName?: string
 }
 
 type RunResult = {
@@ -47,6 +51,10 @@ type JudgeResult = {
   exitCode: number
   tests: RunResult[]
 }
+
+// TEMPORARY (testing): allow copy / paste in the lab code editor.
+// Set back to false before going live to block copy, paste, cut and right-click again.
+const ALLOW_EDITOR_CLIPBOARD = true
 
 type Language = { id: string; name: string }
 
@@ -76,6 +84,30 @@ const DEFAULT_CODE: Record<string, string> = {
   go: `package main\n\nimport (\n    "bufio"\n    "fmt"\n    "os"\n)\n\nfunc main() {\n    scanner := bufio.NewScanner(os.Stdin)\n    scanner.Scan()\n    input := scanner.Text()\n    fmt.Println(input)\n}`,
   rust: `use std::io;\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_line(&mut input).unwrap();\n    print!("{}", input);\n}`,
   typescript: `function solve(input: string): void {\n    console.log(input);\n}\n\n// Read input\nprocess.stdin.on('data', data => {\n    solve(data.toString().trim());\n});`,
+}
+
+// Editor language from the lab name ("Java Lab" → java), else from the program title ("Python - …").
+// null = not a language lab (e.g. "Data Structures Lab"): keep the student's current choice.
+const LANGUAGE_HINTS: [RegExp, string][] = [
+  [/c\+\+|\bcpp\b/i, 'cpp'],
+  [/c#|c\s*sharp|\.net/i, 'csharp'],
+  [/javascript|\bjs\b|\bnode\.?js\b/i, 'javascript'], // not plain "node" (linked-list titles)
+  [/typescript|\bts\b/i, 'typescript'],
+  [/\bjava\b/i, 'java'],
+  [/python|\bpy\b/i, 'python'],
+  [/golang|^\s*go\b/i, 'go'], // "Go Lab", "Go - …" (not "go" inside a sentence)
+  [/\brust\b/i, 'rust'],
+  [/\bphp\b/i, 'php'],
+  [/\bruby\b/i, 'ruby'],
+  [/(^|[^a-z0-9+#])c(?![a-z0-9+#])/i, 'c'], // "C Lab", "C Programming", "C - Stack" (not C++ / C#)
+]
+const detectLanguage = (...texts: (string | undefined)[]): string | null => {
+  for (const t of texts) {
+    if (!t) continue
+    const hit = LANGUAGE_HINTS.find(([re]) => re.test(t))
+    if (hit) return hit[1]
+  }
+  return null
 }
 
 const DIFFICULTY_CONFIG: Record<string, { color: string; dot: string; bg: string; border: string }> = {
@@ -231,6 +263,16 @@ const ConsoleOutput: React.FC<{
   )
 }
 
+const labChipStyle = (active: boolean): React.CSSProperties => ({
+  display: 'inline-flex', alignItems: 'center', gap: 7, padding: '7px 12px', borderRadius: 999, cursor: 'pointer',
+  fontSize: '0.8rem', fontWeight: 700, border: `1.5px solid ${active ? '#f97316' : '#e2e8f0'}`,
+  background: active ? '#fff7ed' : '#fff', color: active ? '#c2410c' : '#334155',
+})
+const labChipCount = (active: boolean): React.CSSProperties => ({
+  fontSize: '0.7rem', fontWeight: 700, borderRadius: 999, padding: '1px 7px',
+  background: active ? '#f97316' : '#f1f5f9', color: active ? '#fff' : '#64748b',
+})
+
 // ================= MAIN COMPONENT =================
 const StudentCollegeLabsPage = () => {
   const { user } = useAuthContext()
@@ -242,8 +284,11 @@ const StudentCollegeLabsPage = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const studentBranch = user?.branch || user?.department || ''
-  const studentYear = user?.joiningYear || ''
+  // The student's batch as the institute uploaded it; the server sends only that batch's programs
+  const [batch, setBatch] = useState<{ branch: string; year: string } | null>(null)
+  const [batchNote, setBatchNote] = useState('')
+  // Labs the faculty has approved for this student (labName → approval)
+  const [approvals, setApprovals] = useState<Record<string, { approvedAt: string; approvedByName: string; remarks: string }>>({})
 
   const [searchTerm, setSearchTerm] = useState('')
   const [difficultyFilter, setDifficultyFilter] = useState<string>('all')
@@ -256,8 +301,6 @@ const StudentCollegeLabsPage = () => {
   const [activeTab, setActiveTab] = useState('available')
   const [currentPage, setCurrentPage] = useState(1)
   const ITEMS_PER_PAGE = 10
-  const [yearFilter, setYearFilter] = useState('')
-  const [branchFilter, setBranchFilter] = useState('')
 
   const [isRunning, setIsRunning] = useState(false)
   const [result, setResult] = useState<JudgeResult | null>(null)
@@ -267,6 +310,30 @@ const StudentCollegeLabsPage = () => {
   const [message, setMessage] = useState('')
   const [terminalOutput, setTerminalOutput] = useState('')
   const editorRef = useRef<any | null>(null)
+
+  // Coding workspace layout (LeetCode-style): resizable left / right panels and bottom console
+  const [leftPct, setLeftPct] = useState(42)
+  const [consolePct, setConsolePct] = useState(38)
+  const [consoleTab, setConsoleTab] = useState<'testcase' | 'result'>('testcase')
+  const [activeCase, setActiveCase] = useState(0)
+  const workspaceRef = useRef<HTMLDivElement | null>(null)
+  const rightPaneRef = useRef<HTMLDivElement | null>(null)
+  const startDrag = (axis: 'x' | 'y') => (e: React.MouseEvent) => {
+    e.preventDefault()
+    const box = (axis === 'x' ? workspaceRef : rightPaneRef).current?.getBoundingClientRect()
+    if (!box) return
+    const move = (ev: MouseEvent) => {
+      if (axis === 'x') setLeftPct(Math.min(65, Math.max(25, ((ev.clientX - box.left) / box.width) * 100)))
+      else setConsolePct(Math.min(75, Math.max(12, ((box.bottom - ev.clientY) / box.height) * 100)))
+    }
+    const up = () => {
+      window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up)
+      document.body.style.cursor = ''; document.body.style.userSelect = ''
+    }
+    document.body.style.cursor = axis === 'x' ? 'col-resize' : 'row-resize'
+    document.body.style.userSelect = 'none'
+    window.addEventListener('mousemove', move); window.addEventListener('mouseup', up)
+  }
   const [toastState, setToastState] = useState<{
     show: boolean; title: string; message: string; variant: 'success' | 'danger' | 'warning' | 'info'
   }>({ show: false, title: '', message: '', variant: 'info' })
@@ -287,8 +354,15 @@ const StudentCollegeLabsPage = () => {
         const data = await res.json()
         if (!res.ok || !data.success) throw new Error(data.message || 'Failed to fetch lab programs')
         setLabs(Array.isArray(data.data) ? data.data : [])
-        const completed = localStorage.getItem('completedPrograms')
-        if (completed) setCompletedPrograms(JSON.parse(completed))
+        setBatch(data.batch && (data.batch.branch || data.batch.year) ? data.batch : null)
+        setBatchNote(data.message || '')
+        setApprovals(Object.fromEntries((Array.isArray(data.approvals) ? data.approvals : []).map((a: any) => [a.labName || '', a])))
+        if (data.batch && Array.isArray(data.completedIds)) {
+          setCompletedPrograms(data.completedIds.map(String)) // student: solved = a passing submission on the server
+        } else {
+          const completed = localStorage.getItem('completedPrograms')
+          if (completed) setCompletedPrograms(JSON.parse(completed))
+        }
       } catch (err: any) {
         setError(err.message || 'Failed to load labs')
       } finally {
@@ -305,25 +379,43 @@ const StudentCollegeLabsPage = () => {
     return () => { document.body.style.overflow = prev }
   }, [showModal])
 
-  // Unique years & branches from all labs (for dropdown options)
-  const allYears = [...new Set(labs.map(l => l.year).filter(Boolean))].sort() as string[]
-  const allBranches = [...new Set(labs.map(l => l.branch).filter(Boolean))].sort() as string[]
+  // The server already returns only the programs assigned to this student's branch + joining year
+  // Labs of this batch (C Lab, Data Structures Lab…). Each lab has its own progress and record.
+  const labLabel = (v?: string) => v || 'General Lab'
+  const labGroups = React.useMemo(() => {
+    const map = new Map<string, { key: string; name: string; total: number; done: number }>()
+    labs.forEach(l => {
+      const key = l.labName || ''
+      const g = map.get(key) || { key, name: labLabel(key), total: 0, done: 0 }
+      g.total += 1
+      if (completedPrograms.includes(l._id)) g.done += 1
+      map.set(key, g)
+    })
+    return [...map.values()].sort((a, b) => (a.key === '' ? 1 : b.key === '' ? -1 : a.name.localeCompare(b.name)))
+  }, [labs, completedPrograms])
+  const [selectedLab_, setSelectedLab_] = useState<string | null>(null) // null = all labs
+  const labGroupsInit = useRef(false)
+  // default to the first lab; drop a selection that no longer exists
+  useEffect(() => {
+    if (!labGroups.length) return
+    if (selectedLab_ === null && labGroups.length >= 1 && labs.length && !labGroupsInit.current) {
+      labGroupsInit.current = true
+      setSelectedLab_(labGroups[0].key)
+    } else if (selectedLab_ !== null && !labGroups.some(g => g.key === selectedLab_)) {
+      setSelectedLab_(labGroups[0].key)
+    }
+  }, [labGroups]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [recordMenuOpen, setRecordMenuOpen] = useState(false)
+  const currentLabName = selectedLab_ === null ? '' : labLabel(selectedLab_)
 
-  // All labs visible to this student (for sidebar stats)
-  const allStudentLabs = React.useMemo(() => {
-    let filtered = labs
-    const yr = yearFilter || studentYear
-    const br = branchFilter || studentBranch
-    if (yr) filtered = filtered.filter(l => !l.year || l.year === yr)
-    if (br) filtered = filtered.filter(l => !l.branch || l.branch === br)
-    return filtered
-  }, [labs, studentBranch, studentYear, yearFilter, branchFilter])
+  const allStudentLabs = React.useMemo(
+    () => (selectedLab_ === null ? labs : labs.filter(l => (l.labName || '') === selectedLab_)),
+    [labs, selectedLab_])
 
   const completedCount = completedPrograms.filter(id => allStudentLabs.some(l => l._id === id)).length
   const totalCount = allStudentLabs.length
   const notStartedCount = totalCount - completedCount
   const progressPct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0
-  const allTags = [...new Set(allStudentLabs.flatMap(l => l.tags || []))]
 
   const filteredLabs = React.useMemo(() => {
     let filtered = allStudentLabs
@@ -351,19 +443,56 @@ const StudentCollegeLabsPage = () => {
     return filteredLabs.slice(startIndex, startIndex + ITEMS_PER_PAGE)
   }, [filteredLabs, currentPage])
 
-  useEffect(() => { setCurrentPage(1) }, [activeTab, searchTerm, difficultyFilter, yearFilter, branchFilter])
+  useEffect(() => { setCurrentPage(1) }, [activeTab, searchTerm, difficultyFilter, selectedLab_])
   useEffect(() => { setCurrentPage(prev => Math.min(prev, totalPages)) }, [totalPages])
 
+  const openLabIdRef = useRef<string | null>(null)
+  const [reviewing, setReviewing] = useState<{ at: string; passed: boolean } | null>(null)
+
+  // Put the student's latest submission (passing one first) back in the editor
+  const loadMySubmission = async (lab: LabProgram) => {
+    if (!token) return
+    try {
+      const res = await fetch(`${baseURL}/api/institute/college-labs/${lab._id}/my-submission`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      const data = await res.json()
+      const sub = data?.data
+      if (!res.ok || !sub?.code || openLabIdRef.current !== lab._id) return
+      if (LANGUAGES.some(l => l.id === sub.language)) setLanguage(sub.language)
+      setCode(sub.code)
+      const tests: RunResult[] = (sub.testResults || []).map((t: any, i: number) => ({
+        index: i + 1, input: t.input || '', expectedOutput: t.expectedOutput || '',
+        actualOutput: t.actualOutput || '', stderr: t.stderr || '', passed: !!t.passed,
+      }))
+      if (tests.length) {
+        setResult({ success: !!sub.passed, stdout: '', stderr: '', exitCode: sub.passed ? 0 : 1, tests })
+        setConsoleTab('result')
+      }
+      setReviewing({ at: sub.createdAt, passed: !!sub.passed })
+    } catch { /* keep the starter code */ }
+  }
+
   const handleShowDetails = (lab: LabProgram) => {
+    openLabIdRef.current = lab._id
+    setReviewing(null)
     setSelectedLab(lab)
-    setCode(lab.sampleCode || DEFAULT_CODE[language] || DEFAULT_CODE.python)
+    // Java Lab → Java, Python Lab → Python…; other labs keep the current language (student can still change it)
+    const lang = detectLanguage(lab.labName, lab.title) || language
+    if (lang !== language) setLanguage(lang)
+    setCode(lab.sampleCode || DEFAULT_CODE[lang] || DEFAULT_CODE.python)
     setResult(null)
     setTerminalOutput('')
     setMessage('')
+    setConsoleTab('testcase')
+    setActiveCase(0)
     setShowModal(true)
+    loadMySubmission(lab)
   }
 
   const handleCloseModal = () => {
+    openLabIdRef.current = null
+    setReviewing(null)
     setShowModal(false)
     setSelectedLab(null)
     setResult(null)
@@ -408,6 +537,7 @@ const StudentCollegeLabsPage = () => {
     if (!selectedLab) return
     if (!code.trim()) { setMessage('Please write your code before running tests.'); return }
     setIsRunning(true); setShowTerminal(true); setMessage(''); setTerminalOutput('Running tests...\n')
+    setConsoleTab('result'); setResult(null)
     try {
       const runResults: RunResult[] = []
       let terminalLog = ''
@@ -448,7 +578,7 @@ const StudentCollegeLabsPage = () => {
 
   const submitLab = async () => {
     if (!selectedLab || !token || !code.trim()) return
-    setSubmitting(true); setMessage('')
+    setSubmitting(true); setMessage(''); setConsoleTab('result')
     try {
       const res = await fetch(`${baseURL}/api/institute/college-labs/${selectedLab._id}/submit`, {
         method: 'POST',
@@ -462,7 +592,15 @@ const StudentCollegeLabsPage = () => {
         showToast('Submission Failed', apiMessage, 'danger')
         return
       }
-      const updated = [...completedPrograms, selectedLab._id]
+      const sd = data.data || {}
+      if (!sd.passed) {
+        const note = `${sd.testsPassed ?? 0} / ${sd.testsTotal ?? 0} test cases passed. Fix your code and submit again.`
+        setMessage(`Submission saved, but not all test cases passed. ${note}`)
+        showToast('Not Accepted Yet', note, 'warning')
+        setReviewing({ at: new Date().toISOString(), passed: false })
+        return
+      }
+      const updated = completedPrograms.includes(selectedLab._id) ? completedPrograms : [...completedPrograms, selectedLab._id]
       setCompletedPrograms(updated)
       localStorage.setItem('completedPrograms', JSON.stringify(updated))
       setMessage('🎉 Lab submitted successfully! Well done!')
@@ -480,6 +618,7 @@ const StudentCollegeLabsPage = () => {
   const handleEditorDidMount = (editor: any, monaco: any) => {
     editorRef.current = editor
     editor.focus()
+    if (ALLOW_EDITOR_CLIPBOARD) return
     const stopClipboard = (event: any) => { event.preventDefault(); event.stopPropagation?.(); return false }
     const domNode = editor.getDomNode?.() || editor.getContainerDomNode?.()
     if (domNode) {
@@ -517,10 +656,12 @@ const StudentCollegeLabsPage = () => {
       { token: 'function', foreground: 'DCDCAA' },
     ],
     colors: {
-      'editor.background': '#0f172a',
+      'editor.background': '#1e1e1e',
       'editor.foreground': '#e2e8f0',
-      'editor.lineHighlightBackground': '#1e293b',
-      'editorCursor.foreground': '#ff6b35',
+      'editor.lineHighlightBackground': '#2a2a2a',
+      'editorCursor.foreground': '#ff7a1a',
+      'editorLineNumber.foreground': '#5c5c5c',
+      'editorLineNumber.activeForeground': '#c7c9d1',
     },
   }
 
@@ -542,44 +683,69 @@ const StudentCollegeLabsPage = () => {
     <div style={{ background: '#f8fafc', minHeight: '100vh', fontFamily: '-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif' }}>
 
       {/* ── Page Header ── */}
-      <div style={{ padding: '24px 28px 0' }}>
-        <h1 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0f172a', marginBottom: 3 }}>College Lab Programs</h1>
-        <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: 20 }}>
-          Practice industry oriented programs specially designed for your year and branch.
-        </p>
+      {/* Two cards of equal height: title + filters on the left, Program Progress on the right */}
+      <div style={{ padding: '24px 28px 0', display: 'flex', gap: 20, alignItems: 'stretch', flexWrap: 'wrap', marginBottom: 22 }}>
+        <div style={{ flex: 1, minWidth: 320, background: '#fff', borderRadius: 14, border: '1px solid #e2e8f0', padding: '20px 22px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 16 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
+          <div>
+            <h1 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0f172a', marginBottom: 3 }}>College Lab Programs</h1>
+            <p style={{ fontSize: '0.82rem', color: '#64748b', margin: 0 }}>
+              Practice industry oriented programs specially designed for your year and branch.
+            </p>
+          </div>
+          {batch && (
+            <div style={{ position: 'relative' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!token || completedCount === 0) return
+                  if (selectedLab_ === null && labGroups.length > 1) { setRecordMenuOpen(o => !o); return }
+                  openLabRecord({ token, baseURL, lab: selectedLab_ ?? labGroups[0]?.key ?? '' })
+                }}
+                disabled={completedCount === 0}
+                title={completedCount === 0 ? 'Solve and submit a program first' : `A4 record of your accepted ${currentLabName || 'lab'} programs, ready to print`}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 8, border: 'none', borderRadius: 10, padding: '9px 16px', fontSize: '0.82rem', fontWeight: 700,
+                  color: '#fff', background: completedCount === 0 ? '#cbd5e1' : 'linear-gradient(90deg,#f97316,#ea580c)',
+                  cursor: completedCount === 0 ? 'not-allowed' : 'pointer', boxShadow: completedCount === 0 ? 'none' : '0 4px 12px rgba(234,88,12,0.25)' }}>
+                <Printer size={15} /> Download {selectedLab_ !== null ? currentLabName : 'Lab'} Record{completedCount > 0 ? ` (${completedCount})` : ''}
+                {selectedLab_ === null && labGroups.length > 1 && <ChevronDown size={14} />}
+              </button>
+              {recordMenuOpen && (
+                <>
+                  <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setRecordMenuOpen(false)} />
+                  <div style={{ position: 'absolute', right: 0, top: 'calc(100% + 6px)', zIndex: 41, minWidth: 250, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, boxShadow: '0 12px 28px rgba(15,23,42,0.14)', padding: 6 }}>
+                    <div style={{ fontSize: '0.66rem', color: '#94a3b8', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '6px 10px' }}>Each lab has its own record</div>
+                    {labGroups.map(g => (
+                      <button key={g.key} type="button" disabled={g.done === 0}
+                        onClick={() => { setRecordMenuOpen(false); if (token) openLabRecord({ token, baseURL, lab: g.key }) }}
+                        style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', gap: 10, border: 'none', background: 'none', padding: '8px 10px', borderRadius: 8,
+                          fontSize: '0.82rem', fontWeight: 600, color: g.done === 0 ? '#cbd5e1' : '#0f172a', cursor: g.done === 0 ? 'not-allowed' : 'pointer', textAlign: 'left' }}
+                        onMouseEnter={e => { if (g.done) e.currentTarget.style.background = '#fff7ed' }}
+                        onMouseLeave={e => { e.currentTarget.style.background = 'none' }}>
+                        <span><Printer size={13} style={{ marginRight: 8, color: '#f97316' }} />{g.name}</span>
+                        <span style={{ fontSize: '0.72rem', color: '#64748b' }}>{g.done}/{g.total}</span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+        </div>
 
         {/* ── Filters ── */}
-        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap', marginBottom: 22 }}>
-          {/* Year */}
-          <div>
-            <div style={{ fontSize: '0.62rem', color: '#94a3b8', marginBottom: 3 }}>Select Year</div>
-            <div style={{ position: 'relative' }}>
-              <select
-                value={yearFilter || studentYear || ''}
-                onChange={e => setYearFilter(e.target.value)}
-                style={{ ...filterBoxStyle as any, minWidth: 120, fontSize: '0.82rem', fontWeight: 600, color: '#0f172a', cursor: 'pointer', outline: 'none', appearance: 'none', paddingRight: 30 }}
-              >
-                <option value="">All Years</option>
-                {allYears.map(y => <option key={y} value={y}>{y}</option>)}
-              </select>
-              <ChevronDown size={13} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', pointerEvents: 'none' }} />
+        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+          {/* Your batch (from the institute's student records, not editable) */}
+          {batch && (
+            <div>
+              <div style={{ fontSize: '0.62rem', color: '#94a3b8', marginBottom: 3 }}>Your Batch</div>
+              <div style={{ ...filterBoxStyle, fontSize: '0.82rem', fontWeight: 700, color: '#0f172a', gap: 6 }}>
+                <span style={{ background: '#eef2ff', color: '#4f46e5', borderRadius: 6, padding: '1px 8px' }}>{batch.branch || '—'}</span>
+                <span style={{ color: '#cbd5e1' }}>·</span>
+                <span style={{ background: '#f1f5f9', color: '#334155', borderRadius: 6, padding: '1px 8px' }}>{batch.year ? `${batch.year} Batch` : '—'}</span>
+              </div>
             </div>
-          </div>
-          {/* Branch */}
-          <div>
-            <div style={{ fontSize: '0.62rem', color: '#94a3b8', marginBottom: 3 }}>Select Branch</div>
-            <div style={{ position: 'relative' }}>
-              <select
-                value={branchFilter || studentBranch || ''}
-                onChange={e => setBranchFilter(e.target.value)}
-                style={{ ...filterBoxStyle as any, minWidth: 220, fontSize: '0.82rem', fontWeight: 600, color: '#0f172a', cursor: 'pointer', outline: 'none', appearance: 'none', paddingRight: 30 }}
-              >
-                <option value="">All Branches</option>
-                {allBranches.map(b => <option key={b} value={b}>{b}</option>)}
-              </select>
-              <ChevronDown size={13} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', pointerEvents: 'none' }} />
-            </div>
-          </div>
+          )}
           {/* Search */}
           <div style={{ flex: 1, maxWidth: 320 }}>
             <div style={filterBoxStyle}>
@@ -608,6 +774,48 @@ const StudentCollegeLabsPage = () => {
             <ChevronDown size={13} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', pointerEvents: 'none' }} />
           </div>
         </div>
+        </div>
+
+          {/* Program Progress */}
+          <div style={{ width: 300, flexShrink: 0, background: '#fff', borderRadius: 14, border: '1px solid #e2e8f0', padding: '18px 20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ fontWeight: 700, fontSize: '0.92rem', color: '#0f172a' }}>
+                {selectedLab_ !== null ? `${currentLabName} Progress` : 'Program Progress'}
+              </span>
+              {selectedLab_ !== null && approvals[selectedLab_] && (
+                <span title={`Approved by ${approvals[selectedLab_].approvedByName || 'Faculty'} on ${new Date(approvals[selectedLab_].approvedAt).toLocaleDateString()}${approvals[selectedLab_].remarks ? ` — ${approvals[selectedLab_].remarks}` : ''}`}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.68rem', fontWeight: 700, color: '#15803d', background: '#dcfce7', border: '1px solid #bbf7d0', borderRadius: 999, padding: '2px 9px', whiteSpace: 'nowrap' }}>
+                  <CheckCircle2 size={12} /> Approved
+                </span>
+              )}
+            </div>
+            {selectedLab_ !== null && approvals[selectedLab_] && (
+              <div style={{ fontSize: '0.7rem', color: '#15803d', marginTop: -6 }}>
+                by {approvals[selectedLab_].approvedByName || 'Faculty'} · {new Date(approvals[selectedLab_].approvedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                {approvals[selectedLab_].remarks ? <span style={{ color: '#64748b' }}> — “{approvals[selectedLab_].remarks}”</span> : null}
+              </div>
+            )}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <DonutChart percentage={progressPct} color="#6c63ff" />
+              <div style={{ flex: 1 }}>
+                {[
+                  { label: 'Completed', value: completedCount, color: '#16a34a' },
+                  { label: 'Not Started', value: notStartedCount, color: '#94a3b8' },
+                  { label: 'Total Programs', value: totalCount, color: '#6c63ff' },
+                ].map(item => (
+                  <div key={item.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 7 }}>
+                    <span style={{ fontSize: '0.73rem', color: '#64748b' }}>{item.label}</span>
+                    <span style={{ fontSize: '0.78rem', fontWeight: 700, color: item.color }}>{item.value}</span>
+                  </div>
+                ))}
+                <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: 8, marginTop: 2, textAlign: 'right' }}>
+                  <button style={{ background: 'none', border: 'none', padding: 0, color: '#6c63ff', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                    View My Progress →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
       </div>
 
       {/* ── Two-column body ── */}
@@ -615,6 +823,25 @@ const StudentCollegeLabsPage = () => {
 
         {/* ──────── LEFT: Programs ──────── */}
         <div style={{ flex: 1, minWidth: 0 }}>
+
+          {/* Lab picker: one batch can have several labs */}
+          {labGroups.length > 0 && (labGroups.length > 1 || labGroups[0].key !== '') && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
+              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', marginRight: 4 }}>Your Labs</span>
+              {labGroups.length > 1 && (
+                <button type="button" onClick={() => setSelectedLab_(null)} style={labChipStyle(selectedLab_ === null)}>
+                  All Labs <span style={labChipCount(selectedLab_ === null)}>{labGroups.reduce((n, g) => n + g.done, 0)}/{labs.length}</span>
+                </button>
+              )}
+              {labGroups.map(g => (
+                <button key={g.key} type="button" onClick={() => setSelectedLab_(g.key)} style={labChipStyle(selectedLab_ === g.key)}>
+                  <FlaskIcon size={13} /> {g.name}
+                  <span style={labChipCount(selectedLab_ === g.key)}>{g.done}/{g.total}</span>
+                  {approvals[g.key] && <span title="Approved by your faculty" style={{ display: 'inline-flex', color: '#16a34a' }}><CheckCircle2 size={14} /></span>}
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* Tabs */}
           <div style={{ display: 'flex', borderBottom: '2px solid #e2e8f0', marginBottom: 0 }}>
@@ -649,9 +876,14 @@ const StudentCollegeLabsPage = () => {
             {filteredLabs.length === 0 ? (
               <div style={{ padding: '52px 16px', textAlign: 'center', color: '#94a3b8' }}>
                 <div style={{ fontSize: '2.2rem', marginBottom: 8 }}>📭</div>
-                <div style={{ fontSize: '0.9rem', fontWeight: 600, color: '#475569' }}>No programs found</div>
+                <div style={{ fontSize: '0.9rem', fontWeight: 600, color: '#475569' }}>
+                  {batchNote ? 'Your batch is not set yet' : labs.length === 0 ? 'No programs assigned yet' : 'No programs found'}
+                </div>
                 <div style={{ fontSize: '0.78rem', marginTop: 4 }}>
-                  {activeTab === 'available' ? 'Check back later for new programs' : 'Complete some available programs first'}
+                  {batchNote
+                    || (labs.length === 0
+                      ? `Your college hasn't assigned lab programs to ${batch ? `${batch.branch} · ${batch.year}` : 'your batch'} yet. Check back later.`
+                      : activeTab === 'available' ? 'Check back later for new programs' : 'Complete some available programs first')}
                 </div>
               </div>
             ) : (
@@ -689,6 +921,9 @@ const StudentCollegeLabsPage = () => {
                             <span style={{ width: 5, height: 5, borderRadius: '50%', background: cfg.dot, display: 'inline-block' }} />
                             {lab.difficulty}
                           </span>
+                          {selectedLab_ === null && (
+                            <span style={{ background: '#fff7ed', color: '#c2410c', border: '1px solid #fed7aa', borderRadius: 6, padding: '1px 7px', fontSize: '0.62rem', fontWeight: 700 }}>{labLabel(lab.labName)}</span>
+                          )}
                           {lab.tags?.slice(0, 3).map(t => (
                             <span key={t} style={{ background: '#f1f5f9', color: '#475569', borderRadius: 6, padding: '1px 7px', fontSize: '0.62rem', fontWeight: 600 }}>{t}</span>
                           ))}
@@ -785,76 +1020,26 @@ const StudentCollegeLabsPage = () => {
             </div>
           )}
         </div>
-
-        {/* ──────── RIGHT: Sidebar ──────── */}
-        <div style={{ width: 270, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
-
-          {/* Program Progress */}
-          <div style={{ background: '#fff', borderRadius: 14, border: '1px solid #e2e8f0', padding: '18px 20px' }}>
-            <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#0f172a', marginBottom: 14 }}>Program Progress</div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-              <DonutChart percentage={progressPct} color="#6c63ff" />
-              <div style={{ flex: 1 }}>
-                {[
-                  { label: 'Completed', value: completedCount, color: '#16a34a' },
-                  { label: 'Not Started', value: notStartedCount, color: '#94a3b8' },
-                  { label: 'Total Programs', value: totalCount, color: '#6c63ff' },
-                ].map(item => (
-                  <div key={item.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 7 }}>
-                    <span style={{ fontSize: '0.73rem', color: '#64748b' }}>{item.label}</span>
-                    <span style={{ fontSize: '0.78rem', fontWeight: 700, color: item.color }}>{item.value}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <button style={{ width: '100%', padding: '8px', borderRadius: 8, border: '1.5px solid #6c63ff', background: '#fff', color: '#6c63ff', fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer' }}>
-              View My Progress
-            </button>
-          </div>
-
-          {/* How It Works */}
-          <div style={{ background: '#fff', borderRadius: 14, border: '1px solid #e2e8f0', padding: '18px 20px' }}>
-            <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#0f172a', marginBottom: 14 }}>How It Works</div>
-            {[
-              { num: '1', title: 'Choose a Program', desc: 'Select a program based on your year and branch.', color: '#6c63ff', bg: '#f0eeff' },
-              { num: '2', title: 'Learn & Practice', desc: 'Go through modules, complete tasks and practice regularly.', color: '#10b981', bg: '#f0fdf4' },
-              { num: '3', title: 'Track Progress', desc: 'Your progress will be saved automatically as you complete modules.', color: '#f59e0b', bg: '#fffbeb' },
-              { num: '4', title: 'Complete & Earn', desc: 'Finish all modules and earn a certificate of completion.', color: '#ef4444', bg: '#fff1f2' },
-            ].map(step => (
-              <div key={step.num} style={{ display: 'flex', gap: 10, marginBottom: 12 }}>
-                <div style={{ width: 26, height: 26, borderRadius: '50%', background: step.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <span style={{ fontSize: '0.7rem', fontWeight: 800, color: step.color }}>{step.num}</span>
-                </div>
-                <div>
-                  <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0f172a' }}>{step.title}</div>
-                  <div style={{ fontSize: '0.7rem', color: '#64748b', lineHeight: 1.4, marginTop: 2 }}>{step.desc}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Top Skills */}
-          <div style={{ background: '#fff', borderRadius: 14, border: '1px solid #e2e8f0', padding: '18px 20px' }}>
-            <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#0f172a', marginBottom: 12 }}>Top Skills You Will Gain</div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {(allTags.length > 0
-                ? allTags.slice(0, 12)
-                : ['Problem Solving', 'Programming', 'Web Development', 'Database Management', 'Cloud Computing', 'Machine Learning', 'Cyber Security']
-              ).map(tag => (
-                <span key={tag} style={{ background: '#f0eeff', color: '#6c63ff', borderRadius: 20, padding: '4px 11px', fontSize: '0.68rem', fontWeight: 600 }}>{tag}</span>
-              ))}
-            </div>
-            <button style={{ marginTop: 12, background: 'none', border: 'none', color: '#6c63ff', fontSize: '0.76rem', fontWeight: 600, cursor: 'pointer', padding: 0 }}>
-              View All Skills →
-            </button>
-          </div>
-        </div>
       </div>
 
       {/* ──────── CODE EDITOR MODAL (dark) ──────── */}
-      {showModal && selectedLab && createPortal(
-        <div className="modal-overlay" onClick={handleCloseModal}>
-          <div className="modal-container" onClick={(e) => e.stopPropagation()}>
+      {showModal && selectedLab && createPortal((() => {
+        const lab = selectedLab
+        const cases = lab.testCases || []
+        const diff = DIFFICULTY_CONFIG[lab.difficulty] || DIFFICULTY_CONFIG.Beginner
+        const tests = result?.tests || []
+        const passedCount = tests.filter(t => t.passed).length
+        const hasError = tests.some(t => t.stderr)
+        const verdict = !result ? null
+          : result.success ? { label: 'Accepted', ok: true }
+          : hasError ? { label: 'Runtime Error', ok: false }
+          : { label: 'Wrong Answer', ok: false }
+        const caseIdx = Math.min(activeCase, Math.max(0, cases.length - 1))
+        const shownTest = tests[caseIdx]
+        const isDone = completedPrograms.includes(lab._id)
+        return (
+        <div className="lc-overlay">
+          <div className="lc-shell">
             <div className="modal-toast-area">
               <Toast onClose={() => setToastState(p => ({ ...p, show: false }))} show={toastState.show} delay={5000} autohide bg={toastState.variant}>
                 <Toast.Header closeButton>
@@ -864,249 +1049,285 @@ const StudentCollegeLabsPage = () => {
               </Toast>
             </div>
 
-            {/* Modal Header */}
-            <div className="modal-header-custom">
-              <div className="modal-title-wrapper">
-                <span className="modal-icon"><Laptop size={22} strokeWidth={2} /></span>
-                <h3 className="modal-title">{selectedLab.title}</h3>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', background: DIFFICULTY_CONFIG[selectedLab.difficulty]?.bg, border: `1px solid ${DIFFICULTY_CONFIG[selectedLab.difficulty]?.border}`, color: DIFFICULTY_CONFIG[selectedLab.difficulty]?.color, borderRadius: '20px', padding: '3px 10px', fontSize: '0.72rem', fontWeight: 700 }}>
-                  <span style={{ width: 7, height: 7, borderRadius: '50%', background: DIFFICULTY_CONFIG[selectedLab.difficulty]?.dot, display: 'inline-block' }} />
-                  {selectedLab.difficulty}
-                </span>
+            {/* ── Top bar: back · Run / Submit · close ── */}
+            <div className="lc-topbar">
+              <button type="button" className="lc-back" onClick={handleCloseModal}>
+                <ChevronLeft size={16} /> Lab Programs
+              </button>
+              <div className="lc-actions">
+                <button type="button" className="lc-btn lc-btn-run" onClick={runTests} disabled={isRunning || submitting}>
+                  {isRunning ? <Spinner animation="border" size="sm" /> : <Play size={14} fill="currentColor" />} Run
+                </button>
+                <button type="button" className="lc-btn lc-btn-submit" onClick={submitLab} disabled={submitting || isRunning || !code.trim()}>
+                  {submitting ? <Spinner animation="border" size="sm" /> : <Upload size={14} />} Submit
+                </button>
               </div>
-              <div className="modal-right-controls">
-                <div className="language-bar">
-                  <span className="language-label">Select Language:</span>
-                  <select value={language} onChange={(e) => { const l = e.target.value; setLanguage(l); setCode(DEFAULT_CODE[l] || DEFAULT_CODE.python); setResult(null) }} className="language-select">
-                    {LANGUAGES.map(lang => <option key={lang.id} value={lang.id}>{lang.name}</option>)}
-                  </select>
-                </div>
-                <button className="modal-close" onClick={handleCloseModal}>✕</button>
+              <div className="lc-top-right">
+                {batch && isDone && (
+                  <button type="button" className="lc-print" onClick={() => token && openLabRecord({ token, baseURL, labId: lab._id })}
+                    title="A4 record sheet of this program, ready to print">
+                    <Printer size={14} /> Print Record
+                  </button>
+                )}
+                <button type="button" className="lc-close" onClick={handleCloseModal} aria-label="Close"><X size={18} /></button>
               </div>
             </div>
 
-            {/* Modal Body */}
-            <div className="split-layout">
-              <div className="split-left">
-                <div className="content-section description-section">
-                  <h6 className="section-title"><span className="title-icon"><BookOpen size={16} strokeWidth={2} /></span> Description</h6>
-                  <p className="section-content">{selectedLab.description}</p>
+            {/* ── Workspace ── */}
+            <div className="lc-workspace" ref={workspaceRef}>
+              {/* Left: problem */}
+              <section className="lc-panel lc-left" style={{ flexBasis: `${leftPct}%` }}>
+                <div className="lc-tabs">
+                  <span className="lc-tab is-active"><FileText size={14} /> Description</span>
                 </div>
-                <div className="content-section">
-                  <h6 className="section-title"><span className="title-icon"><FlaskConical size={16} strokeWidth={2} /></span> Test Cases ({selectedLab.testCases?.length || 0})</h6>
-                  <div className="test-cases-list">
-                    {selectedLab.testCases?.map((tc, idx) => (
-                      <div key={idx} className="test-case-card">
-                        <div className="test-case-header"><span className="test-case-number">#{idx + 1}</span></div>
-                        <div className="test-case-content">
-                          <div className="test-case-row">
-                            <span className="row-label">Input:</span>
-                            <code className="row-value">{tc.input || '(empty)'}</code>
-                          </div>
-                          <div className="test-case-row">
-                            <span className="row-label">Expected:</span>
-                            <code className="row-value">{tc.expectedOutput || '(empty)'}</code>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
+                <div className="lc-scroll lc-problem">
+                  <h1 className="lc-title">{lab.title}</h1>
+                  <div className="lc-meta">
+                    <span className="lc-diff" style={{ color: diff.dot, background: `${diff.dot}1f` }}>{lab.difficulty}</span>
+                    {lab.labName && <span className="lc-chip lc-chip-lab">{lab.labName}</span>}
+                    {(lab.branch || lab.year) && <span className="lc-chip">{[lab.branch, lab.year].filter(Boolean).join(' · ')}</span>}
+                    <span className="lc-chip">{cases.length} test case{cases.length === 1 ? '' : 's'}</span>
+                    {isDone && <span className="lc-chip lc-chip-done"><CheckCircle2 size={13} /> Solved</span>}
                   </div>
-                </div>
-                {selectedLab.timeLimitSeconds && (
-                  <div className="content-section">
-                    <h6 className="section-title"><span className="title-icon"><Clock3 size={16} strokeWidth={2} /></span> Constraints</h6>
-                    <div className="info-row"><span>Time Limit:</span><strong>{formatDuration(selectedLab.timeLimitSeconds)}</strong></div>
-                    {selectedLab.maxScore && <div className="info-row"><span>Max Score:</span><strong>{selectedLab.maxScore}</strong></div>}
-                  </div>
-                )}
-              </div>
 
-              <div className="split-right">
-                <div className="editor-section">
-                  <div className="editor-header">
-                    <span className="editor-icon"><PencilLine size={14} strokeWidth={2.2} /></span>
-                    <span>Code Editor</span>
-                    <button type="button" className="terminal-toggle-btn" onClick={() => setShowTerminal(p => !p)}>
-                      {showTerminal ? 'Hide Terminal ▲' : 'Show Terminal ▼'}
+                  <p className="lc-desc">{lab.description || 'No description provided.'}</p>
+
+                  {cases.map((tc, i) => (
+                    <div key={tc._id || i} className="lc-example">
+                      <div className="lc-example-title">Example {i + 1}:</div>
+                      <pre className="lc-example-body"><b>Input:</b> {unescapeText(tc.input) || '(empty)'}{'\n'}<b>Output:</b> {unescapeText(tc.expectedOutput) || '(empty)'}</pre>
+                    </div>
+                  ))}
+
+                  <div className="lc-example-title" style={{ marginTop: 22 }}>Constraints:</div>
+                  <ul className="lc-constraints">
+                    <li>Read the input from <code>standard input</code> and print the answer to <code>standard output</code>.</li>
+                    <li>Your output must match the expected output exactly (extra spaces at the ends are ignored).</li>
+                    {lab.timeLimitSeconds ? <li>Time limit: <code>{formatDuration(lab.timeLimitSeconds)}</code></li> : null}
+                    {lab.maxScore ? <li>Max score: <code>{lab.maxScore}</code></li> : null}
+                  </ul>
+
+                  <div className="lc-hint"><Lightbulb size={14} /> Use <b>Run</b> to check your code against the test cases, then <b>Submit</b> when all of them pass.</div>
+                </div>
+              </section>
+
+              <div className="lc-gutter-x" onMouseDown={startDrag('x')} title="Drag to resize" />
+
+              {/* Right: editor + console */}
+              <div className="lc-right" ref={rightPaneRef}>
+                <section className="lc-panel lc-editor" style={{ flexBasis: `${100 - consolePct}%` }}>
+                  <div className="lc-tabs">
+                    <span className="lc-tab is-active"><Code2 size={14} /> Code</span>
+                    {reviewing && (
+                      <span className={`lc-review ${reviewing.passed ? 'ok' : ''}`} title="Your last submitted code is loaded">
+                        {reviewing.passed ? <CheckCircle2 size={12} /> : null}
+                        Your {reviewing.passed ? 'accepted' : 'last'} submission{reviewing.at ? ` · ${new Date(reviewing.at).toLocaleDateString()}` : ''}
+                      </span>
+                    )}
+                    <span className="lc-tab-spacer" />
+                    {!ALLOW_EDITOR_CLIPBOARD && <span className="lc-lock" title="Copy and paste are disabled in this editor"><Lock size={12} /> Paste disabled</span>}
+                  </div>
+                  <div className="lc-editor-bar">
+                    <select value={language} onChange={(e) => { const l = e.target.value; setLanguage(l); setCode(DEFAULT_CODE[l] || DEFAULT_CODE.python); setResult(null) }} className="lc-lang">
+                      {LANGUAGES.map(lang => <option key={lang.id} value={lang.id}>{lang.name}</option>)}
+                    </select>
+                    <button type="button" className="lc-icon-btn" title="Reset to the starting code"
+                      onClick={() => { setCode(lab.sampleCode || DEFAULT_CODE[language] || DEFAULT_CODE.python); setResult(null); setReviewing(null) }}>
+                      <RotateCcw size={14} />
                     </button>
                   </div>
-                  <Editor
-                    height="100%"
-                    language={getMonacoLanguage(language)}
-                    value={code}
-                    onChange={(value) => setCode(value || '')}
-                    onMount={handleEditorDidMount}
-                    theme="custom-dark"
-                    beforeMount={(monaco) => monaco.editor.defineTheme('custom-dark', editorTheme)}
-                    options={{
-                      minimap: { enabled: false }, fontSize: 13,
-                      fontFamily: "'JetBrains Mono','Fira Code',monospace",
-                      lineNumbers: 'on', scrollBeyondLastLine: false, automaticLayout: true,
-                      wordWrap: 'on', padding: { top: 10, bottom: 10 },
-                      renderLineHighlight: 'all', cursorBlinking: 'smooth', contextmenu: false,
-                    }}
-                  />
-                </div>
-                {showTerminal && (
-                  <div className="terminal-section expanded">
-                    <div className="terminal-header">
-                      <span className="terminal-icon"><Monitor size={14} strokeWidth={2.2} /></span>
-                      <span>Terminal Output</span>
-                      <button type="button" className="clear-terminal" onClick={() => setTerminalOutput('')}>Clear</button>
-                      <button type="button" className="hide-terminal" onClick={() => setShowTerminal(false)}>▲</button>
-                    </div>
-                    <div className="terminal-content">
-                      {message && (
-                        <div className={`terminal-status ${message.includes('✅') ? 'success' : message.includes('❌') ? 'error' : 'info'}`}>{message}</div>
-                      )}
-                      {result && result.tests && result.tests.length > 0 && (
-                        <div className={`terminal-summary ${result.success ? 'passed' : 'failed'}`}>
-                          <span>{result.success ? '✅ All Tests Passed' : '❌ Some Tests Failed'}</span>
-                          <span>{result.tests.filter(t => t.passed).length}/{result.tests.length} passed</span>
-                        </div>
-                      )}
-                      <pre className="terminal-text">{terminalOutput || 'Run your code to see output here...'}</pre>
-                    </div>
+                  <div className="lc-editor-body">
+                    <Editor
+                      height="100%"
+                      language={getMonacoLanguage(language)}
+                      value={code}
+                      onChange={(value) => setCode(value || '')}
+                      onMount={handleEditorDidMount}
+                      theme="custom-dark"
+                      beforeMount={(monaco) => monaco.editor.defineTheme('custom-dark', editorTheme)}
+                      options={{
+                        minimap: { enabled: false }, fontSize: 14,
+                        fontFamily: "'JetBrains Mono','Fira Code',Consolas,monospace",
+                        lineNumbers: 'on', scrollBeyondLastLine: false, automaticLayout: true,
+                        wordWrap: 'on', padding: { top: 12, bottom: 12 }, tabSize: 4,
+                        renderLineHighlight: 'line', cursorBlinking: 'smooth', contextmenu: ALLOW_EDITOR_CLIPBOARD,
+                      }}
+                    />
                   </div>
-                )}
-              </div>
-            </div>
+                </section>
 
-            {/* Modal Footer */}
-            <div className="modal-footer-custom">
-              <div className="action-buttons">
-                <Button className="run-code-btn" onClick={runCode} disabled={isRunning}>
-                  {isRunning ? <><Spinner animation="border" size="sm" className="me-2" />Running...</> : <>▶ Run Code</>}
-                </Button>
-                <Button className="run-btn" onClick={runTests} disabled={isRunning}>
-                  {isRunning ? <><Spinner animation="border" size="sm" className="me-2" />Running...</> : <>▶ Run Tests</>}
-                </Button>
-                <Button className="submit-btn" onClick={submitLab} disabled={submitting || !code.trim()}>
-                  {submitting ? <><Spinner animation="border" size="sm" className="me-2" />Submitting...</> : <>✓ Submit Solution</>}
-                </Button>
+                <div className="lc-gutter-y" onMouseDown={startDrag('y')} title="Drag to resize" />
+
+                <section className="lc-panel lc-console" style={{ flexBasis: `${consolePct}%` }}>
+                  <div className="lc-tabs">
+                    <button type="button" className={`lc-tab ${consoleTab === 'testcase' ? 'is-active' : ''}`} onClick={() => setConsoleTab('testcase')}>
+                      <CheckCircle2 size={14} className="lc-ic-green" /> Testcase
+                    </button>
+                    <button type="button" className={`lc-tab ${consoleTab === 'result' ? 'is-active' : ''}`} onClick={() => setConsoleTab('result')}>
+                      <Terminal size={14} className="lc-ic-green" /> Test Result
+                    </button>
+                  </div>
+                  <div className="lc-scroll lc-console-body">
+                    {consoleTab === 'result' && (isRunning || submitting) ? (
+                      <div className="lc-empty"><Spinner animation="border" size="sm" /> {submitting ? 'Submitting…' : 'Running your code…'}</div>
+                    ) : consoleTab === 'result' && !result ? (
+                      <div className="lc-empty">{message || 'You must run your code first.'}</div>
+                    ) : (
+                      <>
+                        {consoleTab === 'result' && verdict && (
+                          <div className="lc-verdict">
+                            <span className={verdict.ok ? 'lc-ok' : 'lc-bad'}>{verdict.label}</span>
+                            <small>{passedCount} / {tests.length} testcases passed</small>
+                          </div>
+                        )}
+                        {consoleTab === 'result' && message && !message.startsWith('✅') && !message.startsWith('❌') && (
+                          <div className="lc-note">{message}</div>
+                        )}
+                        <div className="lc-cases">
+                          {cases.map((_, i) => {
+                            const t = consoleTab === 'result' ? tests[i] : undefined
+                            return (
+                              <button key={i} type="button" className={`lc-case ${caseIdx === i ? 'is-active' : ''}`} onClick={() => setActiveCase(i)}>
+                                {t && <span className={`lc-dot ${t.passed ? 'ok' : 'bad'}`} />}Case {i + 1}
+                              </button>
+                            )
+                          })}
+                        </div>
+                        {cases[caseIdx] && (
+                          <>
+                            <div className="lc-field-label">Input</div>
+                            <pre className="lc-field">{unescapeText(cases[caseIdx].input) || ' '}</pre>
+                            {consoleTab === 'result' && shownTest && (
+                              <>
+                                <div className="lc-field-label">Output</div>
+                                <pre className={`lc-field ${shownTest.passed ? '' : 'is-bad'}`}>{shownTest.actualOutput || ' '}</pre>
+                              </>
+                            )}
+                            <div className="lc-field-label">Expected</div>
+                            <pre className="lc-field">{unescapeText(cases[caseIdx].expectedOutput) || ' '}</pre>
+                            {consoleTab === 'result' && shownTest?.stderr && (
+                              <>
+                                <div className="lc-field-label lc-bad">Error</div>
+                                <pre className="lc-field is-error">{shownTest.stderr}</pre>
+                              </>
+                            )}
+                          </>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </section>
               </div>
             </div>
           </div>
         </div>
-        , document.body)}
+        )
+      })(), document.body)}
 
       <style>{`
-        /* ── Modal Overlay ── */
-        .modal-overlay {
-          position: fixed; inset: 0; width: 100dvw; height: 100dvh;
-          background: rgba(0,0,0,0.95); z-index: 2147483647;
-          display: flex; align-items: center; justify-content: center;
-        }
-        .modal-container {
-          width: 100vw; height: 100vh; background: #000;
-          border: none; border-radius: 0; overflow: hidden;
-          display: flex; flex-direction: column; position: relative;
-        }
-        .modal-toast-area { position: absolute; top: 16px; right: 16px; z-index: 30; max-width: min(420px,92vw); }
+        /* ── Coding workspace (LeetCode-style) ── */
+        .lc-overlay { position: fixed; inset: 0; z-index: 2147483647; background: #0f0f0f; }
+        .lc-shell { width: 100vw; height: 100dvh; display: flex; flex-direction: column; background: #0f0f0f; color: #eff1f6; font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; position: relative; }
+        .modal-toast-area { position: absolute; top: 56px; right: 16px; z-index: 30; max-width: min(420px,92vw); }
         .modal-toast-area .toast { border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
         .modal-toast-area .toast-header { background: rgba(0,0,0,0.85); color: #fff; border-bottom: 1px solid rgba(255,255,255,0.12); }
         .toast-body-text { color: #fff; font-size: 0.82rem; line-height: 1.35; white-space: normal; word-break: break-word; }
 
-        /* ── Modal Header ── */
-        .modal-header-custom {
-          background: linear-gradient(135deg,#0a0a0a 0%,#111 100%);
-          border-bottom: 2px solid #ff6b35; padding: 1rem 1.5rem;
-          display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
-        }
-        .modal-title-wrapper { display: flex; align-items: center; gap: 1rem; }
-        .modal-right-controls { display: flex; align-items: center; gap: 1rem; }
-        .modal-icon { display: inline-flex; align-items: center; color: #ff6b35; }
-        .modal-title { color: #ff6b35; font-size: 1.25rem; font-weight: 600; margin: 0; }
-        .modal-close {
-          background: rgba(255,255,255,0.1); border: none; color: #fff;
-          width: 32px; height: 32px; border-radius: 8px; cursor: pointer; transition: all 0.3s;
-        }
-        .modal-close:hover { background: #ff6b35; }
+        .lc-topbar { height: 48px; flex-shrink: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 12px; }
+        .lc-back { justify-self: start; display: inline-flex; align-items: center; gap: 4px; background: none; border: none; color: #c7c9d1; font-size: 0.86rem; font-weight: 600; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+        .lc-back:hover { background: #262626; color: #fff; }
+        .lc-actions { display: flex; gap: 4px; }
+        .lc-btn { display: inline-flex; align-items: center; gap: 7px; border: none; height: 32px; padding: 0 16px; font-size: 0.86rem; font-weight: 600; cursor: pointer; transition: background .15s, opacity .15s; }
+        .lc-btn-run { background: #2a2a2a; color: #e6e6e6; border-radius: 8px 0 0 8px; }
+        .lc-btn-run:hover:not(:disabled) { background: #363636; }
+        .lc-btn-submit { background: #2a2a2a; color: #2cbb5d; border-radius: 0 8px 8px 0; }
+        .lc-btn-submit:hover:not(:disabled) { background: #363636; }
+        .lc-btn:disabled { opacity: .55; cursor: not-allowed; }
+        .lc-btn .spinner-border { width: 13px; height: 13px; border-width: 2px; }
+        .lc-top-right { justify-self: end; display: flex; align-items: center; gap: 8px; }
+        .lc-print { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid #3a3a3a; background: #262626; color: #fdba74; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+        .lc-print:hover { background: #303030; border-color: #f97316; }
+        .lc-close { justify-self: end; background: none; border: none; color: #9ca3af; width: 32px; height: 32px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+        .lc-close:hover { background: #262626; color: #fff; }
 
-        /* ── Modal Footer ── */
-        .modal-footer-custom {
-          background: linear-gradient(135deg,#0a0a0a 0%,#111 100%);
-          border-top: 2px solid #ff6b35; padding: 1rem 1.5rem;
-          display: flex; flex-direction: column; gap: 0.75rem; flex-shrink: 0;
-        }
+        /* the site-wide reboot pads every <section> (incl. Monaco's wrapper) — not inside the workspace */
+        .lc-shell section { padding: 0 !important; margin: 0; }
+        .lc-workspace { flex: 1; min-height: 0; display: flex; padding: 0 8px 8px; }
+        .lc-panel { background: #1e1e1e; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 1px solid #2a2a2a; }
+        .lc-left { flex-grow: 0; flex-shrink: 0; }
+        .lc-right { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .lc-editor, .lc-console { flex-grow: 0; flex-shrink: 0; }
+        .lc-gutter-x { width: 8px; flex-shrink: 0; cursor: col-resize; position: relative; }
+        .lc-gutter-y { height: 8px; flex-shrink: 0; cursor: row-resize; position: relative; }
+        .lc-gutter-x::after, .lc-gutter-y::after { content: ''; position: absolute; border-radius: 2px; background: transparent; transition: background .15s; }
+        .lc-gutter-x::after { left: 3px; top: 0; bottom: 0; width: 2px; }
+        .lc-gutter-y::after { top: 3px; left: 0; right: 0; height: 2px; }
+        .lc-gutter-x:hover::after, .lc-gutter-y:hover::after { background: #ff7a1a; }
 
-        /* ── Split layout ── */
-        .split-layout { display: flex; flex: 1; overflow: hidden; }
-        .split-left {
-          flex: 0 0 34%; max-width: 34%; overflow-y: auto; padding: 1.5rem;
-          border-right: 1px solid #333; background: #0a0a0a;
-        }
-        .split-right {
-          flex: 1; display: flex; flex-direction: column; padding: 0.75rem;
-          background: #050505; overflow: hidden; min-width: 0; gap: 0.75rem;
-        }
+        .lc-tabs { height: 38px; flex-shrink: 0; display: flex; align-items: center; gap: 2px; padding: 0 8px; background: #262626; border-bottom: 1px solid #2f2f2f; }
+        .lc-tab { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; color: #9ca3af; font-size: 0.82rem; font-weight: 600; padding: 5px 10px; border-radius: 6px; cursor: pointer; }
+        .lc-tab:hover { color: #e5e7eb; background: #303030; }
+        .lc-tab.is-active { color: #fff; }
+        .lc-tab svg { color: #3b82f6; }
+        .lc-tab .lc-ic-green { color: #2cbb5d; }
+        .lc-tab-spacer { flex: 1; }
+        .lc-review { display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; font-size: 0.72rem; font-weight: 600; color: #f5b31c; background: rgba(245,179,28,0.12); border-radius: 999px; padding: 2px 10px; }
+        .lc-review.ok { color: #2cbb5d; background: rgba(44,187,93,0.12); }
+        .lc-lock { display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; color: #8a8a8a; }
 
-        /* ── Left panel ── */
-        .content-section { margin-bottom: 1.5rem; }
-        .description-section { margin-bottom: 1rem; }
-        .section-title { color: #ff6b35; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
-        .title-icon { display: inline-flex; align-items: center; }
-        .section-content { color: #d0d0d0; font-size: 0.85rem; line-height: 1.6; max-height: 110px; overflow-y: auto; padding-right: 4px; }
-        .test-cases-list { display: flex; flex-direction: column; gap: 0.75rem; max-height: 52vh; overflow-y: auto; padding-right: 4px; }
-        .test-case-card { background: #0d0d0d; border: 1px solid #222; border-radius: 10px; padding: 0.75rem; }
-        .test-case-number { font-size: 0.7rem; color: #ff6b35; font-weight: 600; }
-        .test-case-content { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; }
-        .test-case-row, .info-row { display: flex; gap: 0.5rem; font-size: 0.75rem; }
-        .row-label { color: #888; min-width: 60px; }
-        .row-value { color: #fbbf24; font-family: monospace; }
-        .info-row { justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #222; color: #ccc; }
+        .lc-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+        .lc-scroll::-webkit-scrollbar { width: 8px; }
+        .lc-scroll::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 4px; }
+        .lc-problem { padding: 18px 20px 28px; }
+        .lc-title { font-size: 1.45rem; font-weight: 700; color: #fff; margin: 0 0 12px; line-height: 1.3; }
+        .lc-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+        .lc-diff, .lc-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 0.75rem; font-weight: 600; padding: 3px 11px; border-radius: 999px; }
+        .lc-chip { background: #2f2f2f; color: #c7c9d1; }
+        .lc-chip-done { color: #2cbb5d; }
+        .lc-chip-lab { color: #fdba74; background: rgba(249,115,22,0.14); }
+        .lc-desc { color: #e5e7eb; font-size: 0.95rem; line-height: 1.7; white-space: pre-wrap; margin: 0 0 20px; }
+        .lc-example { margin-bottom: 16px; }
+        .lc-example-title { font-weight: 700; color: #fff; font-size: 0.92rem; margin-bottom: 8px; }
+        .lc-example-body { margin: 0; border-left: 2px solid #3d3d3d; padding: 4px 0 4px 14px; color: #c7c9d1; font-family: 'JetBrains Mono',Consolas,monospace; font-size: 0.85rem; line-height: 1.75; white-space: pre-wrap; background: none; }
+        .lc-example-body b { color: #fff; font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; font-weight: 600; }
+        .lc-constraints { margin: 0; padding-left: 20px; color: #c7c9d1; font-size: 0.88rem; line-height: 1.9; }
+        .lc-constraints code, .lc-desc code { background: #2f2f2f; color: #e5e7eb; border: 1px solid #3a3a3a; border-radius: 5px; padding: 1px 6px; font-size: 0.8rem; }
+        .lc-hint { margin-top: 22px; display: flex; gap: 8px; align-items: flex-start; font-size: 0.82rem; color: #a3a3a3; background: #262626; border-radius: 8px; padding: 10px 12px; }
+        .lc-hint svg { color: #f5b31c; flex-shrink: 0; margin-top: 2px; }
 
-        /* ── Right panel: language / editor / terminal ── */
-        .language-bar { display: flex; align-items: center; gap: 0.5rem; }
-        .language-label { font-size: 0.85rem; color: #888; }
-        .language-select { background: #1a1a1a; border: 1px solid #333; color: #fff; padding: 0.4rem 0.75rem; border-radius: 8px; font-size: 0.85rem; }
-        .editor-section { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-        .editor-header { background: #0a0a0a; border: 1px solid #333; border-bottom: none; padding: 0.5rem 0.75rem; font-size: 0.75rem; color: #ff6b35; display: flex; align-items: center; gap: 0.5rem; }
-        .editor-icon { display: inline-flex; align-items: center; }
-        .terminal-toggle-btn { margin-left: auto; background: #111; border: 1px solid #333; color: #28a745; border-radius: 6px; font-size: 0.72rem; padding: 0.2rem 0.55rem; cursor: pointer; }
-        .terminal-toggle-btn:hover { border-color: #28a745; }
-        .terminal-section { flex: 0; display: flex; flex-direction: column; min-height: 0; }
-        .terminal-section.expanded { flex: 0.8; min-height: 150px; }
-        .terminal-header { background: #0a0a0a; border: 1px solid #333; padding: 0.5rem 0.75rem; font-size: 0.75rem; color: #28a745; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; user-select: none; }
-        .terminal-section.expanded .terminal-header { border-bottom: none; }
-        .terminal-icon { display: inline-flex; align-items: center; }
-        .clear-terminal { margin-left: auto; background: transparent; border: none; color: #888; font-size: 0.7rem; cursor: pointer; }
-        .clear-terminal:hover { color: #ff6b35; }
-        .hide-terminal { background: transparent; border: none; color: #a3a3a3; font-size: 0.8rem; cursor: pointer; padding: 0; }
-        .hide-terminal:hover { color: #fff; }
-        .terminal-content { background: #0b0b0b; border: 1px solid #333; flex: 1; overflow-y: auto; padding: 0.75rem; }
-        .terminal-status { margin-bottom: 0.6rem; padding: 0.45rem 0.6rem; border-radius: 8px; font-size: 0.78rem; border: 1px solid transparent; }
-        .terminal-status.success { color: #28a745; background: rgba(40,167,69,0.12); border-color: #28a745; }
-        .terminal-status.error { color: #dc3545; background: rgba(220,53,69,0.12); border-color: #dc3545; }
-        .terminal-status.info { color: #ff9a5c; background: rgba(255,154,92,0.12); border-color: #ff9a5c; }
-        .terminal-summary { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; padding: 0.45rem 0.6rem; border-radius: 8px; font-size: 0.78rem; font-weight: 600; border: 1px solid transparent; }
-        .terminal-summary.passed { color: #28a745; background: rgba(40,167,69,0.12); border-color: #28a745; }
-        .terminal-summary.failed { color: #dc3545; background: rgba(220,53,69,0.12); border-color: #dc3545; }
-        .terminal-text { color: #28a745; font-family: 'Consolas',monospace; font-size: 0.75rem; margin: 0; white-space: pre-wrap; word-wrap: break-word; }
+        .lc-editor-bar { height: 36px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; border-bottom: 1px solid #2a2a2a; }
+        .lc-lang { background: transparent; color: #d1d5db; border: none; font-size: 0.82rem; font-weight: 600; padding: 4px 6px; border-radius: 6px; cursor: pointer; outline: none; }
+        .lc-lang:hover { background: #2f2f2f; }
+        .lc-lang option { background: #262626; color: #e5e7eb; }
+        .lc-icon-btn { background: none; border: none; color: #9ca3af; width: 28px; height: 28px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+        .lc-icon-btn:hover { background: #2f2f2f; color: #fff; }
+        .lc-editor-body { flex: 1; min-height: 0; }
 
-        /* ── Action buttons ── */
-        .action-buttons { display: flex; gap: 0.6rem; justify-content: flex-end; }
-        .run-code-btn, .run-btn, .submit-btn {
-          flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
-          gap: 0.5rem; padding: 0.42rem 0.8rem; font-weight: 600; font-size: 0.82rem;
-          min-width: 135px; border-radius: 8px; border: none; cursor: pointer; transition: all 0.3s;
-        }
-        .run-code-btn { background: linear-gradient(135deg,#1f2937 0%,#374151 100%); color: #fff; border: 1px solid #4b5563; }
-        .run-code-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(75,85,99,0.35); }
-        .run-btn { background: linear-gradient(135deg,#ff6b35 0%,#ff9a5c 100%); color: #fff; }
-        .run-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255,107,53,0.4); }
-        .submit-btn { background: linear-gradient(135deg,#28a745 0%,#34ce57 100%); color: #fff; }
-        .submit-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(40,167,69,0.4); }
-        .run-code-btn:disabled, .run-btn:disabled, .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .lc-console-body { padding: 14px 18px 18px; }
+        .lc-empty { height: 100%; min-height: 80px; display: flex; align-items: center; justify-content: center; gap: 10px; color: #8a8a8a; font-size: 0.88rem; }
+        .lc-verdict { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+        .lc-verdict span { font-size: 1.25rem; font-weight: 700; }
+        .lc-verdict small { color: #8a8a8a; font-size: 0.8rem; }
+        .lc-ok { color: #2cbb5d; }
+        .lc-bad { color: #ef4743; }
+        .lc-note { font-size: 0.82rem; color: #c7c9d1; background: #262626; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
+        .lc-cases { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .lc-case { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; color: #9ca3af; font-size: 0.82rem; font-weight: 600; padding: 5px 14px; border-radius: 8px; cursor: pointer; }
+        .lc-case:hover { background: #262626; color: #e5e7eb; }
+        .lc-case.is-active { background: #2f2f2f; color: #fff; }
+        .lc-dot { width: 6px; height: 6px; border-radius: 50%; }
+        .lc-dot.ok { background: #2cbb5d; }
+        .lc-dot.bad { background: #ef4743; }
+        .lc-field-label { font-size: 0.75rem; font-weight: 600; color: #8a8a8a; margin: 0 0 6px; }
+        .lc-field { margin: 0 0 14px; background: #2a2a2a; color: #eff1f6; border-radius: 8px; padding: 10px 14px; font-family: 'JetBrains Mono',Consolas,monospace; font-size: 0.85rem; white-space: pre-wrap; word-break: break-word; }
+        .lc-field.is-bad { color: #ef4743; }
+        .lc-field.is-error { color: #fca5a5; background: rgba(239,71,67,0.1); }
 
-        /* ── Scrollbars (modal) ── */
-        .split-left::-webkit-scrollbar, .terminal-content::-webkit-scrollbar { width: 6px; }
-        .split-left::-webkit-scrollbar-track, .terminal-content::-webkit-scrollbar-track { background: #1a1a1a; }
-        .split-left::-webkit-scrollbar-thumb, .terminal-content::-webkit-scrollbar-thumb { background: #ff6b35; border-radius: 3px; }
-
-        @media (max-width: 992px) {
-          .split-layout { flex-direction: column; }
-          .split-left { flex: 1 1 auto; max-width: 100%; border-right: none; border-bottom: 1px solid #333; max-height: 300px; }
+        @media (max-width: 900px) {
+          .lc-workspace { flex-direction: column; overflow-y: auto; }
+          .lc-left { flex-basis: auto !important; max-height: 45vh; }
+          .lc-gutter-x { display: none; }
+          .lc-right { min-height: 620px; margin-top: 8px; }
         }
       `}</style>
     </div>

@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useMemo, useState, useEffect } from 'react'
+import { getTenantHostname, isMainSiteHost } from '@/utils/tenantHost'
 import { Collapse } from 'react-bootstrap'
 import { Link, useLocation } from 'react-router-dom'
 import type { IconType } from 'react-icons'
@@ -108,8 +109,9 @@ const StudentLayout = ({ children }: ChildrenType) => {
   const [purchasedModuleCount, setPurchasedModuleCount] = useState(0)
 
   const baseURL = import.meta.env.VITE_API_BASE_URL
-  const hostname = window.location.hostname
-  const isMainDomain = hostname === 'eklav.in' || hostname === 'www.eklav.in' || hostname === 'localhost'
+  // the site the dashboard acts as (localhost can act as a college: see utils/tenantHost.ts)
+  const hostname = getTenantHostname()
+  const isMainDomain = isMainSiteHost(hostname)
 
   const userName = profile?.fullName || profile?.name || 'Student'
   const userBatch = profile?.batch || ''

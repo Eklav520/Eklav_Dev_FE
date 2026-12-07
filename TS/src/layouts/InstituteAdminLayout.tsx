@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { getTenantHostname, isMainSiteHost } from '@/utils/tenantHost'
 
 import { INSTITUTEADMIN_MENU_ITEMS, FACULTY_ADMIN_MENU_ITEMS } from '@/assets/data/menu-items'
 import { useAuthContext } from '@/context/useAuthContext'
@@ -28,8 +29,8 @@ const InstituteAdminLayout = ({ children }: ChildrenType) => {
   const [allowedAdminKeys, setAllowedAdminKeys] = useState<string[] | null>(null)
 
   useEffect(() => {
-    const hostname = window.location.hostname.split(':')[0].toLowerCase()
-    const isMainDomain = hostname === 'localhost' || hostname === 'eklav.in' || hostname === 'www.eklav.in'
+    const hostname = getTenantHostname() // localhost can act as a college: see utils/tenantHost.ts
+    const isMainDomain = isMainSiteHost(hostname)
     if (isMainDomain) return
     fetch(`${baseURL}/api/institute/nav-config-by-domain`, {
       headers: { 'x-tenant-domain': hostname },

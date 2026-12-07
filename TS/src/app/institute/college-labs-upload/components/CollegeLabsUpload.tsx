@@ -12,7 +12,10 @@ import {
   FaHourglassHalf,
   FaInfoCircle,
   FaPercentage,
+  FaPrint,
   FaSpinner,
+  FaStamp,
+  FaUndoAlt,
   FaSyncAlt,
   FaTimes,
   FaTrash,
@@ -22,6 +25,7 @@ import {
 } from 'react-icons/fa'
 import * as XLSX from 'xlsx'
 import { useAuthContext } from '@/context/useAuthContext'
+import { openLabRecord } from '@/app/student/college-labs/components/labRecord'
 import {
   AdminPage, PageHeader, StatCards, Tabs, SearchInput, AdminSelect, TableFooter, EmptyState, ProgressBar,
   toOptions, initialsOf, type SelectOption,
@@ -35,6 +39,7 @@ type LabProgram = {
   difficulty: 'Beginner' | 'Intermediate' | 'Advanced'
   description: string
   testCases: LabTestCase[]
+  labName?: string
   branch: string
   year: string
 }
@@ -43,6 +48,7 @@ type ProgEntry = {
   labId: string
   title: string
   difficulty: string
+  labName?: string
   completed: boolean
   language: string | null
   submittedAt: string | null
@@ -55,7 +61,14 @@ type StudentProgress = {
   total: number
   percentage: number
   programs: ProgEntry[]
+  rollNumber?: string
+  branch?: string
+  year?: string
+  labs: LabProgress[]
+  approvedLabs: number
 }
+type LabApproval = { approvedAt: string; approvedByName: string; remarks: string; completedAtApproval?: number; totalAtApproval?: number }
+type LabProgress = { labName: string; total: number; completed: number; percentage: number; approval: LabApproval | null }
 type ProgressData = {
   totalPrograms: number
   totalStudents: number
@@ -65,8 +78,20 @@ type ProgressData = {
 type Tab = 'upload' | 'progress'
 type StatusFilter = 'all' | 'complete' | 'inprogress' | 'notstarted'
 
-const REQUIRED_COLUMNS = ['title', 'difficulty', 'description', 'testcase1input', 'testcase1output']
 const BRANCHES = ['CSE', 'ECE', 'EEE', 'IT', 'Mechanical', 'Civil', 'Chemical', 'Aerospace', 'Biomedical']
+// branch + year in the file decide which students get each program (no batch picker on the page)
+const REQUIRED_COLUMNS = ['lab', 'title', 'difficulty', 'description', 'branch', 'year', 'testcase1input', 'testcase1output']
+// other header spellings accepted for the same column (spaces / _ / - and case are ignored)
+const COLUMN_ALIASES: Record<string, string[]> = {
+  lab: ['lab', 'labname', 'labsubject', 'subject'],
+  branch: ['branch', 'department', 'dept'],
+  year: ['year', 'joiningyear', 'batch', 'batchyear'],
+}
+const normKey = (k: string) => String(k || '').toLowerCase().replace(/[\s_-]+/g, '')
+const normalizeBranch = (v: string) => BRANCHES.find(b => b.toLowerCase() === v.trim().toLowerCase()) || v.trim()
+const normalizeLabName = (v: string) => String(v || '').replace(/\s+/g, ' ').trim()
+const labLabel = (v?: string) => v || 'General Lab' // programs uploaded before lab names existed
+const normalizeYear = (v: string) => (String(v || '').match(/(?:19|20)\d{2}/) || [''])[0]
 const DIFFICULTIES = ['Beginner', 'Intermediate', 'Advanced']
 const DIFF_BADGE: Record<string, string> = { Beginner: 'aui-badge-green', Intermediate: 'aui-badge-amber', Advanced: 'aui-badge-red' }
 const PAGE_SIZES = [10, 25, 50]
@@ -98,18 +123,21 @@ const CollegeLabsUpload = () => {
   const [programsLoading, setProgramsLoading] = useState(true)
   const [programSearch, setProgramSearch] = useState('')
   const [diffFilter, setDiffFilter] = useState('')
+  const [labFilter, setLabFilter] = useState('')
   const [branchFilter, setBranchFilter] = useState('')
   const [yearFilter, setYearFilter] = useState('')
   const [programPage, setProgramPage] = useState(1)
   const [programPageSize, setProgramPageSize] = useState(10)
   const [programToDelete, setProgramToDelete] = useState<LabProgram | null>(null)
+  // Bulk delete: every program currently shown by the filters (all of them when no filter is set)
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false)
+  const [bulkConfirmText, setBulkConfirmText] = useState('')
+  const [bulkDeleting, setBulkDeleting] = useState(false)
   const [deleting, setDeleting] = useState(false)
 
   /* upload — file is validated locally first, then sent to S3 and processed */
-  const [branch, setBranch] = useState('CSE')
   const currentYear = new Date().getFullYear()
-  const JOINING_YEARS = Array.from({ length: 8 }, (_, i) => String(currentYear - i))
-  const [year, setYear] = useState(String(currentYear - 2))
+  const [skippedRows, setSkippedRows] = useState<string[]>([])
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<LabProgram[]>([])
   const [uploading, setUploading] = useState(false)
@@ -128,6 +156,11 @@ const CollegeLabsUpload = () => {
   /* student detail modal */
   const [modalStudent, setModalStudent] = useState<StudentProgress | null>(null)
   const [modalFilter, setModalFilter] = useState<'all' | 'done' | 'todo'>('all')
+  // Student modal: which lab is open, and the faculty approval for it
+  const [modalLab, setModalLab] = useState('')
+  const [approveRemarks, setApproveRemarks] = useState('')
+  const [approving, setApproving] = useState(false)
+  const [approveError, setApproveError] = useState('')
 
   /* ── Upload helpers ── */
   const normalizeDifficulty = (value: string): LabProgram['difficulty'] => {
@@ -138,12 +171,13 @@ const CollegeLabsUpload = () => {
   }
 
   const validateColumns = (row: Record<string, any>) => {
-    const keys = Object.keys(row || {}).map(k => k.toLowerCase().trim())
-    return REQUIRED_COLUMNS.filter(col => !keys.includes(col))
+    const keys = Object.keys(row || {}).map(normKey)
+    return REQUIRED_COLUMNS.filter(col => !(COLUMN_ALIASES[col] || [col]).some(a => keys.includes(normKey(a))))
   }
 
   const getCellValue = (row: Record<string, any>, key: string) => {
-    const matched = Object.keys(row).find(k => k.toLowerCase().trim() === key.toLowerCase())
+    const wanted = (COLUMN_ALIASES[key] || [key]).map(normKey)
+    const matched = Object.keys(row).find(k => wanted.includes(normKey(k)))
     return matched ? String(row[matched] ?? '').trim() : ''
   }
 
@@ -156,7 +190,7 @@ const CollegeLabsUpload = () => {
   }
 
   const resetFile = () => {
-    setSelectedFile(null); setPreview([])
+    setSelectedFile(null); setPreview([]); setSkippedRows([])
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
@@ -171,7 +205,9 @@ const CollegeLabsUpload = () => {
       const missingColumns = validateColumns(rows[0])
       if (missingColumns.length) { resetFile(); setError(`Missing required columns: ${missingColumns.join(', ')}`); return }
 
+      const skipped: string[] = []
       const mapped: LabProgram[] = rows.map((row, index) => {
+        const rowNo = index + 2 // row 1 is the header
         const title = getCellValue(row, 'title')
         const difficulty = normalizeDifficulty(getCellValue(row, 'difficulty'))
         const description = getCellValue(row, 'description')
@@ -182,10 +218,23 @@ const CollegeLabsUpload = () => {
           if (input && expectedOutput) testCases.push({ input, expectedOutput })
         }
         if (!title) return null
-        return { id: `${Date.now()}-${index}`, title, difficulty, description, testCases, branch, year }
+        const labName = normalizeLabName(getCellValue(row, 'lab'))
+        const branch = normalizeBranch(getCellValue(row, 'branch'))
+        const rawYear = getCellValue(row, 'year')
+        const year = normalizeYear(rawYear)
+        if (!labName) { skipped.push(`Row ${rowNo} (${title}): lab name is empty`); return null }
+        if (!branch) { skipped.push(`Row ${rowNo} (${title}): branch is empty`); return null }
+        if (!year) { skipped.push(`Row ${rowNo} (${title}): ${rawYear ? `"${rawYear}" is not a joining year` : 'year is empty'}`); return null }
+        if (!testCases.length) { skipped.push(`Row ${rowNo} (${title}): needs at least one test case`); return null }
+        return { id: `${Date.now()}-${index}`, title, difficulty, description, testCases, labName, branch, year }
       }).filter(Boolean) as LabProgram[]
 
-      setPreview(mapped); setSelectedFile(file)
+      if (!mapped.length) {
+        resetFile()
+        setError(`No programs can be uploaded. ${skipped.slice(0, 3).join(' · ')}${skipped.length > 3 ? ` · and ${skipped.length - 3} more` : ''}`)
+        return
+      }
+      setPreview(mapped); setSkippedRows(skipped); setSelectedFile(file)
     } catch {
       resetFile()
       setError('Failed to parse file. Please upload a valid Excel/CSV file.')
@@ -224,6 +273,29 @@ const CollegeLabsUpload = () => {
     }
   }
 
+  const removeShownPrograms = async () => {
+    const ids = filteredPrograms.map(p => p.id)
+    if (!ids.length || !token) return
+    setBulkDeleting(true); setError(''); setMessage('')
+    try {
+      const res = await fetch(`${baseURL}/api/institute/college-labs/bulk-delete`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ ids }),
+      })
+      const d = await res.json().catch(() => ({}))
+      if (!res.ok || !d.success) { setError(d.message || 'Failed to delete programs'); return }
+      const gone = new Set(ids)
+      setPrograms(prev => prev.filter(p => !gone.has(p.id)))
+      setMessage(`Deleted ${d.deletedPrograms} program${d.deletedPrograms === 1 ? '' : 's'} and ${d.deletedSubmissions} student submission${d.deletedSubmissions === 1 ? '' : 's'}.`)
+      setBulkDeleteOpen(false)
+    } catch {
+      setError('Failed to delete programs')
+    } finally {
+      setBulkDeleting(false)
+    }
+  }
+
   const uploadBulkFile = async () => {
     if (!token) { setError('Login required.'); return }
     if (!selectedFile) { setError('Please choose a file first.'); return }
@@ -245,13 +317,15 @@ const CollegeLabsUpload = () => {
       const processRes = await fetch(`${baseURL}/api/institute/college-labs/process-upload`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ fileUrl: presignData.fileUrl, branch, year }),
+        body: JSON.stringify({ fileUrl: presignData.fileUrl }), // branch / year are read from each row
       })
       const processData = await processRes.json()
       if (!processRes.ok || !processData.success) throw new Error(processData.message || 'Failed to process uploaded file')
 
       await fetchPrograms()
+      const serverErrors: string[] = Array.isArray(processData.errors) ? processData.errors : []
       setMessage(`Upload complete: ${processData.stats?.validRows || 0} processed, ${processData.stats?.skippedRows || 0} skipped.`)
+      if (serverErrors.length) setError(`Skipped: ${serverErrors.slice(0, 3).join(' · ')}${serverErrors.length > 3 ? ` · and ${serverErrors.length - 3} more` : ''}`)
       resetFile()
     } catch (err: any) {
       setMessage('')
@@ -261,12 +335,22 @@ const CollegeLabsUpload = () => {
 
   const downloadTemplate = () => {
     const rows = [
-      { title: 'File Handling Program', difficulty: 'Beginner', description: 'Read/write data to a text file.', testCase1Input: 'hello', testCase1Output: 'HELLO' },
-      { title: 'OOP Inheritance Lab', difficulty: 'Intermediate', description: 'Build a class hierarchy.', testCase1Input: 'Student', testCase1Output: 'Role:Student' },
+      { lab: 'C Lab', title: 'Sum of Two Numbers', difficulty: 'Beginner', description: 'Read two integers and print their sum.', branch: 'CSE', year: currentYear - 2, testCase1Input: '10 20', testCase1Output: '30' },
+      { lab: 'Data Structures Lab', title: 'Reverse a Linked List', difficulty: 'Intermediate', description: 'Read n numbers into a linked list, reverse it and print the list.', branch: 'CSE', year: currentYear - 2, testCase1Input: '3\n1 2 3', testCase1Output: '3 2 1' },
+      { lab: 'Python Lab', title: 'Palindrome Number', difficulty: 'Beginner', description: 'Print YES if the number reads the same forward and backward; otherwise print NO.', branch: 'IT', year: currentYear - 1, testCase1Input: '1221', testCase1Output: 'YES' },
     ]
     const ws = XLSX.utils.json_to_sheet(rows)
     const wb = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(wb, ws, 'Labs')
+    const help = XLSX.utils.aoa_to_sheet([
+      ['Column', 'What to enter'],
+      ['lab', 'Name of the lab, e.g. C Lab, Data Structures Lab. Use the same spelling for every program of that lab. Each lab gets its own progress and record for the students.'],
+      ['branch', `One of: ${BRANCHES.join(', ')}`],
+      ['year', 'Joining year of the students, e.g. ' + (currentYear - 2)],
+      ['difficulty', DIFFICULTIES.join(' / ')],
+      ['testCase1Input … testCase5Output', 'At least one input / output pair per program'],
+    ])
+    XLSX.utils.book_append_sheet(wb, help, 'How to fill')
     XLSX.writeFile(wb, 'college_labs_template.xlsx')
   }
 
@@ -285,6 +369,7 @@ const CollegeLabsUpload = () => {
   }
 
   /* ── Derived data ── */
+  const programLabs = useMemo(() => [...new Set(programs.map(p => labLabel(p.labName)))].sort(), [programs])
   const programBranches = useMemo(() => [...new Set(programs.map(p => p.branch).filter(Boolean))].sort(), [programs])
   const programYears = useMemo(() => [...new Set(programs.map(p => p.year).filter(Boolean))].sort().reverse(), [programs])
 
@@ -293,9 +378,10 @@ const CollegeLabsUpload = () => {
     return programs.filter(p =>
       (!q || p.title.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q)) &&
       (!diffFilter || p.difficulty === diffFilter) &&
+      (!labFilter || labLabel(p.labName) === labFilter) &&
       (!branchFilter || p.branch === branchFilter) &&
       (!yearFilter || p.year === yearFilter))
-  }, [programs, programSearch, diffFilter, branchFilter, yearFilter])
+  }, [programs, programSearch, diffFilter, labFilter, branchFilter, yearFilter])
 
   const students = progressData?.students ?? []
 
@@ -327,12 +413,46 @@ const CollegeLabsUpload = () => {
   const pagedPrograms = filteredPrograms.slice((programPage - 1) * programPageSize, programPage * programPageSize)
   const pagedStudents = filteredStudents.slice((studentPage - 1) * studentPageSize, studentPage * studentPageSize)
 
+  const modalLabPrograms = useMemo(
+    () => (modalStudent ? modalStudent.programs.filter(p => (p.labName || '') === modalLab) : []),
+    [modalStudent, modalLab])
   const modalPrograms = useMemo(() => {
-    if (!modalStudent) return []
-    if (modalFilter === 'done') return modalStudent.programs.filter(p => p.completed)
-    if (modalFilter === 'todo') return modalStudent.programs.filter(p => !p.completed)
-    return modalStudent.programs
-  }, [modalStudent, modalFilter])
+    if (modalFilter === 'done') return modalLabPrograms.filter(p => p.completed)
+    if (modalFilter === 'todo') return modalLabPrograms.filter(p => !p.completed)
+    return modalLabPrograms
+  }, [modalLabPrograms, modalFilter])
+
+  const openStudent = (s: StudentProgress) => {
+    setModalStudent(s); setModalFilter('all')
+    setModalLab(s.labs?.[0]?.labName ?? ''); setApproveRemarks(''); setApproveError('')
+  }
+
+  // Approve (or revoke) the open student's lab — the teacher decides, even if programs are pending
+  const saveApproval = async (approve: boolean) => {
+    if (!modalStudent || !token) return
+    setApproving(true); setApproveError('')
+    try {
+      const res = await fetch(`${baseURL}/api/institute/college-labs/approvals`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ studentId: modalStudent.studentId, labName: modalLab, approve, remarks: approveRemarks }),
+      })
+      const d = await res.json().catch(() => ({}))
+      if (!res.ok || !d.success) { setApproveError(d.message || 'Could not save the approval'); return }
+      const update = (st: StudentProgress): StudentProgress => {
+        if (st.studentId !== modalStudent.studentId) return st
+        const labs = st.labs.map(l => (l.labName === modalLab ? { ...l, approval: d.approval } : l))
+        return { ...st, labs, approvedLabs: labs.filter(l => l.approval).length }
+      }
+      setModalStudent(prev => (prev ? update(prev) : prev))
+      setProgressData(prev => (prev ? { ...prev, students: prev.students.map(update) } : prev))
+      setApproveRemarks('')
+    } catch {
+      setApproveError('Could not save the approval')
+    } finally {
+      setApproving(false)
+    }
+  }
 
   /* ── Effects ── */
   useEffect(() => {
@@ -341,10 +461,10 @@ const CollegeLabsUpload = () => {
     fetchProgress() // header stats need it on either tab
   }, [token]) // eslint-disable-line
 
-  useEffect(() => { setProgramPage(1) }, [programSearch, diffFilter, branchFilter, yearFilter, programPageSize])
+  useEffect(() => { setProgramPage(1) }, [programSearch, diffFilter, labFilter, branchFilter, yearFilter, programPageSize])
   useEffect(() => { setStudentPage(1) }, [search, statusFilter, studentPageSize])
 
-  const programFiltersActive = !!(programSearch || diffFilter || branchFilter || yearFilter)
+  const programFiltersActive = !!(programSearch || diffFilter || labFilter || branchFilter || yearFilter)
   const clearProgramFilters = () => { setProgramSearch(''); setDiffFilter(''); setBranchFilter(''); setYearFilter('') }
 
   /* ── Render ── */
@@ -403,25 +523,8 @@ const CollegeLabsUpload = () => {
             </div>
 
             <div className="cl-upload">
-              {/* Step 1 — batch tag */}
+              {/* The file: branch + year come from its own columns */}
               <div className="cl-step">
-                <div className="cl-step-head"><span>1</span> Choose the batch</div>
-                <div className="aui-field">
-                  <label className="aui-label">Branch</label>
-                  <AdminSelect label="Branch" value={branch} options={BRANCHES.map(b => ({ value: b, label: b }))} onChange={setBranch} />
-                </div>
-                <div className="aui-field">
-                  <label className="aui-label">Joining Year</label>
-                  <AdminSelect label="Joining year" value={year} options={JOINING_YEARS.map(y => ({ value: y, label: y }))} onChange={setYear} />
-                </div>
-                <p className="aui-hint cl-tag-hint">
-                  <FaInfoCircle /> <span>Programs will be assigned to <b>{branch}</b> students who joined in <b>{year}</b>.</span>
-                </p>
-              </div>
-
-              {/* Step 2 — file */}
-              <div className="cl-step">
-                <div className="cl-step-head"><span>2</span> Add the file</div>
                 <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.csv" onChange={onFileChange} className="d-none" />
                 {selectedFile ? (
                   <div className="cl-file">
@@ -451,9 +554,12 @@ const CollegeLabsUpload = () => {
                 )}
                 <div className="cl-columns">
                   <span>Required columns</span>
-                  {REQUIRED_COLUMNS.map(col => <code key={col}>{col}</code>)}
+                  {REQUIRED_COLUMNS.map(col => <code key={col} className={col === 'lab' || col === 'branch' || col === 'year' ? 'is-key' : undefined}>{col}</code>)}
                   <span className="cl-columns-opt">Up to 5 test cases: testcase2input … testcase5output</span>
                 </div>
+                <p className="aui-hint cl-tag-hint">
+                  <FaInfoCircle /> <span>Each program goes into its <b>lab</b> (e.g. C Lab, Data Structures Lab) for the students of the <b>branch</b> and joining <b>year</b> in its row. One batch can have several labs, and one file can cover several labs and batches.</span>
+                </p>
               </div>
             </div>
 
@@ -463,12 +569,20 @@ const CollegeLabsUpload = () => {
                   <span>Preview</span>
                   <small>{preview.length} program{preview.length === 1 ? '' : 's'} ready to upload</small>
                 </div>
+                {skippedRows.length > 0 && (
+                  <div className="cl-skipped">
+                    <strong>{skippedRows.length} row{skippedRows.length === 1 ? '' : 's'} will be skipped:</strong>
+                    <ul>{skippedRows.slice(0, 6).map(r => <li key={r}>{r}</li>)}</ul>
+                    {skippedRows.length > 6 && <small>…and {skippedRows.length - 6} more. Fix them in the file and choose it again.</small>}
+                  </div>
+                )}
                 <div className="aui-table-scroll cl-preview-scroll">
                   <table className="aui-table">
                     <thead>
                       <tr>
                         <th style={{ width: 48 }}>#</th>
                         <th>Program</th>
+                        <th style={{ width: 210 }}>Lab · Batch</th>
                         <th style={{ width: 130 }}>Difficulty</th>
                         <th style={{ width: 120 }}>Test Cases</th>
                       </tr>
@@ -483,6 +597,12 @@ const CollegeLabsUpload = () => {
                               {p.description && <small title={p.description}>{p.description}</small>}
                             </div>
                           </td>
+                          <td>
+                            <div className="cl-assign">
+                              <span className="cl-lab-name">{labLabel(p.labName)}</span>
+                              <span><span className="aui-badge aui-badge-blue">{p.branch}</span>{' '}<span className="aui-badge aui-badge-muted">{p.year}</span></span>
+                            </div>
+                          </td>
                           <td><DifficultyBadge value={p.difficulty} /></td>
                           <td><span className="aui-badge aui-badge-purple">{p.testCases.length} case{p.testCases.length === 1 ? '' : 's'}</span></td>
                         </tr>
@@ -495,7 +615,9 @@ const CollegeLabsUpload = () => {
 
             <div className="cl-upload-foot">
               <span className="aui-hint">
-                {selectedFile ? <>Uploading tags every program with <b>{branch} · {year}</b></> : 'Choose a file to preview the programs before uploading'}
+                {selectedFile
+                  ? <>Programs go into <b>{new Set(preview.map(p => `${p.labName}|${p.branch}|${p.year}`)).size}</b> lab{new Set(preview.map(p => `${p.labName}|${p.branch}|${p.year}`)).size === 1 ? '' : 's'} across <b>{new Set(preview.map(p => `${p.branch} · ${p.year}`)).size}</b> batch{new Set(preview.map(p => `${p.branch} · ${p.year}`)).size === 1 ? '' : 'es'}</>
+                  : 'Choose a file to preview the programs before uploading'}
               </span>
               <div className="cl-upload-actions">
                 <button type="button" className="aui-btn" onClick={resetFile} disabled={!selectedFile || uploading}>Clear</button>
@@ -514,9 +636,16 @@ const CollegeLabsUpload = () => {
               </div>
               <div className="aui-toolbar-filters">
                 <SearchInput value={programSearch} onChange={setProgramSearch} placeholder="Search programs…" />
+                <AdminSelect label="Lab" value={labFilter} options={toOptions('All labs', programLabs)} onChange={setLabFilter} />
                 <AdminSelect label="Difficulty" value={diffFilter} options={toOptions('All levels', DIFFICULTIES)} onChange={setDiffFilter} />
                 <AdminSelect label="Branch" value={branchFilter} options={toOptions('All branches', programBranches)} onChange={setBranchFilter} />
                 <AdminSelect label="Year" value={yearFilter} options={toOptions('All years', programYears)} onChange={setYearFilter} />
+                {filteredPrograms.length > 0 && (
+                  <button type="button" className="aui-btn cl-bulk-del" onClick={() => { setBulkConfirmText(''); setBulkDeleteOpen(true) }}
+                    title={programFiltersActive ? 'Delete the programs shown by these filters' : 'Delete all lab programs'}>
+                    <FaTrash size={11} /> {programFiltersActive ? `Delete ${filteredPrograms.length} shown` : 'Delete all'}
+                  </button>
+                )}
               </div>
             </div>
 
@@ -534,6 +663,7 @@ const CollegeLabsUpload = () => {
                       <tr>
                         <th style={{ width: 48 }}>#</th>
                         <th>Program</th>
+                        <th style={{ width: 180 }}>Lab</th>
                         <th style={{ width: 130 }}>Difficulty</th>
                         <th style={{ width: 170 }}>Batch</th>
                         <th style={{ width: 120 }}>Test Cases</th>
@@ -550,6 +680,7 @@ const CollegeLabsUpload = () => {
                               {p.description && <small title={p.description}>{p.description}</small>}
                             </div>
                           </td>
+                          <td><span className={`cl-lab-name ${p.labName ? '' : 'is-legacy'}`}>{labLabel(p.labName)}</span></td>
                           <td><DifficultyBadge value={p.difficulty} /></td>
                           <td>
                             <div className="cl-batch">
@@ -620,6 +751,7 @@ const CollegeLabsUpload = () => {
                       <th>Student</th>
                       <th style={{ width: 240 }}>Progress</th>
                       <th style={{ width: 170 }}>Programs</th>
+                      <th style={{ width: 150 }}>Lab Approval</th>
                       <th style={{ width: 110 }}>Completion</th>
                       <th style={{ width: 100 }} className="text-end">Action</th>
                     </tr>
@@ -643,9 +775,16 @@ const CollegeLabsUpload = () => {
                             <b className="is-done">{s.completed}</b> done <i>·</i> <b className="is-left">{s.total - s.completed}</b> left
                           </span>
                         </td>
+                        <td>
+                          {s.labs?.length
+                            ? <span className={`aui-badge ${s.approvedLabs === s.labs.length ? 'aui-badge-green' : s.approvedLabs ? 'aui-badge-amber' : 'aui-badge-muted'}`} title={s.labs.map(l => `${labLabel(l.labName)}: ${l.approval ? 'approved' : 'not approved'}`).join('\n')}>
+                                <FaStamp size={10} /> {s.approvedLabs}/{s.labs.length} lab{s.labs.length === 1 ? '' : 's'}
+                              </span>
+                            : <span className="aui-num">—</span>}
+                        </td>
                         <td><span className={`aui-badge ${completionBadge(s.percentage)}`}>{s.percentage}%</span></td>
                         <td className="text-end">
-                          <button type="button" className="aui-btn aui-btn-sm aui-btn-soft" onClick={() => { setModalStudent(s); setModalFilter('all') }}>
+                          <button type="button" className="aui-btn aui-btn-sm aui-btn-soft" onClick={() => openStudent(s)}>
                             <FaEye size={11} /> View
                           </button>
                         </td>
@@ -669,36 +808,98 @@ const CollegeLabsUpload = () => {
       )}
 
       {/* ── STUDENT DETAIL MODAL ── */}
-      <Modal show={!!modalStudent} onHide={() => setModalStudent(null)} centered scrollable dialogClassName="cl-dialog" contentClassName="aui-modal" backdropClassName="aui-backdrop">
+      <Modal show={!!modalStudent} onHide={() => setModalStudent(null)} fullscreen scrollable dialogClassName="cl-dialog" contentClassName="aui-modal" backdropClassName="aui-backdrop">
         {modalStudent && (() => {
-          const doneCount = modalStudent.programs.filter(p => p.completed).length
-          const todoCount = modalStudent.programs.length - doneCount
+          const ml = modalStudent.labs?.find(l => l.labName === modalLab) || null
+          const doneCount = modalLabPrograms.filter(p => p.completed).length
+          const todoCount = modalLabPrograms.length - doneCount
+          const labPct = modalLabPrograms.length ? Math.round((doneCount / modalLabPrograms.length) * 100) : 0
           return (
             <div className="aui-page cl-modal">
               <div className="aui-modal-head">
                 <span className="aui-avatar cl-modal-avatar">{initialsOf(modalStudent.name)}</span>
                 <div>
                   <h3>{modalStudent.name}</h3>
-                  <p>{modalStudent.email}</p>
+                  <p>
+                    {modalStudent.email}
+                    {modalStudent.rollNumber ? <> · Roll No {modalStudent.rollNumber}</> : null}
+                    {modalStudent.branch ? <> · {modalStudent.branch}{modalStudent.year ? ` ${modalStudent.year}` : ''}</> : null}
+                  </p>
                 </div>
                 <button type="button" className="aui-icon-btn" onClick={() => setModalStudent(null)} aria-label="Close"><FaTimes size={12} /></button>
               </div>
 
               <div className="aui-modal-body">
-                <div className="aui-tiles">
-                  <div className="aui-tile">
-                    <div className="aui-tile-head"><span className="aui-tile-icon cl-tone-green"><FaCheckCircle /></span> Completed</div>
-                    <div className="aui-tile-value">{doneCount}<small>programs</small></div>
+                {!modalStudent.labs?.length ? (
+                  <EmptyState icon={FaFlask} title="No labs assigned" text="No lab programs are uploaded for this student's branch and joining year yet." />
+                ) : (
+                <>
+                {/* lab tabs + this lab's numbers, in one row */}
+                <div className="cl-lab-row">
+                  <div className="cl-lab-tabs" role="tablist" aria-label="Labs">
+                    {modalStudent.labs.map(l => (
+                      <button key={l.labName} type="button" role="tab" aria-selected={l.labName === modalLab}
+                        className={`cl-lab-tab ${l.labName === modalLab ? 'is-active' : ''}`}
+                        onClick={() => { setModalLab(l.labName); setModalFilter('all'); setApproveRemarks(''); setApproveError('') }}>
+                        <FaFlask size={11} /> {labLabel(l.labName)}
+                        <span className="cl-lab-tab-count">{l.completed}/{l.total}</span>
+                        {l.approval && <FaStamp size={11} className="cl-lab-tab-ok" title="Approved" />}
+                      </button>
+                    ))}
                   </div>
-                  <div className="aui-tile">
-                    <div className="aui-tile-head"><span className="aui-tile-icon cl-tone-red"><FaHourglassHalf /></span> Pending</div>
-                    <div className="aui-tile-value">{todoCount}<small>programs</small></div>
+                  <div className="cl-lab-stats">
+                    <span className="cl-stat is-done"><FaCheckCircle size={11} /> <b>{doneCount}</b> done</span>
+                    <span className="cl-stat is-left"><FaHourglassHalf size={11} /> <b>{todoCount}</b> pending</span>
+                    <span className="cl-stat cl-stat-bar">
+                      <span className="cl-mini-bar"><i style={{ width: `${labPct}%` }} /></span>
+                      <b>{labPct}%</b>
+                    </span>
                   </div>
-                  <div className="aui-tile">
-                    <div className="aui-tile-head"><span className="aui-tile-icon cl-tone-orange"><FaPercentage /></span> Completion</div>
-                    <ProgressBar value={modalStudent.percentage} label={`${modalStudent.percentage}%`} />
-                    <div className="aui-tile-foot">{modalStudent.completed} of {modalStudent.total} programs</div>
+                </div>
+
+                {/* faculty approval of this lab — one slim bar */}
+                <div className={`cl-approval ${ml?.approval ? 'is-approved' : ''}`}>
+                  <span className="cl-approval-icon"><FaStamp /></span>
+                  {ml?.approval ? (
+                    <div className="cl-approval-text">
+                      <strong>{labLabel(modalLab)} approved</strong>
+                      <small>
+                        by {ml.approval.approvedByName || 'Faculty'} on {fmt(ml.approval.approvedAt)}
+                        {typeof ml.approval.completedAtApproval === 'number' ? ` · ${ml.approval.completedAtApproval}/${ml.approval.totalAtApproval} done at approval` : ''}
+                        {ml.approval.remarks ? <em> · “{ml.approval.remarks}”</em> : null}
+                      </small>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="cl-approval-text">
+                        <strong>Approve {labLabel(modalLab)}</strong>
+                        <small>
+                          {todoCount > 0
+                            ? <><FaExclamationTriangle size={10} className="cl-warn" /> {todoCount} of {modalLabPrograms.length} pending — you can approve anyway</>
+                            : <>All {modalLabPrograms.length} programs completed</>}
+                        </small>
+                      </div>
+                      <input className="cl-approval-remarks" value={approveRemarks} maxLength={300} disabled={approving}
+                        onChange={e => setApproveRemarks(e.target.value)} placeholder="Remarks (optional)" />
+                    </>
+                  )}
+                  <div className="cl-approval-actions">
+                    <button type="button" className="aui-btn aui-btn-sm" disabled={approving || doneCount === 0}
+                      title={doneCount === 0 ? 'No programs completed yet' : 'Open this student\'s lab record'}
+                      onClick={() => token && openLabRecord({ token, baseURL, lab: modalLab, studentId: modalStudent.studentId })}>
+                      <FaPrint size={11} /> Lab Record
+                    </button>
+                    {ml?.approval ? (
+                      <button type="button" className="aui-btn aui-btn-sm cl-revoke" disabled={approving} onClick={() => saveApproval(false)}>
+                        {approving ? <FaSpinner className="aui-spin" size={11} /> : <FaUndoAlt size={11} />} Revoke
+                      </button>
+                    ) : (
+                      <button type="button" className="aui-btn aui-btn-sm cl-approve" disabled={approving} onClick={() => saveApproval(true)}>
+                        {approving ? <FaSpinner className="aui-spin" size={11} /> : <FaStamp size={11} />} Approve Lab
+                      </button>
+                    )}
                   </div>
+                  {approveError && <div className="cl-approval-error">{approveError}</div>}
                 </div>
 
                 <div className="cl-modal-bar">
@@ -709,7 +910,7 @@ const CollegeLabsUpload = () => {
                     value={modalFilter}
                     onChange={setModalFilter}
                     items={[
-                      { value: 'all', label: 'All', count: modalStudent.programs.length },
+                      { value: 'all', label: 'All', count: modalLabPrograms.length },
                       { value: 'done', label: 'Completed', count: doneCount },
                       { value: 'todo', label: 'Pending', count: todoCount },
                     ]}
@@ -752,10 +953,8 @@ const CollegeLabsUpload = () => {
                     </div>
                   )}
                 </div>
-              </div>
-
-              <div className="aui-modal-foot">
-                <button type="button" className="aui-btn" onClick={() => setModalStudent(null)}>Close</button>
+                </>
+                )}
               </div>
             </div>
           )
@@ -768,7 +967,7 @@ const CollegeLabsUpload = () => {
           <div className="aui-modal-body cl-confirm">
             <span className="cl-confirm-icon"><FaTrash /></span>
             <h3>Delete this program?</h3>
-            <p><b>{programToDelete?.title}</b> will be removed from the {programToDelete?.branch} · {programToDelete?.year} labs. This can’t be undone.</p>
+            <p><b>{programToDelete?.title}</b> will be removed from {labLabel(programToDelete?.labName)} for {programToDelete?.branch} · {programToDelete?.year}. This can’t be undone.</p>
           </div>
           <div className="aui-modal-foot">
             <button type="button" className="aui-btn" onClick={() => setProgramToDelete(null)} disabled={deleting}>Cancel</button>
@@ -779,11 +978,49 @@ const CollegeLabsUpload = () => {
         </div>
       </Modal>
 
+      {/* ── BULK DELETE CONFIRM ── */}
+      <Modal show={bulkDeleteOpen} onHide={() => !bulkDeleting && setBulkDeleteOpen(false)} centered contentClassName="aui-modal" backdropClassName="aui-backdrop">
+        <div className="aui-page">
+          <div className="aui-modal-body cl-confirm">
+            <span className="cl-confirm-icon"><FaTrash /></span>
+            <h3>Delete {filteredPrograms.length} program{filteredPrograms.length === 1 ? '' : 's'}?</h3>
+            <p>
+              {programFiltersActive
+                ? <>All programs shown by the current filters{labFilter ? <> in <b>{labFilter}</b></> : null}{branchFilter ? <> · <b>{branchFilter}</b></> : null}{yearFilter ? <> · <b>{yearFilter}</b></> : null} will be removed</>
+                : <>Every lab program of your institute will be removed</>}
+              , together with the students&apos; submissions and progress for them. Students lose these programs from their College Labs page and lab records. This can&apos;t be undone.
+            </p>
+            <label className="cl-bulk-confirm">
+              Type <b>DELETE</b> to confirm
+              <input value={bulkConfirmText} onChange={e => setBulkConfirmText(e.target.value)} placeholder="DELETE" autoFocus disabled={bulkDeleting} />
+            </label>
+          </div>
+          <div className="aui-modal-foot">
+            <button type="button" className="aui-btn" onClick={() => setBulkDeleteOpen(false)} disabled={bulkDeleting}>Cancel</button>
+            <button type="button" className="aui-btn aui-btn-danger" onClick={removeShownPrograms} disabled={bulkDeleting || bulkConfirmText.trim() !== 'DELETE'}>
+              {bulkDeleting ? <><FaSpinner className="aui-spin" /> Deleting…</> : <><FaTrash size={11} /> Delete {filteredPrograms.length} Program{filteredPrograms.length === 1 ? '' : 's'}</>}
+            </button>
+          </div>
+        </div>
+      </Modal>
+
       <style>{`
+        .cl-bulk-del { color: #f87171 !important; border-color: rgba(248,113,113,0.35) !important; white-space: nowrap; }
+        .cl-bulk-del:hover { background: rgba(248,113,113,0.1) !important; border-color: #f87171 !important; }
+        .cl-bulk-confirm { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 0.8rem; color: #a8a29e; text-align: left; }
+        .cl-bulk-confirm input { background: #111; border: 1px solid #3f3f46; border-radius: 8px; color: #fff; padding: 8px 10px; font-size: 0.85rem; letter-spacing: 1px; outline: none; }
+        .cl-bulk-confirm input:focus { border-color: #f87171; }
         .cl-page .aui-alert { margin-top: 1.25rem; margin-bottom: 0; }
 
         /* Upload card */
-        .cl-upload { display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); gap: 1.25rem; padding: 1.1rem; }
+        .cl-upload { display: block; padding: 1.1rem; }
+        .cl-assign { display: flex; flex-direction: column; gap: 4px; }
+        .cl-lab-name { display: inline-block; font-size: 0.78rem; font-weight: 700; color: #fdba74; background: rgba(249,115,22,0.12); border: 1px solid rgba(249,115,22,0.3); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
+        .cl-lab-name.is-legacy { color: #9ca3af; background: rgba(156,163,175,0.1); border-color: rgba(156,163,175,0.25); font-weight: 600; }
+        .cl-columns code.is-key { border-color: rgba(255,122,0,0.55); color: #ffb06a; }
+        .cl-skipped { padding: 0.7rem 1.1rem; border-top: 1px solid #25282b; background: rgba(245,158,11,0.08); color: #fbbf24; font-size: 0.76rem; }
+        .cl-skipped ul { margin: 4px 0 0; padding-left: 18px; color: #e5c07b; }
+        .cl-skipped small { color: #a8a29e; }
         .cl-step-head { display: flex; align-items: center; gap: 8px; margin-bottom: 0.85rem; color: #fff; font-size: 0.85rem; font-weight: 700; }
         .cl-step-head span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(255,122,0,0.15); color: #ff9a3c; font-size: 0.7rem; font-weight: 800; }
         .cl-step .aui-field { margin-bottom: 0.85rem; }
@@ -831,18 +1068,56 @@ const CollegeLabsUpload = () => {
         .cl-card-alert { margin: 0.8rem !important; }
 
         /* Student modal */
-        .cl-dialog { max-width: 960px; }
-        .cl-modal { display: flex; flex-direction: column; min-height: 0; max-height: calc(100vh - 3.5rem); }
+        /* student modal: full screen */
+        .cl-dialog { width: 100vw; max-width: none; height: 100dvh; margin: 0; }
+        .cl-dialog .aui-modal { border-radius: 0; border: none; height: 100dvh; }
+        .cl-modal .aui-modal-body { scrollbar-color: #3a3f45 transparent; }
+        .cl-modal .aui-modal-body::-webkit-scrollbar { width: 8px; }
+        .cl-modal .aui-modal-body::-webkit-scrollbar-track { background: transparent; }
+        .cl-modal .aui-modal-body::-webkit-scrollbar-thumb { background: #3a3f45; border-radius: 4px; }
+        .cl-modal { display: flex; flex-direction: column; min-height: 0; height: 100dvh; max-height: 100dvh; }
+        .cl-modal .aui-modal-body { flex: 1; min-height: 0; overflow-y: auto; }
         .cl-modal-avatar { width: 42px; height: 42px; flex-basis: 42px; font-size: 0.85rem; }
         .cl-modal .aui-tile .aui-progress { margin-top: 2px; }
         .cl-tone-green { background: rgba(49,216,102,0.13); color: #45dd75; }
         .cl-tone-red { background: rgba(251,95,103,0.13); color: #fb737a; }
         .cl-tone-orange { background: rgba(255,122,0,0.13); color: #ff9a3c; }
-        .cl-modal-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin: 1.1rem 0 0.65rem; }
+        .cl-modal-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin: 0.8rem 0 0.55rem; }
         .cl-modal-bar .aui-section-label { margin: 0; }
         .cl-modal-table { margin-top: 0 !important; overflow: hidden; }
         .cl-modal-table .aui-table-scroll { border-radius: 12px; }
         .cl-modal-title { color: #eceef0 !important; font-weight: 600; }
+        .cl-lab-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 0.7rem; }
+        .cl-lab-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+        .cl-lab-tab { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; border: 1px solid #2c3036; background: #16181b; color: #b5bac0; font-size: 0.8rem; font-weight: 650; cursor: pointer; }
+        .cl-lab-tab:hover { border-color: #4a4f56; color: #fff; }
+        .cl-lab-tab.is-active { border-color: rgba(255,122,0,0.6); background: rgba(255,122,0,0.12); color: #ffb06a; }
+        .cl-lab-tab-count { font-size: 0.7rem; padding: 1px 7px; border-radius: 999px; background: #24272b; color: #c9cdd2; }
+        .cl-lab-tab.is-active .cl-lab-tab-count { background: #ff7a00; color: #fff; }
+        .cl-lab-tab-ok { color: #45dd75; }
+        .cl-lab-stats { display: flex; align-items: center; gap: 14px; font-size: 0.78rem; color: #9aa0a6; }
+        .cl-stat { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+        .cl-stat b { color: #fff; }
+        .cl-stat.is-done svg { color: #45dd75; }
+        .cl-stat.is-left svg { color: #fb737a; }
+        .cl-mini-bar { width: 120px; height: 6px; border-radius: 999px; background: #2a2d31; overflow: hidden; }
+        .cl-mini-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg,#ff9a3c,#ff7a00); }
+        .cl-approval { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; padding: 0.55rem 0.75rem; border: 1px solid #2c3036; border-radius: 12px; background: #141619; }
+        .cl-approval.is-approved { border-color: rgba(69,221,117,0.35); background: rgba(69,221,117,0.06); }
+        .cl-approval-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 9px; background: rgba(255,122,0,0.12); color: #ff9a3c; }
+        .cl-approval.is-approved .cl-approval-icon { background: rgba(69,221,117,0.13); color: #45dd75; }
+        .cl-approval-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 0 1 auto; }
+        .cl-approval.is-approved .cl-approval-text { flex: 1; }
+        .cl-approval strong { color: #fff; font-size: 0.86rem; }
+        .cl-approval small { color: #9aa0a6; font-size: 0.74rem; }
+        .cl-approval em { color: #cfd3d8; }
+        .cl-warn { color: #fbbf24; margin-right: 2px; }
+        .cl-approval-remarks { flex: 1; min-width: 180px; background: #0d0e10; border: 1px solid #2f3338; border-radius: 8px; color: #e5e7eb; padding: 6px 10px; font-size: 0.8rem; outline: none; }
+        .cl-approval-remarks:focus { border-color: #ff7a00; }
+        .cl-approval-actions { display: flex; gap: 8px; flex-shrink: 0; margin-left: auto; }
+        .cl-approve { background: linear-gradient(90deg,#16a34a,#22c55e) !important; border-color: transparent !important; color: #fff !important; }
+        .cl-revoke:hover { border-color: rgba(251,95,103,0.55) !important; color: #fb737a !important; }
+        .cl-approval-error { width: 100%; color: #fb737a; font-size: 0.78rem; }
 
         /* Delete confirm */
         .cl-confirm { padding: 1.5rem 1.5rem 1.1rem; text-align: center; }

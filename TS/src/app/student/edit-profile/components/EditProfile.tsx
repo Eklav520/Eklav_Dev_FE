@@ -8,7 +8,7 @@ import {
   BsArrowRight, BsCheckCircleFill, BsCircle, BsBookFill,
   BsStarFill, BsEnvelope, BsUpload,
 } from 'react-icons/bs';
-import { FaCertificate, FaGraduationCap } from 'react-icons/fa';
+import { FaCertificate, FaGraduationCap, FaLock } from 'react-icons/fa';
 import { useAuthContext } from '@/context/useAuthContext';
 import avatar7 from '@/assets/images/avatar/07.jpg';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -49,6 +49,7 @@ type ProfileResponse = {
   resume?: string; certifications?: string[]; skills?: string[]
   joiningYear?: string; department?: string; linkedinUrl?: string
   designation?: string; experience?: string; achievements?: string[]
+  lockedFields?: string[] // academic fields already provided by the student's institute (read-only)
 }
 
 /* ── tiny helpers ── */
@@ -148,6 +149,11 @@ const EditProfile = () => {
   const [wName, wPhone, wCollege, wYear, wDept, wAbout] =
     watch(['fullName','phoneNo','college','joiningYear','department','about'])
 
+  // College / joining year / department the institute already uploaded: shown filled in, not editable
+  const [lockedFields, setLockedFields] = useState<string[]>([])
+  const isLocked = (f: string) => lockedFields.includes(f)
+  const lockedStyle: React.CSSProperties = { background: '#f1f5f9', color: '#475569', cursor: 'not-allowed' }
+
   const completionSections = [
     { label: 'Personal Information', done: !!(wName && profileEmail && wPhone) },
     { label: 'Academic Information', done: !!(wCollege && wYear && wDept) },
@@ -189,6 +195,7 @@ const EditProfile = () => {
           skills: profile.skills||[], joiningYear: profile.joiningYear||'', department: profile.department||''
         })
         setCollegeQuery(profile.college || '')
+        setLockedFields(Array.isArray(profile.lockedFields) ? profile.lockedFields : [])
         setEducationFields(profile.education || [])
         setAchievementFields(profile.achievements || [])
         setSkills(profile.skills || [])
@@ -256,8 +263,8 @@ const EditProfile = () => {
       fd.append('phoneNo',     data.phoneNo)
       fd.append('college',     data.college)
       fd.append('aboutMe',     data.about || '')
-      fd.append('joiningYear', data.joiningYear)
-      fd.append('department',  data.department)
+      fd.append('joiningYear', data.joiningYear ?? '')
+      fd.append('department',  data.department ?? '')
       fd.append('designation', data.designation || '')
       fd.append('experience',  data.experience || '')
       if (linkedinUrl) fd.append('linkedinUrl', linkedinUrl)
@@ -385,22 +392,24 @@ const EditProfile = () => {
                 <div style={{ position: 'relative' }}>
                   <span style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: ORANGE, fontSize: 14, display: 'flex' }}><BsSearch /></span>
                   <Input
-                    style={{ paddingLeft: 32 }}
+                    style={{ paddingLeft: 32, ...(isLocked('college') ? lockedStyle : {}) }}
                     placeholder="Search your college"
                     autoComplete="off"
                     value={collegeQuery}
                     {...register('college')}
-                    onChange={e => { setCollegeQuery(e.target.value); setValue('college', e.target.value); setShowCollegeList(true) }}
-                    onFocus={() => { if (collegeQuery.trim().length >= 1) setShowCollegeList(true) }}
+                    readOnly={isLocked('college')}
+                    title={isLocked('college') ? 'Provided by your college' : undefined}
+                    onChange={e => { if (isLocked('college')) return; setCollegeQuery(e.target.value); setValue('college', e.target.value); setShowCollegeList(true) }}
+                    onFocus={() => { if (!isLocked('college') && collegeQuery.trim().length >= 1) setShowCollegeList(true) }}
                     onBlur={() => setTimeout(() => setShowCollegeList(false), 150)}
                   />
-                  {collegeQuery && (
+                  {collegeQuery && !isLocked('college') && (
                     <button type="button" onClick={() => { setCollegeQuery(''); setValue('college', '') }}
                       style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: PAGE_GRAY, cursor: 'pointer', display: 'flex' }}>
                       <BsX />
                     </button>
                   )}
-                  {showCollegeList && collegeQuery.trim().length >= 1 && (
+                  {showCollegeList && !isLocked('college') && collegeQuery.trim().length >= 1 && (
                     <ul style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: CARD_BG, border: `1px solid ${PAGE_BORDER}`, borderRadius: 10, marginTop: 4, padding: 0, listStyle: 'none', zIndex: 1000, maxHeight: 220, overflowY: 'auto', boxShadow: '0 8px 24px rgba(0,0,0,.10)' }}>
                       {collegeResults.length > 0 ? collegeResults.map(c => (
                         <li key={c._id} onMouseDown={e => { e.preventDefault(); const disp = `${c.name}, ${c.address}, ${c.pincode}`; setCollegeQuery(disp); setValue('college', disp); setShowCollegeList(false) }}
@@ -418,20 +427,29 @@ const EditProfile = () => {
               {/* Joining Year */}
               <div>
                 <FieldLabel>Joining Year *</FieldLabel>
-                <Select {...register('joiningYear')}>
+                <Select {...register('joiningYear')} disabled={isLocked('joiningYear')} title={isLocked('joiningYear') ? 'Provided by your college' : undefined}
+                  style={isLocked('joiningYear') ? lockedStyle : undefined}>
                   <option value="">Select Year</option>
+                  {wYear && !yearOptions.map(String).includes(String(wYear)) && <option value={wYear}>{wYear}</option>}
                   {yearOptions.map(y => <option key={y} value={y}>{y}</option>)}
                 </Select>
               </div>
               {/* Department */}
               <div>
                 <FieldLabel>Department *</FieldLabel>
-                <Select {...register('department')}>
+                <Select {...register('department')} disabled={isLocked('department')} title={isLocked('department') ? 'Provided by your college' : undefined}
+                  style={isLocked('department') ? lockedStyle : undefined}>
                   <option value="">Select Department</option>
+                  {wDept && !departmentOptions.includes(wDept) && <option value={wDept}>{wDept}</option>}
                   {departmentOptions.map(d => <option key={d} value={d}>{d}</option>)}
                 </Select>
               </div>
             </div>
+            {lockedFields.length > 0 && (
+              <p style={{ margin: '10px 0 0', fontSize: 12, color: PAGE_GRAY, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <FaLock style={{ fontSize: 11 }} /> Filled in from your college records and can't be edited here. Contact your institute if something is wrong.
+              </p>
+            )}
           </SectionCard>
 
           {/* About Me */}
