@@ -204,17 +204,17 @@ const SetSelectionScreen = ({ pattern, starting, limitMessage, onDismissLimitMes
         .lss-alert button { border: 0; background: none; color: #b91c1c; font-weight: 700; cursor: pointer; }
         .lss-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 48px 20px; border: 1px dashed ${PAGE_BORDER}; border-radius: 14px; background: ${CARD_BG}; color: ${PAGE_GRAY}; font-size: 13px; text-align: center; }
         .lss-empty strong { color: ${PAGE_TEXT}; font-size: 15px; }
-        .lss-list { display: flex; flex-direction: column; gap: 10px; }
-        .lss-row { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border: 1px solid ${PAGE_BORDER}; border-radius: 12px; background: ${CARD_BG}; box-shadow: 0 1px 4px rgba(0,0,0,0.03); transition: border-color .15s, box-shadow .15s; }
+        .lss-list { display: flex; flex-direction: column; gap: 14px; }
+        .lss-row { display: flex; align-items: center; gap: 18px; min-height: 104px; padding: 20px 24px; border: 1px solid ${PAGE_BORDER}; border-radius: 12px; background: ${CARD_BG}; box-shadow: 0 1px 4px rgba(0,0,0,0.03); transition: border-color .15s, box-shadow .15s; }
         .lss-row:hover { border-color: rgba(255,122,0,0.45); box-shadow: 0 4px 14px rgba(255,122,0,0.08); }
         .lss-row.is-progress { border-color: rgba(234,88,12,0.5); }
-        .lss-num { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: 10px; background: rgba(255,122,0,0.1); color: ${ORANGE}; font-size: 15px; font-weight: 800; }
+        .lss-num { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; flex-shrink: 0; border-radius: 12px; background: rgba(255,122,0,0.1); color: ${ORANGE}; font-size: 15px; font-weight: 800; }
         .lss-row.is-done .lss-num { background: rgba(22,163,74,0.1); color: #16a34a; }
-        .lss-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-        .lss-title strong { font-size: 14.5px; font-weight: 800; color: ${PAGE_TEXT}; }
+        .lss-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+        .lss-title strong { font-size: 15px; font-weight: 800; color: ${PAGE_TEXT}; }
         .lss-title small { font-size: 12px; color: ${PAGE_GRAY}; }
-        .lss-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-        .lss-chip { padding: 2px 8px; border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); border-radius: 20px; background: color-mix(in srgb, var(--c) 12%, transparent); color: var(--c); font-size: 11px; font-weight: 600; white-space: nowrap; cursor: default; }
+        .lss-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .lss-chip { padding: 3px 10px; border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); border-radius: 20px; background: color-mix(in srgb, var(--c) 12%, transparent); color: var(--c); font-size: 11px; font-weight: 600; white-space: nowrap; cursor: default; }
         .lss-chip.more { color: ${PAGE_GRAY}; cursor: help; }
         .lss-tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
         .lss-tag.new { background: rgba(100,116,139,0.12); color: ${PAGE_GRAY}; }

@@ -459,34 +459,6 @@ const PatternSelectionScreen = ({ onSelect, onPracticeSection, starting, limitMe
       .catch((e) => { setBuyError(e.message || 'Failed to start payment'); setBuyingSingleAttempt(false) })
   }
 
-  // Real "questions shown per attempt" counts per section, from
-  // LSRWRoundSettings via each section's own student-facing endpoint — the
-  // same random-subset size the student will actually get, not the total
-  // bank size.
-  const [sectionCounts, setSectionCounts] = useState<Record<string, number>>({})
-  useEffect(() => {
-    if (!user?.token) return
-    const headers = { Authorization: `Bearer ${user.token}` }
-    const endpoints: { key: string; url: string; extract: (d: any) => number }[] = [
-      { key: 'listeningReading', url: '/api/student/lsrw-content', extract: (d) => (d.readingCount ?? 0) + (d.listeningCount ?? 0) },
-      { key: 'speaking', url: '/api/student/lsrw-speaking-content', extract: (d) => d.speakingCount ?? 0 },
-      { key: 'grammar', url: '/api/student/lsrw-grammar-content', extract: (d) => d.grammarCount ?? 0 },
-      { key: 'jumbled', url: '/api/student/lsrw-jumbled-content', extract: (d) => d.jumbledCount ?? 0 },
-      { key: 'storytelling', url: '/api/student/lsrw-storytelling-content', extract: (d) => d.storyCount ?? 0 },
-      { key: 'passages', url: '/api/student/lsrw-passage-content', extract: (d) => d.passageCount ?? 0 },
-    ]
-    Promise.all(endpoints.map((e) =>
-      fetch(`${baseURL}${e.url}`, { headers })
-        .then((r) => r.json())
-        .then((d) => ({ key: e.key, count: d.success ? e.extract(d) : null }))
-        .catch(() => ({ key: e.key, count: null }))
-    )).then((results) => {
-      const map: Record<string, number> = {}
-      results.forEach((r) => { if (r.count !== null) map[r.key] = r.count })
-      setSectionCounts(map)
-    })
-  }, [user?.token, baseURL])
-
   // Real per-Pattern exam attempts — one attempt = one full sequential run
   // through a Pattern's sections. Drives the history table, performance
   // graph, and per-section strengths/weaknesses below.
@@ -1020,9 +992,6 @@ const PatternSelectionScreen = ({ onSelect, onPracticeSection, starting, limitMe
                   >
                     {hasAccess ? <FaGraduationCap size={10} /> : <FaLock size={10} />} Practice
                   </button>
-                  <span style={{ border: `1px solid ${ORANGE}55`, color: ORANGE, borderRadius: 8, padding: '2px 10px', fontSize: 12, fontWeight: 700, minWidth: 34, textAlign: 'center' as const }}>
-                    {sectionCounts[s.key] ?? s.count}
-                  </span>
                 </div>
               ))}
             </div>
