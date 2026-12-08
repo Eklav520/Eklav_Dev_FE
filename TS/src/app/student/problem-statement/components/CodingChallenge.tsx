@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import PageMetaData from '@/components/PageMetaData'
 import ProblemsList from './ProblemsList'
+import CompanyWise from './CompanyWise'
+import InterviewExperiences from './InterviewExperiences'
 import { Problem, fetchProblems, fetchProblemById } from './problems.data'
 
 import Discussion from './Discussion/Discussion'
@@ -29,7 +31,7 @@ type Language =
   | 'go'
   | 'rust'
 
-type ActiveTab = 'problemsList' | 'submission' | 'bookmarked' | 'contests'
+type ActiveTab = 'problemsList' | 'company' | 'interviews' | 'submission'
 
 /* ---------------- LANGUAGE OPTIONS ---------------- */
 
@@ -244,6 +246,7 @@ const ProblemStatement = () => {
   const [submitting, setSubmitting] = useState(false)
   const [submissionResult, setSubmissionResult] = useState<any>(null)
   const [activeTab, setActiveTab] = useState<ActiveTab>('problemsList')
+  const [companyFocus, setCompanyFocus] = useState('')   // company to open in "Company Wise" (from Interview Experiences)
   const [testTab, setTestTab] = useState<'result'>('result')
   const [completedIds, setCompletedIds] = useState<number[]>([])
   const [aiLoading, setAiLoading] = useState(false)
@@ -613,6 +616,24 @@ const ProblemStatement = () => {
     setSubmissionResult(null)
   }
 
+  // The list only carries title/difficulty (see fetchProblems) —
+  // open the modal immediately with that, then fill in the real
+  // desc/testCases once fetchProblemById resolves, preserving
+  // the list's serial `id` (used elsewhere for tags/stats).
+  const openProblem = (p: Problem) => {
+    setSelectedProblem(p)
+    setCode(DEFAULT_CODE[language])
+    setAiResult(null)
+    setShowTestPanel(false)
+    setSubmissionResult(null)
+    setModalDescTab('description')
+    setIsModalOpen(true)
+    setIsProblemLoading(true)
+    fetchProblemById(p._id, token).then((full) => {
+      if (full) setSelectedProblem((prev) => (prev && prev._id === p._id ? { ...full, id: p.id } : prev))
+    }).finally(() => setIsProblemLoading(false))
+  }
+
   const successRate = problems.length > 0 ? ((completedIds.length / problems.length) * 100).toFixed(1) : '0.0'
 
   return (
@@ -719,9 +740,9 @@ const ProblemStatement = () => {
         <div style={{ display: 'flex', borderBottom: '1px solid var(--dash-border, #e2e8f0)', marginBottom: 22 }}>
           {([
             { key: 'problemsList', label: 'All Problems' },
+            { key: 'company',      label: 'Company Wise' },
+            { key: 'interviews',   label: 'Interview Experiences' },
             { key: 'submission',   label: 'My Submissions' },
-            { key: 'bookmarked',   label: 'Bookmarked' },
-            { key: 'contests',     label: 'Contests' },
           ] as { key: ActiveTab; label: string }[]).map(t => (
             <button
               key={t.key}
@@ -743,35 +764,20 @@ const ProblemStatement = () => {
             selectedId={selectedProblem?.id}
             completedIds={completedIds}
             isPending={isPending}
-            onSelect={(p) => {
-              // The list only carries title/difficulty (see fetchProblems) —
-              // open the modal immediately with that, then fill in the real
-              // desc/testCases once fetchProblemById resolves, preserving
-              // the list's serial `id` (used elsewhere for tags/stats).
-              setSelectedProblem(p)
-              setCode(DEFAULT_CODE[language])
-              setAiResult(null)
-              setShowTestPanel(false)
-              setSubmissionResult(null)
-              setModalDescTab('description')
-              setIsModalOpen(true)
-              setIsProblemLoading(true)
-              fetchProblemById(p._id, token).then((full) => {
-                if (full) setSelectedProblem((prev) => (prev && prev._id === p._id ? { ...full, id: p.id } : prev))
-              }).finally(() => setIsProblemLoading(false))
-            }}
+            onSelect={openProblem}
           />
+        )}
+
+        {activeTab === 'company' && (
+          <CompanyWise problems={problems} completedIds={completedIds} isPending={isPending} onSelect={openProblem} focus={companyFocus} />
+        )}
+
+        {activeTab === 'interviews' && (
+          <InterviewExperiences isPending={isPending} onPractice={name => { setCompanyFocus(name); setActiveTab('company') }} />
         )}
 
         {activeTab === 'submission' && <SubmissionList />}
 
-        {(activeTab === 'bookmarked' || activeTab === 'contests') && (
-          <div style={{ textAlign: 'center', padding: '80px 0', color: 'var(--dash-gray, #94a3b8)' }}>
-            <div style={{ fontSize: 40, marginBottom: 12 }}>🚧</div>
-            <div style={{ fontWeight: 700, color: 'var(--dash-text, #475569)', fontSize: '1rem', marginBottom: 6 }}>Coming Soon</div>
-            <div style={{ fontSize: '0.82rem' }}>This section is under development.</div>
-          </div>
-        )}
       </Container>
 
       {/* ================= FULLSCREEN MODAL — Coding environment ================= */}

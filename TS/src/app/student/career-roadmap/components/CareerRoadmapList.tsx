@@ -248,27 +248,6 @@ const CareerRoadmapList = () => {
 
       <div style={{ padding: '28px 32px 40px' }}>
 
-        {/* ── Stats Row ── */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16, marginBottom: 28 }}>
-          {[
-            { value: `${counts.ALL}+`,  label: 'Career Roadmaps',     sub: 'Curated by Experts',    color: '#ff6b00', bg: '#fff7f0', Icon: FaClipboardList },
-            { value: '150+', label: 'Courses & Resources',  sub: 'Handpicked for you',    color: '#22c55e', bg: '#f0fdf4', Icon: FaUserGraduate },
-            { value: '500+', label: 'Skills to Master',     sub: 'Industry Relevant',     color: '#8b5cf6', bg: '#faf5ff', Icon: FaBolt },
-            { value: '50K+', label: 'Learners on Track',    sub: 'Building their future', color: '#3b82f6', bg: '#eff6ff', Icon: FaUsers },
-          ].map(({ value, label, sub, color, bg, Icon: StatIcon }) => (
-            <div key={label} style={{ background: CARD_BG, borderRadius: 14, border: `1px solid ${PAGE_BORDER}`, padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 14, boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-              <div style={{ width: 46, height: 46, borderRadius: 12, background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <StatIcon style={{ color, fontSize: 20 }} />
-              </div>
-              <div>
-                <div style={{ fontSize: 22, fontWeight: 900, color, lineHeight: 1 }}>{value}</div>
-                <div style={{ fontSize: 13, fontWeight: 700, color: PAGE_TEXT, marginTop: 3 }}>{label}</div>
-                <div style={{ fontSize: 11, color: PAGE_GRAY, marginTop: 1 }}>{sub}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-
         {/* ── Filter + Sort bar ── */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
           {/* Type pills */}
