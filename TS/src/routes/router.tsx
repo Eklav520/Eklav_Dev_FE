@@ -1,4 +1,6 @@
+import { lazy } from 'react'
 import { Navigate, Outlet, Route, Routes, type RouteProps } from 'react-router-dom'
+import SEO from '@/components/SEO'
 import {
   adminRoutes,
   appRoutes,
@@ -14,6 +16,9 @@ import {
 } from '@/routes/index'
 import { PublicSiteLayout, NotFoundPage, HomePage } from '@/app/(public)/site/PublicSite'
 import RoleRedirect from './RoleRedirect'
+
+// eklav.in opens on the sign-in landing page (the old marketing homepage lives at /home)
+const SignIn = lazy(() => import('@/app/(other)/auth/sign-in/page'))
 
 import AdminLayout from '@/layouts/AdminLayout'
 import ShopLayout from '@/layouts/ShopLayout'
@@ -60,11 +65,23 @@ const AppRouter = (props: RouteProps) => {
 
     <Routes>
 
-      {/* "/" — the public homepage for visitors; signed-in users go straight to their dashboard */}
+      {/* "/" — visitors land on the sign-in page; signed-in users go straight to their dashboard */}
       <Route
         path="/"
-        element={isAuthenticated ? <RoleRedirect /> : <PublicSiteLayout><HomePage /></PublicSiteLayout>}
+        element={isAuthenticated ? <RoleRedirect /> : (
+          <OtherLayout {...props}>
+            <SEO
+              title="Eklav – From Campus to Career | AI-Powered Learning & Placement Preparation"
+              description="Eklav is an all-in-one e-learning platform: practise aptitude, coding and English communication, take AI mock interviews and get placement ready."
+              path="/"
+            />
+            <SignIn />
+          </OtherLayout>
+        )}
       />
+
+      {/* The public marketing homepage */}
+      <Route path="/home" element={<PublicSiteLayout><HomePage /></PublicSiteLayout>} />
 
       {/* Public site — About, Courses, Aptitude, Coding, AI interview (no sign-in) */}
       {(publicSiteRoutes || []).map((route, idx) => (
