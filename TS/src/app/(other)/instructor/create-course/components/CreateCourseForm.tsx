@@ -1,6 +1,11 @@
 import useBSStepper from '@/hooks/useBSStepper'
-import { useEffect, useRef, useState } from 'react'
-import { Card, CardBody, CardHeader, Col, Container, Row } from 'react-bootstrap'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { Container } from 'react-bootstrap'
+import {
+  FaArrowLeft, FaCheck, FaCheckCircle, FaClock, FaFileAlt, FaImage, FaLightbulb, FaListUl,
+  FaPhotoVideo, FaPlayCircle, FaQuestionCircle, FaRegCircle,
+} from 'react-icons/fa'
+import './CreateCourseForm.css'
 import Step1 from './Step1'
 import Step2 from './Step2'
 import Step4 from './Step4'
@@ -100,10 +105,30 @@ const CreateCourseForm = () => {
   })
   const [courseId, setCourseId] = useState<string | null>(null)
 
+  // ── Which step is showing. "show.bs-stepper" fires synchronously with the 0-based index.
+  const [activeStep, setActiveStep] = useState(0)
+  const [maxVisited, setMaxVisited] = useState(0)
+  useEffect(() => {
+    const el = stepperRef.current
+    if (!el) return
+    const onShow = (e: Event) => {
+      const i = (e as CustomEvent).detail?.indexStep ?? 0
+      setActiveStep(i)
+      setMaxVisited((m) => Math.max(m, i))
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+    el.addEventListener('show.bs-stepper', onShow)
+    return () => el.removeEventListener('show.bs-stepper', onShow)
+  }, [])
+
 
   useEffect(() => {
-    stepperInstance?.to(2)
-    stepperInstance?.to(1)
+    if (!stepperInstance) return
+    stepperInstance.to(2)
+    stepperInstance.to(1)
+    // that warm-up jump isn't a real visit
+    setActiveStep(0)
+    setMaxVisited(0)
   }, [stepperInstance])
 
   const redirectUser = () => {
@@ -338,61 +363,84 @@ const CreateCourseForm = () => {
     }
   }
 
-  return (
-    <section>
-      <Container>
-        <Row>
-          <Col md={8} className="mx-auto text-center">
-            <p>
-              Use this interface to add a new Course to the portal. Once you are done adding the item it will be reviewed for quality. If approved,
-              your course will appear for sale and you will be informed by email.
-            </p>
-          </Col>
-        </Row>
 
-        <Card className="bg-white border-0 shadow-sm rounded-3 mb-5 overflow-hidden">
-          <div id="stepper" ref={stepperRef} className="bs-stepper">
-            <CardHeader className="bg-light-subtle border-bottom px-4 px-lg-5 py-4">
-              <div className="bs-stepper-header" role="tablist">
-                <div className="step" data-target="#step-1">
-                  <div className="d-flex flex-column align-items-center">
-                    <button type="button" className="btn btn-link step-trigger p-0 mb-2">
-                      <div className="bs-stepper-circle d-flex align-items-center justify-content-center">
-                        <span className="fw-medium">1</span>
-                      </div>
+  // ── Live summary for the side panel
+  const imageUrl = useMemo(() => (formData.image ? URL.createObjectURL(formData.image) : null), [formData.image])
+  useEffect(() => () => { if (imageUrl) URL.revokeObjectURL(imageUrl) }, [imageUrl])
+  const plainDescription = (formData.description || '').replace(/<[^>]*>/g, '').trim()
+  const lessonCount = (formData.videos?.length || 0) + (formData.videoUrl?.length || 0)
+  const checklist = [
+    { label: 'Course title', done: !!formData.title.trim(), step: 0 },
+    { label: 'Short description', done: !!formData.shortDescription.trim(), step: 0 },
+    { label: 'Category & level', done: formData.category.length > 0 && formData.level.length > 0, step: 0 },
+    { label: 'Full description', done: plainDescription.length > 0, step: 0 },
+    { label: 'Thumbnail image', done: !!formData.image, step: 1 },
+    { label: 'At least one lesson', done: lessonCount > 0, step: 1 },
+  ]
+  const doneCount = checklist.filter((c) => c.done).length
+  // A step gets a tick only when its required items are filled (step 3 has none — visiting counts).
+  const stepComplete = (i: number) => {
+    const items = checklist.filter((c) => c.step === i)
+    return items.length ? items.every((c) => c.done) : i <= maxVisited && i < activeStep
+  }
+  const readyPct = Math.round((doneCount / checklist.length) * 100)
+  const priceLabel = formData.courseType === 'free'
+    ? 'Free'
+    : formData.discountPrice
+      ? `₹${formData.discountPrice}`
+      : formData.price ? `₹${formData.price}` : 'Paid'
+
+  const STEPS = [
+    { target: '#step-1', icon: FaFileAlt, title: 'Course details', hint: 'Title, category, pricing' },
+    { target: '#step-2', icon: FaPhotoVideo, title: 'Media & lessons', hint: 'Thumbnail and lesson videos' },
+    { target: '#step-4', icon: FaListUl, title: 'Extras & publish', hint: 'FAQs, features, quiz' },
+  ]
+
+  return (
+    <section className="ccx">
+      <Container className="ccx-container">
+        {/* ── Page header ── */}
+        <div className="ccx-header">
+          <div>
+            <button type="button" className="ccx-back" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}>
+              <FaArrowLeft size={11} /> Back
+            </button>
+            <h1>Create a new course</h1>
+            <p>Three short steps. Everything is saved together when you submit on the last step.</p>
+          </div>
+          <div className="ccx-header-progress" title="Required items completed">
+            <div className="ccx-ring" style={{ ['--p' as any]: readyPct }}><span>{readyPct}%</span></div>
+            <div><strong>{doneCount} of {checklist.length}</strong><small>essentials done</small></div>
+          </div>
+        </div>
+
+        <div id="stepper" ref={stepperRef} className="bs-stepper ccx-stepper">
+          {/* ── Step bar ── */}
+          <div className="bs-stepper-header ccx-steps" role="tablist">
+            {STEPS.map((s, i) => {
+              const Icon = s.icon
+              const state = i === activeStep ? 'is-active' : stepComplete(i) ? 'is-done' : i <= maxVisited ? 'is-visited' : ''
+              return (
+                <Fragment key={s.target}>
+                  {i > 0 && <span className={`ccx-step-line${i <= activeStep ? ' is-filled' : ''}`} aria-hidden="true" />}
+                  <div className={`step ccx-step ${state}`} data-target={s.target}>
+                    <button type="button" className="step-trigger ccx-step-btn">
+                      <span className="ccx-step-icon">{state === 'is-done' && i !== activeStep ? <FaCheck size={13} /> : <Icon size={14} />}</span>
+                      <span className="ccx-step-text">
+                        <small>Step {i + 1}</small>
+                        <strong>{s.title}</strong>
+                        <em>{s.hint}</em>
+                      </span>
                     </button>
-                    <h6 className="bs-stepper-label text-nowrap fs-6 fw-medium text-secondary">Course Details</h6>
                   </div>
-                </div>
-                <div className="bs-stepper-line flex-grow-1 mx-3 d-none d-md-block">
-                  <div className="bs-stepper-line-inner"></div>
-                </div>
-                <div className="step" data-target="#step-2">
-                  <div className="d-flex flex-column align-items-center">
-                    <button type="button" className="btn btn-link step-trigger p-0 mb-2">
-                      <div className="bs-stepper-circle d-flex align-items-center justify-content-center">
-                        <span className="fw-medium">2</span>
-                      </div>
-                    </button>
-                    <h6 className="bs-stepper-label text-nowrap fs-6 fw-medium text-secondary">Course Media</h6>
-                  </div>
-                </div>
-                <div className="bs-stepper-line flex-grow-1 mx-3 d-none d-md-block">
-                  <div className="bs-stepper-line-inner"></div>
-                </div>
-                <div className="step" data-target="#step-4">
-                  <div className="d-flex flex-column align-items-center">
-                    <button type="button" className="btn btn-link step-trigger p-0 mb-2">
-                      <div className="bs-stepper-circle d-flex align-items-center justify-content-center">
-                        <span className="fw-medium">3</span>
-                      </div>
-                    </button>
-                    <h6 className="bs-stepper-label text-nowrap fs-6 fw-medium text-secondary">Additional Info</h6>
-                  </div>
-                </div>
-              </div>
-            </CardHeader>
-            <CardBody className="p-4 p-lg-5">
+                </Fragment>
+              )
+            })}
+          </div>
+
+          <div className="ccx-layout">
+            {/* ── Form ── */}
+            <div className="ccx-main">
               <div className="bs-stepper-content">
                 <Step1 stepperInstance={stepperInstance} formData={formData} setFormData={setFormData} />
                 <Step2 stepperInstance={stepperInstance} formData={formData} setFormData={setFormData} />
@@ -406,9 +454,56 @@ const CreateCourseForm = () => {
                   uploadedVideoCount={uploadedVideoCount}
                 />
               </div>
-            </CardBody>
+            </div>
+
+            {/* ── Live summary ── */}
+            <aside className="ccx-side">
+              <div className="ccx-card ccx-preview">
+                <div className="ccx-thumb">
+                  {imageUrl ? <img src={imageUrl} alt="" /> : <span><FaImage size={22} /><small>Thumbnail preview</small></span>}
+                  <b className={`ccx-price${formData.courseType === 'free' ? ' is-free' : ''}`}>{priceLabel}</b>
+                </div>
+                <div className="ccx-preview-body">
+                  <h4 className={formData.title ? '' : 'is-empty'}>{formData.title || 'Your course title'}</h4>
+                  <p className={formData.shortDescription ? '' : 'is-empty'}>
+                    {formData.shortDescription || 'A one-line summary students will see on the course card.'}
+                  </p>
+                  <div className="ccx-tags">
+                    {[...formData.category, ...formData.level, ...formData.language].slice(0, 5).map((t) => <span key={t}>{t}</span>)}
+                    {formData.courseStatus === 'coming-soon' && <span className="is-soon">Coming soon</span>}
+                  </div>
+                  <div className="ccx-stats">
+                    <div><FaPlayCircle size={12} /><b>{lessonCount}</b><small>Lessons</small></div>
+                    <div><FaClock size={12} /><b>{formData.duration || '—'}</b><small>Duration</small></div>
+                    <div><FaQuestionCircle size={12} /><b>{formData.addFAQ.length}</b><small>FAQs</small></div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="ccx-card">
+                <div className="ccx-card-head">
+                  <strong>Before you submit</strong>
+                  <span>{doneCount}/{checklist.length}</span>
+                </div>
+                <div className="ccx-bar"><span style={{ width: `${readyPct}%` }} /></div>
+                <ul className="ccx-check">
+                  {checklist.map((c) => (
+                    <li key={c.label} className={c.done ? 'is-done' : ''}>
+                      {c.done ? <FaCheckCircle size={13} /> : <FaRegCircle size={13} />}
+                      <span>{c.label}</span>
+                      {!c.done && <button type="button" onClick={() => stepperInstance?.to(c.step + 1)}>Add</button>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="ccx-card ccx-tip">
+                <FaLightbulb size={14} />
+                <p>Once submitted, the course is reviewed for quality. If it’s approved, it goes live and you’ll get an email.</p>
+              </div>
+            </aside>
           </div>
-        </Card>
+        </div>
       </Container>
     </section>
   )

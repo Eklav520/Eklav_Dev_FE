@@ -301,11 +301,9 @@ const Step1 = ({
       </style>
 
       {/* Header Section */}
-      <div className="mb-5">
-        <h1 className="fw-bold text-dark mb-3" style={{ fontSize: '2.25rem' }}>
-          Course Details
-        </h1>
-        <p className="text-dark mb-0 fs-8">
+      <div className="mb-5 ccx-step-head">
+        <h3>Course details</h3>
+        <p className="mb-0">
           Fill in the basic information about your course. Fields marked with <span className="text-danger">*</span> are required.
         </p>
       </div>
@@ -516,7 +514,7 @@ const Step1 = ({
                     Price <span className="required-star">*</span>
                   </label>
                   <div className="input-group">
-                    <span className="input-group-text">$</span>
+                    <span className="input-group-text">₹</span>
                     <input
                       type="number"
                       className="form-control"
@@ -537,7 +535,7 @@ const Step1 = ({
                 <div className="mb-4">
                   <label className="form-label">Discount Price</label>
                   <div className="input-group">
-                    <span className="input-group-text">$</span>
+                    <span className="input-group-text">₹</span>
                     <input
                       className="form-control"
                       type="number"

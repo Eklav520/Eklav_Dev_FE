@@ -408,9 +408,9 @@ const Step2 = ({
         `}
       </style>
       
-      <div className="mb-5">
-        <h3 className="fw-bold text-dark mb-2">Course Media</h3>
-        <p className="text-dark mb-0 fs-8">Add visual content that will represent your course. High-quality media increases engagement.</p>
+      <div className="mb-5 ccx-step-head">
+        <h3>Media &amp; lessons</h3>
+        <p className="mb-0">Add visual content that will represent your course. High-quality media increases engagement.</p>
       </div>
       
       <Row className="g-4 step2-form">

@@ -337,9 +337,9 @@ const Step4 = ({
         `}
       </style>
       
-      <div className="mb-5">
-        <h3 className="fw-bold text-dark mb-2">Additional Information</h3>
-        <p className="text-dark mb-0 fs-8">Complete your course setup with FAQs, features, and additional content.</p>
+      <div className="mb-5 ccx-step-head">
+        <h3>Extras &amp; publish</h3>
+        <p className="mb-0">Complete your course setup with FAQs, features, and additional content.</p>
       </div>
       
       <Row className="g-4 step4-form">
