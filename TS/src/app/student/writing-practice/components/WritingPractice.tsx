@@ -4,6 +4,7 @@ import { FaFeatherAlt, FaRedo, FaCheckCircle, FaPenAlt, FaEnvelope, FaFileAlt, F
 import { useAuthContext } from '@/context/useAuthContext'
 import LevelPicker from '@/app/student/learning-practice/components/LevelPicker'
 import { usePracticeLevel } from '@/app/student/learning-practice/levels'
+import { GUIDES, frameParts, buildTemplateDom, type ScaffoldPart } from './WritingGuide'
 
 // ─── Interfaces ───────────────────────────────────────────────────────────────
 
@@ -310,6 +311,13 @@ const WritingPractice: React.FC = () => {
   const [taskError, setTaskError] = useState('')
 
   const editorRef = React.useRef<HTMLDivElement>(null)
+  // Fill-in template for the loaded topic (POST /writing/scaffold); Beginner gets it in the editor.
+  const [scaffold, setScaffold] = useState<ScaffoldPart[] | null>(null)
+  const [scaffoldLoading, setScaffoldLoading] = useState(false)
+  const [scaffoldFor, setScaffoldFor] = useState<unknown>(null)   // the task the outline request finished for
+  const [templateOn, setTemplateOn] = useState(false)
+  const templateTextRef = React.useRef('')
+  const autoFilledFor = React.useRef<unknown>(null)
 
   // ─── API functions ────────────────────────────────────────────────────────
 
@@ -320,6 +328,9 @@ const WritingPractice: React.FC = () => {
     setPrompt('')
     setTask(null)
     setTaskError('')
+    setScaffold(null)
+    setTemplateOn(false)
+    templateTextRef.current = ''
     if (editorRef.current) editorRef.current.innerHTML = ''
   }
   const applyTask = (t: ActiveTask) => {
@@ -456,6 +467,110 @@ const WritingPractice: React.FC = () => {
   const minWords = task?.minWords || Math.max(0, wordLimit - 50)
   const modeCfg = MODES[mode]
 
+  const isBeginner = (task?.level ?? level) === 'beginner'
+
+  // Outline for the loaded topic — written by AI from the task itself.
+  useEffect(() => {
+    if (!task || !token) return
+    let cancelled = false
+    setScaffold(null)
+    setScaffoldLoading(true)
+    fetch(`${baseURL}/writing/scaffold`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(task.id ? { taskId: task.id } : { mode: task.mode, level: task.level, title: task.title, prompt: task.prompt, sourceText: task.sourceText }),
+    })
+      .then(r => r.json())
+      .then(d => { if (!cancelled) setScaffold(d?.success && Array.isArray(d.parts) && d.parts.length ? d.parts : null) })
+      .catch(() => { if (!cancelled) setScaffold(null) })
+      .finally(() => { if (!cancelled) { setScaffoldLoading(false); setScaffoldFor(task) } })
+    return () => { cancelled = true }
+  }, [task, token, baseURL])
+
+  /** Draw the template in the editor like a plain email; [Placeholders] are replaced by typing over them. */
+  const renderTemplate = (el: HTMLDivElement, parts: ScaffoldPart[]) => buildTemplateDom(el, parts)
+
+  /** Select a whole [Placeholder] so the next keystroke replaces it. */
+  const selectPlaceholder = (node: Element | null) => {
+    if (!node) return
+    editorRef.current?.focus()
+    const range = document.createRange()
+    range.selectNodeContents(node)
+    const sel = window.getSelection()
+    sel?.removeAllRanges()
+    sel?.addRange(range)
+  }
+  const placeholderAtCaret = () => {
+    const at = window.getSelection()?.anchorNode
+    return (at instanceof Element ? at : at?.parentElement)?.closest('.wp-ph') ?? null
+  }
+
+  // Beginner help: put the fill-in-the-blanks outline into the editor.
+  const insertTemplate = (ask = true) => {
+    const el = editorRef.current
+    if (!el) return
+    if (ask && el.innerText.trim() && !window.confirm('Replace what you have written with a fresh template?')) return
+    const parts = scaffold ?? GUIDES[mode].template.split('\n\n').map((text, i, all) => ({ label: i === all.length - 1 && /regards/i.test(text) ? 'Sign-off' : '', text }))
+    renderTemplate(el, parts)
+    templateTextRef.current = parts.map(pt => frameParts(pt.text).map(x => (x.blank ? '___' : x.text)).join('')).join('\n')
+    setTemplateOn(true)
+    setText(el.innerText)
+    selectPlaceholder(el.querySelector('.wp-ph'))
+  }
+
+  // Beginner: once the outline is ready (or could not be made), fill an empty editor with it.
+  useEffect(() => {
+    if (!task || !isBeginner || scaffoldFor !== task || submitted || autoFilledFor.current === task) return
+    autoFilledFor.current = task
+    if (editorRef.current && !editorRef.current.innerText.trim()) insertTemplate(false)
+  }, [task, isBeginner, scaffoldFor, submitted]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Editor input: a placeholder the student typed over becomes plain text (their words). */
+  const onEditorInput = () => {
+    const el = editorRef.current
+    if (!el) return
+    el.querySelectorAll<HTMLElement>('.wp-ph').forEach(ph => {
+      if (ph.textContent === ph.dataset.ph) return
+      const typed = ph.textContent || ''
+      const hadCaret = ph.contains(window.getSelection()?.anchorNode ?? null)
+      if (!typed) { ph.remove(); return }
+      const node = document.createTextNode(typed)
+      ph.replaceWith(node)
+      if (hadCaret) {
+        const range = document.createRange()
+        range.setStart(node, typed.length)
+        range.collapse(true)
+        const sel = window.getSelection()
+        sel?.removeAllRanges()
+        sel?.addRange(range)
+      }
+    })
+    setText(el.innerText ?? '')
+  }
+
+  /** Clicking a placeholder selects it, so typing replaces it. */
+  const onEditorMouseUp = () => {
+    const sel = window.getSelection()
+    if (sel && sel.isCollapsed) selectPlaceholder(placeholderAtCaret())
+  }
+
+  /** Tab jumps to the next placeholder (Shift+Tab to the previous one). */
+  const onEditorKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'Tab') return
+    const all = Array.from(editorRef.current?.querySelectorAll('.wp-ph') || [])
+    if (!all.length) return
+    e.preventDefault()
+    const cur = placeholderAtCaret()
+    const anchor = window.getSelection()?.anchorNode
+    let i = cur ? all.indexOf(cur) : -1
+    if (i < 0 && anchor) {
+      // first placeholder after the caret
+      i = all.findIndex(ph => !!(anchor.compareDocumentPosition(ph) & Node.DOCUMENT_POSITION_FOLLOWING)) - 1
+    }
+    const next = e.shiftKey ? all[Math.max(0, i - 1)] : all[Math.min(all.length - 1, i + 1)] ?? all[0]
+    selectPlaceholder(next)
+  }
+
   const applyFmt = (cmd: string, val?: string) => {
     editorRef.current?.focus()
     document.execCommand(cmd, false, val)
@@ -471,6 +586,10 @@ const WritingPractice: React.FC = () => {
   const handleSubmit = async () => {
     if (!text.trim()) return alert('Please write your response first!')
     if (submitted) return
+    const emptyBlanks = editorRef.current
+      ? editorRef.current.querySelectorAll('.wp-ph').length
+      : 0
+    if (emptyBlanks && !window.confirm(`${emptyBlanks} [placeholder]${emptyBlanks > 1 ? 's are' : ' is'} not filled in yet. Submit anyway?`)) return
     setLoading(true)
     try {
       const res = await fetch(`${baseURL}/writing/submit`, {
@@ -480,6 +599,7 @@ const WritingPractice: React.FC = () => {
           studentId: user?.id, mode, prompt, text,
           level: task?.level ?? level, taskId: task?.id, title: task?.title,
           sourceText: task?.id ? undefined : task?.sourceText,
+          templateText: templateOn ? templateTextRef.current : undefined,
         }),
       })
       const data = await res.json()
@@ -991,6 +1111,22 @@ const WritingPractice: React.FC = () => {
                 </span>
               </div>
 
+              {(templateOn || (isBeginner && scaffoldLoading)) && (
+                <div className="wp-legend">
+                  {scaffoldLoading && !templateOn
+                    ? <span><Spinner animation="border" size="sm" style={{ width: 11, height: 11, borderWidth: 2 }} /> Preparing a template for this topic…</span>
+                    : <>
+                        <span><span className="wp-ph-demo">[Placeholder]</span> click and type your own words</span>
+                        <span style={{ color: '#94a3b8' }}>· Tab jumps to the next one</span>
+                        {isBeginner && !submitted && (
+                          <button type="button" className="wp-reset" onClick={() => insertTemplate()}>
+                            <FaRedo /> Reset template
+                          </button>
+                        )}
+                      </>}
+                </div>
+              )}
+
               {/* Toolbar */}
               <div style={{ border: '1px solid #e2e8f0', borderRadius: '10px 10px 0 0', padding: '5px 8px', display: 'flex', alignItems: 'center', gap: 1, background: '#f8fafc', flexWrap: 'wrap' }}>
                 {([{ I: FaUndoAlt, c: 'undo', t: 'Undo' }, { I: FaRedoAlt, c: 'redo', t: 'Redo' }] as {I: React.ElementType; c: string; t: string}[]).map(({ I, c, t }) => (
@@ -1021,7 +1157,9 @@ const WritingPractice: React.FC = () => {
                 ref={editorRef}
                 contentEditable
                 suppressContentEditableWarning
-                onInput={() => setText(editorRef.current?.innerText ?? '')}
+                onInput={onEditorInput}
+                onKeyDown={onEditorKeyDown}
+                onMouseUp={onEditorMouseUp}
                 onPaste={e => e.preventDefault()}
                 onCopy={e => e.preventDefault()}
                 onCut={e => e.preventDefault()}
@@ -1225,8 +1363,8 @@ const WritingPractice: React.FC = () => {
                 </div>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '1rem', color: '#0f172a', marginBottom: 6 }}>AI Feedback</div>
-                  <div style={{ fontSize: '0.81rem', color: '#64748b', lineHeight: 1.65, maxWidth: 240 }}>
-                    Complete your writing and click Submit to receive detailed AI analysis, corrections and improvement suggestions.
+                  <div style={{ fontSize: '0.81rem', color: '#64748b', lineHeight: 1.65, maxWidth: 280 }}>
+                    Fill in the template with your own words and click Submit. Your score, corrections and a model answer will appear here.
                   </div>
                 </div>
               </div>
@@ -1236,6 +1374,25 @@ const WritingPractice: React.FC = () => {
       </Modal>
 
       <style>{`
+        .wp-part { margin-bottom: 12px; }
+        .wp-part:last-child { margin-bottom: 0; }
+        .wp-tsec { position: relative; padding: 22px 14px 12px; border-radius: 10px; }
+        .wp-tsec::before { position: absolute; top: 5px; left: 14px; font-size: .62rem; font-weight: 800; letter-spacing: .09em; color: #94a3b8;
+          text-transform: uppercase; pointer-events: none; user-select: none; }
+        .wp-tsec-head { background: #f8fafc; border: 1px solid #e2e8f0; }
+        .wp-tsec-head::before { content: 'Header · Subject'; }
+        .wp-tsec-head .wp-part { font-weight: 700; color: #0f172a; }
+        .wp-tsec-body::before { content: 'Body'; }
+        .wp-tsec-foot { background: #f8fafc; border: 1px solid #e2e8f0; }
+        .wp-tsec-foot::before { content: 'Footer · Sign-off'; }
+        .wp-divider { height: 0; border-top: 1px dashed #cbd5e1; margin: 12px 4px; user-select: none; }
+        .wp-ph, .wp-ph-demo { color: #ea580c; background: #fff7ed; border-radius: 4px; padding: 0 2px; font-weight: 600; cursor: pointer; user-select: text; -webkit-user-select: text; }
+        .wp-ph:hover { background: #ffedd5; }
+        .wp-legend { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .72rem; color: #475569; font-weight: 600; margin-bottom: 8px; }
+        .wp-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+        .wp-reset { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #fdba74; background: #fff7ed; color: #c2410c;
+          font-size: .72rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
+        .wp-reset:hover { background: #ffedd5; }
         .writing-practice-modal .modal-header .btn-close {
           filter: brightness(0) saturate(100%) invert(49%) sepia(83%) saturate(1200%) hue-rotate(5deg) brightness(105%);
           opacity: 0.85;
