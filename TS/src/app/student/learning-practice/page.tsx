@@ -378,7 +378,8 @@ const EnglishPractice = () => {
       )}
 
       {/* ── Main Content ── */}
-      <div style={{ flex: 1, overflow: "auto" }}>
+      {/* Lesson/exam view: no overflow here, so the grammar sidebar can stick to the page scroll. */}
+      <div style={{ flex: 1, minWidth: 0, overflow: inGrammarLesson ? "visible" : "auto" }}>
 
         {view === "overview" ? (
           <div>

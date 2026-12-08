@@ -1,13 +1,15 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { Modal } from 'react-bootstrap'
 import {
   FaArrowLeft, FaArrowRight, FaBookOpen, FaCheck, FaCheckCircle, FaTimesCircle, FaLock, FaRegClock,
   FaLightbulb, FaRedoAlt, FaTrophy, FaSpinner, FaPlay, FaExclamationTriangle,
-  FaListUl, FaChevronDown, FaRegQuestionCircle, FaKeyboard, FaFlagCheckered, FaLayerGroup,
-  FaChartLine, FaBullseye, FaStar, FaClipboardCheck,
+  FaListUl, FaChevronDown, FaKeyboard, FaFlagCheckered, FaLayerGroup,
+  FaChartLine, FaBullseye, FaStar, FaClipboardCheck, FaTimes, FaSearch,
 } from 'react-icons/fa'
 import { useAuthContext } from '@/context/useAuthContext'
 import booksImg from '@/assets/images/Bookalone.png'
+import { LESSON_CLUES } from '../content/clues'
 import {
   GRAMMAR_LEVELS, ALL_LESSONS, ALL_EXAMS, MODULE_INFO, PASS_PERCENT, MODULE_PASS_EXAMS, examId,
   type FlatLesson, type GrammarQuestion, type ModuleKey,
@@ -100,6 +102,18 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 // Lessons the student has opened — kept on this device (exam results are saved on the server).
 const readKey = (uid?: string) => `eklav-grammar-read-${uid || 'me'}`
+
+/** An unfinished exam attempt, kept in this browser so the student can resume it. */
+type SavedRun = { v: 1; n: number; orders: number[][]; selected: (number | null)[]; checked: (number | null)[]; cur: number; at: number }
+const runKey = (uid: string | undefined, examId: string) => `eklav-grammar-run-${uid || 'me'}-${examId}`
+const loadRun = (key: string): SavedRun | null => {
+  try {
+    const r = JSON.parse(localStorage.getItem(key) || 'null')
+    return r && r.v === 1 && Array.isArray(r.checked) ? r : null
+  } catch { return null }
+}
+const saveRun = (key: string, run: SavedRun) => { try { localStorage.setItem(key, JSON.stringify(run)) } catch { /* storage full / private mode */ } }
+const clearRun = (key: string) => { try { localStorage.removeItem(key) } catch { /* ignore */ } }
 const loadRead = (uid?: string): Record<string, true> => {
   try { return JSON.parse(localStorage.getItem(readKey(uid)) || '{}') } catch { return {} }
 }
@@ -581,13 +595,51 @@ const Sidebar = ({ levelId, current, course, onOpen, onHome }: {
 
 /* ═══════════════════════════════ Lesson ═══════════════════════════════ */
 
+/** Split a paragraph into sentences (keeps quoted examples together). */
+const sentences = (text: string) => text.split(/(?<=[.!?]["”]?)\s+(?=[A-Z"“*(])/).map(t => t.trim()).filter(Boolean)
+
 const Lesson = ({ lesson }: { lesson: FlatLesson }) => {
   const mistakes = lesson.mistakes ?? []
+  const [definition, ...more] = sentences(lesson.intro)
+  const clues = LESSON_CLUES[lesson.id] ?? []
   return (
     <article className="gl-lesson">
       <section className="gl-block">
         <h2 className="gl-block-title"><span>01</span> Explanation</h2>
-        <p className="gl-intro"><Hl text={lesson.intro} /></p>
+        <div className="gl-def">
+          <div className="gl-def-head">
+            <span className="gl-def-ico"><FaBookOpen size={14} /></span>
+            <small>In simple words</small>
+          </div>
+          <p className="gl-def-main"><Hl text={definition} /></p>
+          {more.length > 0 && (
+            <ul className="gl-def-more">
+              {more.map((t, i) => <li key={i}><Hl text={t} /></li>)}
+            </ul>
+          )}
+        </div>
+
+        <div className={`gl-keys${clues.length ? '' : ' is-single'}`}>
+          <div className="gl-keybox is-points">
+            <h3><span><FaClipboardCheck size={12} /></span> Key points</h3>
+            <ol>
+              {lesson.rules.map((r, i) => (
+                <li key={i}>
+                  <i>{i + 1}</i>
+                  <div><b>{r.title}</b>{r.text && <small><Hl text={sentences(r.text)[0]} /></small>}</div>
+                </li>
+              ))}
+            </ol>
+          </div>
+          {clues.length > 0 && (
+            <div className="gl-keybox is-clues">
+              <h3><span><FaLightbulb size={12} /></span> Clues to spot it</h3>
+              <ul>
+                {clues.map((c, i) => <li key={i}><FaSearch size={10} /><span><Hl text={c} /></span></li>)}
+              </ul>
+            </div>
+          )}
+        </div>
       </section>
 
       <section className="gl-block">
@@ -637,6 +689,8 @@ const Lesson = ({ lesson }: { lesson: FlatLesson }) => {
 
 /* ═══════════════════════════════ Exam ═══════════════════════════════ */
 
+const EXAMS_PER_PAGE = 10
+
 const ExamView = ({ exam, course, lessons, token, baseURL, onSaved, onOpen, onHome }: {
   exam: Exam
   course: Course
@@ -647,97 +701,198 @@ const ExamView = ({ exam, course, lessons, token, baseURL, onSaved, onOpen, onHo
   onOpen: (s: Step) => void
   onHome: (levelId?: number) => void
 }) => {
-  const [started, setStarted] = useState(false)
-  const [questions, setQuestions] = useState<GrammarQuestion[] | null>(exam.questions ?? null)
-  const [qError, setQError] = useState('')
-  const [reloadKey, setReloadKey] = useState(0)
+  const { user } = useAuthContext()
+  const uid = (user as any)?._id || (user as any)?.id
+  // The exam running in the modal — any exam of this module can be started from the list.
+  const [run, setRun] = useState<{ exam: Exam; questions: GrammarQuestion[]; resume: boolean } | null>(null)
+  const [open, setOpen] = useState(false)
+  const [quizKey, setQuizKey] = useState(0)
+  const [quizState, setQuizState] = useState({ answered: 0, finished: false })
+  const [loadingId, setLoadingId] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState<{ id: string; msg: string } | null>(null)
+  const loaded = useRef<Record<string, GrammarQuestion[]>>({})
   const mod = MODULE_INFO[exam.moduleKey]
+  const level = levelOf(exam.levelId)
   const status = course.examStatus(exam)
   const previous = course.progress[exam.id]
-  const total = course.examsOf(exam.levelId, exam.moduleKey).length
+  const exams = course.examsOf(exam.levelId, exam.moduleKey)
+  const total = exams.length
   const required = course.required(exam.levelId, exam.moduleKey)
   const passedIn = course.passedIn(exam.levelId, exam.moduleKey)
+  const pages = Math.max(1, Math.ceil(total / EXAMS_PER_PAGE))
+  const [page, setPage] = useState(() => Math.floor(Math.max(0, exams.findIndex(e => e.id === exam.id)) / EXAMS_PER_PAGE) + 1)
+  const curPage = Math.min(page, pages)
+  const pageExams = exams.slice((curPage - 1) * EXAMS_PER_PAGE, curPage * EXAMS_PER_PAGE)
 
-  // Bank exams: questions come from the server when the exam is opened.
-  useEffect(() => {
-    if (exam.questions || !token) return
-    let cancelled = false
-    setQError('')
-    fetch(`${baseURL}/api/student/grammar-lessons/exams/${exam.id}`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(r => r.json())
-      .then(data => {
-        if (cancelled) return
-        if (!data.success || !data.exam?.questions?.length) throw new Error(data.message)
-        setQuestions(data.exam.questions)
-      })
-      .catch(() => !cancelled && setQError('This exam could not be loaded. Check your connection and try again.'))
-    return () => { cancelled = true }
-  }, [exam.id, exam.questions, token, baseURL, reloadKey])
-
-  if (started && questions) {
-    return (
-      <Quiz exam={exam} questions={questions} course={course} token={token} baseURL={baseURL} onSaved={onSaved}
-        onReview={() => lessons[0] && onOpen({ kind: 'lesson', lesson: lessons[0] })}
-        onOpen={onOpen} onHome={onHome} />
-    )
+  const openRun = (e: Exam, questions: GrammarQuestion[], resume: boolean) => {
+    if (!resume) clearRun(runKey(uid, e.id))
+    setRun({ exam: e, questions, resume })
+    setQuizState({ answered: 0, finished: false })
+    setQuizKey(k => k + 1)
+    setOpen(true)
   }
 
-  const count = questions?.length ?? exam.questionCount
+  // Built-in exams ship their questions; bank exams are fetched when started (and cached).
+  const startExam = async (e: Exam, resume = false) => {
+    const ready = e.questions ?? loaded.current[e.id]
+    if (ready) return openRun(e, ready, resume)
+    if (!token || loadingId) return
+    setLoadingId(e.id)
+    setLoadError(null)
+    try {
+      const res = await fetch(`${baseURL}/api/student/grammar-lessons/exams/${e.id}`, { headers: { Authorization: `Bearer ${token}` } })
+      const data = await res.json()
+      if (!data.success || !data.exam?.questions?.length) throw new Error(data.message)
+      loaded.current[e.id] = data.exam.questions
+      openRun(e, data.exam.questions, resume)
+    } catch {
+      setLoadError({ id: e.id, msg: 'This exam could not be loaded. Check your connection and try again.' })
+    } finally {
+      setLoadingId(null)
+    }
+  }
+
+  // Answers are kept in this browser, so leaving mid-exam is safe — the row then offers Resume.
+  const closeExam = () => setOpen(false)
+
+  const attempts = previous?.attempts ?? 0
+  const best = previous?.bestPercent ?? 0
+  const levelVars = { ['--lc' as any]: level.color, ['--lbg' as any]: level.bg }
+  const reviseFirst = () => lessons[0] && onOpen({ kind: 'lesson', lesson: lessons[0] })
+  const runMod = run ? MODULE_INFO[run.exam.moduleKey] : mod
+
   return (
     <>
-      <div className="gl-topic-head">
-        <div className="gl-topic-title">
+      {/* ── Hero ── */}
+      <section className="gl-xh">
+        <div className="gl-xh-main">
+          <span className="gl-xh-kicker"><FaClipboardCheck size={11} /> Practice exam · Level {level.id} · Module {mod.no}</span>
           <h1>{mod.title} — {examLabel(exam)}</h1>
-          <p>Module {mod.no} of Level {exam.levelId} · exam {exam.no} of {total}. Covers: {lessons.map(l => l.title).join(', ')}.</p>
-          <div className="gl-topic-chips">
-            <span className="gl-chip"><FaRegQuestionCircle size={10} /> {count} questions</span>
-            <span className="gl-chip is-plain">Pass mark {PASS_PERCENT}%</span>
-            <span className="gl-chip is-plain">Module: {passedIn}/{required} exams passed</span>
-            {status === 'done' && <span className="gl-chip is-done"><FaCheckCircle size={10} /> Passed · best {previous?.bestPercent}%</span>}
-            {status === 'retry' && <span className="gl-chip is-retry">Best {previous?.bestPercent}% · need {PASS_PERCENT}%</span>}
-          </div>
-        </div>
-      </div>
-      <div className="gl-exam-card">
-        <div className="gl-exam-ico"><FaClipboardCheck /></div>
-        <div className="gl-exam-body">
-          <b>{status === 'done' ? 'Retake the exam any time to improve your score' : 'Ready for the exam?'}</b>
-          <ul>
-            <li>{count} multiple-choice questions on {mod.title}.</li>
-            <li>After each answer you will see whether it is correct, with an explanation.</li>
-            <li>
-              Score {PASS_PERCENT}% or more to pass.{' '}
-              {total > 1 ? `Pass ${required} of the ${total} exams in this module to complete it.` : 'Passing it completes the module.'}
-            </li>
-            <li>Options are shuffled on every attempt. You can retake as many times as you like.</li>
-          </ul>
-          {qError && <div className="gl-alert"><FaExclamationTriangle size={12} /> {qError}</div>}
-          <div className="gl-exam-actions">
-            {qError ? (
-              <button type="button" className="gl-btn gl-btn-primary gl-btn-lg" onClick={() => setReloadKey(k => k + 1)}>
-                <FaRedoAlt size={11} /> Try again
-              </button>
-            ) : (
-              <button type="button" className="gl-btn gl-btn-primary gl-btn-lg" disabled={!questions} onClick={() => setStarted(true)}>
-                {questions ? <FaPlay size={11} /> : <FaSpinner className="gl-spin" size={11} />} {!questions ? 'Loading exam…' : previous?.attempts ? 'Retake exam' : 'Start exam'}
-              </button>
-            )}
+          <p>
+            {exam.questionCount} multiple-choice questions on {mod.title}. Exam {exam.no} of {total} in this module —{' '}
+            {total > 1 ? <>pass {required} of the {total} exams to complete it.</> : <>passing it completes the module.</>}
+          </p>
+          <div className="gl-xh-row">
             {lessons[0] && (
-              <button type="button" className="gl-btn gl-btn-lg" onClick={() => onOpen({ kind: 'lesson', lesson: lessons[0] })}>
-                <FaBookOpen size={11} /> Revise the lessons
-              </button>
+              <div className="gl-exam-actions">
+                <button type="button" className="gl-btn gl-btn-lg" onClick={reviseFirst}>
+                  <FaBookOpen size={11} /> Revise the lessons
+                </button>
+              </div>
             )}
           </div>
         </div>
-      </div>
+        <div className="gl-xh-side">
+          {attempts ? (
+            <div className="gl-ring" style={{ ['--p' as any]: best, ['--rc' as any]: status === 'done' ? '#16a34a' : '#ea580c' }}>
+              <b>{best}%</b><small>Best score</small>
+            </div>
+          ) : (
+            <div className="gl-xh-fresh"><FaClipboardCheck /><b>Not attempted yet</b><small>Your best score shows here</small></div>
+          )}
+          {status === 'done' && <span className="gl-chip is-done"><FaCheckCircle size={10} /> Passed</span>}
+          {status === 'retry' && <span className="gl-chip is-retry">Need {PASS_PERCENT}% to pass</span>}
+        </div>
+      </section>
+
+      {/* ── Exams of this module ── */}
+      <section className="gl-xcard gl-xlist">
+        <div className="gl-xlist-head">
+          <h3><FaLayerGroup size={13} /> Practice exams in {mod.title}</h3>
+          <div className="gl-xlist-meter">
+            <span>{passedIn}/{required} passed to complete</span>
+            <div className="gl-track is-sm"><i style={{ width: `${Math.min(100, Math.round((passedIn / Math.max(1, required)) * 100))}%` }} /></div>
+          </div>
+        </div>
+        {pageExams.map(e => {
+          const st = course.examStatus(e)
+          const pr = course.progress[e.id]
+          const here = e.id === exam.id
+          const busy = loadingId === e.id
+          const err = loadError?.id === e.id ? loadError.msg : ''
+          const inRun = open ? null : loadRun(runKey(uid, e.id))
+          const runDone = inRun ? inRun.checked.filter(v => v !== null).length : 0
+          return (
+            <Fragment key={e.id}>
+              <div className={`gl-xrow${here ? ' is-here' : ''}`}>
+                <span className={`gl-xrow-no is-${st}`}>{st === 'done' ? <FaCheck size={11} /> : st === 'locked' ? <FaLock size={10} /> : e.no}</span>
+                <div className="gl-xrow-t">
+                  <b>{examLabel(e)}</b>
+                  <small>
+                    {e.questionCount} questions
+                    {pr?.attempts ? <> · {plural(pr.attempts, 'attempt')} · last score <b className="gl-xrow-mark">{pr.lastPercent}%</b></> : null}
+                  </small>
+                </div>
+                {inRun && <span className="gl-chip is-progress"><FaRegClock size={10} /> In progress · {runDone}/{inRun.n} answered</span>}
+                {st === 'done' && <span className="gl-chip is-done"><FaCheckCircle size={10} /> Completed · Passed · best {pr?.bestPercent}%</span>}
+                {st === 'retry' && <span className="gl-chip is-retry">Completed · Not passed · best {pr?.bestPercent}%</span>}
+                {st === 'new' && !inRun && <span className="gl-chip is-plain">Not attempted</span>}
+                {st === 'locked' && <span className="gl-chip is-locked">Locked</span>}
+                {inRun && !busy && !err && (
+                  <button type="button" className="gl-btn gl-btn-sm gl-xrow-over" disabled={!!loadingId} onClick={() => startExam(e)} title="Discard the saved answers and start again">
+                    <FaRedoAlt size={9} /> Start over
+                  </button>
+                )}
+                <button type="button" className={`gl-btn gl-btn-primary gl-btn-sm gl-xrow-start${inRun ? ' is-resume' : ''}`} disabled={st === 'locked' || !!loadingId} onClick={() => startExam(e, !!inRun)}>
+                  {busy ? <FaSpinner className="gl-spin" size={10} /> : err ? <FaRedoAlt size={10} /> : <FaPlay size={9} />}
+                  {busy ? 'Loading…' : err ? 'Try again' : inRun ? 'Resume' : pr?.attempts ? 'Retake exam' : 'Start exam'}
+                </button>
+              </div>
+              {err && <div className="gl-alert gl-xrow-err"><FaExclamationTriangle size={12} /> {err}</div>}
+            </Fragment>
+          )
+        })}
+        {pages > 1 && (
+          <div className="gl-xpager">
+            <span>Showing {(curPage - 1) * EXAMS_PER_PAGE + 1}–{Math.min(curPage * EXAMS_PER_PAGE, total)} of {total} exams</span>
+            <div>
+              <button type="button" disabled={curPage === 1} onClick={() => setPage(curPage - 1)} aria-label="Previous page"><FaArrowLeft size={10} /></button>
+              {Array.from({ length: pages }, (_, i) => i + 1).map(n => (
+                <button key={n} type="button" className={n === curPage ? 'is-active' : ''} onClick={() => setPage(n)}>{n}</button>
+              ))}
+              <button type="button" disabled={curPage === pages} onClick={() => setPage(curPage + 1)} aria-label="Next page"><FaArrowRight size={10} /></button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* ── Exam mode ── */}
+      <Modal show={open && !!run} onHide={closeExam} fullscreen keyboard={false} contentClassName="gl-xm" backdropClassName="gl-xm-backdrop" aria-label={`${runMod.title} exam`}>
+        <div className="gl-root gl-xm-root" style={levelVars}>
+          <div className="gl-xm-head">
+            <span className="gl-xm-ico"><FaClipboardCheck /></span>
+            <div className="gl-xm-title">
+              <b>{runMod.title} — {run ? examLabel(run.exam) : ''}</b>
+              <small>Level {level.id} · {level.name} · Module {runMod.no} · Pass mark {PASS_PERCENT}%</small>
+            </div>
+            <button type="button" className="gl-xm-x" onClick={closeExam} aria-label="Close exam"><FaTimes size={12} /> <span>{quizState.finished ? 'Close' : quizState.answered ? 'Save & exit' : 'Exit exam'}</span></button>
+          </div>
+          <div className="gl-xm-body">
+            <div className="gl-xm-inner">
+              {run && (
+                <Quiz key={quizKey} exam={run.exam} questions={run.questions} course={course} token={token} baseURL={baseURL} onSaved={onSaved}
+                  onReview={reviseFirst} onOpen={onOpen} onHome={onHome} onState={setQuizState}
+                  storeKey={runKey(uid, run.exam.id)} resume={run.resume} />
+              )}
+            </div>
+          </div>
+        </div>
+      </Modal>
     </>
   )
+}
+
+/** The exam runs in a fullscreen modal: scroll its body, or the page when shown inline. */
+const scrollExamTop = () => {
+  const box = document.querySelector('.gl-xm-body')
+  if (box) box.scrollTo({ top: 0, behavior: 'smooth' })
+  else window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 type Prepared = GrammarQuestion & { order: number[] }  // order[displayPos] = original option index
 const KEYS = 'abcdef'
 
-const Quiz = ({ exam, questions: source, course, token, baseURL, onSaved, onReview, onOpen, onHome }: {
+const Quiz = ({ exam, questions: source, course, token, baseURL, onSaved, onReview, onOpen, onHome, onState, storeKey, resume }: {
   exam: Exam
   questions: GrammarQuestion[]
   course: Course
@@ -747,13 +902,26 @@ const Quiz = ({ exam, questions: source, course, token, baseURL, onSaved, onRevi
   onReview: () => void
   onOpen: (s: Step) => void
   onHome: (levelId?: number) => void
+  /** Lets the exam modal know whether leaving would throw away answers. */
+  onState?: (s: { answered: number; finished: boolean }) => void
+  /** localStorage key for the unfinished attempt. */
+  storeKey: string
+  /** Continue the saved attempt instead of starting fresh. */
+  resume?: boolean
 }) => {
   const prepare = useCallback((): Prepared[] => source.map(q => ({ ...q, order: shuffleIdx(q.options.length) })), [source])
   const blank = useCallback(() => source.map(() => null as number | null), [source])
-  const [questions, setQuestions] = useState<Prepared[]>(prepare)
-  const [cur, setCur] = useState(0)
-  const [selected, setSelected] = useState<(number | null)[]>(blank)   // pending choice (original option index)
-  const [checked, setChecked] = useState<(number | null)[]>(blank)     // committed answer (original option index)
+  // Saved attempt is used only if it still matches these questions.
+  const [restored] = useState<SavedRun | null>(() => {
+    if (!resume) return null
+    const r = loadRun(storeKey)
+    const ok = r && r.n === source.length && r.orders.length === source.length && r.orders.every((o, i) => o.length === source[i].options.length)
+    return ok ? r : null
+  })
+  const [questions, setQuestions] = useState<Prepared[]>(() => restored ? source.map((q, i) => ({ ...q, order: restored.orders[i] })) : prepare())
+  const [cur, setCur] = useState(() => restored ? Math.min(restored.cur, source.length - 1) : 0)
+  const [selected, setSelected] = useState<(number | null)[]>(() => restored ? restored.selected : blank())   // pending choice (original option index)
+  const [checked, setChecked] = useState<(number | null)[]>(() => restored ? restored.checked : blank())     // committed answer (original option index)
   const [finished, setFinished] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
@@ -770,12 +938,22 @@ const Quiz = ({ exam, questions: source, course, token, baseURL, onSaved, onRevi
   const percent = Math.round((score / questions.length) * 100)
   const passed = percent >= PASS_PERCENT
 
+  useEffect(() => { onState?.({ answered: answeredCount, finished }) }, [answeredCount, finished, onState])
+
+  // Keep the unfinished attempt so the student can leave and resume it later.
+  useEffect(() => {
+    if (finished) return
+    if (answeredCount === 0 && selected.every(v => v === null)) return
+    saveRun(storeKey, { v: 1, n: questions.length, orders: questions.map(qq => qq.order), selected, checked, cur, at: Date.now() })
+  }, [storeKey, finished, answeredCount, questions, selected, checked, cur])
+
   const select = (orig: number) => { if (!isChecked) setSelected(s => s.map((v, i) => (i === cur ? orig : v))) }
   const check = () => { if (!isChecked && selected[cur] !== null) setChecked(c => c.map((v, i) => (i === cur ? selected[cur] : v))) }
 
   const finish = async () => {
     setFinished(true)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    clearRun(storeKey)
+    scrollExamTop()
     if (!token) return
     setSaving(true)
     setSaveError('')
@@ -809,6 +987,7 @@ const Quiz = ({ exam, questions: source, course, token, baseURL, onSaved, onRevi
   }
 
   const restart = () => {
+    clearRun(storeKey)
     setQuestions(prepare())
     setSelected(blank())
     setChecked(blank())
@@ -816,7 +995,7 @@ const Quiz = ({ exam, questions: source, course, token, baseURL, onSaved, onRevi
     setFinished(false)
     setSaveError('')
     setSaved(null)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    scrollExamTop()
   }
 
   // Keyboard: A–F / 1–6 choose, Enter checks or moves on.
@@ -848,6 +1027,8 @@ const Quiz = ({ exam, questions: source, course, token, baseURL, onSaved, onRevi
   return (
     <div className="gl-quiz">
       <div className="gl-quiz-title">{MODULE_INFO[exam.moduleKey].title} — {examLabel(exam)}</div>
+      <div className="gl-quiz-layout">
+      <div className="gl-quiz-main">
       <div className="gl-quiz-top">
         <div className="gl-quiz-count">
           <b>Question {cur + 1}</b><span> of {questions.length}</span>
@@ -857,13 +1038,6 @@ const Quiz = ({ exam, questions: source, course, token, baseURL, onSaved, onRevi
           <span className="is-muted">{answeredCount}/{questions.length} answered</span>
         </div>
       </div>
-      <div className="gl-segments">
-        {questions.map((qq, i) => (
-          <button key={i} type="button" aria-label={`Go to question ${i + 1}`} onClick={() => setCur(i)}
-            className={`${i === cur ? 'is-cur' : ''} ${checked[i] === null ? '' : checked[i] === qq.answer ? 'is-ok' : 'is-bad'}`} />
-        ))}
-      </div>
-
       <div className="gl-q-card">
         <p className="gl-q-label">Choose the correct answer</p>
         <h2 className="gl-q">{q.q}</h2>
@@ -906,6 +1080,34 @@ const Quiz = ({ exam, questions: source, course, token, baseURL, onSaved, onRevi
             {isLast ? 'Go to unanswered' : 'Next question'} <FaArrowRight size={11} />
           </button>
         )}
+      </div>
+      </div>
+
+      {/* Question palette: one hexagon per question */}
+      <aside className="gl-qpal" aria-label="Questions">
+        <div className="gl-qpal-head">
+          <b>Questions</b>
+          <span>{answeredCount}/{questions.length} answered</span>
+        </div>
+        <div className="gl-track is-sm"><i style={{ width: `${Math.round((answeredCount / questions.length) * 100)}%` }} /></div>
+        <div className="gl-qpal-grid">
+          {questions.map((qq, i) => {
+            const st = checked[i] === null ? (selected[i] !== null ? 'is-picked' : '') : checked[i] === qq.answer ? 'is-ok' : 'is-bad'
+            return (
+              <button key={i} type="button" aria-label={`Question ${i + 1}`} aria-current={i === cur ? 'step' : undefined}
+                className={`gl-hex ${st} ${i === cur ? 'is-cur' : ''}`} onClick={() => setCur(i)}>
+                <span>{i + 1}</span>
+              </button>
+            )
+          })}
+        </div>
+        <div className="gl-qpal-legend">
+          <span><i className="gl-hex-dot is-cur" /> Current</span>
+          <span><i className="gl-hex-dot is-ok" /> Correct</span>
+          <span><i className="gl-hex-dot is-bad" /> Incorrect</span>
+          <span><i className="gl-hex-dot" /> Not answered</span>
+        </div>
+      </aside>
       </div>
     </div>
   )
@@ -1161,8 +1363,9 @@ kbd { font-family: inherit; font-size: 10.5px; font-weight: 700; background: var
 .gl-row.is-locked .gl-row-title, .gl-row.is-locked .gl-row-sum { opacity: .55; }
 
 /* ── player layout ── */
-.gl-player { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 22px; align-items: start; }
-.gl-side { position: sticky; top: 16px; background: var(--card); border: 1px solid var(--bd); border-radius: 16px; overflow: hidden;
+.gl-player { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 24px; align-items: start; }
+.gl-side { --lc: #ff7a00; --lbg: #fff7ed; position: sticky; top: 16px; background: var(--card); border: 1.5px solid #fdba74; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 4px 14px rgba(255,122,0,.08);
   max-height: calc(100vh - 120px); display: flex; flex-direction: column; }
 .gl-side-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--bd); }
 .gl-side-back { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: var(--g); font-size: 12.5px;
@@ -1203,7 +1406,7 @@ kbd { font-family: inherit; font-size: 10.5px; font-weight: 700; background: var
 .gl-side-item.is-active .gl-side-label { color: var(--lc); }
 .gl-side-label small { font-size: 11px; color: var(--g); font-weight: 500; margin-top: 2px; }
 
-.gl-main { min-width: 0; max-width: 880px; }
+.gl-main { min-width: 0; }
 .gl-crumbs { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 12.5px; color: var(--g); margin-bottom: 12px; }
 .gl-crumbs button { background: none; border: 0; padding: 0; color: var(--g); cursor: pointer; font-size: inherit; }
 .gl-crumbs button:hover { color: var(--or); text-decoration: underline; }
@@ -1224,6 +1427,33 @@ kbd { font-family: inherit; font-size: 10.5px; font-weight: 700; background: var
 
 /* ── lesson ── */
 .gl-lesson { display: grid; gap: 30px; }
+/* explanation: definition + key points + clues */
+.gl-def { position: relative; background: linear-gradient(115deg, var(--lbg), var(--card) 70%); border: 1px solid var(--bd); border-left: 4px solid var(--lc);
+  border-radius: 14px; padding: 18px 22px 18px; }
+.gl-def-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.gl-def-ico { width: 30px; height: 30px; border-radius: 9px; background: var(--lc); color: #fff; display: flex; align-items: center; justify-content: center; }
+.gl-def-head small { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--lc); }
+.gl-def-main { font-size: 17px; line-height: 1.7; font-weight: 600; color: var(--t); }
+.gl-def-more { list-style: none; margin: 12px 0 0; padding: 12px 0 0; border-top: 1px dashed var(--bd); display: grid; gap: 8px; }
+.gl-def-more li { position: relative; padding-left: 18px; font-size: 14.5px; line-height: 1.65; color: #334155; }
+.gl-def-more li::before { content: ''; position: absolute; left: 3px; top: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--lc); }
+.gl-keys { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+.gl-keys.is-single { grid-template-columns: 1fr; }
+.gl-keybox { background: var(--card); border: 1px solid var(--bd); border-radius: 14px; padding: 16px 18px; }
+.gl-keybox h3 { display: flex; align-items: center; gap: 9px; font-size: 14.5px !important; font-weight: 800; margin-bottom: 12px !important; }
+.gl-keybox h3 span { width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: var(--lbg); color: var(--lc); }
+.gl-keybox ol, .gl-keybox ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.gl-keybox.is-points li { display: flex; gap: 11px; align-items: flex-start; }
+.gl-keybox.is-points li > i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; background: var(--lc); color: #fff; font-size: 11.5px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.gl-keybox.is-points b { display: block; font-size: 14px; font-weight: 700; }
+.gl-keybox.is-points small { display: block; font-size: 13px; color: var(--g); line-height: 1.55; margin-top: 2px; }
+.gl-keybox.is-clues { background: #fffbeb; border-color: #fde68a; }
+.gl-keybox.is-clues h3 span { background: #fef3c7; color: #b45309; }
+.gl-keybox.is-clues li { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.6; color: #422006; }
+.gl-keybox.is-clues li > svg { color: #d97706; flex-shrink: 0; margin-top: 6px; }
+.gl-keybox.is-clues .gl-hl { background: #fef3c7; color: #92400e; padding: 0 2px; }
+@media (max-width: 900px) { .gl-keys { grid-template-columns: 1fr; } }
 .gl-block-title { display: flex; align-items: center; gap: 10px; font-size: 17px !important; font-weight: 800; margin-bottom: 14px !important; }
 .gl-block-title span { font-size: 11.5px; font-weight: 800; color: var(--lc); background: var(--lbg); border-radius: 6px; padding: 3px 7px; letter-spacing: .04em; }
 .gl-intro { font-size: 15px; line-height: 1.8; color: var(--t); background: var(--card); border: 1px solid var(--bd);
@@ -1279,11 +1509,6 @@ kbd { font-family: inherit; font-size: 10.5px; font-weight: 700; background: var
 .gl-quiz-score { display: flex; gap: 14px; font-size: 12.5px; font-weight: 600; }
 .gl-quiz-score span { display: inline-flex; align-items: center; gap: 5px; color: #16a34a; }
 .gl-quiz-score .is-muted { color: var(--g); }
-.gl-segments { display: flex; gap: 5px; margin-bottom: 18px; }
-.gl-segments button { flex: 1; height: 6px; border-radius: 99px; border: 0; padding: 0; background: #e8edf3; cursor: pointer; transition: background .2s; }
-.gl-segments button.is-ok { background: #22c55e; }
-.gl-segments button.is-bad { background: #ef4444; }
-.gl-segments button.is-cur { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--lc); }
 .gl-q-card { background: var(--card); border: 1px solid var(--bd); border-radius: 18px; padding: 26px 28px; box-shadow: 0 1px 3px rgba(15,23,42,.04); }
 .gl-q-label { font-size: 11.5px; font-weight: 700; color: var(--g); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 8px !important; }
 .gl-q { font-size: 19px !important; font-weight: 700; line-height: 1.5; margin-bottom: 20px !important; }
@@ -1466,7 +1691,7 @@ kbd { font-family: inherit; font-size: 10.5px; font-weight: 700; background: var
 .gl-side-mod-text b { font-size: 13.5px; color: var(--t); font-weight: 700; }
 .gl-side-mod-text small { font-size: 11px; }
 .gl-side-mod ul { list-style: none; margin: 0 0 8px; padding: 0 0 0 10px; }
-.gl-side-item.is-read .gl-side-mark { background: #dcfce7; border-color: #86efac; color: #16a34a; }
+.gl-side-item.is-read .gl-side-mark { background: #ffedd5; border-color: #fdba74; color: #ea580c; }
 .gl-side-exam .gl-side-mark { border-color: var(--lc); color: var(--lc); border-radius: 6px; }
 .gl-side-exam .gl-side-label { color: var(--lc); }
 .gl-side-exam.is-done .gl-side-mark { background: #16a34a; border-color: #16a34a; color: #fff; }
@@ -1515,6 +1740,134 @@ kbd { font-family: inherit; font-size: 10.5px; font-weight: 700; background: var
 .gh-advice { display: flex; align-items: flex-start; gap: 8px; margin: 12px 2px 0; color: var(--g); font-size: 13px; line-height: 1.5; }
 .gh-advice svg { flex: 0 0 auto; margin-top: 3px; color: #f59e0b; }
 .gl-exam-body .gl-alert { margin: 0 0 12px; }
+
+/* ── exam showcase (second screen) ── */
+.gl-xh { display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; position: relative; overflow: hidden;
+  background: linear-gradient(120deg, var(--lbg) 0%, var(--card) 62%); border: 1px solid var(--bd); border-radius: 18px; padding: 26px 28px; margin-bottom: 16px; }
+.gl-root section.gl-xh { padding: 26px 28px; }
+.gl-xh::after { content: ''; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: var(--lc); opacity: .06; pointer-events: none; }
+.gl-xh-main { flex: 1 1 640px; min-width: 0; position: relative; z-index: 1; }
+.gl-xh-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em;
+  color: var(--lc); background: var(--card); border: 1px solid var(--bd); border-radius: 999px; padding: 4px 11px; }
+.gl-xh h1 { font-size: 26px; font-weight: 800; margin: 12px 0 8px; line-height: 1.2; }
+.gl-xh p { color: var(--g); font-size: 14.5px; line-height: 1.6; max-width: 760px; margin-bottom: 18px; }
+.gl-xh .gl-alert { margin-bottom: 14px; }
+.gl-xh-start { min-width: 170px; box-shadow: 0 6px 16px rgba(234,108,0,.28); }
+.gl-xh-side { display: flex; flex-direction: column; align-items: center; gap: 10px; position: relative; z-index: 1; padding-right: 8px; }
+.gl-xh-fresh { width: 136px; height: 136px; border-radius: 50%; border: 2px dashed var(--bd); background: var(--card); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; padding: 14px; gap: 3px; }
+.gl-xh-fresh svg { color: var(--lc); font-size: 22px; margin-bottom: 4px; }
+.gl-xh-fresh b { font-size: 12.5px; font-weight: 800; }
+.gl-xh-fresh small { font-size: 10.5px; color: var(--g); line-height: 1.3; }
+
+
+.gl-xh-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.gl-xcard { background: var(--card); border: 1px solid var(--bd); border-radius: 16px; }
+.gl-root section.gl-xcard { padding: 18px 20px; }
+.gl-xcard h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; margin-bottom: 12px; }
+.gl-xcard h3 svg { color: var(--lc); }
+
+.gl-xlist { margin-bottom: 8px; }
+.gl-xlist-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
+.gl-xlist-head h3 { margin-bottom: 0; }
+.gl-xlist-meter { display: flex; flex-direction: column; gap: 5px; min-width: 200px; }
+.gl-xlist-meter span { font-size: 12px; font-weight: 600; color: var(--g); text-align: right; }
+.gl-xlist-meter .gl-track i { background: var(--lc); }
+.gl-xrow { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; border: 1px solid transparent; }
+.gl-xrow + .gl-xrow { border-top-color: var(--bd); border-top-left-radius: 0; border-top-right-radius: 0; }
+.gl-xrow.is-here { background: var(--lbg); border-color: var(--lc); border-radius: 12px; }
+.gl-xrow.is-here + .gl-xrow { border-top-color: transparent; }
+.gl-xrow-no { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800;
+  flex-shrink: 0; border: 2px solid var(--lc); color: var(--lc); background: var(--card); }
+.gl-xrow-no.is-done { background: #16a34a; border-color: #16a34a; color: #fff; }
+.gl-xrow-no.is-retry { border-color: #ea580c; color: #ea580c; }
+.gl-xrow-no.is-locked { border-color: var(--bd); color: var(--g); }
+.gl-xrow-start { min-width: 120px; }
+.gl-xrow-start.is-resume { background: #2563eb; border-color: #2563eb; box-shadow: 0 1px 2px rgba(37,99,235,.3); }
+.gl-xrow-start.is-resume:hover:not(:disabled) { background: #1d4ed8; border-color: #1d4ed8; }
+.gl-xrow-over { color: var(--g); }
+.gl-xrow-mark { color: var(--t); font-weight: 800; }
+.gl-chip.is-progress { background: #dbeafe; color: #1d4ed8; }
+.gl-xpager { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--bd); }
+.gl-xpager > span { font-size: 12.5px; color: var(--g); font-weight: 600; }
+.gl-xpager > div { display: flex; gap: 6px; }
+.gl-xpager button { min-width: 34px; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--bd); background: var(--card); color: var(--t);
+  font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.gl-xpager button:hover:not(:disabled) { border-color: var(--or); color: var(--or); }
+.gl-xpager button.is-active { background: var(--or); border-color: var(--or); color: #fff; }
+.gl-xpager button:disabled { opacity: .4; cursor: not-allowed; }
+.gl-xrow-err { margin: 4px 12px 8px 54px; }
+.gl-xrow-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.gl-xrow-t b { font-size: 14px; font-weight: 700; }
+.gl-xrow-t small { font-size: 12px; color: var(--g); }
+
+/* ── exam mode (fullscreen modal; rendered in a portal, so .gl-root is re-applied inside) ── */
+.modal-backdrop.gl-xm-backdrop { background: rgba(15,23,42,.45); opacity: 1 !important; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.modal-content.gl-xm { background: #f8fafc; border: 0; border-radius: 0; }
+.gl-root.gl-xm-root { height: 100%; display: flex; flex-direction: column; padding: 0; font-family: 'Inter','Segoe UI',sans-serif; }
+.gl-xm-head { display: flex; align-items: center; gap: 12px; padding: 12px 24px; background: var(--card); border-bottom: 1px solid var(--bd);
+  box-shadow: 0 1px 3px rgba(15,23,42,.04); flex-shrink: 0; }
+.gl-xm-ico { width: 38px; height: 38px; border-radius: 11px; background: var(--lc); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.gl-xm-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.gl-xm-title b { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gl-xm-title small { font-size: 12px; color: var(--g); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gl-xm-x { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--bd); background: var(--card); color: var(--t); border-radius: 10px;
+  padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.gl-xm-x:hover { border-color: #fca5a5; background: #fef2f2; color: #b91c1c; }
+.gl-xm-body { flex: 1; overflow-y: auto; }
+.gl-xm-inner { max-width: 1240px; margin: 0 auto; padding: 32px 24px 48px; }
+.gl-xm .gl-result { max-width: 920px; margin: 0 auto; }
+
+/* exam: question body + hexagon palette */
+.gl-quiz-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+.gl-qpal { position: sticky; top: 0; background: var(--card); border: 1px solid var(--bd); border-radius: 16px; padding: 18px; box-shadow: 0 10px 30px rgba(15,23,42,.05); }
+.gl-qpal-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.gl-qpal-head b { font-size: 14.5px; font-weight: 800; }
+.gl-qpal-head span { font-size: 12px; color: var(--g); font-weight: 600; }
+.gl-qpal .gl-track i { background: var(--or); }
+.gl-qpal-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px 8px; margin: 16px 0 14px; justify-items: center; }
+.gl-hex { position: relative; width: 46px; height: 40px; border: 0; padding: 0; cursor: pointer; background: #cbd5e1;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); transition: transform .15s, background .15s; }
+.gl-hex > span { position: absolute; inset: 2px; display: flex; align-items: center; justify-content: center; background: #f1f5f9; color: var(--t);
+  font-size: 13px; font-weight: 800; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.gl-hex:hover { transform: scale(1.08); }
+.gl-hex.is-picked { background: var(--or); }
+.gl-hex.is-picked > span { background: #fff7ed; color: var(--or-d); }
+.gl-hex.is-ok { background: #16a34a; }
+.gl-hex.is-ok > span { background: #22c55e; color: #fff; }
+.gl-hex.is-bad { background: #dc2626; }
+.gl-hex.is-bad > span { background: #ef4444; color: #fff; }
+.gl-hex.is-cur { background: var(--or); transform: scale(1.12); }
+.gl-hex.is-cur > span { inset: 3px; background: var(--or); color: #fff; }
+.gl-hex.is-cur.is-ok > span { background: #22c55e; }
+.gl-hex.is-cur.is-bad > span { background: #ef4444; }
+.gl-hex:focus-visible { outline: none; filter: drop-shadow(0 0 3px rgba(255,122,0,.8)); }
+.gl-qpal-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 12px; border-top: 1px solid var(--bd); font-size: 11.5px; color: var(--g); font-weight: 600; }
+.gl-qpal-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.gl-hex-dot { width: 14px; height: 12px; display: inline-block; background: #e2e8f0; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.gl-hex-dot.is-cur { background: var(--or); }
+.gl-hex-dot.is-ok { background: #22c55e; }
+.gl-hex-dot.is-bad { background: #ef4444; }
+@media (max-width: 992px) {
+  .gl-quiz-layout { grid-template-columns: 1fr; }
+  .gl-qpal { position: static; order: -1; }
+  .gl-qpal-grid { grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); }
+}
+.gl-xm .gl-quiz { max-width: none; }
+.gl-xm .gl-quiz-title { display: none; }
+.gl-xm .gl-q-card { box-shadow: 0 10px 30px rgba(15,23,42,.06); }
+
+@media (max-width: 900px) {
+}
+@media (max-width: 576px) {
+  .gl-root section.gl-xh { padding: 20px; }
+  .gl-xh h1 { font-size: 21px; }
+  .gl-xh-side { display: none; }
+  .gl-xm-head { padding: 10px 14px; }
+  .gl-xm-x span { display: none; }
+  .gl-xm-inner { padding: 20px 14px 40px; }
+  .gl-xrow { flex-wrap: wrap; }
+}
 `
 
 export default GrammarLessons
