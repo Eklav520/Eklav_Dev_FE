@@ -316,6 +316,7 @@ const WritingPractice: React.FC = () => {
   const [scaffoldLoading, setScaffoldLoading] = useState(false)
   const [scaffoldFor, setScaffoldFor] = useState<unknown>(null)   // the task the outline request finished for
   const [templateOn, setTemplateOn] = useState(false)
+  const [blanks, setBlanks] = useState<{ label: string; done: boolean }[]>([])   // template placeholders, ticked once filled
   const templateTextRef = React.useRef('')
   const autoFilledFor = React.useRef<unknown>(null)
 
@@ -330,6 +331,7 @@ const WritingPractice: React.FC = () => {
     setTaskError('')
     setScaffold(null)
     setTemplateOn(false)
+    setBlanks([])
     templateTextRef.current = ''
     if (editorRef.current) editorRef.current.innerHTML = ''
   }
@@ -490,6 +492,8 @@ const WritingPractice: React.FC = () => {
   /** Draw the template in the editor like a plain email; [Placeholders] are replaced by typing over them. */
   const renderTemplate = (el: HTMLDivElement, parts: ScaffoldPart[]) => buildTemplateDom(el, parts)
 
+  const bracketHint = (t: string) => t.replace(/(^|[.!?]\s+)((?:Explain|Describe)\b[^.!?\[\]\n]*?\bin 1-2 sentences)\.?/gi, (_m: string, pre: string, ph: string) => `${pre}[${ph.replace(/\b\w/g, c => c.toUpperCase())}].`)
+
   /** Select a whole [Placeholder] so the next keystroke replaces it. */
   const selectPlaceholder = (node: Element | null) => {
     if (!node) return
@@ -510,8 +514,12 @@ const WritingPractice: React.FC = () => {
     const el = editorRef.current
     if (!el) return
     if (ask && el.innerText.trim() && !window.confirm('Replace what you have written with a fresh template?')) return
-    const parts = scaffold ?? GUIDES[mode].template.split('\n\n').map((text, i, all) => ({ label: i === all.length - 1 && /regards/i.test(text) ? 'Sign-off' : '', text }))
+    const parts = (scaffold ?? GUIDES[mode].template.split('\n\n').map((text, i, all) => ({ label: i === all.length - 1 && /regards/i.test(text) ? 'Sign-off' : '', text })))
+      .map(pt => (/^\s*subject\s*:/i.test(pt.text) ? { ...pt, text: 'Subject: [Write A Short Subject Line]' } : { ...pt, text: bracketHint(pt.text) }))
     renderTemplate(el, parts)
+    const phs = Array.from(el.querySelectorAll<HTMLElement>('.wp-ph'))
+    phs.forEach((ph, i) => { ph.dataset.i = String(i) })
+    setBlanks(phs.map(ph => ({ label: (ph.dataset.ph || '').replace(/^\[|\]$/g, ''), done: false })))
     templateTextRef.current = parts.map(pt => frameParts(pt.text).map(x => (x.blank ? '___' : x.text)).join('')).join('\n')
     setTemplateOn(true)
     setText(el.innerText)
@@ -545,6 +553,8 @@ const WritingPractice: React.FC = () => {
         sel?.addRange(range)
       }
     })
+    const left = new Set(Array.from(el.querySelectorAll<HTMLElement>('.wp-ph')).map(ph => ph.dataset.i))
+    setBlanks(bs => (bs.some((b, i) => b.done !== !left.has(String(i))) ? bs.map((b, i) => ({ ...b, done: !left.has(String(i)) })) : bs))
     setText(el.innerText ?? '')
   }
 
@@ -649,28 +659,71 @@ const WritingPractice: React.FC = () => {
     return t.split(/\n+/).filter(p => p.trim()).map((p, i) => <p key={i} className="mb-2">{p}</p>)
   }
 
+  /** Sentences of one long paragraph, grouped: opening alone, a "Thank you…" line alone, the rest two by two. */
+  const groupSentences = (t: string) => {
+    const s = t.split(/(?<=[.!?])\s+(?=[A-Z"'])/).map(x => x.trim()).filter(Boolean)
+    if (s.length <= 2) return [t]
+    const out: string[] = [s[0]]
+    let buf: string[] = []
+    s.slice(1).forEach(x => {
+      if (/^(thank|i look forward|looking forward)/i.test(x)) { if (buf.length) out.push(buf.join(' ')); buf = []; out.push(x); return }
+      buf.push(x)
+      if (buf.length === 2) { out.push(buf.join(' ')); buf = [] }
+    })
+    if (buf.length) out.push(buf.join(' '))
+    return out
+  }
+
+  /** Split an AI answer into subject · greeting · paragraphs · sign-off (works on one-line answers too). */
+  const splitDocument = (raw: string) => {
+    let t = raw.replace(/\r/g, '').trim()
+    let subject = ''
+    const sm = t.match(/^\s*subject\s*:\s*/i)
+    if (sm) {
+      t = t.slice(sm[0].length)
+      const nl = t.indexOf('\n')
+      const g0 = t.slice(1).search(/\b(Dear|Hi|Hello|To whom)\b/i)
+      const end = nl >= 0 ? nl : g0 < 0 ? -1 : g0 + 1
+      if (end > 0) { subject = t.slice(0, end).trim(); t = t.slice(end).trim() } else { subject = t.trim(); t = '' }
+    }
+    let greeting = ''
+    const gm = t.match(/^(Dear|Hi|Hello|To whom)[^,\n]*,/i)
+    if (gm) { greeting = gm[0]; t = t.slice(gm[0].length).trim() }
+    let signoff: string[] = []
+    const so = t.search(/\b(Best regards|Kind regards|Warm regards|Thanks and regards|With regards|Regards|Yours sincerely|Yours faithfully|Yours truly|Sincerely)\s*,/i)
+    if (so >= 0 && (greeting || subject)) {
+      const tail = t.slice(so).trim()
+      t = t.slice(0, so).trim()
+      const c = tail.indexOf(',')
+      signoff = [tail.slice(0, c + 1), ...tail.slice(c + 1).split('\n')].map(x => x.trim()).filter(Boolean)
+    }
+    let paras = t.split(/\n\s*\n|\n/).map(x => x.trim()).filter(Boolean)
+    if (paras.length === 1) paras = groupSentences(paras[0])
+    return { subject, greeting, paras, signoff }
+  }
+
   const renderStructured = (text: string) => {
     if (!text) return null
-    return text.split(/\n\n+/).filter(b => b.trim()).map((block, i) => {
-      const trimmed = block.trim()
-      if (trimmed.toLowerCase().startsWith('subject:')) {
-        const [, rest] = trimmed.split(/:\s*/)
-        return (
-          <div key={i} style={{ marginBottom: 14, padding: '8px 12px', background: '#f0eeff', borderRadius: 8, border: '1px solid #e0d9ff' }}>
-            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#6c63ff', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Subject</span>
-            <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#0f172a', marginTop: 2 }}>{rest}</div>
+    const { subject, greeting, paras, signoff } = splitDocument(text)
+    return (
+      <div className="wp-doc">
+        {subject && (
+          <div className="wp-doc-head">
+            <span>Subject</span>
+            <b>{subject}</b>
           </div>
-        )
-      }
-      const lines = trimmed.split('\n')
-      return (
-        <p key={i} style={{ marginBottom: 12, lineHeight: 1.75, color: '#374151', fontSize: '0.85rem' }}>
-          {lines.map((line, j) => (
-            <React.Fragment key={j}>{line}{j < lines.length - 1 && <br />}</React.Fragment>
-          ))}
-        </p>
-      )
-    })
+        )}
+        <div className="wp-doc-body">
+          {greeting && <p className="wp-doc-greet">{greeting}</p>}
+          {paras.map((p, i) => <p key={i}>{p}</p>)}
+        </div>
+        {signoff.length > 0 && (
+          <div className="wp-doc-foot">
+            {signoff.map((l, i) => <div key={i} className={i ? 'wp-doc-name' : ''}>{l}</div>)}
+          </div>
+        )}
+      </div>
+    )
   }
 
   // ─── Derived values ───────────────────────────────────────────────────────
@@ -703,6 +756,55 @@ const WritingPractice: React.FC = () => {
   }
 
   // ─── JSX ──────────────────────────────────────────────────────────────────
+
+  const questionBlock = (
+    <>
+      {/* Topic Card */}
+      <div style={{ background: '#f8fafc', borderRadius: 14, padding: '14px 16px', border: '1px solid #e2e8f0' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#6c63ff', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 8 }}>{task?.id ? 'Your Task' : "Today's Topic"}</div>
+            {fetchingPrompt ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#6c63ff', fontSize: '0.85rem' }}>
+                <Spinner animation="border" size="sm" /> {mode === 'summary' ? 'Preparing the text and your task…' : 'Preparing your task…'}
+              </div>
+            ) : taskError ? (
+              <div style={{ color: '#dc2626', fontSize: '0.85rem' }}>{taskError}</div>
+            ) : (
+              <>
+                <div style={{ fontWeight: 800, fontSize: '1.1rem', color: '#6c63ff', lineHeight: 1.35, marginBottom: 6 }}>
+                  {task?.title || prompt.split(/[.!?\n]/)[0]?.trim() || prompt}
+                </div>
+                <div style={{ fontSize: '0.84rem', color: '#334155', lineHeight: 1.65, whiteSpace: 'pre-line' }}>{prompt}</div>
+              </>
+            )}
+          </div>
+          <div style={{ flexShrink: 0, width: 56, height: 56, borderRadius: 14, background: modeCfg.bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <modeCfg.Icon style={{ fontSize: '1.5rem', color: modeCfg.color }} />
+          </div>
+        </div>
+        {/* Info pills */}
+        <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginTop: 12 }}>
+          {[`Level: ${LEVEL_NAME[task?.level ?? level]}`, `Words: ${minWords}–${wordLimit}`, `Time: ${task?.timeMin ?? 30} minutes`, 'Focus: Ideas, Structure, Language, Coherence'].map(p => (
+            <span key={p} style={{ fontSize: '0.7rem', fontWeight: 600, color: '#475569', background: '#fff', border: '1px solid #e2e8f0', borderRadius: 20, padding: '4px 11px' }}>{p}</span>
+          ))}
+        </div>
+      </div>
+
+      {/* Text to summarise / situation (bank + AI summary tasks) */}
+      {!fetchingPrompt && task?.sourceText && (
+        <div style={{ border: '1px solid #e2e8f0', borderRadius: 14, background: '#fff', flexShrink: 0 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 16px', borderBottom: '1px solid #f1f5f9', fontSize: '0.7rem', fontWeight: 700, color: modeCfg.color, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+            <span>{mode === 'summary' ? 'Text to summarise' : 'Situation'}</span>
+            <span style={{ color: '#94a3b8' }}>{task.sourceText.split(/\s+/).filter(Boolean).length} words</span>
+          </div>
+          <div style={{ maxHeight: 280, overflowY: 'auto', padding: '12px 16px', fontSize: '0.86rem', lineHeight: 1.75, color: '#1e293b' }}>
+            {task.sourceText.split(/\n\s*\n|\n/).filter(x => x.trim()).map((x, k) => <p key={k} style={{ margin: '0 0 10px' }}>{x}</p>)}
+          </div>
+        </div>
+      )}
+    </>
+  )
 
   return (
     <Container fluid style={{ padding: 0, background: PAGE_BG, minHeight: '100vh' }}>
@@ -1051,55 +1153,11 @@ const WritingPractice: React.FC = () => {
         </Modal.Header>
 
         {/* ── Body: Two Columns ── */}
-        <Modal.Body style={{ padding: 0, display: 'flex', overflow: 'hidden', height: 'calc(100vh - 58px)' }}>
+        {/* row-reverse: the answer sits on the right, the question / feedback on the left */}
+        <Modal.Body style={{ padding: 0, display: 'flex', flexDirection: 'row-reverse', overflow: 'hidden', height: 'calc(100vh - 58px)' }}>
 
-          {/* ── LEFT: Writing Panel ── */}
-          <div style={{ width: '54%', overflowY: 'auto', borderRight: '1px solid #e2e8f0', padding: '20px 22px', background: '#fff', display: 'flex', flexDirection: 'column', gap: 14 }}>
-
-            {/* Topic Card */}
-            <div style={{ background: '#f8fafc', borderRadius: 14, padding: '14px 16px', border: '1px solid #e2e8f0' }}>
-              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#6c63ff', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 8 }}>{task?.id ? 'Your Task' : "Today's Topic"}</div>
-                  {fetchingPrompt ? (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#6c63ff', fontSize: '0.85rem' }}>
-                      <Spinner animation="border" size="sm" /> {mode === 'summary' ? 'Preparing the text and your task…' : 'Preparing your task…'}
-                    </div>
-                  ) : taskError ? (
-                    <div style={{ color: '#dc2626', fontSize: '0.85rem' }}>{taskError}</div>
-                  ) : (
-                    <>
-                      <div style={{ fontWeight: 800, fontSize: '1.1rem', color: '#0f172a', lineHeight: 1.35, marginBottom: 6 }}>
-                        {task?.title || prompt.split(/[.!?\n]/)[0]?.trim() || prompt}
-                      </div>
-                      <div style={{ fontSize: '0.84rem', color: '#334155', lineHeight: 1.65, whiteSpace: 'pre-line' }}>{prompt}</div>
-                    </>
-                  )}
-                </div>
-                <div style={{ flexShrink: 0, width: 56, height: 56, borderRadius: 14, background: modeCfg.bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <modeCfg.Icon style={{ fontSize: '1.5rem', color: modeCfg.color }} />
-                </div>
-              </div>
-              {/* Info pills */}
-              <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginTop: 12 }}>
-                {[`Level: ${LEVEL_NAME[task?.level ?? level]}`, `Words: ${minWords}–${wordLimit}`, `Time: ${task?.timeMin ?? 30} minutes`, 'Focus: Ideas, Structure, Language, Coherence'].map(p => (
-                  <span key={p} style={{ fontSize: '0.7rem', fontWeight: 600, color: '#475569', background: '#fff', border: '1px solid #e2e8f0', borderRadius: 20, padding: '4px 11px' }}>{p}</span>
-                ))}
-              </div>
-            </div>
-
-            {/* Text to summarise / situation (bank + AI summary tasks) */}
-            {!fetchingPrompt && task?.sourceText && (
-              <div style={{ border: '1px solid #e2e8f0', borderRadius: 14, background: '#fff', flexShrink: 0 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 16px', borderBottom: '1px solid #f1f5f9', fontSize: '0.7rem', fontWeight: 700, color: modeCfg.color, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
-                  <span>{mode === 'summary' ? 'Text to summarise' : 'Situation'}</span>
-                  <span style={{ color: '#94a3b8' }}>{task.sourceText.split(/\s+/).filter(Boolean).length} words</span>
-                </div>
-                <div style={{ maxHeight: 280, overflowY: 'auto', padding: '12px 16px', fontSize: '0.86rem', lineHeight: 1.75, color: '#1e293b' }}>
-                  {task.sourceText.split(/\n\s*\n|\n/).filter(x => x.trim()).map((x, k) => <p key={k} style={{ margin: '0 0 10px' }}>{x}</p>)}
-                </div>
-              </div>
-            )}
+          {/* ── Writing Panel (shown on the right) ── */}
+          <div className="wp-scroll-col" style={{ width: '54%', overflowY: 'auto', borderLeft: '1px solid #e2e8f0', padding: '20px 22px', background: '#fff', display: 'flex', flexDirection: 'column', gap: 14 }}>
 
             {/* Answer Section */}
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 0 }}>
@@ -1177,18 +1235,6 @@ const WritingPractice: React.FC = () => {
               </div>
             </div>
 
-            {/* Tip */}
-            <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '10px 13px', display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-              <FaLightbulb style={{ color: '#f59e0b', fontSize: '0.82rem', marginTop: 2, flexShrink: 0 }} />
-              <span style={{ fontSize: '0.76rem', color: '#64748b', lineHeight: 1.55 }}>
-                {mode === 'essay'
-                  ? 'Tip: A good essay has a clear introduction, body and conclusion. Make sure your ideas are well-organised and supported with examples.'
-                  : mode === 'email'
-                  ? 'Tip: Keep your email concise and professional. Start with a clear subject and end with a call to action.'
-                  : 'Tip: Focus on the main points only. Use your own words and keep it shorter than the original text.'}
-              </span>
-            </div>
-
             {/* Action Buttons */}
             <div style={{ display: 'flex', gap: 10 }}>
               <button
@@ -1208,10 +1254,11 @@ const WritingPractice: React.FC = () => {
             </div>
           </div>
 
-          {/* ── RIGHT: AI Feedback Panel ── */}
-          <div style={{ flex: 1, overflowY: 'auto', padding: '20px 22px', background: '#f8fafc' }}>
+          {/* ── Question / AI Feedback Panel (shown on the left) ── */}
+          <div className="wp-scroll-col" style={{ flex: 1, overflowY: 'auto', padding: '20px 22px', background: '#f8fafc', display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {questionBlock}
             {loading ? (
-              <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, textAlign: 'center' }}>
+              <div style={{ padding: '40px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, textAlign: 'center' }}>
                 <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'linear-gradient(135deg, #6c63ff, #9b93ff)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 20px rgba(108,99,255,0.3)' }}>
                   <FaFeatherAlt style={{ color: '#fff', fontSize: '1.2rem' }} />
                 </div>
@@ -1276,9 +1323,7 @@ const WritingPractice: React.FC = () => {
                     {feedbackTab === 'model' && (
                       <div>
                         {feedback.idealAnswer
-                          ? <div style={{ background: '#faf7ff', borderRadius: 10, padding: '14px 16px', border: '1px solid #e9d8fd' }}>
-                              {renderStructured(feedback.idealAnswer)}
-                            </div>
+                          ? renderStructured(feedback.idealAnswer)
                           : <div style={{ color: '#94a3b8', fontSize: '0.82rem', textAlign: 'center', padding: '24px 0' }}>No model answer available.</div>
                         }
                       </div>
@@ -1288,9 +1333,7 @@ const WritingPractice: React.FC = () => {
                     {feedbackTab === 'mistakes' && (
                       <div>
                         {feedback.corrections
-                          ? <div style={{ background: '#f9fbff', borderRadius: 10, padding: '14px 16px', border: '1px solid #dbeafe' }}>
-                              {renderStructured(feedback.corrections)}
-                            </div>
+                          ? renderStructured(feedback.corrections)
                           : <div style={{ color: '#94a3b8', fontSize: '0.82rem', textAlign: 'center', padding: '24px 0' }}>No corrections available.</div>
                         }
                       </div>
@@ -1357,15 +1400,39 @@ const WritingPractice: React.FC = () => {
                 </div>
               </>
             ) : (
-              <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, textAlign: 'center', padding: '2rem' }}>
-                <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(108,99,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <FaLightbulb style={{ fontSize: '1.6rem', color: '#6c63ff' }} />
-                </div>
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '1rem', color: '#0f172a', marginBottom: 6 }}>AI Feedback</div>
-                  <div style={{ fontSize: '0.81rem', color: '#64748b', lineHeight: 1.65, maxWidth: 280 }}>
-                    Fill in the template with your own words and click Submit. Your score, corrections and a model answer will appear here.
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                {/* Checklist: every blank of the template, ticked as the student fills it */}
+                {templateOn && blanks.length > 0 && (
+                  <div className="wp-check">
+                    <div className="wp-check-head">
+                      <span>Fill in these</span>
+                      <b>{blanks.filter(b => b.done).length} / {blanks.length} done</b>
+                    </div>
+                    <div className="wp-check-bar"><i style={{ width: `${(blanks.filter(b => b.done).length / blanks.length) * 100}%` }} /></div>
+                    <ul>
+                      {blanks.map((b, i) => (
+                        <li key={i} className={b.done ? 'is-done' : ''}
+                          onClick={() => selectPlaceholder(editorRef.current?.querySelector(`.wp-ph[data-i="${i}"]`) ?? null)}>
+                          <span className="wp-check-box">{b.done && <FaCheckCircle />}</span>{b.label}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
+                )}
+
+                {/* Tip */}
+                <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '10px 13px', display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+                  <FaLightbulb style={{ color: '#f59e0b', fontSize: '0.82rem', marginTop: 2, flexShrink: 0 }} />
+                  <span style={{ fontSize: '0.76rem', color: '#64748b', lineHeight: 1.55 }}>
+                    {mode === 'essay'
+                      ? 'Tip: A good essay has a clear introduction, body and conclusion. Make sure your ideas are well-organised and supported with examples.'
+                      : mode === 'email'
+                      ? 'Tip: Keep your email concise and professional. Start with a clear subject and end with a call to action.'
+                      : 'Tip: Focus on the main points only. Use your own words and keep it shorter than the original text.'}
+                  </span>
+                </div>
+                <div className="wp-fb-note">
+                  <FaChartLine /> After you submit, your score, corrections and a model answer appear here.
                 </div>
               </div>
             )}
@@ -1393,6 +1460,31 @@ const WritingPractice: React.FC = () => {
         .wp-reset { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #fdba74; background: #fff7ed; color: #c2410c;
           font-size: .72rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
         .wp-reset:hover { background: #ffedd5; }
+        .wp-check { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px; }
+        .wp-check-head { display: flex; justify-content: space-between; align-items: center; font-size: .7rem; font-weight: 700; color: #ff6a00;
+          text-transform: uppercase; letter-spacing: .07em; }
+        .wp-check-head b { color: #475569; text-transform: none; letter-spacing: 0; }
+        .wp-check-bar { height: 5px; border-radius: 4px; background: #ffedd5; margin: 9px 0 10px; overflow: hidden; }
+        .wp-check-bar i { display: block; height: 100%; background: #ff7a00; border-radius: 4px; transition: width .25s; }
+        .wp-check ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+        .wp-check li { display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 8px; font-size: .82rem; color: #334155; cursor: pointer; }
+        .wp-check li:hover { background: #fff7ed; }
+        .wp-check li.is-done { color: #94a3b8; text-decoration: line-through; cursor: default; }
+        .wp-check li.is-done:hover { background: none; }
+        .wp-check-box { width: 16px; height: 16px; flex: 0 0 16px; border: 1.5px solid #fdba74; border-radius: 5px; display: grid; place-items: center; color: #16a34a; font-size: .8rem; }
+        .wp-check li.is-done .wp-check-box { border-color: transparent; }
+        .wp-fb-note { display: flex; align-items: center; gap: 8px; font-size: .76rem; color: #64748b; background: #f1f5f9; border: 1px dashed #cbd5e1; border-radius: 10px; padding: 10px 13px; }
+        .wp-fb-note svg { color: #6c63ff; flex-shrink: 0; }
+        .wp-scroll-col > * { flex-shrink: 0; }
+        .wp-doc { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; font-size: .87rem; color: #1e293b; line-height: 1.75; }
+        .wp-doc-head { display: flex; align-items: baseline; gap: 10px; padding: 11px 16px; background: #f5f3ff; border-bottom: 1px solid #e9e5ff; }
+        .wp-doc-head span { font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #6c63ff; flex-shrink: 0; }
+        .wp-doc-head b { font-weight: 700; color: #0f172a; }
+        .wp-doc-body { padding: 14px 16px 4px; }
+        .wp-doc-body p { margin: 0 0 12px; }
+        .wp-doc-greet { font-weight: 600; }
+        .wp-doc-foot { margin: 0 16px; padding: 10px 0 14px; border-top: 1px dashed #e2e8f0; }
+        .wp-doc-name { font-weight: 700; color: #0f172a; }
         .writing-practice-modal .modal-header .btn-close {
           filter: brightness(0) saturate(100%) invert(49%) sepia(83%) saturate(1200%) hue-rotate(5deg) brightness(105%);
           opacity: 0.85;
