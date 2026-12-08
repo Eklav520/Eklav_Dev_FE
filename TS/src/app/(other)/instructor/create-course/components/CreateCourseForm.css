@@ -125,6 +125,37 @@
 /* ₹ / unit prefixes on inputs */
 .ccx .input-group-text { border-color: #d7dde6 !important; background: #f8fafc !important; color: #475569 !important; font-weight: 600; }
 
+/* File picker (FilePickBox) */
+.ccx-drop { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 26px 16px; border: 2px dashed #d7dde6; border-radius: 12px; background: #fafbfd; color: var(--ccx-muted); text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+.ccx-drop:hover, .ccx-drop.is-drag { border-color: var(--ccx-accent); background: #fff8f1; }
+.ccx-drop svg { color: var(--ccx-accent); margin-bottom: 4px; }
+.ccx-drop strong { font-size: 14px; color: var(--ccx-text); }
+.ccx-drop span { font-size: 12.5px; }
+.ccx-drop em { margin-top: 8px; padding: 6px 16px; border: 1px solid var(--ccx-accent); border-radius: 8px; color: var(--ccx-accent); font-size: 12.5px; font-style: normal; font-weight: 700; }
+.ccx-file-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #bbf7d0; border-radius: 12px; background: #f0fdf4; }
+.ccx-file-icon { display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: 10px; background: #fff; color: var(--ccx-green); border: 1px solid #bbf7d0; }
+.ccx-file-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ccx-file-info strong { font-size: 13.5px; color: var(--ccx-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ccx-file-info small { font-size: 12px; color: var(--ccx-muted); }
+.ccx-file-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border: 1px solid var(--ccx-border); border-radius: 8px; background: #fff; color: var(--ccx-text); font-size: 12px; font-weight: 600; cursor: pointer; }
+.ccx-file-btn:hover { border-color: var(--ccx-accent); color: var(--ccx-accent); }
+.ccx-file-btn.is-danger:hover { border-color: #ef4444; color: #ef4444; }
+
+/* Features list (FeatureInput) */
+.ccx-features-row { display: flex; gap: 10px; }
+.ccx-features-row .form-control { flex: 1; }
+.ccx-features-row .btn { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; padding: 0 18px; }
+.ccx-features-hint { margin-top: 6px; font-size: 12px; color: var(--ccx-muted); }
+.ccx-features-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ccx-feature { display: inline-flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; border: 1px solid rgba(255, 122, 0, 0.3); border-radius: 20px; background: var(--ccx-accent-soft); color: #9a4a00; font-size: 13px; font-weight: 600; }
+.ccx-feature button { display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 122, 0, 0.18); color: #9a4a00; cursor: pointer; }
+.ccx-feature button:hover { background: #ef4444; color: #fff; }
+.ccx-features-empty { margin-top: 12px; padding: 12px; border: 1px dashed var(--ccx-border); border-radius: 10px; font-size: 12.5px; color: var(--ccx-muted); text-align: center; }
+
+/* Bootstrap alerts inside the steps — light, readable */
+.ccx .alert-light { border: 1px solid var(--ccx-border) !important; background: #f8fafc !important; color: var(--ccx-muted) !important; }
+.ccx .alert-light strong { color: #334155 !important; }
+
 /* ── Side panel ── */
 .ccx-card { padding: 16px; border: 1px solid var(--ccx-border); border-radius: 14px; background: var(--ccx-card); }
 .ccx-preview { padding: 0; overflow: hidden; }
@@ -175,3 +206,121 @@
   .ccx-step-line { display: none; }
   .ccx-header h1 { font-size: 1.4rem; }
 }
+
+/* ── Modals on this page (rendered in a portal outside .ccx, so styled by their own class) ── */
+.ccx-modal {
+  --m-border: #e3e8ef; --m-text: #0f172a; --m-muted: #64748b; --m-accent: #ff7a00;
+  border: 0 !important; border-radius: 16px !important; overflow: hidden;
+  background: #fff !important; color: var(--m-text) !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25) !important;
+}
+.ccx-modal .ccm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 18px 22px; border-bottom: 1px solid var(--m-border); background: #fff; }
+.ccx-modal .ccm-head h5 { margin: 0 0 2px; font-size: 1.1rem; font-weight: 800; color: var(--m-text); }
+.ccx-modal .ccm-head p { margin: 0; font-size: 13px; color: var(--m-muted); }
+.ccx-modal .ccm-x { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border: 1px solid var(--m-border); border-radius: 8px; background: #fff; color: var(--m-muted); cursor: pointer; }
+.ccx-modal .ccm-x:hover { border-color: #ef4444; color: #ef4444; }
+.ccx-modal .ccm-body { padding: 20px 22px !important; background: #fff !important; color: var(--m-text) !important; }
+.ccx-modal .ccm-foot { display: flex; align-items: center; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--m-border); background: #fafbfd; }
+.ccx-modal .ccm-foot > span { flex: 1; font-size: 12.5px; color: var(--m-muted); }
+.ccx-modal .ccm-foot > span.is-warn { color: #b45309; font-weight: 600; }
+.ccx-modal .ccm-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #334155; }
+.ccx-modal .ccm-hint { display: block; margin-top: 6px; font-size: 12px; color: var(--m-muted); }
+.ccx-modal .form-control { border: 1px solid #d7dde6 !important; border-radius: 9px !important; background: #fff !important; color: var(--m-text) !important; }
+.ccx-modal .form-control::placeholder { color: #94a3b8 !important; }
+.ccx-modal .form-control:focus { border-color: var(--m-accent) !important; box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.12) !important; }
+.ccx-modal .form-check-input { width: 1.05em; height: 1.05em; margin: 0; border: 1.5px solid #c3cad5 !important; background-color: #fff !important; cursor: pointer; }
+.ccx-modal .form-check-input:checked { border-color: var(--m-accent) !important; background-color: var(--m-accent) !important; }
+.ccx-modal .ccm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 16px; border: 1px solid var(--m-accent); border-radius: 9px; background: #fff; color: var(--m-accent); font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.ccx-modal .ccm-btn.primary { background: var(--m-accent); color: #fff; }
+.ccx-modal .ccm-btn.ghost { border-color: var(--m-border); color: var(--m-text); }
+.ccx-modal .ccm-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* "Add videos" / "Add question" trigger buttons on the page */
+.ccm-open-btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border: 1px solid #ff7a00; border-radius: 9px; background: rgba(255, 122, 0, 0.08); color: #ea580c; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ccm-open-btn:hover { background: #ff7a00; color: #fff; }
+
+/* Add-videos modal */
+.ccx-modal .ccm-videos { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+.ccx-modal .ccm-side { position: sticky; top: 0; display: flex; flex-direction: column; }
+.ccx-modal .ccm-drop { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 16px; padding: 22px 12px; border: 2px dashed #d7dde6; border-radius: 12px; background: #fafbfd; color: var(--m-muted); text-align: center; cursor: pointer; }
+.ccx-modal .ccm-drop:hover, .ccx-modal .ccm-drop.is-drag { border-color: var(--m-accent); background: #fff8f1; }
+.ccx-modal .ccm-drop svg { color: var(--m-accent); }
+.ccx-modal .ccm-drop strong { font-size: 14px; color: var(--m-text); }
+.ccx-modal .ccm-drop span { font-size: 12px; }
+.ccx-modal .ccm-inline { display: flex; gap: 8px; }
+.ccx-modal .ccm-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+.ccx-modal .ccm-stats div { display: flex; flex-direction: column; align-items: center; padding: 10px 4px; border: 1px solid var(--m-border); border-radius: 10px; text-align: center; }
+.ccx-modal .ccm-stats b { font-size: 18px; color: var(--m-text); }
+.ccx-modal .ccm-stats span { font-size: 11px; color: var(--m-muted); }
+.ccx-modal .ccm-stats .is-warn { border-color: #fcd34d; background: #fffbeb; }
+.ccx-modal .ccm-stats .is-warn b { color: #b45309; }
+.ccx-modal .ccm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.ccx-modal .ccm-empty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 60px 20px; border: 1px dashed var(--m-border); border-radius: 12px; color: var(--m-muted); text-align: center; font-size: 13px; }
+.ccx-modal .ccm-empty svg { color: #c3cad5; }
+.ccx-modal .ccm-empty strong { font-size: 15px; color: var(--m-text); }
+.ccx-modal .ccm-video { overflow: hidden; border: 1px solid var(--m-border); border-radius: 12px; background: #fff; }
+.ccx-modal .ccm-video.is-missing { border-color: #fcd34d; }
+.ccx-modal .ccm-video video { display: block; width: 100%; height: 170px; object-fit: cover; background: #0f172a; }
+.ccx-modal .ccm-video-body { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; }
+.ccx-modal .ccm-video-head { display: flex; align-items: center; gap: 10px; }
+.ccx-modal .ccm-video-no { display: grid; place-items: center; width: 26px; height: 26px; flex-shrink: 0; border-radius: 7px; background: rgba(255, 122, 0, 0.12); color: #ea580c; font-size: 12px; font-weight: 800; }
+.ccx-modal .ccm-video-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ccx-modal .ccm-video-name strong { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ccx-modal .ccm-video-name small { font-size: 11.5px; color: var(--m-muted); }
+.ccx-modal .ccm-ok { color: #16a34a; flex-shrink: 0; }
+.ccx-modal .ccm-warn { color: #d97706; flex-shrink: 0; }
+.ccx-modal .ccm-icon-btn { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border: 1px solid var(--m-border); border-radius: 8px; background: #fff; color: var(--m-muted); cursor: pointer; }
+.ccx-modal .ccm-icon-btn:hover { border-color: #ef4444; color: #ef4444; }
+.ccx-modal .ccm-check { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12.5px; color: #334155; cursor: pointer; }
+.ccx-modal .ccm-case { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px dashed var(--m-border); }
+.ccx-modal .ccm-case-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ccx-modal .ccm-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+@media (max-width: 900px) {
+  .ccx-modal .ccm-videos { grid-template-columns: 1fr; }
+  .ccx-modal .ccm-side { position: static; }
+}
+
+/* Full-screen add-videos modal (admins add 30–40 videos at once) */
+.ccm-full .ccx-modal { border-radius: 0 !important; box-shadow: none !important; }
+.ccm-full .ccx-modal .ccm-head { padding: 16px 28px; }
+.ccm-full .ccx-modal .ccm-body { padding: 22px 28px !important; background: #f4f6fa !important; overflow-y: auto; }
+.ccm-full .ccx-modal .ccm-foot { padding: 14px 28px; background: #fff; }
+.ccm-full .ccx-modal .ccm-side { position: sticky; top: 0; padding: 16px; border: 1px solid var(--m-border); border-radius: 14px; background: #fff; }
+.ccm-full .ccx-modal .ccm-videos { grid-template-columns: 320px minmax(0, 1fr); }
+.ccm-full .ccx-modal .ccm-list { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+.ccm-full .ccx-modal .ccm-empty { min-height: 60vh; justify-content: center; background: #fff; }
+.ccm-full .ccx-modal .ccm-video video { height: 150px; }
+
+/* Case study: summary chip / add button on a video card */
+.ccx-modal .ccm-add-case { display: inline-flex; align-items: center; gap: 7px; align-self: flex-start; padding: 6px 12px; border: 1px dashed #c3cad5; border-radius: 9px; background: #fff; color: #334155; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.ccx-modal .ccm-add-case span { color: var(--m-muted); font-weight: 500; }
+.ccx-modal .ccm-add-case:hover { border-color: var(--m-accent); color: var(--m-accent); }
+.ccx-modal .ccm-case-chip { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #c7d2fe; border-radius: 10px; background: #eef2ff; }
+.ccx-modal .ccm-case-chip > svg { flex-shrink: 0; color: #4f46e5; }
+.ccx-modal .ccm-case-chip > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ccx-modal .ccm-case-chip small { font-size: 10.5px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; color: #4f46e5; }
+.ccx-modal .ccm-case-chip strong { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Case study modal (stacked above the full-screen videos modal) */
+.ccm-case-backdrop { z-index: 1060 !important; }
+.ccm-case-dialog { z-index: 1065; }
+.modal:has(.ccm-case-dialog) { z-index: 1065 !important; }
+.ccm-case-dialog { max-width: min(1240px, 96vw) !important; }
+.ccx-modal .ccm-req { color: #ef4444; }
+.ccx-modal .ccm-cs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 22px; }
+.ccx-modal .ccm-cs-io { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.ccx-modal .ccm-cs-right { display: flex; flex-direction: column; min-width: 0; }
+.ccx-modal .ccm-cs-code-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.ccx-modal .ccm-lang { width: auto; min-width: 130px; border: 1px solid #d7dde6 !important; border-radius: 8px !important; background-color: #fff !important; color: var(--m-text) !important; font-size: 12.5px; }
+.ccx-modal .ccm-cs-editor { flex: 1; min-height: 440px; overflow: hidden; border: 1px solid #1f2937; border-radius: 10px; background: #1e1e1e; }
+.ccx-modal .ccm-btn.danger { border-color: #fecaca; color: #dc2626; }
+.ccx-modal .ccm-btn.danger:hover { background: #fef2f2; }
+.ccx-modal .ccm-foot > span:empty { flex: 1; }
+@media (max-width: 992px) {
+  .ccx-modal .ccm-cs { grid-template-columns: 1fr; }
+  .ccx-modal .ccm-cs-editor { min-height: 320px; }
+}
+
+/* Blurred backdrop behind this page's modals */
+.modal-backdrop.ccm-blur { background: rgba(15, 23, 42, 0.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.modal-backdrop.ccm-blur.show { opacity: 1; }

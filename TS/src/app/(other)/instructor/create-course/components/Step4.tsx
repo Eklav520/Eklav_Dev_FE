@@ -1,9 +1,10 @@
 import Stepper from 'bs-stepper'
 import { FormEvent } from 'react'
 import { Col, Row } from 'react-bootstrap'
-import { FaEdit, FaTimes, FaCheck, FaExclamationTriangle, FaUpload, FaQuestionCircle, FaStar, FaFileExcel } from 'react-icons/fa'
+import { FaEdit, FaTimes, FaCheck, FaExclamationTriangle, FaUpload, FaQuestionCircle, FaStar, FaFileExcel, FaVideo } from 'react-icons/fa'
 import AddToQuestion from './AddToQuestion'
 import FeatureInput from './FeatureInput'
+import FilePickBox from './FilePickBox'
 
 const Step4 = ({
   stepperInstance,
@@ -422,27 +423,10 @@ const Step4 = ({
               <FaStar className="text-warning me-2" size={20} />
               <h5 className="mb-0">Course Features & Benefits</h5>
             </div>
-            <FeatureInput 
-              onFeaturesChange={(features) => setFormData((prev: any) => ({ ...prev, features: features || [] }))} 
+            <FeatureInput
+              value={formData.features || []}
+              onFeaturesChange={(features) => setFormData((prev: any) => ({ ...prev, features: features || [] }))}
             />
-            
-            {(formData.features || []).length > 0 && (
-              <div className="mt-4">
-                <h6 className="fw-medium mb-3">Added Features ({(formData.features || []).length})</h6>
-                <Row className="g-3">
-                  {(formData.features || []).map((feature: string, index: number) => (
-                    <Col md={6} key={index}>
-                      <div className="feature-item">
-                        <div className="d-flex align-items-start">
-                          <FaCheck className="text-success mt-1 me-2 flex-shrink-0" size={16} />
-                          <span className="text-dark">{feature}</span>
-                        </div>
-                      </div>
-                    </Col>
-                  ))}
-                </Row>
-              </div>
-            )}
           </div>
         </Col>
         
@@ -457,53 +441,14 @@ const Step4 = ({
               This video will be shown on the course landing page to give students a preview of your teaching style.
             </p>
             
-            <div className="mb-3">
-              <label className="form-label fw-medium mb-2">Upload Preview Video</label>
-              <div className="input-group">
-                <input
-                  type="file"
-                  className="form-control"
-                  accept="video/*"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0] || null
-                    setFormData((prev: any) => ({
-                      ...prev,
-                      previewVideo: file,
-                    }))
-                  }}
-                />
-                <button 
-                  className="btn btn-outline-secondary" 
-                  type="button"
-                  onClick={() => {
-                    const fileInput = document.querySelector('input[accept="video/*"]') as HTMLInputElement
-                    fileInput?.click()
-                  }}
-                >
-                  Browse
-                </button>
-              </div>
-            </div>
-            
-            {formData.previewVideo && (
-              <div className="alert alert-info d-flex align-items-center">
-                <FaCheck className="me-2" />
-                <div>
-                  <strong>Selected:</strong> {formData.previewVideo.name}
-                  <br />
-                  <small>Size: {(formData.previewVideo.size / (1024 * 1024)).toFixed(2)} MB</small>
-                </div>
-              </div>
-            )}
-            
-            {!formData.previewVideo && (
-              <div className="alert alert-light">
-                <small className="text-muted">
-                  <strong>Recommendation:</strong> Upload a 2-3 minute preview that showcases the best parts of your course.
-                  This helps increase enrollment rates.
-                </small>
-              </div>
-            )}
+            <FilePickBox
+              file={formData.previewVideo}
+              onChange={(file) => setFormData((prev: any) => ({ ...prev, previewVideo: file }))}
+              accept="video/*"
+              icon={<FaVideo size={16} />}
+              title="Upload a preview video"
+              hint="Click or drag a video here · MP4, MOV or WebM · 2–3 minutes works best"
+            />
           </div>
         </Col>
         
@@ -518,50 +463,14 @@ const Step4 = ({
               Upload quiz questions in Excel format to assess student learning.
             </p>
             
-            <div className="mb-3">
-              <label className="form-label fw-medium mb-2">Upload Quiz File</label>
-              <div className="input-group">
-                <input
-                  className="form-control"
-                  type="file"
-                  accept=".xlsx, .xls, .csv"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0] || null
-                    setFormData((prev: any) => ({ ...prev, quizFile: file }))
-                  }}
-                />
-                <button 
-                  className="btn btn-outline-secondary" 
-                  type="button"
-                  onClick={() => {
-                    const fileInput = document.querySelector('input[accept=".xlsx, .xls, .csv"]') as HTMLInputElement
-                    fileInput?.click()
-                  }}
-                >
-                  Browse
-                </button>
-              </div>
-            </div>
-            
-            {formData.quizFile && (
-              <div className="alert alert-success d-flex align-items-center">
-                <FaCheck className="me-2" />
-                <div>
-                  <strong>File uploaded:</strong> {formData.quizFile.name}
-                  <br />
-                  <small>Format: {formData.quizFile.name.split('.').pop()?.toUpperCase()}</small>
-                </div>
-              </div>
-            )}
-            
-            {!formData.quizFile && (
-              <div className="alert alert-light">
-                <small className="text-muted">
-                  <strong>Format:</strong> Upload Excel (.xlsx, .xls) or CSV files with questions and answers.
-                  Each row should contain a question, options, and correct answer.
-                </small>
-              </div>
-            )}
+            <FilePickBox
+              file={formData.quizFile}
+              onChange={(file) => setFormData((prev: any) => ({ ...prev, quizFile: file }))}
+              accept=".xlsx, .xls, .csv"
+              icon={<FaFileExcel size={16} />}
+              title="Upload quiz questions"
+              hint="Click or drag a file here · Excel (.xlsx, .xls) or CSV with questions and answers"
+            />
           </div>
         </Col>
         

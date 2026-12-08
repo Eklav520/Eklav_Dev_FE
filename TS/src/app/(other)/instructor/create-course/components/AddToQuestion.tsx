@@ -1,68 +1,69 @@
 import { useState } from 'react'
-import { Button, Col, Modal, ModalBody, ModalFooter, ModalHeader } from 'react-bootstrap'
+import { Modal } from 'react-bootstrap'
 import { BsPlusCircle, BsXLg } from 'react-icons/bs'
 
-const AddToQuestion = ({ onAddFAQ }: { onAddFAQ: (faq: { question: string, answer: string }) => void }) => {
+const AddToQuestion = ({ onAddFAQ }: { onAddFAQ: (faq: { question: string; answer: string }) => void }) => {
   const [isOpen, setIsOpen] = useState(false)
   const [question, setQuestion] = useState('')
   const [answer, setAnswer] = useState('')
+  const canSave = !!question.trim() && !!answer.trim()
 
-  const toggle = () => setIsOpen(!isOpen)
+  const close = () => {
+    setIsOpen(false)
+    setQuestion('')
+    setAnswer('')
+  }
 
   const handleSave = () => {
-    if (question.trim() && answer.trim()) {
-      onAddFAQ({ question, answer })
-      setQuestion('')
-      setAnswer('')
-      toggle()
-    }
+    if (!canSave) return
+    onAddFAQ({ question: question.trim(), answer: answer.trim() })
+    close()
   }
 
   return (
     <>
-      <Button variant="primary-soft" size="sm" onClick={toggle}>
-        <BsPlusCircle className="me-2" />
-        Add Question
-      </Button>
-      <Modal show={isOpen} onHide={toggle}>
-        <ModalHeader className="bg-dark">
-          <h5 className="modal-title text-white">Add FAQ</h5>
-          <button type="button" className="btn btn-sm btn-light mb-0 ms-auto" onClick={toggle}>
-            <BsXLg />
-          </button>
-        </ModalHeader>
-        <ModalBody>
-          <form className="row text-start g-3">
-            <Col xs={12}>
-              <label className="form-label">Question</label>
-              <input
-                className="form-control"
-                type="text"
-                placeholder="Write a question"
-                value={question}
-                onChange={(e) => setQuestion(e.target.value)}
-              />
-            </Col>
-            <Col xs={12}>
-              <label className="form-label mt-3">Answer</label>
-              <textarea
-                className="form-control"
-                rows={4}
-                placeholder="Write an answer"
-                value={answer}
-                onChange={(e) => setAnswer(e.target.value)}
-              />
-            </Col>
+      <button type="button" className="ccm-open-btn" onClick={() => setIsOpen(true)}>
+        <BsPlusCircle /> Add question
+      </button>
+      <Modal show={isOpen} onHide={close} centered contentClassName="ccx-modal" backdropClassName="ccm-blur">
+        <div className="ccm-head">
+          <div>
+            <h5>Add an FAQ</h5>
+            <p>A question students often ask, and its answer.</p>
+          </div>
+          <button type="button" className="ccm-x" onClick={close} aria-label="Close"><BsXLg /></button>
+        </div>
+        <Modal.Body className="ccm-body">
+          <form onSubmit={(e) => { e.preventDefault(); handleSave() }}>
+            <label className="ccm-label" htmlFor="faq-q">Question</label>
+            <input
+              id="faq-q"
+              className="form-control"
+              type="text"
+              autoFocus
+              maxLength={200}
+              placeholder="e.g. Do I need any prior experience?"
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+            />
+            <label className="ccm-label mt-3" htmlFor="faq-a">Answer</label>
+            <textarea
+              id="faq-a"
+              className="form-control"
+              rows={4}
+              maxLength={1000}
+              placeholder="e.g. No — the course starts from the basics."
+              value={answer}
+              onChange={(e) => setAnswer(e.target.value)}
+            />
+            <small className="ccm-hint">{answer.length}/1000</small>
           </form>
-        </ModalBody>
-        <ModalFooter>
-          <button className="btn btn-danger-soft" onClick={toggle}>
-            Close
-          </button>
-          <button className="btn btn-success" onClick={handleSave}>
-            Save FAQ
-          </button>
-        </ModalFooter>
+        </Modal.Body>
+        <div className="ccm-foot">
+          <span />
+          <button type="button" className="ccm-btn ghost" onClick={close}>Cancel</button>
+          <button type="button" className="ccm-btn primary" onClick={handleSave} disabled={!canSave}>Save FAQ</button>
+        </div>
       </Modal>
     </>
   )

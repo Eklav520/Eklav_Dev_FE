@@ -1,66 +1,66 @@
-import { useState, useEffect } from 'react';
-import { Col, Form } from 'react-bootstrap';
+import { useState } from 'react'
+import { FaPlus, FaTimes } from 'react-icons/fa'
+
+/* "What students get" list for a course: type a feature, press Enter or Add. */
+
+const MAX_FEATURES = 14
 
 interface FeatureInputProps {
-  onFeaturesChange: (features: string[]) => void;
+  value: string[]
+  onFeaturesChange: (features: string[]) => void
 }
 
-const FeatureInput: React.FC<FeatureInputProps> = ({ onFeaturesChange }) => {
-  const [features, setFeatures] = useState<string[]>([]);
-  const [currentFeature, setCurrentFeature] = useState('');
+const FeatureInput: React.FC<FeatureInputProps> = ({ value, onFeaturesChange }) => {
+  const features = value || []
+  const [current, setCurrent] = useState('')
+  const trimmed = current.trim()
+  const isDuplicate = !!trimmed && features.some((f) => f.toLowerCase() === trimmed.toLowerCase())
+  const full = features.length >= MAX_FEATURES
 
-  useEffect(() => {
-    onFeaturesChange(features);
-  }, [features]);
-
-  const handleAddFeature = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      const trimmed = currentFeature.trim();
-      if (trimmed && features.length < 14 && !features.includes(trimmed)) {
-        setFeatures([...features, trimmed]);
-        setCurrentFeature('');
-      }
-    }
-  };
-
-  const removeFeature = (index: number) => {
-    setFeatures(features.filter((_, i) => i !== index));
-  };
+  const add = () => {
+    if (!trimmed || isDuplicate || full) return
+    onFeaturesChange([...features, trimmed])
+    setCurrent('')
+  }
 
   return (
-    <Col xs={12}>
-      <div className="bg-light border rounded p-4">
-        <h5 className="mb-0 text-muted">Features</h5>
-        <Form.Group className="mt-3">
-          <Form.Control
-            type="text"
-            placeholder="Enter a feature and press Enter"
-            value={currentFeature}
-            onChange={(e) => setCurrentFeature(e.target.value)}
-            onKeyDown={handleAddFeature}
-          />
-          <Form.Text className="text-muted">
-            Max 14 features. Press Enter to add. Click (×) to remove.
-          </Form.Text>
-
-          <div className="mt-3 d-flex flex-wrap gap-2">
-            {features.map((feat, index) => (
-              <span key={index} className="badge bg-primary px-3 py-2 d-flex align-items-center">
-                {feat}
-                <button
-                  type="button"
-                  className="btn-close btn-close-white ms-2"
-                  onClick={() => removeFeature(index)}
-                  style={{ fontSize: '0.6rem' }}
-                />
-              </span>
-            ))}
-          </div>
-        </Form.Group>
+    <div className="ccx-features">
+      <div className="ccx-features-row">
+        <input
+          className="form-control"
+          type="text"
+          placeholder="e.g. Lifetime access, Certificate of completion"
+          value={current}
+          maxLength={120}
+          disabled={full}
+          onChange={(e) => setCurrent(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add() } }}
+        />
+        <button type="button" className="btn btn-primary" onClick={add} disabled={!trimmed || isDuplicate || full}>
+          <FaPlus size={11} /> Add
+        </button>
       </div>
-    </Col>
-  );
-};
+      <div className="ccx-features-hint">
+        {isDuplicate ? 'That feature is already in the list.'
+          : full ? `You’ve added the maximum of ${MAX_FEATURES} features.`
+          : `Press Enter or click Add · ${features.length}/${MAX_FEATURES} added`}
+      </div>
+      {features.length > 0 ? (
+        <div className="ccx-features-list">
+          {features.map((f, i) => (
+            <span key={`${f}-${i}`} className="ccx-feature">
+              {f}
+              <button type="button" aria-label={`Remove ${f}`} onClick={() => onFeaturesChange(features.filter((_, j) => j !== i))}>
+                <FaTimes size={9} />
+              </button>
+            </span>
+          ))}
+        </div>
+      ) : (
+        <div className="ccx-features-empty">No features yet — add 3–6 short benefits students will get.</div>
+      )}
+    </div>
+  )
+}
 
-export default FeatureInput;
+export default FeatureInput
