@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { useAuthContext } from '@/context/useAuthContext'
 import { openLabRecord } from './labRecord'
+import StudentMiniProjects from './StudentMiniProjects'
 
 // ================= TYPES =================
 type TestCase = {
@@ -263,16 +264,6 @@ const ConsoleOutput: React.FC<{
   )
 }
 
-const labChipStyle = (active: boolean): React.CSSProperties => ({
-  display: 'inline-flex', alignItems: 'center', gap: 7, padding: '7px 12px', borderRadius: 999, cursor: 'pointer',
-  fontSize: '0.8rem', fontWeight: 700, border: `1.5px solid ${active ? '#f97316' : '#e2e8f0'}`,
-  background: active ? '#fff7ed' : '#fff', color: active ? '#c2410c' : '#334155',
-})
-const labChipCount = (active: boolean): React.CSSProperties => ({
-  fontSize: '0.7rem', fontWeight: 700, borderRadius: 999, padding: '1px 7px',
-  background: active ? '#f97316' : '#f1f5f9', color: active ? '#fff' : '#64748b',
-})
-
 // ================= MAIN COMPONENT =================
 const StudentCollegeLabsPage = () => {
   const { user } = useAuthContext()
@@ -298,7 +289,9 @@ const StudentCollegeLabsPage = () => {
   const [language, setLanguage] = useState('python')
   const [code, setCode] = useState('')
 
-  const [activeTab, setActiveTab] = useState('available')
+  // 'available' | 'completed' | 'projects' (Mini Projects); ?tab=mini-projects opens the projects tab
+  const [activeTab, setActiveTab] = useState(() =>
+    new URLSearchParams(window.location.search).get('tab') === 'mini-projects' ? 'projects' : 'available')
   const [currentPage, setCurrentPage] = useState(1)
   const ITEMS_PER_PAGE = 10
 
@@ -773,6 +766,29 @@ const StudentCollegeLabsPage = () => {
             </select>
             <ChevronDown size={13} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', pointerEvents: 'none' }} />
           </div>
+          {/* Your labs: one batch can have several labs */}
+          {labGroups.length > 0 && (labGroups.length > 1 || labGroups[0].key !== '') && (
+            <div>
+              <div style={{ fontSize: '0.62rem', color: '#94a3b8', marginBottom: 3 }}>Your Labs</div>
+              <div style={{ position: 'relative' }}>
+                <FlaskIcon size={14} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: '#f97316', pointerEvents: 'none' }} />
+                <select
+                  value={selectedLab_ === null ? '__all__' : selectedLab_}
+                  onChange={e => setSelectedLab_(e.target.value === '__all__' ? null : e.target.value)}
+                  title={selectedLab_ !== null && approvals[selectedLab_] ? 'Approved by your faculty' : undefined}
+                  style={{ ...filterBoxStyle as any, fontSize: '0.82rem', fontWeight: 600, color: '#0f172a', cursor: 'pointer', outline: 'none', appearance: 'none', paddingLeft: 32, paddingRight: 30, minWidth: 170 }}
+                >
+                  {labGroups.length > 1 && (
+                    <option value="__all__">All Labs ({labGroups.reduce((n, g) => n + g.done, 0)}/{labs.length})</option>
+                  )}
+                  {labGroups.map(g => (
+                    <option key={g.key} value={g.key}>{g.name} ({g.done}/{g.total}){approvals[g.key] ? ' ✓ Approved' : ''}</option>
+                  ))}
+                </select>
+                <ChevronDown size={13} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', pointerEvents: 'none' }} />
+              </div>
+            </div>
+          )}
         </div>
         </div>
 
@@ -824,29 +840,11 @@ const StudentCollegeLabsPage = () => {
         {/* ──────── LEFT: Programs ──────── */}
         <div style={{ flex: 1, minWidth: 0 }}>
 
-          {/* Lab picker: one batch can have several labs */}
-          {labGroups.length > 0 && (labGroups.length > 1 || labGroups[0].key !== '') && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
-              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', marginRight: 4 }}>Your Labs</span>
-              {labGroups.length > 1 && (
-                <button type="button" onClick={() => setSelectedLab_(null)} style={labChipStyle(selectedLab_ === null)}>
-                  All Labs <span style={labChipCount(selectedLab_ === null)}>{labGroups.reduce((n, g) => n + g.done, 0)}/{labs.length}</span>
-                </button>
-              )}
-              {labGroups.map(g => (
-                <button key={g.key} type="button" onClick={() => setSelectedLab_(g.key)} style={labChipStyle(selectedLab_ === g.key)}>
-                  <FlaskIcon size={13} /> {g.name}
-                  <span style={labChipCount(selectedLab_ === g.key)}>{g.done}/{g.total}</span>
-                  {approvals[g.key] && <span title="Approved by your faculty" style={{ display: 'inline-flex', color: '#16a34a' }}><CheckCircle2 size={14} /></span>}
-                </button>
-              ))}
-            </div>
-          )}
-
           {/* Tabs */}
           <div style={{ display: 'flex', borderBottom: '2px solid #e2e8f0', marginBottom: 0 }}>
             {[
-              { key: 'available', label: `Available Programs` },
+              { key: 'available', label: `Lab Programs` },
+              { key: 'projects', label: 'Mini Projects' },
               { key: 'completed', label: `Completed (${completedCount})` },
             ].map(tab => (
               <button key={tab.key} onClick={() => setActiveTab(tab.key)} style={{
@@ -859,6 +857,9 @@ const StudentCollegeLabsPage = () => {
             ))}
           </div>
 
+          {activeTab === 'projects' ? (
+            <div style={{ paddingTop: 18 }}><StudentMiniProjects /></div>
+          ) : (<>
           {/* Table */}
           <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderTop: 'none', borderRadius: '0 0 14px 14px', overflow: 'hidden' }}>
 
@@ -1019,6 +1020,7 @@ const StudentCollegeLabsPage = () => {
               </div>
             </div>
           )}
+          </>)}
         </div>
       </div>
 

@@ -191,11 +191,8 @@ function buildRecordHtml(data: RecordData, baseURL: string, withIndex: boolean) 
       </div>
     </div>
     <div class="lr-band">
+      <div class="lr-eklav"><img src="${esc(logoUrl)}" alt="Eklav" /></div>
       <h1>${esc(recordTitle)}</h1>
-      <div class="lr-eklav">
-        <img src="${esc(logoUrl)}" alt="Eklav" />
-        <span>AI-Powered Learning &amp; Placement Platform</span>
-      </div>
     </div>
   </header>`
 
@@ -361,9 +358,8 @@ body { background: #eef0f3; color: #1f2430; font-family: 'Segoe UI', system-ui, 
   background: linear-gradient(100deg, #ff9a3c 0%, #f97316 40%, #c2410c 72%, #6d28d9 100%);
   clip-path: polygon(44px 0, 100% 0, 100% 100%, 0 100%); color: #fff; }
 .lr-band h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: .2px; }
-.lr-eklav { display: inline-flex; align-items: center; gap: 6px; background: #fff; border-radius: 999px; padding: 2px 9px 2px 7px; }
-.lr-eklav img { height: 15px; width: auto; }
-.lr-eklav span { font-size: 7.5px; font-weight: 600; color: #374151; white-space: nowrap; }
+.lr-eklav { display: inline-flex; align-items: center; background: #fff; border-radius: 999px; padding: 3px 10px; }
+.lr-eklav img { height: 15px; width: auto; display: block; }
 
 /* Footer */
 .lr-foot { display: flex; align-items: center; gap: 14px; height: 11mm; padding: 0 12px; border-top: 1px solid #fde4cc;

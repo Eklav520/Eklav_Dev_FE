@@ -5,7 +5,9 @@
    Matches the Student Reports dashboard design.
    ══════════════════════════════════════════════════════════════ */
 
-.aui-page {
+/* .aui-modal too: modals render outside the page (portal) but use the same tokens */
+.aui-page,
+.aui-modal {
   --aui-orange: #ff7a00;
   --aui-panel: #0e1012;
   --aui-panel-head: #111315;

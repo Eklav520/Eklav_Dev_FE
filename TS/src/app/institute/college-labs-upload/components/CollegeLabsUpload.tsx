@@ -26,6 +26,8 @@ import {
 import * as XLSX from 'xlsx'
 import { useAuthContext } from '@/context/useAuthContext'
 import { openLabRecord } from '@/app/student/college-labs/components/labRecord'
+import { FaProjectDiagram } from 'react-icons/fa'
+import MiniProjectsAdmin from './MiniProjectsAdmin'
 import {
   AdminPage, PageHeader, StatCards, Tabs, SearchInput, AdminSelect, TableFooter, EmptyState, ProgressBar,
   toOptions, initialsOf, type SelectOption,
@@ -75,7 +77,7 @@ type ProgressData = {
   students: StudentProgress[]
 }
 
-type Tab = 'upload' | 'progress'
+type Tab = 'upload' | 'progress' | 'projects'
 type StatusFilter = 'all' | 'complete' | 'inprogress' | 'notstarted'
 
 const BRANCHES = ['CSE', 'ECE', 'EEE', 'IT', 'Mechanical', 'Civil', 'Chemical', 'Aerospace', 'Biomedical']
@@ -115,6 +117,7 @@ const CollegeLabsUpload = () => {
   const baseURL = import.meta.env.VITE_API_BASE_URL
 
   const [activeTab, setActiveTab] = useState<Tab>('upload')
+  const [projectCount, setProjectCount] = useState<number | null>(null)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
@@ -473,17 +476,6 @@ const CollegeLabsUpload = () => {
       <PageHeader
         icon={FaFlask}
         title="College Labs"
-        stats={
-          <StatCards
-            inline
-            items={[
-              { label: 'Lab Programs', value: programsLoading ? '—' : programs.length, icon: FaClipboardList, tone: 'orange' },
-              { label: 'Students', value: progressData ? progressData.totalStudents : '—', icon: FaUsers, tone: 'blue' },
-              { label: 'Avg Completion', value: progressData ? `${avgCompletion}%` : '—', icon: FaPercentage, tone: 'green' },
-              { label: 'Fully Completed', value: progressData ? statusCounts.complete : '—', icon: FaTrophy, tone: 'purple' },
-            ]}
-          />
-        }
         actions={
           <Tabs<Tab>
             value={activeTab}
@@ -491,6 +483,7 @@ const CollegeLabsUpload = () => {
             items={[
               { value: 'upload', label: 'Lab Programs', icon: FaCloudUploadAlt, count: programs.length },
               { value: 'progress', label: 'Student Progress', icon: FaUserGraduate, count: progressData?.totalStudents ?? '—' },
+              { value: 'projects', label: 'Mini Projects', icon: FaProjectDiagram, count: projectCount ?? '—' },
             ]}
           />
         }
@@ -508,6 +501,9 @@ const CollegeLabsUpload = () => {
         </div>
       )}
 
+      {/* ── MINI PROJECTS TAB ── */}
+      {activeTab === 'projects' && <MiniProjectsAdmin onCount={setProjectCount} />}
+
       {/* ── LAB PROGRAMS TAB ── */}
       {activeTab === 'upload' && (
         <>
@@ -516,6 +512,17 @@ const CollegeLabsUpload = () => {
               <div className="aui-toolbar-title">
                 <h3>Bulk Upload</h3>
                 <p>Add lab programs from an Excel or CSV file</p>
+              </div>
+              <div className="cl-tool-stats">
+              <StatCards
+                inline
+                items={[
+                  { label: 'Lab Programs', value: programsLoading ? '—' : programs.length, icon: FaClipboardList, tone: 'orange' },
+                  { label: 'Students', value: progressData ? progressData.totalStudents : '—', icon: FaUsers, tone: 'blue' },
+                  { label: 'Avg Completion', value: progressData ? `${avgCompletion}%` : '—', icon: FaPercentage, tone: 'green' },
+                  { label: 'Fully Completed', value: progressData ? statusCounts.complete : '—', icon: FaTrophy, tone: 'purple' },
+                ]}
+              />
               </div>
               <div className="aui-toolbar-filters">
                 <button type="button" className="aui-btn" onClick={downloadTemplate}><FaDownload size={11} /> Download Template</button>
@@ -1071,6 +1078,9 @@ const CollegeLabsUpload = () => {
         /* student modal: full screen */
         .cl-dialog { width: 100vw; max-width: none; height: 100dvh; margin: 0; }
         .cl-dialog .aui-modal { border-radius: 0; border: none; height: 100dvh; }
+        .cl-tool-stats { flex: 1; display: flex; min-width: 0; margin-left: 1.25rem; }
+        .cl-tool-stats .aui-stats-inline { justify-content: flex-start; flex: 1 1 auto; flex-wrap: nowrap; }
+        @media (max-width: 1199.98px) { .cl-tool-stats { flex-basis: 100%; margin-left: 0; order: 3; } .cl-tool-stats .aui-stats-inline { flex-wrap: wrap; } }
         .cl-modal .aui-modal-body { scrollbar-color: #3a3f45 transparent; }
         .cl-modal .aui-modal-body::-webkit-scrollbar { width: 8px; }
         .cl-modal .aui-modal-body::-webkit-scrollbar-track { background: transparent; }

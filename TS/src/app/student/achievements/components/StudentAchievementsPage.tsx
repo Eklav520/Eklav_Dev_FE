@@ -670,6 +670,12 @@ export default function StudentAchievementsPage() {
                           <div style={{ fontWeight: 700, fontSize: 13, color: TEXT, lineHeight: 1.45, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                             {ranker.name}
                           </div>
+                          {/* Email */}
+                          {ranker.email && (
+                            <div title={ranker.email} style={{ fontSize: 11, color: PAGE_GRAY, marginTop: -4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {ranker.email}
+                            </div>
+                          )}
                           {/* Branch / roll */}
                           <div style={{ fontSize: 11.5, color: GRAY, lineHeight: 1.5 }}>
                             {ranker.branch || 'Student'}
@@ -792,6 +798,9 @@ export default function StudentAchievementsPage() {
                         {/* Info */}
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontSize: 12.5, fontWeight: 700, color: TEXT, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ranker.name}</div>
+                          {ranker.email && (
+                            <div title={ranker.email} style={{ fontSize: 10, color: PAGE_GRAY, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ranker.email}</div>
+                          )}
                           <div style={{ fontSize: 10, color: GRAY, marginTop: 1 }}>
                             {ranker.branch ? ranker.branch : 'Score:'} <span style={{ fontWeight: 600, color: rc }}>{ranker.score}%</span>
                           </div>
