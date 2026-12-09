@@ -900,7 +900,7 @@ GlobalStyles.displayName = 'GlobalStyles';
 // ========== MAIN COMPONENT ==========
 const AuthLayout: FC<ChildrenType> = ({ children }) => {
   const tenant = useTenant();
-  const tenantName = tenant?.name || "Eklav";
+  const tenantName = tenant?.displayName || tenant?.name || "Eklav";
   const tenantLogo = tenant?.logo || logo; // fallback to default logo
   const { toggle: toggleOffCanvasMenu } = useToggle();
   const [showModal, setShowModal] = useState(false);

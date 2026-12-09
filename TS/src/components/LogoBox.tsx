@@ -8,6 +8,7 @@ interface Tenant {
   name?: string
   logo?: string
   themeColor?: string
+  displayName?: string
 }
 
 interface LogoBoxProps {
@@ -63,6 +64,11 @@ const LogoBox = ({ height, width, role, tenant: tenantProp, alwaysDark = false }
 
   const restPart = tenantName.slice(2)
 
+  // A full college name (constants/tenantNames.ts) shows its first word in the theme colour
+  const fullName = tenant?.displayName?.trim()
+  const hasFullName = !!fullName && fullName.toLowerCase() !== tenantName.toLowerCase()
+  const [fullFirst, ...fullRest] = (fullName || '').split(/\s+/)
+
   return (
     <Link
       className="navbar-brand d-flex align-items-center gap-1"
@@ -92,7 +98,7 @@ const LogoBox = ({ height, width, role, tenant: tenantProp, alwaysDark = false }
           width={width}
           className="navbar-brand-item w-auto"
           src={tenantLogo}
-          alt={tenantName}
+          alt={tenant?.displayName || tenantName}
         />
       )}
 
@@ -108,12 +114,21 @@ const LogoBox = ({ height, width, role, tenant: tenantProp, alwaysDark = false }
             whiteSpace: "nowrap"
           }}
         >
-          <span style={{ color: themeColor, marginRight: "2px" }}>
-            {firstPart}
-          </span>
-          <span style={{ color: isDark ? "#fff" : "#000" }}>
-            {restPart}
-          </span>
+          {hasFullName ? (
+            <span title={fullName} style={{ fontSize: "clamp(15px, 1.6vw, 22px)", letterSpacing: ".3px" }}>
+              <span style={{ color: themeColor }}>{fullFirst}</span>
+              {fullRest.length > 0 && <span style={{ color: isDark ? "#fff" : "#000" }}> {fullRest.join(" ")}</span>}
+            </span>
+          ) : (
+            <>
+              <span style={{ color: themeColor, marginRight: "2px" }}>
+                {firstPart}
+              </span>
+              <span style={{ color: isDark ? "#fff" : "#000" }}>
+                {restPart}
+              </span>
+            </>
+          )}
         </span>
       )}
     </Link>

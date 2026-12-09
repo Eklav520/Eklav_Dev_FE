@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { getTenantHostname } from "./tenantHost";
+import { tenantDisplayName } from "@/constants/tenantNames";
 
 interface Tenant {
   name: string;
   logo?: string;
   themeColor?: string;
+  displayName?: string; // full college name from constants/tenantNames.ts (falls back to name)
 }
 
 const useTenant = () => {
@@ -48,7 +50,7 @@ const useTenant = () => {
 
         if (data.success) {
           /* console.log("🎯 Tenant Found:", data.tenant); */
-          setTenant(data.tenant);
+          setTenant({ ...data.tenant, displayName: tenantDisplayName(data.tenant?.name, domain) });
         } else {
           /* console.warn("⚠️ API returned success: false", data); */
         }
