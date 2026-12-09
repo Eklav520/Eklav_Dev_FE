@@ -12,6 +12,7 @@ type Institute = {
   name: string
   email: string
   phone?: string
+  logo?: string
   domain?: string
   dbName?: string
   navSections?: string[] | null
@@ -135,7 +136,10 @@ const InstituteAdmin: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<Institute | null>(null)
 
-  const [form, setForm] = useState({ name: '', email: '', phone: '' })
+  const [form, setForm] = useState({ name: '', email: '', phone: '', logo: '' })
+  const [logoUploading, setLogoUploading] = useState(false)
+  const [logoProgress, setLogoProgress] = useState(0)
+  const [logoError, setLogoError] = useState('')
   const [adminForm, setAdminForm] = useState({
     fullname: '',
     email: '',
@@ -270,7 +274,7 @@ const InstituteAdmin: React.FC = () => {
         })
         setSuccessMessage('Institute created successfully!')
       }
-      setForm({ name: '', email: '', phone: '' })
+      setForm({ name: '', email: '', phone: '', logo: '' })
       setEditing(null)
       setShowModal(false)
       fetchInstitutes()
@@ -305,7 +309,8 @@ const InstituteAdmin: React.FC = () => {
 
   const handleEdit = (inst: Institute) => {
     setEditing(inst)
-    setForm({ name: inst.name, email: inst.email, phone: inst.phone || '' })
+    setForm({ name: inst.name, email: inst.email, phone: inst.phone || '', logo: inst.logo || '' })
+    setLogoError('')
     setShowModal(true)
   }
 
@@ -702,7 +707,41 @@ const InstituteAdmin: React.FC = () => {
     { label: 'Live portals', value: institutes.filter(i => i.domain).length, icon: MdDomain, tone: 'blue' },
     { label: 'Students', value: totalStudents.toLocaleString('en-IN'), icon: FaUserGraduate, tone: 'green' },
   ]
-  const openAddInstitute = () => { setEditing(null); setForm({ name: '', email: '', phone: '' }); setShowModal(true) }
+  const openAddInstitute = () => { setEditing(null); setForm({ name: '', email: '', phone: '', logo: '' }); setLogoError(''); setShowModal(true) }
+
+  /** Institute logo: straight to S3 (same public upload as the site banner); saved with the form. */
+  const uploadLogo = async (file: File) => {
+    setLogoError('')
+    if (!/^image\/(png|jpe?g|webp|svg\+xml)$/i.test(file.type)) { setLogoError('Use a PNG, JPG, WEBP or SVG image'); return }
+    if (file.size > 2 * 1024 * 1024) { setLogoError('Logo must be smaller than 2 MB'); return }
+    setLogoUploading(true); setLogoProgress(0)
+    try {
+      const presign = await fetch(`${baseURL}/s3/presign/interview`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ fileName: file.name, fileType: file.type, context: 'institute-logo', assetType: 'image' }),
+      })
+      if (!presign.ok) throw new Error('Could not start the upload')
+      const p = await presign.json()
+      if (!p.uploadUrl || !p.fields || !p.fileUrl) throw new Error('Could not start the upload')
+      await new Promise<void>((resolve, reject) => {
+        const fd = new FormData()
+        Object.entries(p.fields as Record<string, string>).forEach(([k, v]) => fd.append(k, v))
+        fd.append('file', file)
+        const xhr = new XMLHttpRequest()
+        xhr.open('POST', p.uploadUrl)
+        xhr.upload.onprogress = (e) => { if (e.lengthComputable) setLogoProgress(Math.round((e.loaded / e.total) * 100)) }
+        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`Upload failed (${xhr.status})`)))
+        xhr.onerror = () => reject(new Error('Upload failed, check your connection'))
+        xhr.send(fd)
+      })
+      setForm(f => ({ ...f, logo: p.fileUrl }))
+    } catch (err: any) {
+      setLogoError(err?.message || 'Upload failed')
+    } finally {
+      setLogoUploading(false)
+    }
+  }
 
   return (
     <AdminPage className="ia-page">
@@ -911,12 +950,58 @@ const InstituteAdmin: React.FC = () => {
                   />
                 </div>
               </Col>
+              <Col md={12}>
+                <Form.Label className="text-muted">Institute Logo <small className="opacity-75">(optional)</small></Form.Label>
+                <div className="inst-logo-box">
+                  <div className="inst-logo-preview">
+                    {form.logo ? <img src={form.logo} alt="Institute logo" /> : <FaUniversity size={26} />}
+                  </div>
+                  <div className="inst-logo-info">
+                    {logoUploading ? (
+                      <>
+                        <span>Uploading… {logoProgress}%</span>
+                        <div className="inst-logo-bar"><i style={{ width: `${logoProgress}%` }} /></div>
+                      </>
+                    ) : (
+                      <span>
+                        {form.logo ? 'Shown in the site header instead of the institute name.' : 'No logo — the site header shows the institute name.'}
+                        <small>PNG, JPG, WEBP or SVG, up to 2 MB. A wide logo on a transparent background works best (about 36 px tall in the header).</small>
+                      </span>
+                    )}
+                    {logoError && <span className="inst-logo-err">{logoError}</span>}
+                    <div className="inst-logo-actions">
+                      <label className={`btn btn-sm btn-outline-light${logoUploading ? ' disabled' : ''}`}>
+                        {form.logo ? 'Replace logo' : 'Upload logo'}
+                        <input type="file" hidden accept="image/png,image/jpeg,image/webp,image/svg+xml" disabled={logoUploading}
+                          onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) uploadLogo(f) }} />
+                      </label>
+                      {form.logo && !logoUploading && (
+                        <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => setForm(f => ({ ...f, logo: '' }))}>Remove</button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </Col>
             </Row>
+            <style>{`
+              .inst-logo-box { display: flex; gap: 16px; align-items: center; padding: 14px; border: 1px dashed rgba(255,255,255,.18); border-radius: 12px; background: rgba(255,255,255,.02); }
+              .inst-logo-preview { width: 150px; height: 64px; flex-shrink: 0; border-radius: 10px; display: grid; place-items: center; color: #6b7280;
+                background: #0b0d12 repeating-conic-gradient(#14171c 0% 25%, transparent 0% 50%) 50% / 16px 16px; border: 1px solid rgba(255,255,255,.08); overflow: hidden; }
+              .inst-logo-preview img { max-width: 136px; max-height: 48px; object-fit: contain; }
+              .inst-logo-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; font-size: .85rem; color: #d1d5db; }
+              .inst-logo-info small { display: block; color: #9ca3af; font-size: .74rem; margin-top: 2px; }
+              .inst-logo-err { color: #f87171; font-size: .78rem; }
+              .inst-logo-bar { height: 6px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; }
+              .inst-logo-bar i { display: block; height: 100%; background: #ff7a00; transition: width .2s; }
+              .inst-logo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+              .inst-logo-actions label { cursor: pointer; margin: 0; }
+              @media (max-width: 575.98px) { .inst-logo-box { flex-direction: column; align-items: flex-start; } }
+            `}</style>
             <div className="modal-actions mt-4">
               <Button variant="secondary" onClick={() => setShowModal(false)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="orange" disabled={loading}>
+              <Button type="submit" variant="orange" disabled={loading || logoUploading}>
                 {loading ? <FaSpinner className="spinning" /> : (editing ? 'Update Institute' : 'Create Institute')}
               </Button>
             </div>
