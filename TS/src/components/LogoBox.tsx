@@ -17,9 +17,10 @@ interface LogoBoxProps {
   role?: string | { role?: string }
   tenant?: Tenant | null
   alwaysDark?: boolean  // force white logo — use when nav background is always dark
+  showNameWithLogo?: boolean  // a college with its own logo also shows its name beside it
 }
 
-const LogoBox = ({ height, width, role, tenant: tenantProp, alwaysDark = false }: LogoBoxProps) => {
+const LogoBox = ({ height, width, role, tenant: tenantProp, alwaysDark = false, showNameWithLogo = false }: LogoBoxProps) => {
 
   const tenantContext = useTenant()
   const tenant = tenantProp || tenantContext
@@ -102,10 +103,11 @@ const LogoBox = ({ height, width, role, tenant: tenantProp, alwaysDark = false }
         />
       )}
 
-      {/* TENANT TEXT FALLBACK — color adapts to theme */}
-      {!isDefaultEklav && !tenantLogo && (
+      {/* TENANT NAME — on its own when there's no logo, or beside the logo when asked; color adapts to theme */}
+      {!isDefaultEklav && (!tenantLogo || showNameWithLogo) && (
         <span
           style={{
+            marginLeft: tenantLogo ? "10px" : 0,
             fontSize: "22px",
             fontWeight: "800",
             letterSpacing: "1px",

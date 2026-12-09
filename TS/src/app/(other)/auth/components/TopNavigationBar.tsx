@@ -456,7 +456,7 @@ const TopNavigationBar: FC<TopNavigationBarProps> = memo(({ onLoginClick, onSign
               <LogoBox height={EKLAV_LOGO_HEIGHT} tenant={tenant} alwaysDark />
             </div>
           ) : (
-            <LogoBox height={EKLAV_LOGO_HEIGHT} tenant={tenant} alwaysDark />
+            <LogoBox height={EKLAV_LOGO_HEIGHT} tenant={tenant} alwaysDark showNameWithLogo />
           )}
           <PoweredByBadge brand={isDefaultEklav ? "brainovision" : "eklav"} />
         </div>
