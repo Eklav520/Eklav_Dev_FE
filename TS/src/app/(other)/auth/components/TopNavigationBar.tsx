@@ -36,10 +36,8 @@ const PoweredByBadge: FC<{ brand: "eklav" | "brainovision" }> = ({ brand }) => (
     <span className="nav-powered-by-divider" />
     <span className="nav-powered-by-text">Powered by</span>
     {brand === "eklav" ? (
-      // same crop as the main logo: logo_white.png has transparent space on its right
-      <span className="nav-powered-by-eklav" style={{ height: EKLAV_LOGO_HEIGHT, width: EKLAV_LOGO_HEIGHT * EKLAV_LOGO_CONTENT_RATIO }}>
-        <img src={eklavLogoWhite} alt="Eklav" style={{ height: EKLAV_LOGO_HEIGHT }} />
-      </span>
+      // same size as the Eklav logo in the footer (36 × 126)
+      <img src={eklavLogoWhite} alt="Eklav" className="nav-powered-by-eklav" height={36} width={126} />
     ) : (
       <img
         src={brainovisionLogo}
@@ -381,16 +379,11 @@ const TopNavigationBar: FC<TopNavigationBarProps> = memo(({ onLoginClick, onSign
         }
 
         .nav-powered-by-eklav {
-          display: flex;
-          align-items: center;
-          overflow: hidden;
-          flex-shrink: 0;
-        }
-
-        .nav-powered-by-eklav img {
-          width: auto;
+          height: 36px !important;
+          width: 126px !important;
           max-width: none;
-          display: block;
+          flex-shrink: 0;
+          object-fit: contain;
         }
 
         .nav-powered-by-logo {
@@ -425,8 +418,7 @@ const TopNavigationBar: FC<TopNavigationBarProps> = memo(({ onLoginClick, onSign
           }
           .nav-brand-group .navbar-brand-item { height: 26px !important; }
           .nav-logo-crop { width: 100px !important; height: 26px !important; }
-          .nav-powered-by-eklav { width: 100px !important; height: 26px !important; }
-          .nav-powered-by-eklav img { height: 26px !important; }
+          .nav-powered-by-eklav { height: 28px !important; width: 98px !important; }
         }
 
         @media (max-width: 520px) {
