@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import Editor from '@monaco-editor/react'
+import { lockEditorClipboard } from '@/utils/lockEditorClipboard'
 import { createPortal } from 'react-dom'
 import { Button, Spinner, Toast } from 'react-bootstrap'
 import {
@@ -53,9 +54,9 @@ type JudgeResult = {
   tests: RunResult[]
 }
 
-// TEMPORARY (testing): allow copy / paste in the lab code editor.
-// Set back to false before going live to block copy, paste, cut and right-click again.
-const ALLOW_EDITOR_CLIPBOARD = true
+// Copy, cut, paste, drag-and-drop and right-click are blocked in the lab code editor so students type
+// their own solutions. Set to true only for local testing.
+const ALLOW_EDITOR_CLIPBOARD = false
 
 type Language = { id: string; name: string }
 
@@ -612,23 +613,8 @@ const StudentCollegeLabsPage = () => {
     editorRef.current = editor
     editor.focus()
     if (ALLOW_EDITOR_CLIPBOARD) return
-    const stopClipboard = (event: any) => { event.preventDefault(); event.stopPropagation?.(); return false }
-    const domNode = editor.getDomNode?.() || editor.getContainerDomNode?.()
-    if (domNode) {
-      domNode.addEventListener('copy', stopClipboard)
-      domNode.addEventListener('paste', stopClipboard)
-      domNode.addEventListener('cut', stopClipboard)
-      domNode.addEventListener('contextmenu', stopClipboard)
-    }
-    editor.onKeyDown((e: any) => {
-      const key = e.browserEvent?.key?.toLowerCase?.()
-      if ((e.ctrlKey || e.metaKey) && ['c', 'v', 'x', 'a'].includes(key)) { e.preventDefault(); e.stopPropagation() }
-    })
-    if (monaco?.KeyMod && monaco?.KeyCode) {
-      [monaco.KeyCode.KEY_C, monaco.KeyCode.KEY_V, monaco.KeyCode.KEY_X, monaco.KeyCode.KEY_A].forEach(keyCode => {
-        editor.addCommand(monaco.KeyMod.CtrlCmd | keyCode, () => null)
-      })
-    }
+    lockEditorClipboard(editor, monaco, () =>
+      showToast('Copy & paste disabled', 'Type your solution yourself. Copy, paste and drag-and-drop are turned off in the lab editor.', 'warning'))
   }
 
   const getMonacoLanguage = (lang: string) => {
@@ -1153,6 +1139,8 @@ const StudentCollegeLabsPage = () => {
                         lineNumbers: 'on', scrollBeyondLastLine: false, automaticLayout: true,
                         wordWrap: 'on', padding: { top: 12, bottom: 12 }, tabSize: 4,
                         renderLineHighlight: 'line', cursorBlinking: 'smooth', contextmenu: ALLOW_EDITOR_CLIPBOARD,
+                        dragAndDrop: ALLOW_EDITOR_CLIPBOARD, dropIntoEditor: { enabled: ALLOW_EDITOR_CLIPBOARD },
+                        emptySelectionClipboard: ALLOW_EDITOR_CLIPBOARD,
                       }}
                     />
                   </div>
