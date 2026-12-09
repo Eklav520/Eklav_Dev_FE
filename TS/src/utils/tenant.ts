@@ -6,6 +6,7 @@ interface Tenant {
   name: string;
   logo?: string;
   themeColor?: string;
+  address?: string;     // shown under the college name in the site header
   displayName?: string; // full college name from constants/tenantNames.ts (falls back to name)
 }
 

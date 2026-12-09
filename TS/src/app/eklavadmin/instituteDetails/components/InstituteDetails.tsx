@@ -13,6 +13,7 @@ type Institute = {
   email: string
   phone?: string
   logo?: string
+  address?: string
   domain?: string
   dbName?: string
   navSections?: string[] | null
@@ -136,7 +137,7 @@ const InstituteAdmin: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<Institute | null>(null)
 
-  const [form, setForm] = useState({ name: '', email: '', phone: '', logo: '' })
+  const [form, setForm] = useState({ name: '', email: '', phone: '', logo: '', address: '' })
   const [logoUploading, setLogoUploading] = useState(false)
   const [logoProgress, setLogoProgress] = useState(0)
   const [logoError, setLogoError] = useState('')
@@ -274,7 +275,7 @@ const InstituteAdmin: React.FC = () => {
         })
         setSuccessMessage('Institute created successfully!')
       }
-      setForm({ name: '', email: '', phone: '', logo: '' })
+      setForm({ name: '', email: '', phone: '', logo: '', address: '' })
       setEditing(null)
       setShowModal(false)
       fetchInstitutes()
@@ -309,7 +310,7 @@ const InstituteAdmin: React.FC = () => {
 
   const handleEdit = (inst: Institute) => {
     setEditing(inst)
-    setForm({ name: inst.name, email: inst.email, phone: inst.phone || '', logo: inst.logo || '' })
+    setForm({ name: inst.name, email: inst.email, phone: inst.phone || '', logo: inst.logo || '', address: inst.address || '' })
     setLogoError('')
     setShowModal(true)
   }
@@ -707,7 +708,7 @@ const InstituteAdmin: React.FC = () => {
     { label: 'Live portals', value: institutes.filter(i => i.domain).length, icon: MdDomain, tone: 'blue' },
     { label: 'Students', value: totalStudents.toLocaleString('en-IN'), icon: FaUserGraduate, tone: 'green' },
   ]
-  const openAddInstitute = () => { setEditing(null); setForm({ name: '', email: '', phone: '', logo: '' }); setLogoError(''); setShowModal(true) }
+  const openAddInstitute = () => { setEditing(null); setForm({ name: '', email: '', phone: '', logo: '', address: '' }); setLogoError(''); setShowModal(true) }
 
   /** Institute logo: straight to S3 (same public upload as the site banner); saved with the form. */
   const uploadLogo = async (file: File) => {
@@ -949,6 +950,17 @@ const InstituteAdmin: React.FC = () => {
                     className="bg-dark-lighter border-secondary text-white"
                   />
                 </div>
+              </Col>
+              <Col md={12}>
+                <Form.Label className="text-muted">Address <small className="opacity-75">(optional — shown under the college name on its site)</small></Form.Label>
+                <Form.Control
+                  type="text"
+                  maxLength={200}
+                  placeholder="e.g. Madanapalle - 517325, Annamayya (Dist.), Andhra Pradesh."
+                  value={form.address}
+                  onChange={(e) => setForm({ ...form, address: e.target.value })}
+                  className="bg-dark-lighter border-secondary text-white"
+                />
               </Col>
               <Col md={12}>
                 <Form.Label className="text-muted">Institute Logo <small className="opacity-75">(optional)</small></Form.Label>

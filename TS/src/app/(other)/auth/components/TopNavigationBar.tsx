@@ -423,6 +423,7 @@ const TopNavigationBar: FC<TopNavigationBarProps> = memo(({ onLoginClick, onSign
 
         @media (max-width: 520px) {
           .nav-powered-by { display: none; }
+          .logo-box-address { display: none !important; }
         }
 
         @media (max-width: 380px) {
@@ -456,7 +457,7 @@ const TopNavigationBar: FC<TopNavigationBarProps> = memo(({ onLoginClick, onSign
               <LogoBox height={EKLAV_LOGO_HEIGHT} tenant={tenant} alwaysDark />
             </div>
           ) : (
-            <LogoBox height={EKLAV_LOGO_HEIGHT} tenant={tenant} alwaysDark showNameWithLogo />
+            <LogoBox height={EKLAV_LOGO_HEIGHT} tenant={tenant} alwaysDark showNameWithLogo showAddress />
           )}
           <PoweredByBadge brand={isDefaultEklav ? "brainovision" : "eklav"} />
         </div>

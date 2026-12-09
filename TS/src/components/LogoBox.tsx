@@ -9,6 +9,7 @@ interface Tenant {
   logo?: string
   themeColor?: string
   displayName?: string
+  address?: string
 }
 
 interface LogoBoxProps {
@@ -18,9 +19,10 @@ interface LogoBoxProps {
   tenant?: Tenant | null
   alwaysDark?: boolean  // force white logo — use when nav background is always dark
   showNameWithLogo?: boolean  // a college with its own logo also shows its name beside it
+  showAddress?: boolean       // the college address under its name (site header)
 }
 
-const LogoBox = ({ height, width, role, tenant: tenantProp, alwaysDark = false, showNameWithLogo = false }: LogoBoxProps) => {
+const LogoBox = ({ height, width, role, tenant: tenantProp, alwaysDark = false, showNameWithLogo = false, showAddress = false }: LogoBoxProps) => {
 
   const tenantContext = useTenant()
   const tenant = tenantProp || tenantContext
@@ -105,9 +107,9 @@ const LogoBox = ({ height, width, role, tenant: tenantProp, alwaysDark = false, 
 
       {/* TENANT NAME — on its own when there's no logo, or beside the logo when asked; color adapts to theme */}
       {!isDefaultEklav && (!tenantLogo || showNameWithLogo) && (
+        <span style={{ display: "flex", flexDirection: "column", justifyContent: "center", minWidth: 0, marginLeft: tenantLogo ? "10px" : 0 }}>
         <span
           style={{
-            marginLeft: tenantLogo ? "10px" : 0,
             fontSize: "22px",
             fontWeight: "800",
             letterSpacing: "1px",
@@ -131,6 +133,12 @@ const LogoBox = ({ height, width, role, tenant: tenantProp, alwaysDark = false, 
               </span>
             </>
           )}
+        </span>
+        {showAddress && tenant?.address?.trim() && (
+          <span className="logo-box-address" title={tenant.address} style={{ fontSize: "12px", fontWeight: 500, letterSpacing: ".2px", lineHeight: 1.3, marginTop: "2px", color: isDark ? "rgba(255,255,255,.62)" : "#64748b", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "min(52vw, 520px)" }}>
+            {tenant.address.trim()}
+          </span>
+        )}
         </span>
       )}
     </Link>
