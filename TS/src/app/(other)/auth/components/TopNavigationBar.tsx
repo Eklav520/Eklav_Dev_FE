@@ -5,6 +5,7 @@ import LogoBox from "@/components/LogoBox";
 import TopNavbar from "@/components/TopNavbar";
 import useTenant from "@/utils/tenant";
 import brainovisionLogo from "@/assets/images/partners/brainovision-logo.png";
+import eklavLogoWhite from "@/assets/images/logo_white.png";
 
 // Shared with the <LogoBox height={...}> below, so the Brainovision badge is
 // always sized proportionally to the actual Eklav logo instead of an
@@ -26,20 +27,27 @@ const EKLAV_LOGO_CONTENT_RATIO = (881 - 7) / 228;
 // looking visually balanced.
 const BRAINOVISION_LOGO_HEIGHT = Math.round(EKLAV_LOGO_HEIGHT * 1.3);
 
-// Partner-brand badge shown next to the logo — a fixed Eklav/Brainovision
-// partnership credit, not tenant-specific, so it's unaffected by white-label
-// tenant branding. The logo already contains the brand name, so no separate
-// "Brainovision" text is needed alongside it.
-const PoweredByBadge: FC = () => (
+// "Powered by" badge next to the logo. On eklav.in the logo is Eklav, so the
+// badge credits Brainovision; on a college subdomain the logo is the college's,
+// so the badge shows Eklav (the platform). The logo already contains the brand
+// name, so no separate text is needed alongside it.
+const PoweredByBadge: FC<{ brand: "eklav" | "brainovision" }> = ({ brand }) => (
   <div className="nav-powered-by">
     <span className="nav-powered-by-divider" />
     <span className="nav-powered-by-text">Powered by</span>
-    <img
-      src={brainovisionLogo}
-      alt="Brainovision"
-      className="nav-powered-by-logo"
-      style={{ height: BRAINOVISION_LOGO_HEIGHT }}
-    />
+    {brand === "eklav" ? (
+      // same crop as the main logo: logo_white.png has transparent space on its right
+      <span className="nav-powered-by-eklav" style={{ height: EKLAV_LOGO_HEIGHT, width: EKLAV_LOGO_HEIGHT * EKLAV_LOGO_CONTENT_RATIO }}>
+        <img src={eklavLogoWhite} alt="Eklav" style={{ height: EKLAV_LOGO_HEIGHT }} />
+      </span>
+    ) : (
+      <img
+        src={brainovisionLogo}
+        alt="Brainovision"
+        className="nav-powered-by-logo"
+        style={{ height: BRAINOVISION_LOGO_HEIGHT }}
+      />
+    )}
   </div>
 );
 
@@ -372,6 +380,19 @@ const TopNavigationBar: FC<TopNavigationBarProps> = memo(({ onLoginClick, onSign
           white-space: nowrap;
         }
 
+        .nav-powered-by-eklav {
+          display: flex;
+          align-items: center;
+          overflow: hidden;
+          flex-shrink: 0;
+        }
+
+        .nav-powered-by-eklav img {
+          width: auto;
+          max-width: none;
+          display: block;
+        }
+
         .nav-powered-by-logo {
           /* height is set inline from BRAINOVISION_LOGO_HEIGHT, scaled off the
              actual Eklav logo height so the two stay visually balanced */
@@ -404,6 +425,8 @@ const TopNavigationBar: FC<TopNavigationBarProps> = memo(({ onLoginClick, onSign
           }
           .nav-brand-group .navbar-brand-item { height: 26px !important; }
           .nav-logo-crop { width: 100px !important; height: 26px !important; }
+          .nav-powered-by-eklav { width: 100px !important; height: 26px !important; }
+          .nav-powered-by-eklav img { height: 26px !important; }
         }
 
         @media (max-width: 520px) {
@@ -443,7 +466,7 @@ const TopNavigationBar: FC<TopNavigationBarProps> = memo(({ onLoginClick, onSign
           ) : (
             <LogoBox height={EKLAV_LOGO_HEIGHT} tenant={tenant} alwaysDark />
           )}
-          <PoweredByBadge />
+          <PoweredByBadge brand={isDefaultEklav ? "brainovision" : "eklav"} />
         </div>
 
         {/* Actions */}
