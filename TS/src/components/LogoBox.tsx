@@ -99,7 +99,8 @@ const LogoBox = ({ height, width, role, tenant: tenantProp, alwaysDark = false, 
         <img
           height={height}
           width={width}
-          className="navbar-brand-item w-auto"
+          className="navbar-brand-item w-auto logo-box-tenant-logo"
+          style={showAddress ? { height: "52px" } : undefined}
           src={tenantLogo}
           alt={tenant?.displayName || tenantName}
         />
@@ -119,9 +120,9 @@ const LogoBox = ({ height, width, role, tenant: tenantProp, alwaysDark = false, 
           }}
         >
           {hasFullName ? (
-            <span title={fullName} style={{ fontSize: "clamp(15px, 1.6vw, 22px)", letterSpacing: ".3px" }}>
-              <span style={{ color: themeColor }}>{fullFirst}</span>
-              {fullRest.length > 0 && <span style={{ color: isDark ? "#fff" : "#000" }}> {fullRest.join(" ")}</span>}
+            <span title={fullName} style={{ letterSpacing: ".3px", display: "flex", alignItems: "baseline", gap: ".3em" }}>
+              <span style={{ color: themeColor, fontSize: "clamp(18px, 2vw, 27px)", lineHeight: 1.1 }}>{fullFirst}</span>
+              {fullRest.length > 0 && <span style={{ color: isDark ? "#fff" : "#000", fontSize: "clamp(14px, 1.45vw, 19px)", fontWeight: 700, lineHeight: 1.1 }}>{fullRest.join(" ")}</span>}
             </span>
           ) : (
             <>
