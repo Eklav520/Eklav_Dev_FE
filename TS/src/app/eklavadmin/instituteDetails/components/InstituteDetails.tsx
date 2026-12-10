@@ -322,6 +322,93 @@ const InstituteAdmin: React.FC = () => {
     setShowAdminModal(true)
   }
 
+  // ── Manage admins: list a college's admins and remove one ──
+  type InstituteAdmin = { _id: string; name: string; email: string; phoneNo?: string; status?: string; createdAt?: string }
+  const [adminsInst, setAdminsInst] = useState<Institute | null>(null)
+  const [adminsList, setAdminsList] = useState<InstituteAdmin[]>([])
+  const [adminsLoading, setAdminsLoading] = useState(false)
+  const [adminsError, setAdminsError] = useState('')
+  const [adminRemoving, setAdminRemoving] = useState<string | null>(null)
+  const [adminToRemove, setAdminToRemove] = useState<InstituteAdmin | null>(null)
+  const [adminEditing, setAdminEditing] = useState<string | null>(null)
+  const [adminEditForm, setAdminEditForm] = useState({ fullname: '', email: '', phoneNo: '', password: '' })
+  const [adminSaving, setAdminSaving] = useState(false)
+
+  const startEditAdmin = (a: InstituteAdmin) => {
+    setAdminToRemove(null)
+    setAdminsError('')
+    setAdminEditing(a._id)
+    setAdminEditForm({ fullname: a.name || '', email: a.email || '', phoneNo: a.phoneNo || '', password: '' })
+  }
+
+  const saveAdmin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!adminsInst || !adminEditing) return
+    const f = adminEditForm
+    if (!f.fullname.trim() || !f.email.trim()) { setAdminsError('Name and email are required'); return }
+    if (f.password && f.password.length < 6) { setAdminsError('New password must be at least 6 characters'); return }
+    setAdminSaving(true)
+    setAdminsError('')
+    try {
+      const { data } = await axios.put(`${baseURL}/api/institute/institute-admins/${adminsInst._id}/${adminEditing}`, f, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      const upd = data?.admin || {}
+      setAdminsList(list => list.map(a => a._id === adminEditing ? { ...a, name: upd.name ?? f.fullname.trim(), email: upd.email ?? f.email.trim().toLowerCase(), phoneNo: upd.phoneNo ?? f.phoneNo.trim() } : a))
+      setAdminEditing(null)
+      setSuccessMessage(f.password ? 'Admin updated and password changed' : 'Admin updated')
+      setTimeout(() => setSuccessMessage(null), 3000)
+    } catch (err: any) {
+      setAdminsError(err?.response?.data?.message || 'Could not update the admin')
+    } finally {
+      setAdminSaving(false)
+    }
+  }
+
+  const loadAdmins = async (inst: Institute) => {
+    setAdminsLoading(true)
+    setAdminsError('')
+    try {
+      const { data } = await axios.get(`${baseURL}/api/institute/institute-admins/${inst._id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      setAdminsList(data?.admins || [])
+    } catch (err: any) {
+      setAdminsList([])
+      setAdminsError(err?.response?.data?.message || 'Could not load admins')
+    } finally {
+      setAdminsLoading(false)
+    }
+  }
+
+  const openManageAdmins = (inst: Institute) => {
+    setAdminsInst(inst)
+    setAdminToRemove(null)
+    setAdminEditing(null)
+    setAdminsList([])
+    loadAdmins(inst)
+  }
+
+  const removeAdmin = async () => {
+    if (!adminsInst || !adminToRemove) return
+    const target = adminToRemove
+    setAdminRemoving(target._id)
+    setAdminsError('')
+    try {
+      await axios.delete(`${baseURL}/api/institute/institute-admins/${adminsInst._id}/${target._id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      setAdminsList(list => list.filter(a => a._id !== target._id))
+      setAdminToRemove(null)
+      setSuccessMessage(`Admin ${target.email} removed`)
+      setTimeout(() => setSuccessMessage(null), 3000)
+    } catch (err: any) {
+      setAdminsError(err?.response?.data?.message || 'Could not remove the admin')
+    } finally {
+      setAdminRemoving(null)
+    }
+  }
+
   const handleCreateAdmin = async (e: React.FormEvent) => {
     e.preventDefault()
     try {
@@ -867,6 +954,7 @@ const InstituteAdmin: React.FC = () => {
                               <Dropdown.Menu className="ia-menu" popperConfig={{ strategy: 'fixed' }} renderOnMount>
                                 <Dropdown.Header className="ia-menu-head">Admins</Dropdown.Header>
                                 <Dropdown.Item className="ia-menu-item" onClick={() => openCreateAdmin(inst)}><FaUserPlus /> Create admin</Dropdown.Item>
+                                <Dropdown.Item className="ia-menu-item" onClick={() => openManageAdmins(inst)}><MdAdminPanelSettings /> Manage admins</Dropdown.Item>
                                 <Dropdown.Divider className="ia-menu-divider" />
                                 <Dropdown.Header className="ia-menu-head">Navigation</Dropdown.Header>
                                 <Dropdown.Item className="ia-menu-item" onClick={() => openNavConfig(inst)}><FaSlidersH /> Student navigation & access</Dropdown.Item>
@@ -1103,6 +1191,93 @@ const InstituteAdmin: React.FC = () => {
               </Button>
             </div>
           </Form>
+        </Modal.Body>
+      </Modal>
+
+      {/* ── Manage Admins Modal ── */}
+      <Modal contentClassName="aui-modal ia-modal" backdropClassName="aui-backdrop" show={!!adminsInst} onHide={() => { if (!adminRemoving && !adminSaving) setAdminsInst(null) }} centered size="lg" className="admin-modal">
+        <Modal.Header closeButton className="bg-dark border-secondary">
+          <Modal.Title className="text-white">
+            <div className="d-flex align-items-center gap-2">
+              <MdAdminPanelSettings className="text-orange" size={24} />
+              <span>Admins of {adminsInst?.name}</span>
+            </div>
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body className="bg-dark">
+          <div className="ia-adm-top">
+            <span className="text-muted">{adminsLoading ? 'Loading…' : `${adminsList.length} admin${adminsList.length === 1 ? '' : 's'}`}</span>
+            <button type="button" className="ia-adm-add" onClick={() => { const inst = adminsInst; setAdminsInst(null); if (inst) openCreateAdmin(inst) }}>
+              <FaUserPlus /> Create admin
+            </button>
+          </div>
+          {adminsError && <Alert variant="danger" className="py-2 mb-3">{adminsError}</Alert>}
+          {adminsLoading ? (
+            <div className="text-center py-4"><Spinner animation="border" size="sm" className="text-orange" /></div>
+          ) : adminsList.length === 0 ? (
+            <div className="ia-adm-empty">No admins yet for this institute.</div>
+          ) : (
+            <div className="ia-adm-list">
+              {adminsList.map(a => adminEditing === a._id ? (
+                <form key={a._id} className="ia-adm-row ia-adm-edit" onSubmit={saveAdmin}>
+                  <div className="ia-adm-avatar">{initialsOf(adminEditForm.fullname || a.name || a.email)}</div>
+                  <div className="ia-adm-form">
+                    <div className="ia-adm-grid">
+                      <label><span>Full name</span>
+                        <Form.Control size="sm" required maxLength={120} value={adminEditForm.fullname} onChange={e => setAdminEditForm(f => ({ ...f, fullname: e.target.value }))} autoFocus />
+                      </label>
+                      <label><span>Email (login)</span>
+                        <Form.Control size="sm" type="email" required maxLength={200} value={adminEditForm.email} onChange={e => setAdminEditForm(f => ({ ...f, email: e.target.value }))} />
+                      </label>
+                      <label><span>Phone</span>
+                        <Form.Control size="sm" maxLength={20} value={adminEditForm.phoneNo} onChange={e => setAdminEditForm(f => ({ ...f, phoneNo: e.target.value }))} />
+                      </label>
+                      <label><span>New password <em>(leave blank to keep)</em></span>
+                        <Form.Control size="sm" type="password" autoComplete="new-password" placeholder="••••••" value={adminEditForm.password} onChange={e => setAdminEditForm(f => ({ ...f, password: e.target.value }))} />
+                      </label>
+                    </div>
+                    <div className="ia-adm-actions">
+                      <button type="button" className="ia-adm-btn" disabled={adminSaving} onClick={() => { setAdminEditing(null); setAdminsError('') }}>Cancel</button>
+                      <button type="submit" className="ia-adm-btn primary" disabled={adminSaving}>
+                        {adminSaving ? <Spinner animation="border" size="sm" /> : <><FaSave /> Save</>}
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              ) : (
+                <div key={a._id} className={`ia-adm-row${adminToRemove?._id === a._id ? ' is-confirm' : ''}`}>
+                  <div className="ia-adm-avatar">{initialsOf(a.name || a.email)}</div>
+                  <div className="ia-adm-info">
+                    <div className="ia-adm-name">{a.name || '—'}</div>
+                    <div className="ia-adm-meta">
+                      <span><FaEnvelope /> {a.email}</span>
+                      {a.phoneNo && <span><FaPhone /> {a.phoneNo}</span>}
+                      {a.createdAt && <span><FaCalendarAlt /> Added {new Date(a.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>}
+                    </div>
+                  </div>
+                  {adminToRemove?._id === a._id ? (
+                    <div className="ia-adm-confirm">
+                      <span>Remove this admin?</span>
+                      <button type="button" className="ia-adm-btn" disabled={!!adminRemoving} onClick={() => setAdminToRemove(null)}>Cancel</button>
+                      <button type="button" className="ia-adm-btn danger" disabled={!!adminRemoving} onClick={removeAdmin}>
+                        {adminRemoving === a._id ? <Spinner animation="border" size="sm" /> : 'Remove'}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="ia-adm-confirm">
+                      <button type="button" className="ia-adm-btn edit" disabled={!!adminRemoving || adminSaving} onClick={() => startEditAdmin(a)} title="Edit admin">
+                        <FaEdit /> Edit
+                      </button>
+                      <button type="button" className="ia-adm-btn danger" disabled={!!adminRemoving || adminSaving} onClick={() => { setAdminEditing(null); setAdminToRemove(a) }} title="Remove admin">
+                        <FaTrash /> Remove
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="ia-adm-note">Removing an admin deletes their login for this institute. They are signed out on their next action.</div>
         </Modal.Body>
       </Modal>
 
@@ -1410,7 +1585,7 @@ const InstituteAdmin: React.FC = () => {
         />,
         document.body
       )}
-      <Modal contentClassName="aui-modal ia-modal" show={showStudentsModal} onHide={() => setShowStudentsModal(false)} centered size="xl" backdrop={false} className="institute-modal students-modal" style={{ zIndex: 1050 }}>
+      <Modal contentClassName="aui-modal ia-modal" show={showStudentsModal} onHide={() => setShowStudentsModal(false)} fullscreen backdrop={false} className="institute-modal students-modal" style={{ zIndex: 1050 }}>
         <Modal.Header closeButton className="bg-dark border-secondary">
           <Modal.Title className="text-white" style={{ width: '100%' }}>
             <div className="d-flex align-items-center justify-content-between flex-wrap gap-2">
@@ -1497,7 +1672,7 @@ const InstituteAdmin: React.FC = () => {
               <p style={{ fontSize: '0.85rem' }}>{studentSearch ? 'No students match your search' : 'No students enrolled yet'}</p>
             </div>
           ) : (
-            <div style={{ overflowX: 'hidden', maxHeight: '55vh', overflowY: 'auto' }}>
+            <div className="stu-table-scroll" style={{ overflowX: 'hidden', overflowY: 'auto' }}>
               {/* Fixed layout so the table always fits the modal width (no horizontal scroll) */}
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem', tableLayout: 'fixed' }}>
                 <colgroup>
@@ -1859,6 +2034,39 @@ const InstituteAdmin: React.FC = () => {
         .ia-actions .dropdown-toggle::after { display: none; }
         .ia-menu { min-width: 240px; padding: 6px !important; border: 1px solid #34383d !important; border-radius: 10px !important; background: #17191c !important; box-shadow: 0 14px 34px rgba(0,0,0,0.55); }
         .ia-menu-head { padding: 6px 10px 4px !important; color: #6b7280 !important; font-size: 0.62rem !important; font-weight: 750 !important; letter-spacing: 0.06em; text-transform: uppercase; }
+        .students-modal .modal-content { border-radius: 0 !important; }
+        .students-modal .stu-table-scroll { max-height: calc(100vh - 250px); }
+        .ia-adm-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .ia-adm-add { display: inline-flex; align-items: center; gap: 7px; border: 1px solid rgba(255,122,0,0.45); background: rgba(255,122,0,0.1); color: #ff9a3c; border-radius: 8px; padding: 6px 12px; font-size: 0.82rem; font-weight: 600; }
+        .ia-adm-add:hover { background: rgba(255,122,0,0.18); }
+        .ia-adm-list { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow-y: auto; }
+        .ia-adm-row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border: 1px solid #25282b; border-radius: 10px; background: #131518; }
+        .ia-adm-row.is-confirm { border-color: rgba(239,68,68,0.5); background: rgba(239,68,68,0.06); }
+        .ia-adm-avatar { width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,122,0,0.12); border: 1px solid rgba(255,122,0,0.35); color: #ff9a3c; font-weight: 700; font-size: 0.85rem; }
+        .ia-adm-info { flex: 1; min-width: 0; }
+        .ia-adm-name { color: #fff; font-weight: 650; font-size: 0.92rem; }
+        .ia-adm-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 3px; color: #9da2a8; font-size: 0.78rem; }
+        .ia-adm-meta span { display: inline-flex; align-items: center; gap: 5px; }
+        .ia-adm-meta svg { opacity: 0.7; font-size: 0.72rem; }
+        .ia-adm-confirm { display: flex; align-items: center; gap: 8px; color: #fca5a5; font-size: 0.8rem; flex-shrink: 0; }
+        .ia-adm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 70px; border: 1px solid #34383d; background: #17191c; color: #d9dde1; border-radius: 7px; padding: 5px 11px; font-size: 0.78rem; font-weight: 600; flex-shrink: 0; }
+        .ia-adm-btn.danger { border-color: rgba(239,68,68,0.45); color: #f87171; background: rgba(239,68,68,0.08); }
+        .ia-adm-btn.danger:hover:not(:disabled) { background: rgba(239,68,68,0.18); }
+        .ia-adm-btn:disabled { opacity: 0.6; }
+        .ia-adm-btn.edit { border-color: rgba(255,122,0,0.45); color: #ff9a3c; background: rgba(255,122,0,0.08); }
+        .ia-adm-btn.edit:hover:not(:disabled) { background: rgba(255,122,0,0.18); }
+        .ia-adm-btn.primary { border-color: #ff7a00; background: #ff7a00; color: #fff; }
+        .ia-adm-btn.primary:hover:not(:disabled) { background: #ff8c1a; }
+        .ia-adm-row.ia-adm-edit { align-items: flex-start; border-color: rgba(255,122,0,0.45); background: rgba(255,122,0,0.04); margin: 0; }
+        .ia-adm-form { flex: 1; min-width: 0; }
+        .ia-adm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+        .ia-adm-grid label { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+        .ia-adm-grid label > span { color: #9da2a8; font-size: 0.74rem; font-weight: 600; }
+        .ia-adm-grid label em { font-style: normal; font-weight: 400; opacity: 0.75; }
+        .ia-adm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+        @media (max-width: 640px) { .ia-adm-grid { grid-template-columns: 1fr; } }
+        .ia-adm-empty { text-align: center; padding: 26px 10px; color: #9da2a8; border: 1px dashed #2c3035; border-radius: 10px; font-size: 0.88rem; }
+        .ia-adm-note { margin-top: 12px; color: #6b7178; font-size: 0.75rem; }
         .ia-menu-item { display: flex !important; align-items: center; gap: 9px; padding: 7px 10px !important; border-radius: 7px; color: #d9dde1 !important; font-size: 0.8rem !important; }
         .ia-menu-item svg { color: #858a90; font-size: 0.78rem; }
         .ia-menu-item:hover, .ia-menu-item:focus { background: #23262a !important; color: #fff !important; }

@@ -207,8 +207,40 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
     const [sharedEnd, setSharedEnd] = useState("");
 
     const currentYear = new Date().getFullYear();
-    const JOINING_YEARS = Array.from({ length: 8 }, (_, i) => String(currentYear - i));
-    const BRANCHES = ['CSE', 'ECE', 'EEE', 'IT', 'Mechanical', 'Civil', 'Chemical', 'Aerospace', 'Biomedical'];
+    const DEFAULT_YEARS = Array.from({ length: 8 }, (_, i) => String(currentYear - i));
+    const DEFAULT_BRANCHES = ['CSE', 'ECE', 'EEE', 'IT', 'Mechanical', 'Civil', 'Chemical', 'Aerospace', 'Biomedical'];
+
+    // Branches / joining years found in this institute's uploaded student data (e.g. AI&DS, CSE-A).
+    // Exams match a student's branch by exact text, so these are the values that actually reach students.
+    const [dataBranches, setDataBranches] = useState<string[]>([]);
+    const [dataYears, setDataYears] = useState<string[]>([]);
+    useEffect(() => {
+        if (!user?.token) return;
+        let alive = true;
+        fetch(`${import.meta.env.VITE_API_BASE_URL}/api/institute/student-filters`, { headers: { Authorization: `Bearer ${user.token}` } })
+            .then(r => (r.ok ? r.json() : null))
+            .then(d => {
+                if (!alive || !d) return;
+                setDataBranches(Array.isArray(d.branches) ? d.branches.map(String) : []);
+                setDataYears(Array.isArray(d.years) ? d.years.map(String).filter((y: string) => /^\d{4}$/.test(y)) : []);
+            })
+            .catch(() => { /* keep the default lists */ });
+        return () => { alive = false };
+    }, [user?.token]);
+
+    // Student-data values first, then the standard ones not already there (case-insensitive),
+    // plus anything a saved exam already targets so it stays visible and removable.
+    const mergeOptions = (primary: string[], fallback: string[], selected: string[]) => {
+        const seen = new Set<string>();
+        const out: string[] = [];
+        [...primary, ...fallback, ...selected].forEach(v => {
+            const t = String(v ?? '').trim();
+            if (t && !seen.has(t.toLowerCase())) { seen.add(t.toLowerCase()); out.push(t); }
+        });
+        return out;
+    };
+    const BRANCHES = mergeOptions(dataBranches, DEFAULT_BRANCHES, branch);
+    const JOINING_YEARS = mergeOptions(dataYears, DEFAULT_YEARS, joiningYear).sort((a, b) => b.localeCompare(a));
 
     // Notify modal state
     const [notifyExam, setNotifyExam]       = useState<any | null>(null)
