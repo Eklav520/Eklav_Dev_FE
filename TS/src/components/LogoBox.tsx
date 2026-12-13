@@ -9,6 +9,7 @@ interface Tenant {
   logo?: string
   themeColor?: string
   displayName?: string
+  nameLines?: string[]
   address?: string
 }
 
@@ -119,7 +120,13 @@ const LogoBox = ({ height, width, role, tenant: tenantProp, alwaysDark = false, 
             whiteSpace: "nowrap"
           }}
         >
-          {hasFullName ? (
+          {tenant?.nameLines && tenant.nameLines.length > 1 ? (
+            /* two-line name: the first line highlighted, the rest underneath */
+            <span title={fullName} style={{ display: "flex", flexDirection: "column", lineHeight: 1.05 }}>
+              <span style={{ color: themeColor, fontSize: "clamp(19px, 2.05vw, 26px)", fontWeight: 900, letterSpacing: "1px", textTransform: "uppercase", lineHeight: 1 }}>{tenant.nameLines[0]}</span>
+              <span style={{ color: isDark ? "rgba(255,255,255,.9)" : "#374151", fontSize: "clamp(10px, .9vw, 12.5px)", fontWeight: 700, letterSpacing: ".5px", textTransform: "uppercase", marginTop: "4px" }}>{tenant.nameLines.slice(1).join(" ")}</span>
+            </span>
+          ) : hasFullName ? (
             <span title={fullName} style={{ letterSpacing: ".3px", display: "flex", alignItems: "baseline", gap: ".3em" }}>
               <span style={{ color: themeColor, fontSize: "clamp(18px, 2vw, 27px)", lineHeight: 1.1 }}>{fullFirst}</span>
               {fullRest.length > 0 && <span style={{ color: isDark ? "#fff" : "#000", fontSize: "clamp(14px, 1.45vw, 19px)", fontWeight: 700, lineHeight: 1.1 }}>{fullRest.join(" ")}</span>}

@@ -4,12 +4,13 @@ import { Spinner } from 'react-bootstrap'
 import {
   ArrowRight, Calendar, CheckCircle2, Check, Eye, FileText, FileCode2, Network, MonitorPlay, Bookmark,
   Trash2, Upload, Send, Target, ListChecks, Layers, Workflow, MessageSquare, Award, Clock, FolderKanban, AlertCircle,
-  X, FileDown, Download, Lightbulb, ShoppingCart, Landmark, BookOpen, HeartPulse, Hotel, GraduationCap, MessageCircle, Bus, Utensils, Users, Package, Gamepad2,
+  X, FileDown, Download, Lightbulb, Code2, ArrowLeft, Play, ShoppingCart, Landmark, BookOpen, HeartPulse, Hotel, GraduationCap, MessageCircle, Bus, Utensils, Users, Package, Gamepad2,
 } from 'lucide-react'
 import DOMPurify from 'dompurify'
 import { builtInTemplate, downloadTemplateDocx, type DeliverableTemplate } from './miniProjectTemplates'
 import { openMiniProjectReport } from './miniProjectReport'
 import { useAuthContext } from '@/context/useAuthContext'
+import MiniProjectWorkspace, { type WorkspaceHandle } from './MiniProjectWorkspace'
 
 /* Mini Projects (student): the projects assigned to the student's batch, the deliverables
    they upload for each one, the discussion with faculty and the grade once evaluated. */
@@ -72,7 +73,7 @@ const projectIcon = (title: string) => {
 const WORKFLOW = [
   'Read the problem & requirements',
   'Design the solution (blueprint)',
-  'Develop and test the project',
+  'Write, run and test your code in Open Workspace',
   'Prepare documentation',
   'Upload and submit all deliverables',
 ]
@@ -113,7 +114,7 @@ const StudentMiniProjects = () => {
   const [list, setList] = useState<ListItem[] | null>(null)
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
-  const [openId, setOpenId] = useState<string | null>(null)
+  const [open, setOpen] = useState<{ id: string; tab: Tab } | null>(null)
 
   const loadList = () => {
     setError('')
@@ -144,7 +145,7 @@ const StudentMiniProjects = () => {
             const overdue = isOverdue(p.dueDate) && (p.status === 'not_started' || p.status === 'draft')
             const ic = projectIcon(p.title)
             return (
-              <div key={p._id} className="mp-card" onClick={() => setOpenId(p._id)}>
+              <div key={p._id} className="mp-card" onClick={() => setOpen({ id: p._id, tab: p.status === 'draft' ? 'workspace' : 'details' })}>
                 <span className="mp-card-ico" style={{ color: ic.color, background: ic.bg }}><ic.Icon size={26} /></span>
                 <div className="mp-card-main">
                   <div className="mp-card-title">{p.title}</div>
@@ -163,10 +164,16 @@ const StudentMiniProjects = () => {
                     <div className="mp-due-v" style={{ color: overdue ? '#dc2626' : '#c2410c' }}>{p.dueDate ? fmtDate(p.dueDate) : 'No deadline'}</div>
                   </div>
                 </div>
+                <div className="mp-card-score">
+                  <Award size={16} />
+                  <div>
+                    <div className="mp-due-l">Score</div>
+                    {p.status === 'evaluated'
+                      ? <div className="mp-due-v mp-score-v">{p.marks}<span>/{p.maxMarks}</span></div>
+                      : <div className="mp-due-v mp-score-none">{p.status === 'submitted' ? 'Awaiting review' : `— / ${p.maxMarks}`}</div>}
+                  </div>
+                </div>
                 <div className="mp-card-act">
-                  {p.status === 'evaluated' ? (
-                    <div className="mp-marks">{p.marks}<span>/{p.maxMarks}</span></div>
-                  ) : null}
                   <button className={p.status === 'not_started' || p.status === 'draft' ? 'mp-btn' : 'mp-btn mp-btn-ghost'}>
                     {p.status === 'not_started' ? 'Start Project' : p.status === 'draft' ? 'Continue' : 'View Details'} <ArrowRight size={14} />
                   </button>
@@ -176,17 +183,18 @@ const StudentMiniProjects = () => {
           })}
         </div>
       )}
-      {openId && <ProjectModal id={openId} api={api} onClose={() => { setOpenId(null); loadList() }} />}
+      {open && <ProjectModal id={open.id} initialTab={open.tab} api={api} onClose={() => { setOpen(null); loadList() }} />}
     </div>
   )
 }
 
 /* ─────────────────────────── project modal ─────────────────────────── */
 
-const ProjectModal = ({ id, api, onClose }: { id: string; api: Api; onClose: () => void }) => {
+const ProjectModal = ({ id, initialTab, api, onClose }: { id: string; initialTab: Tab; api: Api; onClose: () => void }) => {
   // Esc closes, unless the submit confirmation is open on top
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('.mp-modal')) onClose() }
+    // (not while a dialog, the workspace's own modal or full-screen editor is open)
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('.mp-modal, .ws-modal, .ws.is-full, .mp-chatbox') && !document.fullscreenElement) onClose() }
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', onKey)
@@ -194,14 +202,10 @@ const ProjectModal = ({ id, api, onClose }: { id: string; api: Api; onClose: () 
   }, [onClose])
 
   return createPortal(
-    <div className="mp mp-ov" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
+    <div className="mp mp-ov">
       <div className="mp-ov-box" role="dialog" aria-modal="true">
-        <div className="mp-ov-bar">
-          <span><FolderKanban size={16} /> Mini Project</span>
-          <button className="mp-ov-x" onClick={onClose} aria-label="Close"><X size={18} /></button>
-        </div>
         <div className="mp-ov-body">
-          <ProjectView id={id} api={api} />
+          <ProjectView id={id} api={api} initialTab={initialTab} onClose={onClose} />
         </div>
       </div>
     </div>,
@@ -212,12 +216,17 @@ const ProjectModal = ({ id, api, onClose }: { id: string; api: Api; onClose: () 
 /* ─────────────────────────── one project ─────────────────────────── */
 
 type Api = (path: string, init?: RequestInit) => Promise<any>
+type Tab = 'details' | 'workspace' | 'submission' | 'discussion'
 
-const ProjectView = ({ id, api }: { id: string; api: Api }) => {
+const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string; api: Api; initialTab?: Tab; onClose?: () => void }) => {
   const [project, setProject] = useState<Project | null>(null)
   const [sub, setSub] = useState<Submission | null>(null)
   const [error, setError] = useState('')
-  const [tab, setTab] = useState<'details' | 'submission' | 'discussion'>('details')
+  const [tab, setTab] = useState<Tab>(initialTab === 'discussion' ? 'details' : initialTab)
+  const [chatOpen, setChatOpen] = useState(initialTab === 'discussion')   // Discussion is a chat panel over the page, not a tab
+  const [wsOpened, setWsOpened] = useState(initialTab === 'workspace')   // mounted once visited, then kept (editor state)
+  const [preparing, setPreparing] = useState(false)
+  const wsRef = useRef<WorkspaceHandle>(null)
   const [busy, setBusy] = useState<Record<string, number | 'del'>>({}) // deliverable → upload % or deleting
   const [flash, setFlash] = useState<{ ok: boolean; text: string } | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -236,8 +245,17 @@ const ProjectView = ({ id, api }: { id: string; api: Api }) => {
   }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (tab === 'discussion') threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight })
-  }, [tab, sub?.messages.length])
+    if (chatOpen) threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight })
+  }, [chatOpen, sub?.messages.length])
+
+  useEffect(() => { if (tab === 'workspace') setWsOpened(true) }, [tab])
+  // Esc closes the chat first (the project page's own Esc handler skips while it is open)
+  useEffect(() => {
+    if (!chatOpen) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('.mp-modal, .ws-modal')) setChatOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [chatOpen])
 
   const say = (ok: boolean, text: string) => { setFlash({ ok, text }); window.setTimeout(() => setFlash(f => (f?.text === text ? null : f)), 3500) }
 
@@ -296,6 +314,46 @@ const ProjectView = ({ id, api }: { id: string; api: Api }) => {
     } catch (e: any) { say(false, e.message); setConfirm(false) } finally { setSubmitting(false) }
   }
 
+  const sourceKey = project?.deliverables.find(d => d.key === 'source')?.key
+    || project?.deliverables.find(d => /source|code/i.test(`${d.key} ${d.label}`))?.key
+  const missingIn = (s: Submission | null) =>
+    (project?.deliverables ?? []).filter(d => d.required && !s?.files.some(f => f.deliverable === d.key))
+
+  /** Zip the workspace into the Source Code deliverable; returns the updated submission (or null). */
+  const attachSource = async (quiet = false): Promise<Submission | null> => {
+    try {
+      const j = await api(`/student/${id}/workspace/attach-source`, { method: 'POST' })
+      setSub(j.submission)
+      if (!quiet) say(true, 'Your workspace code was zipped and attached as Source Code.')
+      return j.submission
+    } catch (e: any) {
+      if (!quiet) say(false, e.message)
+      return null
+    }
+  }
+
+  /** Header "Submit Project": attach the latest workspace code, then confirm or point at what's missing. */
+  const startSubmit = async () => {
+    setPreparing(true)
+    try {
+      let latest = sub
+      const hasSource = !!sourceKey && !!sub?.files.some(f => f.deliverable === sourceKey)
+      if (wsRef.current?.hasFiles()) {
+        if (!(await wsRef.current.flush())) return
+        latest = (await attachSource(true)) || latest
+      } else if (sourceKey && !hasSource) {
+        latest = (await attachSource(true)) || latest     // a workspace saved earlier, if any
+      }
+      const left = missingIn(latest)
+      if (left.length) {
+        setTab('submission')
+        say(false, `Upload these before submitting: ${left.map(d => d.label).join(', ')}`)
+      } else {
+        setConfirm(true)
+      }
+    } finally { setPreparing(false) }
+  }
+
   const send = async () => {
     const text = msg.trim()
     if (!text) return
@@ -318,47 +376,66 @@ const ProjectView = ({ id, api }: { id: string; api: Api }) => {
   }
 
   const overdue = isOverdue(project.dueDate) && editable
+  const progress = status === 'submitted' || status === 'evaluated' ? 100
+    : project.deliverables.length ? Math.round((uploadedCount / project.deliverables.length) * 90) : 0   // the last 10% is submitting
 
   return (
     <div className="mp">
       <Styles />
 
-      {/* header */}
+      {/* header: one row — back, project, tabs, progress, actions */}
       <div className="mp-head">
-        {(() => { const ic = projectIcon(project.title); return <span className="mp-head-ico" style={{ color: ic.color, background: ic.bg }}><ic.Icon size={34} /></span> })()}
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <h2 className="mp-head-title">{project.title}</h2>
+        {onClose && <button className="mp-icon-btn mp-head-back" onClick={onClose} title="Back to Mini Projects" aria-label="Back to Mini Projects"><ArrowLeft size={17} /></button>}
+        {(() => { const ic = projectIcon(project.title); return <span className="mp-head-ico" style={{ color: ic.color, background: ic.bg }}><ic.Icon size={22} /></span> })()}
+        <div className="mp-head-main">
+          <h2 className="mp-head-title" title={project.title}>{project.title}</h2>
           <div className="mp-chips">
-            <span className="mp-chip mp-chip-solid">Mini Project</span>
             {project.technology && <span className="mp-chip mp-chip-tech">{project.technology}</span>}
-            <span className="mp-chip">Max marks {project.maxMarks}</span>
+            <span className="mp-chip mp-chip-green">{project.maxMarks} marks</span>
+            <span className="mp-chip" style={overdue ? { color: '#dc2626', background: '#fef2f2' } : undefined}>
+              <Calendar size={11} style={{ marginRight: 4, verticalAlign: -1 }} />{project.dueDate ? fmtDate(project.dueDate) : 'No deadline'}
+            </span>
           </div>
         </div>
-        <div className="mp-head-side">
-          <div className="mp-due-box" style={overdue ? { borderColor: '#fecaca', background: '#fef2f2' } : undefined}>
-            <Calendar size={18} />
-            <div>
-              <div className="mp-due-l">Due Date</div>
-              <div className="mp-due-v" style={{ color: overdue ? '#dc2626' : '#c2410c' }}>{project.dueDate ? fmtDate(project.dueDate) : 'No deadline'}</div>
-            </div>
-          </div>
-          <span className="mp-pill mp-pill-lg" style={{ color: STATUS[status].color, background: STATUS[status].bg }}>
-            {status === 'not_started' ? 'Not Submitted' : STATUS[status].label}
-          </span>
-        </div>
-      </div>
 
-      {/* tabs */}
-      <div className="mp-tabs">
-        {([
-          { k: 'details', label: 'Project Details', Icon: FileText },
-          { k: 'submission', label: 'Submission', Icon: Upload },
-          { k: 'discussion', label: `Discussion${sub?.messages.length ? ` (${sub.messages.length})` : ''}`, Icon: MessageSquare },
-        ] as const).map(t => (
-          <button key={t.k} className={`mp-tab${tab === t.k ? ' is-on' : ''}`} onClick={() => setTab(t.k)}>
-            <t.Icon size={16} /> {t.label}
+        <div className="mp-tabs">
+          {([
+            { k: 'details', label: 'Overview', Icon: FileText },
+            { k: 'workspace', label: 'Open Workspace', Icon: Code2 },
+            { k: 'submission', label: `Files (${uploadedCount}/${project.deliverables.length})`, Icon: Upload },
+          ] as const).map(t => (
+            <button key={t.k} className={`mp-tab${tab === t.k ? ' is-on' : ''}`} onClick={() => setTab(t.k)}>
+              <t.Icon size={15} /> {t.label}
+            </button>
+          ))}
+          <button className={`mp-tab mp-tab-chat${chatOpen ? ' is-chat' : ''}`} onClick={() => setChatOpen(o => !o)} aria-expanded={chatOpen}>
+            <MessageSquare size={15} /> Discussion{sub?.messages.length ? ` (${sub.messages.length})` : ''}
           </button>
-        ))}
+        </div>
+
+        <div className="mp-head-progress">
+          <div className="mp-prog-row">
+            <span className="mp-pill" style={{ color: STATUS[status].color, background: STATUS[status].bg }}>
+              ● {status === 'draft' ? 'In Development' : STATUS[status].label}
+            </span>
+            <b>{progress}%</b>
+          </div>
+          <div className="mp-bar"><i style={{ width: `${progress}%`, background: progress === 100 ? '#16a34a' : '#22c55e' }} /></div>
+        </div>
+
+        <div className="mp-head-btns">
+          {status === 'evaluated' && sub && (
+            <button className="mp-hbtn" onClick={() => openMiniProjectReport({ project, submission: sub })}><Download size={15} /> Report</button>
+          )}
+          {editable ? (
+            <button className="mp-hbtn mp-hbtn-primary" disabled={preparing || submitting} onClick={startSubmit}>
+              {preparing ? <Spinner animation="border" size="sm" /> : <Send size={15} />} Submit Project
+            </button>
+          ) : (
+            <span className="mp-hbtn mp-hbtn-done"><CheckCircle2 size={15} /> {status === 'evaluated' ? `Scored ${sub?.marks ?? '—'}/${project.maxMarks}` : 'Submitted'}</span>
+          )}
+          {onClose && <button className="mp-icon-btn" onClick={onClose} title="Close" aria-label="Close"><X size={17} /></button>}
+        </div>
       </div>
 
       {flash && (
@@ -436,7 +513,32 @@ const ProjectView = ({ id, api }: { id: string; api: Api }) => {
                 </button>
               )}
             </div>
+            <div className="mp-box mp-ws-cta">
+              <div className="mp-box-h"><Code2 size={20} style={{ color: '#7c3aed' }} /> Online Workspace</div>
+              <p className="mp-muted" style={{ margin: '0 0 12px', lineHeight: 1.55 }}>
+                Write your project in the browser: create folders and files, compile and run them, see errors and output, and
+                attach the code to your submission with one click. Your work is saved automatically.
+              </p>
+              <button className="mp-btn mp-btn-violet" style={{ width: '100%', justifyContent: 'center' }} onClick={() => setTab('workspace')}>
+                <Play size={14} fill="currentColor" /> {editable ? (status === 'not_started' ? 'Start Coding' : 'Continue Coding') : 'View Code'}
+              </button>
+            </div>
           </div>
+        </div>
+      )}
+
+      {/* ── workspace (kept mounted after the first visit so open files and undo history survive tab switches) ── */}
+      {wsOpened && (
+        <div style={{ display: tab === 'workspace' ? 'block' : 'none' }}>
+          <MiniProjectWorkspace
+            ref={wsRef}
+            projectId={id}
+            title={project.title}
+            technology={project.technology}
+            editable={editable}
+            api={api}
+            onAttachSource={async () => { await attachSource() }}
+          />
         </div>
       )}
 
@@ -498,9 +600,17 @@ const ProjectView = ({ id, api }: { id: string; api: Api }) => {
                             )}
                           </>
                         ) : editable ? (
-                          <button className="mp-btn mp-btn-ghost mp-btn-sm" onClick={() => inputs.current[d.key]?.click()}>
-                            <Upload size={14} /> Upload
-                          </button>
+                          <>
+                            {d.key === sourceKey && (
+                              <button className="mp-btn mp-btn-violet mp-btn-sm" disabled={preparing} title="Zip your Open Workspace code and attach it here"
+                                onClick={async () => { setPreparing(true); try { if (wsRef.current) await wsRef.current.flush(); await attachSource() } finally { setPreparing(false) } }}>
+                                <Code2 size={14} /> From Workspace
+                              </button>
+                            )}
+                            <button className="mp-btn mp-btn-ghost mp-btn-sm" onClick={() => inputs.current[d.key]?.click()}>
+                              <Upload size={14} /> Upload
+                            </button>
+                          </>
                         ) : (
                           <span className="mp-muted">Not uploaded</span>
                         )}
@@ -514,9 +624,9 @@ const ProjectView = ({ id, api }: { id: string; api: Api }) => {
               {editable && (
                 <div className="mp-actions">
                   <button className="mp-btn mp-btn-ghost" onClick={() => say(true, 'Draft saved. Your uploaded files are kept; submit when everything is ready.')}>Save as Draft</button>
-                  <button className="mp-btn" disabled={missing.length > 0 || Object.keys(busy).length > 0} onClick={() => setConfirm(true)}
+                  <button className="mp-btn" disabled={preparing || Object.keys(busy).length > 0} onClick={startSubmit}
                     title={missing.length ? `Still missing: ${missing.map(d => d.label).join(', ')}` : ''}>
-                    <Send size={14} /> Submit Project
+                    {preparing ? <Spinner animation="border" size="sm" /> : <Send size={14} />} Submit Project
                   </button>
                 </div>
               )}
@@ -546,13 +656,21 @@ const ProjectView = ({ id, api }: { id: string; api: Api }) => {
         </div>
       )}
 
-      {/* ── discussion ── */}
-      {tab === 'discussion' && (
-        <div className="mp-box mp-chat">
+      {/* ── discussion: chat panel in the corner, over whatever tab is open ── */}
+      {chatOpen && (
+        <div className="mp-chatbox" role="dialog" aria-label="Discussion with faculty">
+          <div className="mp-chatbox-h">
+            <span className="mp-chatbox-ico"><MessageSquare size={16} /></span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div className="mp-chatbox-title">Discussion with Faculty</div>
+              <div className="mp-chatbox-sub" title={project.title}>{project.title}</div>
+            </div>
+            <button className="mp-chatbox-x" onClick={() => setChatOpen(false)} aria-label="Close discussion"><X size={16} /></button>
+          </div>
           <div className="mp-thread" ref={threadRef}>
             {!sub?.messages.length ? (
-              <div className="mp-empty" style={{ border: 'none' }}>
-                <MessageSquare size={28} style={{ color: '#cbd5e1' }} />
+              <div className="mp-chat-empty">
+                <MessageSquare size={26} style={{ color: '#c4b5fd' }} />
                 <div>Ask your faculty a question about this project.</div>
               </div>
             ) : sub.messages.map(m => (
@@ -563,10 +681,12 @@ const ProjectView = ({ id, api }: { id: string; api: Api }) => {
             ))}
           </div>
           <div className="mp-compose">
-            <textarea value={msg} placeholder="Write a message…" rows={2} maxLength={2000}
+            <textarea value={msg} placeholder="Write a message…" rows={1} maxLength={2000} autoFocus
               onChange={e => setMsg(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }} />
-            <button className="mp-btn" disabled={!msg.trim() || sending} onClick={send}><Send size={14} /> Send</button>
+            <button className="mp-send" disabled={!msg.trim() || sending} onClick={send} aria-label="Send message">
+              {sending ? <Spinner animation="border" size="sm" /> : <Send size={15} />}
+            </button>
           </div>
         </div>
       )}
@@ -648,14 +768,18 @@ const Styles = () => (
     .mp-card { display: flex; align-items: center; gap: 18px; background: #fff; border: 1px solid ${BORDER}; border-radius: 14px; padding: 16px 20px; cursor: pointer; box-shadow: 0 1px 3px rgba(15,23,42,.04); transition: box-shadow .15s, border-color .15s; }
     .mp-card:hover { border-color: #fed7aa; box-shadow: 0 6px 18px rgba(249,115,22,.08); }
     .mp-card-ico { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; }
-    .mp-card-main { flex: 0 1 620px; min-width: 0; }
+    .mp-card-main { flex: 1 1 0; min-width: 0; }
     .mp-card-title { font-weight: 700; font-size: .98rem; margin-bottom: 6px; color: ${TEXT}; }
     .mp-card-sum { font-size: .8rem; color: ${GRAY}; margin-top: 7px; line-height: 1.5; max-width: 560px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
     .mp-card-prog { font-size: .72rem; color: #b45309; margin-top: 5px; font-weight: 600; }
-    .mp-card-due { flex: 1 1 200px; display: flex; justify-content: center; align-items: flex-start; gap: 8px; color: ${GRAY}; min-width: 150px; padding: 0 16px; }
+    .mp-card-due, .mp-card-score { flex: 0 0 170px; align-self: stretch; display: flex; justify-content: flex-start; align-items: center; gap: 10px; color: ${GRAY}; padding: 0 20px; border-left: 1px solid ${BORDER}; }
+    .mp-score-v { color: #15803d; font-size: 1rem; }
+    .mp-score-v span { color: ${GRAY}; font-size: .74rem; font-weight: 600; }
+    .mp-score-none { color: #94a3b8; font-weight: 600; }
     .mp-due-l { font-size: .7rem; color: ${GRAY}; }
     .mp-due-v { font-size: .84rem; font-weight: 700; }
-    .mp-card-act { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .mp-card-act { flex: 0 0 190px; align-self: stretch; display: flex; align-items: center; justify-content: flex-end; padding-left: 20px; border-left: 1px solid ${BORDER}; }
+    .mp-card-act .mp-btn { width: 100%; justify-content: center; }
     .mp-marks { font-size: 1.15rem; font-weight: 800; color: #15803d; }
     .mp-marks span { font-size: .75rem; color: ${GRAY}; font-weight: 600; }
     .mp-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
@@ -670,19 +794,39 @@ const Styles = () => (
     .mp-btn-ghost { background: #fff; color: #c2410c; border-color: #fdba74; }
     .mp-btn-ghost:hover:not(:disabled) { background: #fff7ed; border-color: ${ORANGE}; }
     .mp-btn-sm { padding: 6px 12px; font-size: .76rem; }
-    .mp-head { display: flex; align-items: center; gap: 18px; background: #fff; border: 1px solid ${BORDER}; border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; flex-wrap: wrap; }
-    .mp-head-ico { width: 72px; height: 72px; border-radius: 16px; background: linear-gradient(135deg,#eef2ff,#e0e7ff); color: #4f46e5; display: grid; place-items: center; flex-shrink: 0; }
-    .mp-head-title { font-size: 1.35rem; font-weight: 800; margin: 0 0 8px; color: ${TEXT}; line-height: 1.3; }
+    .mp-head { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: #fff; border-bottom: 1px solid ${BORDER}; padding: 10px 16px; margin: -12px -8px 24px; box-shadow: 0 2px 8px rgba(15,23,42,.06); }
+    .mp-head-back { flex-shrink: 0; }
+    .mp-head-main { flex: 1 1 220px; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding-right: 18px; border-right: 1px solid ${BORDER}; }
+    .mp-head-main .mp-chips { flex-wrap: nowrap; overflow: hidden; }
+    .mp-head-main .mp-chip { font-size: .66rem; padding: 2px 8px; white-space: nowrap; }
+    .mp-head .mp-tabs { flex: 0 1 auto; margin: 0; }
+    .mp-head-progress { flex: 0 0 190px; display: flex; flex-direction: column; gap: 5px; }
+    .mp-prog-row { display: flex; justify-content: space-between; align-items: center; width: 100%; font-size: .78rem; color: #334155; }
+    .mp-prog-row .mp-pill { font-size: .66rem; padding: 2px 8px; }
+    .mp-head-btns { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+    .mp-hbtn { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border: 1px solid ${BORDER}; border-radius: 9px; background: #fff; color: #334155; font-size: .8rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .mp-hbtn:hover:not(:disabled) { border-color: #c4b5fd; color: #5b21b6; }
+    .mp-hbtn:disabled { opacity: .6; cursor: not-allowed; }
+    .mp-hbtn-primary { background: #6d28d9; border-color: #6d28d9; color: #fff; box-shadow: 0 4px 12px rgba(109,40,217,.25); }
+    .mp-hbtn-primary:hover:not(:disabled) { background: #5b21b6; color: #fff; }
+    .mp-hbtn-done { color: #15803d; background: #f0fdf4; border-color: #bbf7d0; cursor: default; }
+    .mp-chip-violet { background: #f5f3ff; color: #6d28d9; }
+    .mp-chip-green { background: #f0fdf4; color: #15803d; }
+    .mp-btn-violet { background: #6d28d9; border-color: #6d28d9; }
+    .mp-btn-violet:hover:not(:disabled) { background: #5b21b6 !important; border-color: #5b21b6 !important; }
+    .mp-ws-cta { border-color: #ddd6fe; background: linear-gradient(180deg, #faf5ff, #fff); }
+    .mp-head-ico { width: 42px; height: 42px; border-radius: 11px; background: linear-gradient(135deg,#eef2ff,#e0e7ff); color: #4f46e5; display: grid; place-items: center; flex-shrink: 0; }
+    .mp-head-title { font-size: 1.02rem; font-weight: 800; margin: 0 0 4px; color: ${TEXT}; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .mp-head-side { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
     .mp-due-box { display: flex; align-items: center; gap: 10px; border: 1px solid #fed7aa; background: #fff7ed; border-radius: 10px; padding: 8px 14px; color: #c2410c; }
-    .mp-tabs { display: flex; gap: 6px; border-bottom: 2px solid ${BORDER}; margin-bottom: 16px; }
-    .mp-tab { display: inline-flex; align-items: center; gap: 8px; border: none; background: none; padding: 11px 22px; font-size: .88rem; font-weight: 600; color: ${GRAY}; border-radius: 10px 10px 0 0; cursor: pointer; margin-bottom: -2px; border-bottom: 2px solid transparent; }
-    .mp-tab:hover { color: ${TEXT}; }
-    .mp-tab.is-on { background: ${ORANGE}; color: #fff; border-bottom-color: ${ORANGE}; }
+    .mp-tabs { display: flex; gap: 2px; padding: 4px; background: #f8fafc; border: 1px solid ${BORDER}; border-radius: 11px; max-width: 100%; overflow-x: auto; }
+    .mp-tab { display: inline-flex; align-items: center; gap: 7px; border: none; background: none; padding: 7px 14px; font-size: .82rem; font-weight: 600; color: ${GRAY}; border-radius: 9px; cursor: pointer; white-space: nowrap; }
+    .mp-tab:hover { color: ${TEXT}; background: #fff; }
+    .mp-tab.is-on { background: #6d28d9; color: #fff; }
     .mp-flash { display: flex; align-items: center; gap: 8px; font-size: .82rem; font-weight: 600; border: 1px solid; border-radius: 10px; padding: 9px 14px; margin-bottom: 14px; }
     .mp-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
     .mp-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-    @media (max-width: 960px) { .mp-grid { grid-template-columns: 1fr; } .mp-card { flex-wrap: wrap; } .mp-card-main { flex: 1 1 100%; } .mp-card-due { justify-content: flex-start; padding: 0; margin-left: 74px; } }
+    @media (max-width: 960px) { .mp-grid { grid-template-columns: 1fr; } .mp-card { flex-wrap: wrap; } .mp-card-main { flex: 1 1 100%; } .mp-card-due { margin-left: 74px; } .mp-card-due, .mp-card-score, .mp-card-act { flex: 1 1 auto; border-left: 0; padding: 0; } .mp-card-act .mp-btn { width: auto; } }
     .mp-box { background: #fff; border: 1px solid ${BORDER}; border-radius: 14px; padding: 18px 20px; }
     .mp-box-h { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1rem; margin-bottom: 10px; }
     .mp-text { font-size: .86rem; color: #334155; line-height: 1.65; white-space: pre-wrap; }
@@ -746,29 +890,42 @@ const Styles = () => (
     .mp-ready-list li.is-done { color: ${TEXT}; }
     .mp-ready-list li.is-done svg { color: #16a34a; }
     .mp-dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid #cbd5e1; flex-shrink: 0; }
-    .mp-chat { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
-    .mp-thread { height: 380px; overflow-y: auto; overscroll-behavior: contain; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
-    .mp-msg { max-width: 72%; align-self: flex-start; }
+    .mp-tab-chat.is-chat { background: #ede9fe; color: #5b21b6; }
+    .mp-chatbox { position: fixed; right: 20px; bottom: 20px; z-index: 1075; width: min(380px, calc(100vw - 24px)); height: min(540px, calc(100vh - 110px)); display: flex; flex-direction: column; overflow: hidden; background: #fff; border: 1px solid ${BORDER}; border-radius: 16px; box-shadow: 0 18px 50px rgba(15,23,42,.22); animation: mpChatIn .18s ease-out; }
+    @keyframes mpChatIn { from { opacity: 0; transform: translateY(14px) scale(.98) } to { opacity: 1; transform: none } }
+    .mp-chatbox-h { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; background: linear-gradient(135deg, #6d28d9, #7c3aed); color: #fff; flex-shrink: 0; }
+    .mp-chatbox-ico { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: rgba(255,255,255,.18); flex-shrink: 0; }
+    .mp-chatbox-title { font-size: .88rem; font-weight: 800; }
+    .mp-chatbox-sub { font-size: .7rem; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mp-chatbox-x { width: 30px; height: 30px; border-radius: 8px; border: 0; background: rgba(255,255,255,.14); color: #fff; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+    .mp-chatbox-x:hover { background: rgba(255,255,255,.28); }
+    .mp-thread { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: #f8fafc; scrollbar-width: thin; }
+    .mp-chat-empty { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; color: ${GRAY}; font-size: .82rem; text-align: center; padding: 0 24px; }
+    .mp-msg { max-width: 82%; align-self: flex-start; }
     .mp-msg.is-me { align-self: flex-end; text-align: right; }
-    .mp-msg-meta { font-size: .7rem; color: #94a3b8; margin-bottom: 3px; }
-    .mp-msg-text { display: inline-block; text-align: left; font-size: .86rem; line-height: 1.5; padding: 9px 13px; border-radius: 12px; background: #f1f5f9; color: ${TEXT}; white-space: pre-wrap; }
-    .mp-msg.is-me .mp-msg-text { background: #fff7ed; border: 1px solid #fed7aa; }
-    .mp-compose { display: flex; gap: 10px; align-items: center; border-top: 1px solid ${BORDER}; padding: 12px 16px; background: #f8fafc; }
-    .mp-compose textarea { flex: 1; resize: none; border: 1px solid ${BORDER}; border-radius: 10px; padding: 9px 12px; font-size: .85rem; outline: none; font-family: inherit; background: #fff !important; color: ${TEXT} !important; box-shadow: none; }
+    .mp-msg-meta { font-size: .66rem; color: #94a3b8; margin-bottom: 3px; }
+    .mp-msg-text { display: inline-block; text-align: left; font-size: .83rem; line-height: 1.5; padding: 8px 12px; border-radius: 12px 12px 12px 4px; background: #fff; border: 1px solid ${BORDER}; color: ${TEXT}; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .mp-msg.is-me .mp-msg-text { background: #6d28d9; border-color: #6d28d9; color: #fff; border-radius: 12px 12px 4px 12px; }
+    .mp-compose { display: flex; gap: 8px; align-items: flex-end; border-top: 1px solid ${BORDER}; padding: 10px 12px; background: #fff; flex-shrink: 0; }
+    .mp-compose textarea { flex: 1; resize: none; max-height: 110px; border: 1px solid ${BORDER}; border-radius: 10px; padding: 8px 12px; font-size: .84rem; outline: none; font-family: inherit; background: #fff !important; color: ${TEXT} !important; box-shadow: none; }
+    .mp-send { width: 38px; height: 38px; flex-shrink: 0; border: 0; border-radius: 10px; background: #6d28d9; color: #fff; display: grid; place-items: center; cursor: pointer; }
+    .mp-send:disabled { opacity: .45; cursor: not-allowed; }
     .mp-compose textarea::placeholder { color: #94a3b8; }
-    .mp-compose textarea:focus { border-color: #fdba74; box-shadow: 0 0 0 3px rgba(249,115,22,.12); }
+    .mp-compose textarea:focus { border-color: #c4b5fd; box-shadow: 0 0 0 3px rgba(124,58,237,.12); }
     .mp-modal { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: grid; place-items: center; z-index: 1080; }
-    .mp-ov { position: fixed; inset: 0; z-index: 1070; background: rgba(15,23,42,.55); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 24px; animation: mpFade .15s ease-out; }
-    .mp-ov-box { background: #f8fafc; border-radius: 16px; width: min(1320px, 100%); height: min(92vh, 100%); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 30px 80px rgba(15,23,42,.35); animation: mpPop .18s ease-out; }
-    .mp-ov-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 10px 20px; background: #fff; border-bottom: 1px solid ${BORDER}; flex-shrink: 0; }
-    .mp-ov-bar span { display: inline-flex; align-items: center; gap: 8px; font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: ${GRAY}; }
-    .mp-ov-bar span svg { color: ${ORANGE}; }
+    .mp-ov { position: fixed; inset: 0; z-index: 1070; background: #f1f5f9; display: flex; animation: mpFade .15s ease-out; }
+    .mp-ov-box { background: #f8fafc; width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 30px 80px rgba(15,23,42,.35); animation: mpPop .18s ease-out; }
     .mp-ov-x { width: 34px; height: 34px; border-radius: 10px; border: 1px solid ${BORDER}; background: #fff; color: ${GRAY}; display: grid; place-items: center; cursor: pointer; }
     .mp-ov-x:hover { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
-    .mp-ov-body { flex: 1; overflow-y: auto; padding: 20px 22px 24px; }
+    .mp-ov-body { flex: 1; overflow-y: auto; padding: 12px 8px 12px; }
+    .mp-ov-body { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+    .mp-ov-body::-webkit-scrollbar { width: 8px; height: 8px; }
+    .mp-ov-body::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+    .mp-ov-body::-webkit-scrollbar-button { display: none; }
+    @media (max-width: 1280px) { .mp-head .mp-tabs { order: 10; flex-basis: 100%; } .mp-head-main { flex-basis: 160px; } }
     @keyframes mpFade { from { opacity: 0 } to { opacity: 1 } }
     @keyframes mpPop { from { opacity: 0; transform: translateY(10px) scale(.99) } to { opacity: 1; transform: none } }
-    @media (max-width: 640px) { .mp-ov { padding: 0 } .mp-ov-box { height: 100%; border-radius: 0 } .mp-ov-body { padding: 14px } }
+    @media (max-width: 640px) { .mp-ov { padding: 0 } .mp-ov-box { height: 100%; border-radius: 0 } .mp-ov-body { padding: 12px 8px } }
     .mp-modal-box { background: #fff; border-radius: 14px; padding: 22px 24px; width: min(440px, 92vw); box-shadow: 0 20px 50px rgba(0,0,0,.2); }
     .mp-tpl-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 0; border: none; background: none; color: ${ORANGE}; font-size: .74rem; font-weight: 700; cursor: pointer; text-decoration: none; }
     .mp-tpl-link:hover { color: #c2410c; text-decoration: underline; }

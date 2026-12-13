@@ -291,8 +291,10 @@ const StudentCollegeLabsPage = () => {
   const [code, setCode] = useState('')
 
   // 'available' | 'completed' | 'projects' (Mini Projects); ?tab=mini-projects opens the projects tab
-  const [activeTab, setActiveTab] = useState(() =>
-    new URLSearchParams(window.location.search).get('tab') === 'mini-projects' ? 'projects' : 'available')
+  const [activeTab, setActiveTab] = useState(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab')
+    return tab === 'mini-projects' ? 'projects' : 'available'
+  })
   const [currentPage, setCurrentPage] = useState(1)
   const ITEMS_PER_PAGE = 10
 
@@ -415,8 +417,10 @@ const StudentCollegeLabsPage = () => {
     let filtered = allStudentLabs
     if (activeTab === 'available') {
       filtered = filtered.filter(lab => !completedPrograms.includes(lab._id))
-    } else {
+    } else if (activeTab === 'completed') {
       filtered = filtered.filter(lab => completedPrograms.includes(lab._id))
+    } else {
+      return []
     }
     if (searchTerm) {
       filtered = filtered.filter(lab =>

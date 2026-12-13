@@ -145,6 +145,7 @@ const AddStudent = lazy(() => import('@/app/institute/studentDetails/pages'))
 const FreelancingPage = lazy(() => import('@/app/institute/freelencing/pages'))
 const FreelancingTaskListPage = lazy(() => import('@/app/institute/freelencing/task-list/page'))
 const InstituteCollegeLabsUpload = lazy(() => import('@/app/institute/college-labs-upload/page'))
+const InstituteMiniProjects = lazy(() => import('@/app/institute/mini-projects/page'))
 const InstitutePlacementDrives = lazy(() => import('@/app/institute/placement-drives/page'))
 const InstituteAptitudeAssessments = lazy(() => import('@/app/institute/aptitudeAssessments/page'))
 const InstituteCompanyPrep = lazy(() => import('@/app/institute/company-prep/page'))
@@ -915,6 +916,12 @@ export const InstituteAdminRoutes: RoutesProps[] = [
     path: '/institute/college-labs-upload',
     name: 'College Labs Upload',
     element: <InstituteCollegeLabsUpload />,
+  },
+
+  {
+    path: '/institute/mini-projects',
+    name: 'Mini Projects',
+    element: <InstituteMiniProjects />,
   },
 
   {

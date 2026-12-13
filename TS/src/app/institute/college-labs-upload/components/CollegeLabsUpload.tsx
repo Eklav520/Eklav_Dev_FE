@@ -26,8 +26,6 @@ import {
 import * as XLSX from 'xlsx'
 import { useAuthContext } from '@/context/useAuthContext'
 import { openLabRecord } from '@/app/student/college-labs/components/labRecord'
-import { FaProjectDiagram } from 'react-icons/fa'
-import MiniProjectsAdmin from './MiniProjectsAdmin'
 import {
   AdminPage, PageHeader, StatCards, Tabs, SearchInput, AdminSelect, TableFooter, EmptyState, ProgressBar,
   toOptions, initialsOf, type SelectOption,
@@ -77,7 +75,7 @@ type ProgressData = {
   students: StudentProgress[]
 }
 
-type Tab = 'upload' | 'progress' | 'projects'
+type Tab = 'upload' | 'progress'
 type StatusFilter = 'all' | 'complete' | 'inprogress' | 'notstarted'
 
 const BRANCHES = ['CSE', 'ECE', 'EEE', 'IT', 'Mechanical', 'Civil', 'Chemical', 'Aerospace', 'Biomedical']
@@ -117,7 +115,6 @@ const CollegeLabsUpload = () => {
   const baseURL = import.meta.env.VITE_API_BASE_URL
 
   const [activeTab, setActiveTab] = useState<Tab>('upload')
-  const [projectCount, setProjectCount] = useState<number | null>(null)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
@@ -483,7 +480,6 @@ const CollegeLabsUpload = () => {
             items={[
               { value: 'upload', label: 'Lab Programs', icon: FaCloudUploadAlt, count: programs.length },
               { value: 'progress', label: 'Student Progress', icon: FaUserGraduate, count: progressData?.totalStudents ?? '—' },
-              { value: 'projects', label: 'Mini Projects', icon: FaProjectDiagram, count: projectCount ?? '—' },
             ]}
           />
         }
@@ -500,9 +496,6 @@ const CollegeLabsUpload = () => {
           {!uploading && <button type="button" className="aui-alert-close" onClick={() => setMessage('')} aria-label="Dismiss"><FaTimes size={11} /></button>}
         </div>
       )}
-
-      {/* ── MINI PROJECTS TAB ── */}
-      {activeTab === 'projects' && <MiniProjectsAdmin onCount={setProjectCount} />}
 
       {/* ── LAB PROGRAMS TAB ── */}
       {activeTab === 'upload' && (

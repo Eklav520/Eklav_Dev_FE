@@ -6,49 +6,22 @@ import {
   FaPlus, FaEdit, FaTrash, FaTimes, FaSpinner, FaFolderOpen, FaDownload, FaCheckCircle, FaPaperPlane,
   FaFileAlt, FaUsers, FaCalendarAlt, FaCommentDots, FaArrowLeft, FaArrowRight, FaCheck,
   FaInfoCircle, FaLayerGroup, FaBullseye, FaListUl, FaExclamationCircle, FaGraduationCap, FaUpload, FaFileWord, FaExternalLinkAlt,
-  FaFilePdf, FaBalanceScale, FaClipboardCheck,
+  FaFilePdf, FaBalanceScale, FaClipboardCheck, FaProjectDiagram, FaChartPie, FaUserGraduate,
 } from 'react-icons/fa'
 import { useAuthContext } from '@/context/useAuthContext'
-import { SearchInput, AdminSelect, EmptyState, toOptions, initialsOf } from '@/components/admin-ui'
+import { AdminPage, PageHeader, Tabs, SearchInput, AdminSelect, EmptyState, ProgressBar, toOptions, initialsOf } from '@/components/admin-ui'
 import { builtInTemplate, downloadTemplateDocx } from '@/app/student/college-labs/components/miniProjectTemplates'
 import { openMiniProjectReport } from '@/app/student/college-labs/components/miniProjectReport'
+import MiniProjectReview from './MiniProjectReview'
+import { MiniProjectDashboard, MiniProjectPerformance } from './MiniProjectInsights'
+import {
+  type AllRow, type Api, type Deliverable, type Performance, type Project,
+  STATUS_BADGE, fmtDate, fmtSize, isOverdue,
+} from './miniProjectAdminShared'
 
 /* Mini Projects (institute / faculty): create projects for a batch, review what students
    submitted, grade them and answer their questions. */
 
-type Deliverable = {
-  key: string; label: string; hint: string; required: boolean
-  maxMarks?: number  // marks for this section (0 / empty = share the total equally)
-  templateKey?: string; templateName?: string; templateSize?: number; templateUrl?: string  // faculty template
-}
-type Project = {
-  _id: string; title: string; technology: string; summary: string; problemStatement: string
-  requirements: string[]; requirementsHtml?: string; deliverables: Deliverable[]; branch: string; year: string
-  dueDate: string | null; maxMarks: number; submitted?: number; evaluated?: number
-}
-type SubRow = {
-  _id: string; studentId: string; studentName: string; studentEmail: string
-  status: 'draft' | 'submitted' | 'evaluated'; submittedAt: string | null; marks: number | null
-  fileCount: number; messageCount: number; awaitingReply: boolean
-}
-type SubFile = { deliverable: string; name: string; size: number; url: string; uploadedAt: string }
-type Message = { _id: string; fromRole: 'student' | 'faculty'; authorName: string; text: string; at: string }
-type SectionScore = { deliverable: string; label: string; marks: number; maxMarks: number; remark: string }
-type SubDetail = SubRow & { files: SubFile[]; feedback: string; evaluatedByName: string; evaluatedAt: string | null; messages: Message[]; sectionScores?: SectionScore[] }
-type AllRow = {
-  _id: string; projectId: string; projectTitle: string; technology: string; branch: string; year: string; dueDate: string | null
-  maxMarks: number; deliverableCount: number; studentId: string; studentName: string; studentEmail: string
-  status: SubRow['status']; submittedAt: string | null; marks: number | null; late: boolean
-  fileCount: number; messageCount: number; awaitingReply: boolean; updatedAt: string
-}
-
-/** Marks per section: the faculty's split, or the total shared equally (same rule as the server). */
-const sectionMaxOf = (deliverables: Deliverable[], total: number): Record<string, number> => {
-  if (!deliverables.length) return {}
-  if (deliverables.every(d => Number(d.maxMarks) > 0)) return Object.fromEntries(deliverables.map(d => [d.key, Number(d.maxMarks)]))
-  const base = Math.floor(total / deliverables.length), extra = total - base * deliverables.length
-  return Object.fromEntries(deliverables.map((d, i) => [d.key, base + (i < extra ? 1 : 0)]))
-}
 const splitEqually = (deliverables: Deliverable[], total: number): Deliverable[] => {
   const base = Math.floor(total / Math.max(1, deliverables.length)), extra = total - base * deliverables.length
   return deliverables.map((d, i) => ({ ...d, maxMarks: base + (i < extra ? 1 : 0) }))
@@ -63,11 +36,6 @@ const FALLBACK_DELIVERABLES: Deliverable[] = [
   { key: 'output', label: 'Output', hint: 'Screenshots or demo video of the working project', required: true },
   { key: 'conclusion', label: 'Conclusion', hint: 'Final conclusion and learnings', required: true },
 ]
-
-const fmtDate = (d: string | null, withTime = false) =>
-  d ? new Date(d).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}) }) : '—'
-const fmtSize = (b: number) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`)
-const isOverdue = (d: string | null) => !!d && new Date(d).setHours(23, 59, 59, 999) < Date.now()
 
 const escapeHtml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const isHtml = (t: string) => /<\/?(p|ul|ol|li|br|h\d|strong|em|div)\b/i.test(t || '')
@@ -98,7 +66,9 @@ const emptyForm = (deliverables: Deliverable[]): Form => ({
   branch: '', year: String(new Date().getFullYear()), dueDate: '', maxMarks: '100', deliverables: deliverables.map(d => ({ ...d })),
 })
 
-const MiniProjectsAdmin = ({ onCount }: { onCount?: (n: number) => void }) => {
+type Section = 'dashboard' | 'submissions' | 'performance'
+
+const MiniProjectsAdmin = () => {
   const { user } = useAuthContext()
   const token = user?.token
   const baseURL = import.meta.env.VITE_API_BASE_URL
@@ -133,16 +103,32 @@ const MiniProjectsAdmin = ({ onCount }: { onCount?: (n: number) => void }) => {
   const [deleting, setDeleting] = useState(false)
   // submissions
   const [reviewing, setReviewing] = useState<{ project: Project; subId?: string } | null>(null)
-  const [view, setView] = useState<'projects' | 'submissions'>('projects')
+  const [section, setSection] = useState<Section>(() => {
+    const s = new URLSearchParams(window.location.search).get('view')
+    return s === 'submissions' || s === 'performance' ? s : 'dashboard'
+  })
   const [allSubs, setAllSubs] = useState<AllRow[] | null>(null)
   const loadAllSubs = () => api('/submissions').then(j => setAllSubs(j.data || [])).catch(e => { setError(e.message); setAllSubs([]) })
   useEffect(() => { if (token) loadAllSubs() }, [token]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [perf, setPerf] = useState<Performance | null>(null)
+  const loadPerf = () => api('/performance').then(j => setPerf({ projects: j.projects || [], students: j.students || [] })).catch(e => { setError(e.message); setPerf({ projects: [], students: [] }) })
+  useEffect(() => { if (token) loadPerf() }, [token]) // eslint-disable-line react-hooks/exhaustive-deps
+  const refreshAll = () => { load(); loadAllSubs(); loadPerf() }
+  const goSection = (s: Section) => {
+    setReviewing(null); setSection(s)
+    const url = new URL(window.location.href); url.searchParams.set('view', s); window.history.replaceState(null, '', url)
+  }
+  /** Open the review screen for a project, optionally at one student's submission. */
+  const openReview = (projectId: string, subId?: string) => {
+    const pr = (projects ?? []).find(x => x._id === projectId)
+    if (pr) setReviewing({ project: pr, subId })
+  }
+  const assignedOf = (id: string) => perf?.projects.find(p => p._id === id)?.assigned ?? null
 
   const load = () =>
     api('')
       .then(j => {
         setProjects(j.data || [])
-        onCount?.((j.data || []).length)
         if (j.defaults?.deliverables?.length) setDefaults(j.defaults.deliverables)
       })
       .catch(e => { setError(e.message); setProjects([]) })
@@ -238,7 +224,7 @@ const MiniProjectsAdmin = ({ onCount }: { onCount?: (n: number) => void }) => {
       else if (editing) await api(`/${editing._id}`, { method: 'PUT', body })
       setNotice(editing === 'new' ? `“${form.title}” assigned to ${form.branch} ${form.year}` : 'Project updated')
       setEditing(null)
-      load()
+      load(); loadPerf()
     } catch (e: any) { setFormErr(e.message) } finally { setSaving(false) }
   }
 
@@ -248,51 +234,49 @@ const MiniProjectsAdmin = ({ onCount }: { onCount?: (n: number) => void }) => {
     try {
       const j = await api(`/${toDelete._id}`, { method: 'DELETE' })
       setNotice(`Deleted “${toDelete.title}”${j.deletedSubmissions ? ` and ${j.deletedSubmissions} student submission(s)` : ''}`)
-      setToDelete(null); load()
+      setToDelete(null); load(); loadPerf(); loadAllSubs()
     } catch (e: any) { setError(e.message) } finally { setDeleting(false) }
   }
 
-  if (reviewing) {
-    return <Submissions project={reviewing.project} initialSubId={reviewing.subId} api={api}
-      backLabel={view === 'submissions' ? 'All submissions' : 'All projects'}
-      onBack={() => { setReviewing(null); load(); loadAllSubs() }} />
-  }
-
-  const subTabs = (
-    <div className="mpa-subtabs">
-      <button type="button" className={view === 'projects' ? 'is-on' : ''} onClick={() => setView('projects')}>
-        <FaFolderOpen /> Projects <span>{projects?.length ?? 0}</span>
-      </button>
-      <button type="button" className={view === 'submissions' ? 'is-on' : ''} onClick={() => { setView('submissions'); loadAllSubs() }}>
-        <FaClipboardCheck /> Student Submissions <span>{allSubs?.length ?? 0}</span>
-        {!!allSubs?.filter(r => r.status === 'submitted').length && <em title="Waiting for evaluation">{allSubs.filter(r => r.status === 'submitted').length} to grade</em>}
-      </button>
-    </div>
-  )
-
-  if (view === 'submissions') {
-    return (
-      <>
-        {error && <div className="aui-alert"><span>{error}</span><button type="button" className="aui-alert-close" onClick={() => setError('')}><FaTimes size={11} /></button></div>}
-        {subTabs}
-        <AllSubmissions rows={allSubs} projects={projects ?? []} api={api}
-          onOpen={(r) => { const pr = (projects ?? []).find(x => x._id === r.projectId); if (pr) setReviewing({ project: pr, subId: r._id }) }} />
-        <MpaStyles />
-      </>
-    )
-  }
+  const toGradeCount = (allSubs ?? []).filter(r => r.status === 'submitted').length
 
   return (
-    <>
-      {error && <div className="aui-alert"><span>{error}</span><button type="button" className="aui-alert-close" onClick={() => setError('')}><FaTimes size={11} /></button></div>}
-      {subTabs}
+    <AdminPage className="mpa-page">
+      <PageHeader
+        icon={FaProjectDiagram}
+        title="Mini Projects"
+        subtitle="Assign projects to a batch, review student work and track performance"
+        actions={
+          <Tabs<Section>
+            value={section}
+            onChange={goSection}
+            items={[
+              { value: 'dashboard', label: 'Dashboard', icon: FaChartPie, count: projects?.length ?? '—' },
+              { value: 'submissions', label: 'Submissions', icon: FaClipboardCheck, count: toGradeCount ? `${toGradeCount} to grade` : (allSubs?.length ?? '—') },
+              { value: 'performance', label: 'Student Performance', icon: FaUserGraduate },
+            ]}
+          />
+        }
+      />
       <MpaStyles />
+      {error && <div className="aui-alert"><span>{error}</span><button type="button" className="aui-alert-close" onClick={() => setError('')}><FaTimes size={11} /></button></div>}
       {notice && <div className="aui-alert aui-alert-success"><FaCheckCircle /> <span>{notice}</span><button type="button" className="aui-alert-close" onClick={() => setNotice('')}><FaTimes size={11} /></button></div>}
 
+      {reviewing ? (
+        <MiniProjectReview project={reviewing.project} initialSubId={reviewing.subId} api={api}
+          backLabel={section === 'dashboard' ? 'Dashboard' : section === 'submissions' ? 'Submissions' : 'Student Performance'}
+          onBack={() => { setReviewing(null); refreshAll() }} />
+      ) : section === 'performance' ? (
+        <MiniProjectPerformance data={perf} onOpen={openReview} />
+      ) : section === 'submissions' ? (
+        <AllSubmissions rows={allSubs} projects={projects ?? []} api={api} onOpen={r => openReview(r.projectId, r._id)} />
+      ) : (
+      <>
+      <MiniProjectDashboard data={perf} />
       <div className="aui-card">
         <div className="aui-toolbar">
           <div className="aui-toolbar-title">
-            <h3>Mini Projects</h3>
+            <h3>Projects</h3>
             <p>Assign a project to a batch; students upload the deliverables and you grade them</p>
           </div>
           <div className="aui-toolbar-filters">
@@ -314,7 +298,7 @@ const MiniProjectsAdmin = ({ onCount }: { onCount?: (n: number) => void }) => {
           <div className="aui-table-scroll">
             <table className="aui-table">
               <thead>
-                <tr><th>#</th><th>Project</th><th>Batch</th><th>Due date</th><th>Submitted</th><th>Evaluated</th><th style={{ textAlign: 'right' }}>Actions</th></tr>
+                <tr><th>#</th><th>Project</th><th>Batch</th><th>Due date</th><th>Students</th><th>Submitted</th><th>Evaluated</th><th style={{ textAlign: 'right' }}>Actions</th></tr>
               </thead>
               <tbody>
                 {shown.map((p, i) => (
@@ -328,11 +312,12 @@ const MiniProjectsAdmin = ({ onCount }: { onCount?: (n: number) => void }) => {
                     </td>
                     <td><span className="aui-badge aui-badge-blue">{p.branch} {p.year}</span></td>
                     <td><span className={isOverdue(p.dueDate) ? 'aui-badge aui-badge-red' : 'aui-badge aui-badge-muted'}>{p.dueDate ? fmtDate(p.dueDate) : 'No deadline'}</span></td>
-                    <td className="aui-num">{p.submitted ?? 0}</td>
+                    <td className="aui-num">{assignedOf(p._id) ?? '—'}</td>
+                    <td style={{ minWidth: 150 }}>{(() => { const n = assignedOf(p._id); return n ? <ProgressBar value={((p.submitted ?? 0) / n) * 100} label={`${p.submitted ?? 0}/${n}`} /> : <span className="aui-num">{p.submitted ?? 0}</span> })()}</td>
                     <td className="aui-num">{p.evaluated ?? 0}{(p.submitted ?? 0) > (p.evaluated ?? 0) && <span className="aui-badge aui-badge-amber" style={{ marginLeft: 6 }}>{(p.submitted ?? 0) - (p.evaluated ?? 0)} to grade</span>}</td>
                     <td>
                       <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-                        <button type="button" className="aui-btn aui-btn-sm aui-btn-soft" onClick={() => setReviewing({ project: p })}><FaUsers size={11} /> Submissions</button>
+                        <button type="button" className="aui-btn aui-btn-sm aui-btn-soft" onClick={() => openReview(p._id)}><FaUsers size={11} /> Review</button>
                         <button type="button" className="aui-icon-btn" title="Edit" onClick={() => openForm(p)}><FaEdit size={12} /></button>
                         <button type="button" className="aui-icon-btn" title="Delete" onClick={() => setToDelete(p)}><FaTrash size={12} /></button>
                       </div>
@@ -344,6 +329,8 @@ const MiniProjectsAdmin = ({ onCount }: { onCount?: (n: number) => void }) => {
           </div>
         )}
       </div>
+      </>
+      )}
 
       {/* create / edit: three steps */}
       <Modal show={!!editing} onHide={() => !saving && setEditing(null)} fullscreen scrollable dialogClassName="mpa-dialog" contentClassName="aui-modal" backdropClassName="aui-backdrop">
@@ -647,338 +634,7 @@ const MiniProjectsAdmin = ({ onCount }: { onCount?: (n: number) => void }) => {
         .mpa-tpl .spin { animation: mpaSpin 1s linear infinite; }
         .mpa-del { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1.6fr) 76px 72px 34px; gap: 10px; align-items: center; }
       `}</style>
-    </>
-  )
-}
-
-/* ─────────────────────── submissions of one project ─────────────────────── */
-
-type Api = (path: string, init?: RequestInit) => Promise<any>
-
-const STATUS_BADGE: Record<SubRow['status'], [string, string]> = {
-  draft: ['aui-badge aui-badge-muted', 'Not submitted'],
-  submitted: ['aui-badge aui-badge-amber aui-badge-dot', 'To grade'],
-  evaluated: ['aui-badge aui-badge-green aui-badge-dot', 'Evaluated'],
-}
-
-const Submissions = ({ project, api, onBack, initialSubId, backLabel = 'All projects' }: {
-  project: Project; api: Api; onBack: () => void; initialSubId?: string; backLabel?: string
-}) => {
-  const sectionMax = useMemo(() => sectionMaxOf(project.deliverables, project.maxMarks), [project])
-  const [secMarks, setSecMarks] = useState<Record<string, string>>({})
-  const [secRemarks, setSecRemarks] = useState<Record<string, string>>({})
-  const [rows, setRows] = useState<SubRow[] | null>(null)
-  const [error, setError] = useState('')
-  const [search, setSearch] = useState('')
-  const [selId, setSelId] = useState<string | null>(null)
-  const [detail, setDetail] = useState<SubDetail | null>(null)
-  const threadRef = useRef<HTMLDivElement>(null)
-  // keep the newest message in view
-  useEffect(() => { const el = threadRef.current; if (el) el.scrollTop = el.scrollHeight }, [detail?._id, detail?.messages.length])
-  const [loadingDetail, setLoadingDetail] = useState(false)
-  const [feedback, setFeedback] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [saved, setSaved] = useState('')
-  const [reply, setReply] = useState('')
-  const [sending, setSending] = useState(false)
-
-  const loadRows = () => api(`/${project._id}/submissions`).then(j => setRows(j.data || [])).catch(e => { setError(e.message); setRows([]) })
-  useEffect(() => { loadRows() }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const open = (id: string) => {
-    setSelId(id); setDetail(null); setSaved(''); setLoadingDetail(true)
-    api(`/submissions/${id}`)
-      .then(j => {
-        const sub: SubDetail = j.submission
-        setDetail(sub); setFeedback(sub.feedback || '')
-        const sc = Object.fromEntries((sub.sectionScores || []).map(x => [x.deliverable, x]))
-        setSecMarks(Object.fromEntries(project.deliverables.map(d => [d.key, sc[d.key] ? String(sc[d.key].marks) : ''])))
-        setSecRemarks(Object.fromEntries(project.deliverables.map(d => [d.key, sc[d.key]?.remark || ''])))
-      })
-      .catch(e => setError(e.message))
-      .finally(() => setLoadingDetail(false))
-  }
-  useEffect(() => {
-    if (!selId && rows?.length) open(initialSubId && rows.some(r => r._id === initialSubId) ? initialSubId : rows[0]._id)
-  }, [rows]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const patchRow = (d: SubDetail) => setRows(rs => (rs ?? []).map(r => (r._id === d._id
-    ? { ...r, status: d.status, marks: d.marks, messageCount: d.messages.length, awaitingReply: d.messages.length > 0 && d.messages[d.messages.length - 1].fromRole === 'student' }
-    : r)))
-
-  const evaluate = async () => {
-    if (!detail) return
-    setSaving(true); setSaved('')
-    try {
-      const sections = project.deliverables.map(d => ({ deliverable: d.key, marks: Number(secMarks[d.key]), remark: secRemarks[d.key] || '' }))
-      const j = await api(`/submissions/${detail._id}/evaluate`, { method: 'PUT', body: JSON.stringify({ sections, feedback }) })
-      setDetail(j.submission); patchRow(j.submission); setSaved('Evaluation saved. The student can see it now.')
-    } catch (e: any) { setSaved(''); setError(e.message) } finally { setSaving(false) }
-  }
-
-  const send = async () => {
-    if (!detail || !reply.trim()) return
-    setSending(true)
-    try {
-      const j = await api(`/submissions/${detail._id}/messages`, { method: 'POST', body: JSON.stringify({ text: reply.trim() }) })
-      setDetail(j.submission); patchRow(j.submission); setReply('')
-    } catch (e: any) { setError(e.message) } finally { setSending(false) }
-  }
-
-  const shown = (rows ?? []).filter(r => !search || `${r.studentName} ${r.studentEmail}`.toLowerCase().includes(search.toLowerCase()))
-  const labelOf = (key: string) => project.deliverables.find(d => d.key === key)?.label || key
-  const secOk = (k: string) => { const v = secMarks[k]; const n = Number(v); return v !== '' && v != null && Number.isFinite(n) && n >= 0 && n <= (sectionMax[k] || 0) }
-  const marksOk = project.deliverables.every(d => secOk(d.key))
-  const secTotal = Math.round(project.deliverables.reduce((a, d) => a + (Number(secMarks[d.key]) || 0), 0) * 10) / 10
-  const report = () => detail && openMiniProjectReport({ project, submission: detail })
-
-  return (
-    <>
-      {error && <div className="aui-alert"><span>{error}</span><button type="button" className="aui-alert-close" onClick={() => setError('')}><FaTimes size={11} /></button></div>}
-      <div className="aui-card">
-        <div className="aui-toolbar">
-          <div className="aui-toolbar-title">
-            <button type="button" className="aui-btn aui-btn-sm" onClick={onBack} style={{ marginBottom: 8 }}><FaArrowLeft size={10} /> {backLabel}</button>
-            <h3>{project.title}</h3>
-            <p>{project.branch} {project.year} · {project.technology || 'Mini Project'} · Due {project.dueDate ? fmtDate(project.dueDate) : '—'} · {project.maxMarks} marks</p>
-          </div>
-          <div className="aui-toolbar-filters">
-            <SearchInput value={search} onChange={setSearch} placeholder="Search students…" />
-          </div>
-        </div>
-
-        {rows === null ? (
-          <div className="aui-empty"><FaSpinner className="aui-spin" /> Loading…</div>
-        ) : rows.length === 0 ? (
-          <EmptyState icon={FaFileAlt} title="No submissions yet" text="Students who submit this project appear here." />
-        ) : (
-          <div className="mpa-split">
-            <div className="mpa-list">
-              {shown.map(r => (
-                <button key={r._id} type="button" className={`mpa-row${selId === r._id ? ' is-on' : ''}`} onClick={() => open(r._id)}>
-                  <span className="aui-avatar">{initialsOf(r.studentName || r.studentEmail || '?')}</span>
-                  <span className="aui-stack" style={{ flex: 1, minWidth: 0 }}>
-                    <strong className="mpa-ellipsis">{r.studentName || r.studentEmail}</strong>
-                    <small className="mpa-ellipsis">{r.submittedAt ? `Submitted ${fmtDate(r.submittedAt)}` : r.studentEmail}</small>
-                  </span>
-                  <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
-                    {r.status === 'evaluated'
-                      ? <span className="aui-badge aui-badge-green">{r.marks}/{project.maxMarks}</span>
-                      : <span className={STATUS_BADGE[r.status][0]}>{STATUS_BADGE[r.status][1]}</span>}
-                    {r.awaitingReply && <span className="aui-badge aui-badge-purple" title="The student is waiting for a reply"><FaCommentDots size={9} /> New</span>}
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            <div className="mpa-detail">
-              {loadingDetail || !detail ? (
-                <div className="aui-empty"><FaSpinner className="aui-spin" /> Loading…</div>
-              ) : (
-                <>
-                  <div className="mpa-head">
-                    <span className="aui-avatar">{initialsOf(detail.studentName || detail.studentEmail || '?')}</span>
-                    <div className="aui-stack" style={{ flex: 1 }}>
-                      <strong>{detail.studentName || detail.studentEmail}</strong>
-                      <small>{detail.studentEmail}</small>
-                    </div>
-                    <div className="mpa-head-side">
-                      <button type="button" className="aui-btn aui-btn-sm mpa-report-btn" onClick={report} title="Section-wise report (print / save as PDF)"><FaFilePdf size={11} /> Report</button>
-                      {detail.status === 'evaluated' ? <span className="aui-badge aui-badge-green"><FaCheckCircle size={9} /> Evaluated · {detail.marks}/{project.maxMarks}</span>
-                        : detail.status === 'submitted' ? <span className="aui-badge aui-badge-blue">Submitted · awaiting evaluation</span>
-                        : <span className="aui-badge aui-badge-muted">Not submitted</span>}
-                      <small><FaCalendarAlt size={10} /> {detail.submittedAt ? `Submitted ${fmtDate(detail.submittedAt, true)}` : `${detail.files.length} of ${project.deliverables.length} files uploaded`}</small>
-                      {detail.submittedAt && project.dueDate && new Date(detail.submittedAt).getTime() > new Date(project.dueDate).setHours(23, 59, 59, 999) && <span className="aui-badge aui-badge-red">Late</span>}
-                    </div>
-                  </div>
-
-                  <div className="aui-section-label">Submission files <span className="mpa-count-chip">{detail.files.length}/{project.deliverables.length}</span></div>
-                  <div className="mpa-files">
-                    {project.deliverables.map(d => {
-                      const f = detail.files.find(x => x.deliverable === d.key)
-                      return f ? (
-                        <a key={d.key} className="mpa-file" href={f.url} target="_blank" rel="noopener noreferrer">
-                          <FaFileAlt />
-                          <span className="aui-stack" style={{ flex: 1, minWidth: 0 }}>
-                            <strong className="mpa-ellipsis">{d.label}</strong>
-                            <small className="mpa-ellipsis">{f.name} · {fmtSize(f.size)}</small>
-                          </span>
-                          <FaDownload />
-                        </a>
-                      ) : (
-                        <div key={d.key} className="mpa-file is-missing">
-                          <FaFileAlt />
-                          <span className="aui-stack" style={{ flex: 1, minWidth: 0 }}>
-                            <strong className="mpa-ellipsis">{d.label}</strong>
-                            <small>Not uploaded yet</small>
-                          </span>
-                        </div>
-                      )
-                    })}
-                    {detail.files.filter(f => !project.deliverables.some(d => d.key === f.deliverable)).map(f => (
-                      <a key={f.deliverable} className="mpa-file" href={f.url} target="_blank" rel="noopener noreferrer">
-                        <FaFileAlt />
-                        <span className="aui-stack" style={{ flex: 1, minWidth: 0 }}>
-                          <strong className="mpa-ellipsis">{labelOf(f.deliverable)}</strong>
-                          <small className="mpa-ellipsis">{f.name} · {fmtSize(f.size)}</small>
-                        </span>
-                        <FaDownload />
-                      </a>
-                    ))}
-                  </div>
-
-                  {detail.status !== 'draft' && (
-                    <>
-                      <div className="aui-section-label">Section-wise evaluation</div>
-                      <div className="mpa-eval">
-                        <div className="mpa-sec mpa-sec-head"><span>Section</span><span>Marks</span><span>Remarks for the student</span></div>
-                        {project.deliverables.map(d => {
-                          const f = detail.files.find(x => x.deliverable === d.key)
-                          const bad = secMarks[d.key] !== '' && secMarks[d.key] != null && !secOk(d.key)
-                          return (
-                            <div key={d.key} className="mpa-sec">
-                              <div className="mpa-sec-name">
-                                <strong>{d.label}</strong>
-                                {f ? <a href={f.url} target="_blank" rel="noopener noreferrer" className="mpa-ellipsis">{f.name}</a> : <small className="mpa-sec-miss">Not uploaded</small>}
-                              </div>
-                              <div className="mpa-sec-marks">
-                                <input className={`aui-input${bad ? ' is-invalid' : ''}`} type="number" min={0} max={sectionMax[d.key]} step="0.5" value={secMarks[d.key] ?? ''}
-                                  onChange={e => { setSaved(''); setSecMarks(m => ({ ...m, [d.key]: e.target.value })) }} />
-                                <span>/ {sectionMax[d.key]}</span>
-                              </div>
-                              <input className="aui-input" value={secRemarks[d.key] ?? ''} maxLength={1000} placeholder={f ? 'e.g. Well structured, add more test cases' : 'e.g. Not submitted'}
-                                onChange={e => { setSaved(''); setSecRemarks(r => ({ ...r, [d.key]: e.target.value })) }} />
-                            </div>
-                          )
-                        })}
-                        <div className="mpa-sec-total">
-                          <span>Total</span>
-                          <b>{secTotal} <small>/ {project.maxMarks}</small></b>
-                          <div className="mpa-sec-bar"><i style={{ width: `${Math.min(100, (secTotal / (project.maxMarks || 100)) * 100)}%` }} /></div>
-                          <em>{Math.round((secTotal / (project.maxMarks || 100)) * 100)}%</em>
-                        </div>
-                        {detail.status === 'evaluated' && !(detail.sectionScores || []).length && detail.marks != null && (
-                          <p className="aui-hint">Earlier this project was graded as a whole ({detail.marks}/{project.maxMarks}). Fill in the sections to switch to section-wise marks.</p>
-                        )}
-                        <div className="aui-field" style={{ margin: '14px 0 10px' }}>
-                          <label className="aui-label">Overall feedback</label>
-                          <textarea className="aui-input" rows={3} value={feedback} maxLength={3000} placeholder="Well-implemented project. Code is clean and the documentation is good."
-                            onChange={e => setFeedback(e.target.value)} style={{ height: 'auto', resize: 'vertical', paddingTop: 9 }} />
-                        </div>
-                        {detail.evaluatedAt && <p className="aui-hint">Last saved by {detail.evaluatedByName || 'Faculty'} on {fmtDate(detail.evaluatedAt, true)}</p>}
-                        {saved && <p className="aui-hint" style={{ color: '#4ade80' }}><FaCheckCircle size={10} /> {saved}</p>}
-                        <div style={{ display: 'flex', gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
-                          <button type="button" className="aui-btn aui-btn-primary" disabled={!marksOk || saving} onClick={evaluate}
-                            title={marksOk ? '' : 'Enter valid marks for every section'}>
-                            {saving ? <FaSpinner className="aui-spin" /> : <FaCheckCircle />} Save Evaluation
-                          </button>
-                          {detail.status === 'evaluated' && <button type="button" className="aui-btn" onClick={report}><FaFilePdf size={11} /> Download Report</button>}
-                        </div>
-                      </div>
-                    </>
-                  )}
-
-                  <div className="aui-section-label">Discussion</div>
-                  <div className="mpa-chat">
-                    <div className="mpa-chat-h">
-                      <span><FaCommentDots /> Questions from {detail.studentName || 'the student'}</span>
-                      <small>{detail.messages.length} {detail.messages.length === 1 ? 'message' : 'messages'}</small>
-                    </div>
-                    <div className="mpa-thread" ref={threadRef}>
-                      {detail.messages.length === 0 ? (
-                        <div className="mpa-chat-empty"><FaCommentDots /><span>No messages yet. Questions the student asks about this project appear here.</span></div>
-                      ) : detail.messages.map(m => {
-                        const mine = m.fromRole === 'faculty'
-                        const who = mine ? m.authorName || 'Faculty' : detail.studentName || 'Student'
-                        return (
-                          <div key={m._id} className={`mpa-msg${mine ? ' is-me' : ''}`}>
-                            <span className="mpa-msg-av">{initialsOf(who)}</span>
-                            <div className="mpa-msg-body">
-                              <div className="mpa-msg-meta"><b>{mine ? `${who} (you)` : who}</b> · {fmtDate(m.at, true)}</div>
-                              <div className="mpa-bubble">{m.text}</div>
-                            </div>
-                          </div>
-                        )
-                      })}
-                    </div>
-                    <div className="mpa-compose">
-                      <textarea className="aui-input" rows={2} value={reply} maxLength={2000} placeholder={`Reply to ${detail.studentName || 'the student'}…`} onChange={e => setReply(e.target.value)}
-                        onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }} />
-                      <button type="button" className="aui-btn aui-btn-primary" disabled={!reply.trim() || sending} onClick={send}>
-                        {sending ? <FaSpinner className="aui-spin" /> : <FaPaperPlane size={11} />} Send
-                      </button>
-                    </div>
-                    <div className="mpa-chat-tip">Enter to send · Shift + Enter for a new line</div>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-      <style>{`
-        .mpa-split { display: grid; grid-template-columns: 300px minmax(0, 1fr); border-top: 1px solid #25282b; min-height: 420px; }
-        @media (max-width: 900px) { .mpa-split { grid-template-columns: 1fr; } }
-        .mpa-list { max-height: 640px; overflow-y: auto; padding: 8px; }
-        .mpa-row { display: flex; align-items: center; gap: 10px; width: 100%; border: 1px solid transparent; background: none; color: inherit; text-align: left; padding: 9px 10px; border-radius: 10px; cursor: pointer; }
-        .mpa-row:hover { background: #17191b; }
-        .mpa-row.is-on { background: rgba(255,122,0,.08); border-color: rgba(255,122,0,.35); }
-        .mpa-ellipsis { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .mpa-detail { padding: 16px 20px; min-width: 0; border-left: 1px solid #25282b; }
-        .mpa-head { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #25282b; margin-bottom: 6px; }
-        .mpa-files { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin-bottom: 8px; }
-        .mpa-file { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #2a2d31; border-radius: 10px; color: #e5e7eb; text-decoration: none; background: #141618; }
-        .mpa-file:hover { border-color: rgba(255,122,0,.5); color: #fff; }
-        .mpa-file > svg { color: #ff7a00; flex-shrink: 0; }
-        .mpa-eval { max-width: 980px; }
-        .mpa-sec { display: grid; grid-template-columns: minmax(0, 1.1fr) 130px minmax(0, 1.6fr); gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #222528; }
-        .mpa-sec-head { padding: 0 0 6px; font-size: .66rem; color: #6b7280; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
-        .mpa-sec-name { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-        .mpa-sec-name strong { font-size: .86rem; color: #e5e7eb; }
-        .mpa-sec-name a { font-size: .74rem; color: #ff9a3c; text-decoration: none; }
-        .mpa-sec-name a:hover { text-decoration: underline; }
-        .mpa-sec-miss { color: #f87171; font-size: .74rem; }
-        .mpa-sec-marks { display: flex; align-items: center; gap: 6px; }
-        .mpa-sec-marks input { width: 74px; text-align: center; }
-        .mpa-sec-marks span { color: #9ca3af; font-size: .82rem; white-space: nowrap; }
-        .mpa-sec-total { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: rgba(255,122,0,.07); border: 1px solid rgba(255,122,0,.25); }
-        .mpa-sec-total > span { font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #fdba74; }
-        .mpa-sec-total b { font-size: 1.2rem; color: #fff; } .mpa-sec-total b small { font-size: .8rem; color: #9ca3af; font-weight: 600; }
-        .mpa-sec-bar { flex: 1; height: 8px; border-radius: 6px; background: rgba(255,255,255,.07); overflow: hidden; }
-        .mpa-sec-bar i { display: block; height: 100%; background: linear-gradient(90deg, #fb923c, #ea580c); border-radius: 6px; transition: width .2s; }
-        .mpa-sec-total em { font-style: normal; font-weight: 700; color: #fdba74; min-width: 42px; text-align: right; }
-        .mpa-report-btn { margin-bottom: 2px; }
-        @media (max-width: 900px) { .mpa-sec { grid-template-columns: 1fr 120px; } .mpa-sec > input { grid-column: 1 / -1; } .mpa-sec-head span:nth-child(3) { display: none; } }
-        .mpa-head-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-        .mpa-head-side small { color: #9ca3af; font-size: .74rem; display: inline-flex; align-items: center; gap: 5px; }
-        .mpa-count-chip { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: rgba(255,255,255,.06); color: #d1d5db; font-size: .68rem; letter-spacing: 0; }
-        .mpa-file.is-missing { border-style: dashed; background: transparent; color: #9ca3af; }
-        .mpa-file.is-missing > svg { color: #4b5563; }
-        .mpa-file.is-missing small { color: #6b7280; }
-        .mpa-chat { border: 1px solid #2a2d31; border-radius: 12px; background: #111315; overflow: hidden; }
-        .mpa-chat-h { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #25282b; background: #15171a; }
-        .mpa-chat-h span { display: inline-flex; align-items: center; gap: 8px; font-size: .82rem; font-weight: 600; color: #e5e7eb; }
-        .mpa-chat-h span svg { color: #ff9a3c; }
-        .mpa-chat-h small { color: #6b7280; font-size: .72rem; }
-        .mpa-thread { display: flex; flex-direction: column; gap: 14px; height: 340px; overflow-y: auto; overscroll-behavior: contain; padding: 16px 14px; }
-        .mpa-chat-empty { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; color: #6b7280; font-size: .8rem; text-align: center; max-width: 320px; }
-        .mpa-chat-empty svg { font-size: 1.4rem; color: #4b5563; }
-        .mpa-msg { display: flex; align-items: flex-end; gap: 10px; max-width: 78%; align-self: flex-start; }
-        .mpa-msg.is-me { align-self: flex-end; flex-direction: row-reverse; }
-        .mpa-msg-av { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font-size: .7rem; font-weight: 800; background: #23262a; color: #d1d5db; border: 1px solid #33373c; }
-        .mpa-msg.is-me .mpa-msg-av { background: rgba(255,122,0,.15); color: #ff9a3c; border-color: rgba(255,122,0,.35); }
-        .mpa-msg-body { min-width: 0; display: flex; flex-direction: column; }
-        .mpa-msg.is-me .mpa-msg-body { align-items: flex-end; }
-        .mpa-msg-meta { font-size: .7rem; color: #6b7280; margin-bottom: 4px; }
-        .mpa-msg-meta b { color: #9ca3af; font-weight: 600; }
-        .mpa-bubble { padding: 9px 14px; border-radius: 14px 14px 14px 4px; background: #1f2226; border: 1px solid #2c3035; color: #e5e7eb; font-size: .86rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
-        .mpa-msg.is-me .mpa-bubble { border-radius: 14px 14px 4px 14px; background: rgba(255,122,0,.14); border-color: rgba(255,122,0,.3); color: #fde7d3; }
-        .mpa-compose { display: flex; gap: 10px; align-items: center; padding: 12px 14px 4px; border-top: 1px solid #25282b; background: #15171a; }
-        .mpa-compose textarea { flex: 1; height: auto !important; min-height: 46px; resize: none; padding-top: 11px !important; line-height: 1.45; }
-        .mpa-compose .aui-btn { height: 42px; padding: 0 18px; flex-shrink: 0; }
-        .mpa-chat-tip { padding: 4px 14px 10px; font-size: .68rem; color: #6b7280; background: #15171a; }
-      `}</style>
-    </>
+    </AdminPage>
   )
 }
 

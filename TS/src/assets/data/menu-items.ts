@@ -642,6 +642,13 @@ export const INSTITUTEADMIN_MENU_ITEMS: MenuItemType[] = [
         url: '/institute/college-labs-upload',
         parentKey: 'instituteadmin',
       },
+      {
+        key: 'miniProjectsUpload',
+        label: 'Upload Mini Projects',
+        icon: BsFolderCheck,
+        url: '/institute/mini-projects',
+        parentKey: 'instituteadmin',
+      },
      /*  {
         key: 'collegeProjectsUpload',
         label: 'Upload Projects',

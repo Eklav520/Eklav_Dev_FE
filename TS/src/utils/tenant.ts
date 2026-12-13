@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getTenantHostname } from "./tenantHost";
-import { tenantDisplayName } from "@/constants/tenantNames";
+import { tenantDisplayName, tenantNameLines } from "@/constants/tenantNames";
 
 interface Tenant {
   name: string;
@@ -8,6 +8,7 @@ interface Tenant {
   themeColor?: string;
   address?: string;     // shown under the college name in the site header
   displayName?: string; // full college name from constants/tenantNames.ts (falls back to name)
+  nameLines?: string[]; // header lines when the full name has a "\n" (first line highlighted)
 }
 
 const useTenant = () => {
@@ -51,7 +52,7 @@ const useTenant = () => {
 
         if (data.success) {
           /* console.log("🎯 Tenant Found:", data.tenant); */
-          setTenant({ ...data.tenant, displayName: tenantDisplayName(data.tenant?.name, domain) });
+          setTenant({ ...data.tenant, displayName: tenantDisplayName(data.tenant?.name, domain), nameLines: tenantNameLines(data.tenant?.name, domain) });
         } else {
           /* console.warn("⚠️ API returned success: false", data); */
         }
