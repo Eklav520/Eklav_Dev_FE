@@ -320,7 +320,7 @@ const MiniProjectReview = ({ project, api, onBack, initialSubId, backLabel = 'Ba
                 {/* rubric */}
                 <div className="mpr-ev-main">
                   <div className="mpr-rub">
-                    <div className="mpr-rub-h"><span>Section</span><span>Score</span><span>Marks</span><span /></div>
+                    <div className="mpr-rub-h"><span>Section</span><span>Score</span><span style={{ textAlign: 'right' }}>Marks</span><span /></div>
                     {project.deliverables.map((d, i) => {
                       const ok = secOk(d.key)
                       const sp = ok ? Math.round((Number(secMarks[d.key]) / (sectionMax[d.key] || 1)) * 100) : 0
@@ -333,13 +333,24 @@ const MiniProjectReview = ({ project, api, onBack, initialSubId, backLabel = 'Ba
                               <small>{secRemarks[d.key] ? <><FaCommentDots size={9} /> {secRemarks[d.key]}</> : isUploaded(d.key) ? 'No comment' : 'Not uploaded'}</small>
                             </div>
                           </div>
-                          <div className="mpr-rub-bar"><i className={sp >= 70 ? 'is-hi' : sp >= 50 ? 'is-mid' : 'is-lo'} style={{ width: `${sp}%` }} /></div>
-                          <div className="mpr-rub-m">{ok ? <><b>{secMarks[d.key]}</b><small> / {sectionMax[d.key]}</small></> : <span className="mpr-rub-dash">— / {sectionMax[d.key]}</span>}</div>
+                          <div className={`mpr-rub-score ${!ok ? 'is-none' : sp >= 70 ? 'is-hi' : sp >= 50 ? 'is-mid' : 'is-lo'}`}>
+                            <div className="mpr-rub-bar"><i style={{ width: `${sp}%` }} /></div>
+                            <span>{ok ? `${sp}%` : '—'}</span>
+                          </div>
+                          <div className="mpr-rub-m"><span className="mpr-rub-pill">{ok ? <b>{secMarks[d.key]}</b> : <b className="mpr-rub-dash">—</b>}<small>/ {sectionMax[d.key]}</small></span></div>
                           <button type="button" className="mpr-rub-edit" onClick={() => setGradeFor(d.key)} title="Edit marks and comment" aria-label={`Edit ${d.label} marks`}><FaPencilAlt size={11} /></button>
                         </div>
                       )
                     })}
-                    <div className="mpr-rub-total"><span>Total</span><b>{secTotal}<small> / {project.maxMarks}</small></b></div>
+                    <div className="mpr-rub-r mpr-rub-total">
+                      <span className="mpr-rub-total-l">Total score</span>
+                      <div className={`mpr-rub-score ${totalPct >= 70 ? 'is-hi' : totalPct >= 50 ? 'is-mid' : 'is-lo'}`}>
+                        <div className="mpr-rub-bar"><i style={{ width: `${Math.min(100, totalPct)}%` }} /></div>
+                        <span>{totalPct}%</span>
+                      </div>
+                      <div className="mpr-rub-m"><span className="mpr-rub-pill is-total"><b>{secTotal}</b><small>/ {project.maxMarks}</small></span></div>
+                      <span />
+                    </div>
                   </div>
 
                   <div className="mpr-ev-fb">
@@ -347,7 +358,14 @@ const MiniProjectReview = ({ project, api, onBack, initialSubId, backLabel = 'Ba
                     <textarea className="aui-input mpr-fb" rows={5} value={feedback} maxLength={3000}
                       placeholder="Strengths, what to improve, and how the output matched the requirements…"
                       onChange={e => { setSaved(''); setDirty(true); setFeedback(e.target.value) }} />
-                    <small className="aui-hint">{feedback.length}/3000 · the student sees this with the section comments</small>
+                    <div className="mpr-ev-fb-f">
+                      <small className="aui-hint">{feedback.length}/3000 · the student sees this with the section comments</small>
+                      <span className={`mpr-ev-state${dirty ? ' is-dirty' : ''}`}>{dirty ? 'Unsaved changes' : detail.evaluatedAt ? <><FaCheckCircle size={10} /> Saved</> : ''}</span>
+                      <button type="button" className="aui-btn aui-btn-primary" disabled={!marksOk || saving || (!dirty && detail.status === 'evaluated')} onClick={evaluate}
+                        title={marksOk ? '' : 'Enter marks for every section first'}>
+                        {saving ? <FaSpinner className="aui-spin" /> : <FaPaperPlane size={11} />} {detail.status === 'evaluated' ? 'Save Feedback' : 'Publish Evaluation'}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -594,34 +612,46 @@ const MiniProjectReview = ({ project, api, onBack, initialSubId, backLabel = 'Ba
         .mpr-ev-links { width: 100%; display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--aui-border); }
         .mpr-ev-main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
         .mpr-rub { border: 1px solid #2a2d31; border-radius: 14px; overflow: hidden; background: #0f1113; }
-        .mpr-rub-h, .mpr-rub-r { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(120px, 1fr) 100px 44px; align-items: center; gap: 16px; padding: 0 18px; }
+        .mpr-rub-h, .mpr-rub-r { display: grid; grid-template-columns: minmax(0, 1fr) 220px 104px 40px; align-items: center; gap: 20px; padding: 0 18px; }
         .mpr-rub-h { height: 40px; background: #131518; border-bottom: 1px solid #2a2d31; font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: #6b7280; }
-        .mpr-rub-r { min-height: 64px; border-bottom: 1px solid var(--aui-border-soft); transition: background .12s; }
+        .mpr-rub-r { min-height: 66px; border-bottom: 1px solid var(--aui-border-soft); transition: background .12s; }
         .mpr-rub-r:hover { background: #131518; }
         .mpr-rub-name { display: flex; align-items: center; gap: 12px; min-width: 0; }
-        .mpr-rub-n { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; font-size: .76rem; font-weight: 800; background: rgba(255,122,0,.12); color: #ff9a3c; }
+        .mpr-rub-n { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex-shrink: 0; font-size: .78rem; font-weight: 800; background: rgba(255,122,0,.12); color: #ff9a3c; }
         .mpr-rub-r.is-empty .mpr-rub-n { background: #1c1f23; color: #6b7280; }
         .mpr-rub-name > div { min-width: 0; display: flex; flex-direction: column; }
         .mpr-rub-name button { padding: 0; border: 0; background: none; color: #f3f4f6; font-size: .88rem; font-weight: 700; text-align: left; cursor: pointer; }
         .mpr-rub-name button:hover { color: #ff9a3c; }
-        .mpr-rub-name small { margin-top: 2px; font-size: .74rem; color: #9ca3af; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 5px; }
-        .mpr-rub-bar { height: 8px; border-radius: 6px; background: #23272c; overflow: hidden; }
-        .mpr-rub-bar i { display: block; height: 100%; border-radius: 6px; transition: width .25s; }
-        .mpr-rub-bar i.is-hi { background: #22c55e; } .mpr-rub-bar i.is-mid { background: #f59e0b; } .mpr-rub-bar i.is-lo { background: #ef4444; }
-        .mpr-rub-m { text-align: right; }
-        .mpr-rub-m b { font-size: 1.05rem; color: #fff; } .mpr-rub-m small { color: #9ca3af; font-size: .8rem; }
-        .mpr-rub-dash { color: #6b7280; font-size: .84rem; font-weight: 600; }
+        .mpr-rub-name small { margin-top: 3px; font-size: .74rem; color: #9ca3af; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 5px; }
+        .mpr-rub-score { --c: #6b7280; --bg: rgba(107,114,128,.12); display: flex; align-items: center; gap: 12px; }
+        .mpr-rub-score.is-hi { --c: #22c55e; --bg: rgba(34,197,94,.12); }
+        .mpr-rub-score.is-mid { --c: #f59e0b; --bg: rgba(245,158,11,.12); }
+        .mpr-rub-score.is-lo { --c: #ef4444; --bg: rgba(239,68,68,.12); }
+        .mpr-rub-bar { flex: 1; height: 6px; border-radius: 999px; background: #23272c; overflow: hidden; }
+        .mpr-rub-bar i { display: block; height: 100%; border-radius: 999px; background: var(--c); transition: width .3s ease; }
+        .mpr-rub-score > span { min-width: 48px; text-align: center; padding: 3px 0; border-radius: 999px; font-size: .74rem; font-weight: 800; color: var(--c); background: var(--bg); }
+        .mpr-rub-m { display: flex; justify-content: flex-end; }
+        .mpr-rub-pill { display: inline-flex; align-items: baseline; gap: 4px; padding: 5px 12px; border-radius: 9px; background: #15171a; border: 1px solid #2a2d31; }
+        .mpr-rub-pill b { font-size: 1rem; color: #fff; font-weight: 800; }
+        .mpr-rub-pill small { font-size: .76rem; color: #9ca3af; font-weight: 600; }
+        .mpr-rub-pill .mpr-rub-dash { color: #6b7280; }
         .mpr-rub-edit { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #2a2d31; border-radius: 9px; background: #15171a; color: #cbd5e1; cursor: pointer; }
         .mpr-rub-edit:hover { border-color: #ff7a00; color: #ffb26b; background: rgba(255,122,0,.1); }
-        .mpr-rub-total { display: flex; align-items: baseline; justify-content: flex-end; gap: 14px; padding: 14px 78px 14px 18px; background: rgba(255,122,0,.06); }
-        .mpr-rub-total span { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: #fdba74; }
-        .mpr-rub-total b { font-size: 1.25rem; color: #fff; } .mpr-rub-total b small { font-size: .82rem; color: #9ca3af; }
+        .mpr-rub-r.mpr-rub-total { min-height: 60px; border-bottom: 0; background: rgba(255,122,0,.06); }
+        .mpr-rub-r.mpr-rub-total:hover { background: rgba(255,122,0,.06); }
+        .mpr-rub-total-l { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: #fdba74; }
+        .mpr-rub-pill.is-total { background: rgba(255,122,0,.12); border-color: rgba(255,122,0,.4); }
+        .mpr-rub-pill.is-total b { font-size: 1.15rem; }
+        .mpr-ev-fb-f { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+        .mpr-ev-fb-f .aui-hint { flex: 1; }
+        .mpr-ev-state { display: inline-flex; align-items: center; gap: 5px; font-size: .76rem; font-weight: 600; color: #4ade80; }
+        .mpr-ev-state.is-dirty { color: #fbbf24; }
         .mpr-ev-fb { padding: 16px 18px; border: 1px solid #2a2d31; border-radius: 14px; background: #0f1113; }
         .mpr-ev-off { max-width: 520px; margin: 40px auto; text-align: center; color: #9ca3af; }
         .mpr-ev-off > span { width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 16px; display: grid; place-items: center; font-size: 1.3rem; background: rgba(96,165,250,.1); color: #60a5fa; }
         .mpr-ev-off h4 { margin: 0 0 6px; color: #f3f4f6; font-size: 1.05rem; }
         .mpr-ev-off p { margin: 0; font-size: .86rem; line-height: 1.55; }
-        @media (max-width: 700px) { .mpr-rub-h { display: none; } .mpr-rub-r { grid-template-columns: 1fr auto auto; padding: 10px 14px; } .mpr-rub-bar { display: none; } .mpr-rub-total { padding-right: 18px; } }
+        @media (max-width: 760px) { .mpr-rub-h { display: none; } .mpr-rub-r { grid-template-columns: 1fr auto auto; padding: 10px 14px; gap: 10px; } .mpr-rub-score { display: none; } }
         .mpr-sbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 14px; margin-bottom: 14px; border: 1px solid #2a2d31; border-radius: 13px; background: #111315; }
         .mpr-sbar.is-missing { border-style: dashed; }
         .mpr-sbar.is-missing .mpr-file-ico { background: rgba(248,113,113,.1); color: #f87171; }
