@@ -216,26 +216,22 @@ const StudentMiniProjects = () => {
                       : <div className="mp-due-v mp-score-none">{p.status === 'submitted' ? 'Awaiting review' : `— / ${p.maxMarks}`}</div>}
                   </div>
                 </div>
-                <div className="mp-card-cert">
-                  <BadgeCheck size={16} />
-                  <div>
-                    <div className="mp-due-l">Certificate</div>
-                    {p.status === 'evaluated'
-                      ? <div className="mp-cert-acts">
-                          <button type="button" className="mp-cert-btn" title="Preview certificate"
-                            onClick={e => { e.stopPropagation(); setCertMode('preview'); setCertFor(p) }}><Eye size={13} /> Preview</button>
-                          <button type="button" className="mp-cert-btn is-solid" title="Download certificate (PDF)" disabled={!!certFor && certMode === 'download'}
-                            onClick={e => { e.stopPropagation(); setCertMode('download'); setCertFor(p) }}>
-                            {certFor?._id === p._id && certMode === 'download' ? <Loader2 size={13} className="mp-spin" /> : <Download size={13} />} Download
-                          </button>
-                        </div>
-                      : <div className="mp-due-v mp-score-none" title="Available once your faculty evaluates the project">After evaluation</div>}
-                  </div>
-                </div>
                 <div className="mp-card-act">
                   <button className={p.status === 'not_started' || p.status === 'draft' ? 'mp-btn' : 'mp-btn mp-btn-ghost'}>
                     {p.status === 'not_started' ? 'Start Project' : p.status === 'draft' ? 'Continue' : 'View Details'} <ArrowRight size={14} />
                   </button>
+                  {p.status === 'evaluated' ? (
+                    <div className="mp-cert-acts">
+                      <button type="button" className="mp-cert-btn" title="Preview certificate"
+                        onClick={e => { e.stopPropagation(); setCertMode('preview'); setCertFor(p) }}><Eye size={13} /> Preview</button>
+                      <button type="button" className="mp-cert-btn is-solid" title="Download certificate (PDF)" disabled={!!certFor && certMode === 'download'}
+                        onClick={e => { e.stopPropagation(); setCertMode('download'); setCertFor(p) }}>
+                        {certFor?._id === p._id && certMode === 'download' ? <Loader2 size={13} className="mp-spin" /> : <Download size={13} />} Certificate
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="mp-cert-note" title="Available once your faculty evaluates the project"><BadgeCheck size={12} /> Certificate after evaluation</div>
+                  )}
                 </div>
               </div>
             )
@@ -865,17 +861,18 @@ const Styles = () => (
     .mp-score-none { color: #94a3b8; font-weight: 600; }
     .mp-due-l { font-size: .7rem; color: ${GRAY}; }
     .mp-due-v { font-size: .84rem; font-weight: 700; }
-    .mp-card-cert { box-sizing: border-box; flex: 0 0 270px; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 10px; color: ${GRAY}; padding: 0 20px; border-left: 1px solid ${BORDER}; }
     .mp-cert-btn { margin-top: 2px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #fed7aa; background: #fff7ed; color: #c2410c; font-size: .8rem; font-weight: 700;
       border-radius: 8px; padding: 4px 11px; cursor: pointer; transition: background .12s, border-color .12s; }
     .mp-cert-btn:hover { background: #ffedd5; border-color: #fb923c; }
-    .mp-cert-acts { display: flex; gap: 6px; margin-top: 2px; }
+    .mp-cert-acts { display: flex; gap: 6px; }
+    .mp-cert-acts .mp-cert-btn { flex: 1; justify-content: center; margin-top: 0; padding: 6px 8px; }
+    .mp-cert-note { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: .72rem; font-weight: 600; color: #94a3b8; }
     .mp-cert-btn.is-solid { background: #f26b00; border-color: #f26b00; color: #fff; }
     .mp-cert-btn.is-solid:hover { background: #dc5f00; border-color: #dc5f00; }
     .mp-cert-btn:disabled { opacity: .7; cursor: wait; }
     @keyframes mpSpin { to { transform: rotate(360deg); } }
     .mp-spin { animation: mpSpin .8s linear infinite; }
-    .mp-card-act { box-sizing: border-box; flex: 0 0 190px; align-self: stretch; display: flex; align-items: center; justify-content: flex-end; padding-left: 20px; border-left: 1px solid ${BORDER}; }
+    .mp-card-act { box-sizing: border-box; flex: 0 0 240px; align-self: stretch; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 8px; padding-left: 20px; border-left: 1px solid ${BORDER}; }
     .mp-card-act .mp-btn { width: 100%; justify-content: center; }
     .mp-marks { font-size: 1.15rem; font-weight: 800; color: #15803d; }
     .mp-marks span { font-size: .75rem; color: ${GRAY}; font-weight: 600; }
@@ -923,7 +920,7 @@ const Styles = () => (
     .mp-flash { display: flex; align-items: center; gap: 8px; font-size: .82rem; font-weight: 600; border: 1px solid; border-radius: 10px; padding: 9px 14px; margin-bottom: 14px; }
     .mp-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
     .mp-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-    @media (max-width: 960px) { .mp-grid { grid-template-columns: 1fr; } .mp-card { flex-wrap: wrap; } .mp-card-main { flex: 1 1 100%; } .mp-card-due { margin-left: 74px; } .mp-card-due, .mp-card-score, .mp-card-cert, .mp-card-act { flex: 1 1 auto; border-left: 0; padding: 0; } .mp-card-act .mp-btn { width: auto; } }
+    @media (max-width: 960px) { .mp-grid { grid-template-columns: 1fr; } .mp-card { flex-wrap: wrap; } .mp-card-main { flex: 1 1 100%; } .mp-card-due { margin-left: 74px; } .mp-card-due, .mp-card-score, .mp-card-act { flex: 1 1 auto; border-left: 0; padding: 0; } .mp-card-act .mp-btn { width: auto; } }
     .mp-box { background: #fff; border: 1px solid ${BORDER}; border-radius: 14px; padding: 18px 20px; }
     .mp-box-h { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1rem; margin-bottom: 10px; }
     .mp-text { font-size: .86rem; color: #334155; line-height: 1.65; white-space: pre-wrap; }
