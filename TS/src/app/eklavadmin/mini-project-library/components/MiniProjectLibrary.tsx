@@ -278,15 +278,62 @@ const GrantModal = ({ ids, rows, institutes, api, onClose, onDone }: {
   ids: string[]; rows: LibraryProject[]; institutes: Institute[]; api: (p: string, i?: RequestInit) => Promise<any>
   onClose: () => void; onDone: (msg: string) => void
 }) => {
-  const [colleges, setColleges] = useState<Set<string>>(new Set())
+  const picked = rows.filter(r => ids.includes(r._id))
+  const allGrants = picked.flatMap(p => p.grants)
+
+  // Access that already exists: per college, the batches it has and how many of the picked projects it has.
+  const existing = useMemo(() => {
+    const m = new Map<string, { batches: string[]; projects: number }>()
+    for (const p of picked) {
+      const seen = new Set<string>()
+      for (const g of p.grants) {
+        const e = m.get(g.instituteId) ?? { batches: [], projects: 0 }
+        const label = `${g.branch} · ${g.year}`
+        if (!e.batches.includes(label)) e.batches.push(label)
+        if (!seen.has(g.instituteId)) { e.projects++; seen.add(g.instituteId) }
+        m.set(g.instituteId, e)
+      }
+    }
+    return m
+  }, [picked])
+  // A college is "locked" only when every picked project already reaches it (removal lives in Manage access).
+  const hasAll = (id: string) => (existing.get(id)?.projects ?? 0) === picked.length
+
+  // Open with what is already saved, so the admin sees the current access instead of blank defaults.
+  const initial = useMemo(() => {
+    const branches = [...new Set(allGrants.map(g => g.branch))]
+    const ys = [...new Set(allGrants.map(g => g.year))]
+    const dues = [...new Set(allGrants.map(g => (g.dueDate ? String(g.dueDate).slice(0, 10) : '')))]
+    return {
+      colleges: new Set(institutes.filter(i => hasAll(i._id)).map(i => i._id)),
+      branch: branches.length === 1 ? branches[0] : ALL_BRANCHES,
+      years: ys.includes(ALL_YEARS) ? new Set([ALL_YEARS]) : ys.length ? new Set(ys) : new Set([String(THIS_YEAR - 1)]),
+      dueDate: dues.length === 1 ? dues[0] : '',
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const [colleges, setColleges] = useState<Set<string>>(initial.colleges)
   const [q, setQ] = useState('')
-  const [branch, setBranch] = useState(ALL_BRANCHES)
-  const [years, setYears] = useState<Set<string>>(new Set([String(THIS_YEAR - 1)]))
-  const [dueDate, setDueDate] = useState('')
+  const [branch, setBranch] = useState(initial.branch)
+  const [years, setYears] = useState<Set<string>>(initial.years)
+  const [dueDate, setDueDate] = useState(initial.dueDate)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  const picked = rows.filter(r => ids.includes(r._id))
-  const list = institutes.filter(i => !q || `${i.name} ${i.domain}`.toLowerCase().includes(q.toLowerCase()))
+  const [view, setView] = useState<'all' | 'access' | 'new' | 'selected'>('all')
+  const sharedCount = institutes.filter(i => existing.has(i._id)).length
+  const newPicks = [...colleges].filter(id => !hasAll(id)).length
+  // Colleges with access first, then A–Z, so a long list stays predictable.
+  const list = institutes
+    .filter(i => !q || `${i.name} ${i.domain}`.toLowerCase().includes(q.toLowerCase()))
+    .filter(i => view === 'all' || (view === 'access' ? existing.has(i._id) : view === 'new' ? !existing.has(i._id) : colleges.has(i._id)))
+    .sort((a, b) => Number(existing.has(b._id)) - Number(existing.has(a._id)) || a.name.localeCompare(b.name))
+  const pickable = list.filter(i => !hasAll(i._id))
+  const allShownOn = pickable.length > 0 && pickable.every(i => colleges.has(i._id))
+  const toggleShown = () => setColleges(c => {
+    const n = new Set(c)
+    pickable.forEach(i => (allShownOn ? n.delete(i._id) : n.add(i._id)))
+    return n
+  })
   const flip = <T,>(set: Set<T>, v: T) => { const n = new Set(set); n.has(v) ? n.delete(v) : n.add(v); return n }
   const total = ids.length * colleges.size * years.size
 
@@ -297,6 +344,7 @@ const GrantModal = ({ ids, rows, institutes, api, onClose, onDone }: {
       if (colleges.has(g.instituteId) && years.has(g.year) && g.branch.toLowerCase() === branch.trim().toLowerCase()) n++
     return n
   }, [picked, colleges, years, branch])
+  const nothingNew = total > 0 && already >= total
 
   const submit = async () => {
     if (!colleges.size) return setErr('Choose at least one college')
@@ -313,11 +361,13 @@ const GrantModal = ({ ids, rows, institutes, api, onClose, onDone }: {
   }
 
   return (
-    <Modal show onHide={() => !busy && onClose()} centered size="lg" scrollable contentClassName="aui-modal" backdropClassName="aui-backdrop" dialogClassName="mpl-grant-dialog">
+    <Modal show onHide={() => !busy && onClose()} centered size="xl" contentClassName="aui-modal" backdropClassName="aui-backdrop" dialogClassName="mpl-grant-dialog">
       <div className="aui-modal-head">
         <div>
           <h3>Give access to {ids.length === 1 ? `“${picked[0]?.title ?? 'project'}”` : `${ids.length} projects`}</h3>
-          <p>Students of the chosen colleges, branch and joining year get the project under Mini Projects</p>
+          <p>{sharedCount
+            ? <>Already shared with <b>{sharedCount}</b> college{sharedCount === 1 ? '' : 's'} (ticked below). Add colleges or batches; to remove access use <b>Manage access</b>.</>
+            : 'Students of the chosen colleges, branch and joining year get the project under Mini Projects'}</p>
         </div>
         <button type="button" className="aui-icon-btn" onClick={() => !busy && onClose()} aria-label="Close"><FaTimes size={12} /></button>
       </div>
@@ -325,17 +375,36 @@ const GrantModal = ({ ids, rows, institutes, api, onClose, onDone }: {
         <section>
           <div className="mpl-grant-h">
             <span className="mpl-step">1</span><h4>Colleges</h4>
-            <small>{colleges.size} selected</small>
-            {list.length > 0 && <button type="button" className="mpl-link" onClick={() => setColleges(colleges.size === list.length ? new Set() : new Set(list.map(i => i._id)))}>{colleges.size === list.length ? 'Clear' : 'Select all'}</button>}
+            <small>{institutes.length} total{newPicks ? <> · <b className="mpl-new-n">{newPicks} new</b></> : null}</small>
+            {pickable.length > 0 && <button type="button" className="mpl-link" onClick={toggleShown}>
+              {allShownOn ? 'Clear shown' : q || view !== 'all' ? `Select ${pickable.length} shown` : 'Select all'}</button>}
           </div>
-          <label className="mpl-search"><FaSearch size={11} /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search colleges…" /></label>
+          <label className="mpl-search"><FaSearch size={11} /><input value={q} onChange={e => setQ(e.target.value)} placeholder={`Search ${institutes.length} colleges by name or domain…`} />
+            {q && <button type="button" className="mpl-search-x" onClick={() => setQ('')} aria-label="Clear search"><FaTimes size={10} /></button>}</label>
+          <div className="mpl-seg">
+            {([['all', 'All', institutes.length], ['access', 'Has access', sharedCount], ['new', 'Not shared', institutes.length - sharedCount], ['selected', 'Selected', colleges.size]] as const).map(([k, l, n]) => (
+              <button type="button" key={k} className={view === k ? 'is-on' : ''} onClick={() => setView(k)}>{l} <span>{n}</span></button>
+            ))}
+          </div>
           <div className="mpl-colleges-list">
-            {list.length === 0 ? <p className="aui-hint" style={{ padding: 12, margin: 0 }}>No colleges found</p> : list.map(i => (
-              <button type="button" key={i._id} className={`mpl-college${colleges.has(i._id) ? ' is-on' : ''}`} onClick={() => { setErr(''); setColleges(c => flip(c, i._id)) }}>
-                <span className="mpl-chk-mini">{colleges.has(i._id) && <FaCheck size={8} />}</span>
-                <span className="aui-avatar">{initialsOf(i.name)}</span>
-                <span className="mpl-college-t"><strong>{i.name}</strong><small>{i.domain || '—'}</small></span>
-              </button>
+            {list.length === 0 ? <p className="aui-hint" style={{ padding: 12, margin: 0 }}>{q ? `No colleges match “${q}”` : 'No colleges here'}</p> : list.map(i => (
+              (() => {
+                const ex = existing.get(i._id)
+                const locked = hasAll(i._id)
+                return (
+                  <button type="button" key={i._id} className={`mpl-college${colleges.has(i._id) ? ' is-on' : ''}${locked ? ' is-locked' : ''}`}
+                    title={locked ? 'Already has access. To remove it, use Manage access.' : undefined}
+                    onClick={() => { if (locked) return; setErr(''); setColleges(c => flip(c, i._id)) }}>
+                    <span className="mpl-chk-mini">{colleges.has(i._id) && <FaCheck size={8} />}</span>
+                    <span className="aui-avatar">{initialsOf(i.name)}</span>
+                    <span className="mpl-college-t">
+                      <strong>{i.name}</strong>
+                      <small title={ex ? ex.batches.join(', ') : undefined}>{ex ? ex.batches.slice(0, 2).join(', ') + (ex.batches.length > 2 ? ` +${ex.batches.length - 2}` : '') : (i.domain || '—').replace(/^https?:\/\//, '')}</small>
+                    </span>
+                    {ex && <span className="mpl-has-tag"><FaCheckCircle size={9} /> {picked.length > 1 ? `${ex.projects}/${picked.length}` : 'Has access'}</span>}
+                  </button>
+                )
+              })()
             ))}
           </div>
         </section>
@@ -357,20 +426,21 @@ const GrantModal = ({ ids, rows, institutes, api, onClose, onDone }: {
           <div className="mpl-date"><FaCalendarAlt size={12} /><input type="date" className="aui-input" value={dueDate} onChange={e => setDueDate(e.target.value)} style={{ colorScheme: 'dark' }} /></div>
         </section>
 
+        {err && <div className="mpl-err"><FaExclamationTriangle /> {err}</div>}
+      </div>
+      <div className="aui-modal-foot mpl-grant-foot">
         <div className="mpl-grant-sum">
           <FaShareAlt />
           <span>
-            {total ? <><b>{ids.length}</b> project{ids.length === 1 ? '' : 's'} × <b>{colleges.size}</b> college{colleges.size === 1 ? '' : 's'} × {years.has(ALL_YEARS) ? <b>all years</b> : <><b>{years.size}</b> year{years.size === 1 ? '' : 's'}</>} = <b>{total}</b> batch assignment{total === 1 ? '' : 's'}{already ? <>, <b>{already}</b> already in place</> : ''}.</>
-              : 'Choose colleges and at least one joining year.'}
-            {' '}Faculty review and grade the work in their own Mini Projects page.
+            {!colleges.size || !years.size ? 'Choose colleges and at least one joining year.'
+              : nothingNew ? <>Everything selected is <b>already shared</b>. Tick another college or pick another branch / year.</>
+              : <><b>{total - already}</b> new batch assignment{total - already === 1 ? '' : 's'} across <b>{colleges.size}</b> college{colleges.size === 1 ? '' : 's'}{already ? <> ({already} already in place)</> : ''}</>}
           </span>
         </div>
-        {err && <div className="mpl-err"><FaExclamationTriangle /> {err}</div>}
-      </div>
-      <div className="aui-modal-foot">
         <button type="button" className="aui-btn" disabled={busy} onClick={onClose}>Cancel</button>
-        <button type="button" className="aui-btn aui-btn-primary" disabled={busy || !total} onClick={submit}>
-          {busy ? <FaSpinner className="aui-spin" /> : <FaCheckCircle />} Give access
+        <button type="button" className="aui-btn aui-btn-primary" disabled={busy || !total || nothingNew} onClick={submit}
+          title={nothingNew ? 'These colleges already have this batch. Pick another college, branch or year to add.' : undefined}>
+          {busy ? <FaSpinner className="aui-spin" /> : <FaCheckCircle />} {nothingNew ? 'Already up to date' : sharedCount ? 'Save access' : 'Give access'}
         </button>
       </div>
     </Modal>
@@ -560,13 +630,27 @@ const MplStyles = () => (
     .mpl-colleges { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; border: none; background: none; padding: 0; cursor: pointer; text-align: left; max-width: 340px; }
     .mpl-colleges small { color: #858a90; font-size: .72rem; margin-left: 2px; }
     .mpl-colleges:hover .mpl-college-chip { border-color: rgba(255,122,0,.5); }
+        .mpl-has-tag { margin-left: auto; flex-shrink: 0; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: .66rem; font-weight: 700; color: #4ade80; background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.3); }
+        .mpl-college.is-locked { cursor: default; }
+    .mpl-college.is-locked .mpl-chk-mini { opacity: .75; }
     .mpl-college-chip { padding: 3px 10px; border-radius: 999px; font-size: .74rem; font-weight: 600; color: #e5e7eb; background: #1b1e21; border: 1px solid #2f3337; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
     .mpl-college-more { padding: 3px 8px; border-radius: 999px; font-size: .72rem; font-weight: 700; color: #ff9a3c; background: rgba(255,122,0,.1); }
     .mpl-college-cell { display: flex; align-items: center; gap: 10px; }
     .mpl-big { font-size: 1.05rem; color: #ff9a3c; }
     .mpl-tags { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
-    .mpl-grant-dialog { max-width: 880px; }
+    .mpl-grant-dialog { max-width: 980px; }
+    .mpl-grant > section:first-child { display: flex; flex-direction: column; height: min(480px, calc(100vh - 290px)); min-height: 300px; }
+    .mpl-grant > section:first-child .mpl-colleges-list { flex: 1; max-height: none; min-height: 0; }
+    .mpl-seg { display: flex; gap: 4px; padding: 3px; border-radius: 9px; background: #17191c; border: 1px solid #25282b; margin-bottom: 8px; }
+    .mpl-seg button { flex: 1; border: none; background: transparent; color: #9ca3af; font-size: .74rem; font-weight: 600; padding: 5px 6px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+    .mpl-seg button span { margin-left: 3px; font-size: .68rem; color: #6b7280; }
+    .mpl-seg button.is-on { background: #2a2d31; color: #fff; }
+    .mpl-seg button.is-on span { color: #ff9a3c; }
+    .mpl-search-x { border: none; background: #2a2d31; color: #9ca3af; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; }
+    .mpl-new-n { color: #ff9a3c; }
+    .mpl-grant-foot { display: flex; align-items: center; gap: 10px; }
+    .mpl-grant-foot .mpl-grant-sum { flex: 1; margin-right: auto; padding: 8px 12px; }
     .mpl-grant { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; background: #0b0c0d; }
     .mpl-grant > section { background: #111315; border: 1px solid #25282b; border-radius: 14px; padding: 1rem 1.1rem; min-width: 0; }
     .mpl-grant-h { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
@@ -575,13 +659,13 @@ const MplStyles = () => (
     .mpl-step { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: .74rem; font-weight: 800; color: #fff; background: #ff7a00; flex-shrink: 0; }
     .mpl-search { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid #34383d; background: #17191c; color: #6b7280; margin-bottom: 8px; }
     .mpl-search input { flex: 1; border: none; background: transparent; color: #f1f5f9; font-size: .84rem; outline: none; min-width: 0; }
-    .mpl-colleges-list { display: flex; flex-direction: column; gap: 4px; max-height: 300px; overflow-y: auto; padding-right: 2px; }
-    .mpl-college { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+    .mpl-colleges-list { display: flex; flex-direction: column; gap: 2px; max-height: 300px; overflow-y: auto; padding-right: 2px; }
+    .mpl-college { display: flex; align-items: center; gap: 10px; padding: 6px 10px; flex-shrink: 0; border-radius: 10px; border: 1px solid transparent; background: transparent; color: inherit; text-align: left; cursor: pointer; }
     .mpl-college:hover { background: #17191c; }
     .mpl-college.is-on { background: rgba(255,122,0,.08); border-color: rgba(255,122,0,.35); }
     .mpl-college-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
     .mpl-college-t strong { font-size: .84rem; color: #f3f4f6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .mpl-college-t small { font-size: .72rem; color: #858a90; }
+    .mpl-college-t small { font-size: .72rem; color: #858a90; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .mpl-chk-mini { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid #4b5058; display: grid; place-items: center; color: #fff; flex-shrink: 0; }
     .mpl-college.is-on .mpl-chk-mini { background: #ff7a00; border-color: #ff7a00; }
     .mpl-chips { display: flex; flex-wrap: wrap; gap: 7px; }
@@ -589,11 +673,11 @@ const MplStyles = () => (
     .mpl-chip:hover { border-color: #4b5058; color: #fff; }
     .mpl-chip.is-on { border-color: #ff7a00; background: rgba(255,122,0,.14); color: #ff9a3c; }
     .mpl-date { display: flex; align-items: center; gap: 10px; color: #858a90; max-width: 240px; }
-    .mpl-grant-sum { grid-column: 1 / -1; display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; font-size: .82rem; color: #cbd5e1; background: rgba(96,165,250,.06); border: 1px solid rgba(96,165,250,.22); line-height: 1.5; }
+    .mpl-grant-sum { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; font-size: .82rem; color: #cbd5e1; background: rgba(96,165,250,.06); border: 1px solid rgba(96,165,250,.22); line-height: 1.5; }
     .mpl-grant-sum svg { color: #60a5fa; margin-top: 3px; flex-shrink: 0; }
     .mpl-grant-sum b { color: #fff; }
     .mpl-err { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; color: #fca5a5; background: rgba(239,68,68,.08); border: 1px solid rgba(239,68,68,.3); border-radius: 10px; padding: 9px 12px; font-size: .82rem; margin-bottom: 10px; }
-    @media (max-width: 767.98px) { .mpl-grant { grid-template-columns: 1fr; } }
+    @media (max-width: 767.98px) { .mpl-grant { grid-template-columns: 1fr; } .mpl-grant-foot { flex-wrap: wrap; } .mpl-grant-foot .mpl-grant-sum { flex-basis: 100%; } }
 
     .mpl-scrim { position: fixed; inset: 0; z-index: 1990; background: rgba(0,0,0,.55); }
     .mpl-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 2000; width: min(560px, 100vw); display: flex; flex-direction: column;
