@@ -9,7 +9,20 @@ export type Project = {
   _id: string; title: string; technology: string; summary: string; problemStatement: string
   requirements: string[]; requirementsHtml?: string; deliverables: Deliverable[]; branch: string; year: string
   dueDate: string | null; maxMarks: number; submitted?: number; evaluated?: number
+  /** Set when the project comes from the Eklav library: its content is managed by Eklav. */
+  source?: { libraryId: string; syncedAt?: string } | null
 }
+
+/* Eklav admin: the shared Mini Project Library and which colleges can use each project */
+export type LibraryGrant = {
+  instituteId: string; instituteName: string; domain?: string; projectId: string
+  branch: string; year: string; dueDate: string | null; grantedAt: string
+}
+export type LibraryProject = Omit<Project, 'branch' | 'year' | 'dueDate' | 'source'> & {
+  category?: string; grants: LibraryGrant[]; createdAt?: string; updatedAt?: string
+}
+/** What the project editor works on: a batch project, or a library project (no batch). */
+export type EditableProject = Omit<Project, 'branch' | 'year' | 'dueDate'> & Partial<Pick<Project, 'branch' | 'year' | 'dueDate'>>
 export type SubRow = {
   _id: string; studentId: string; studentName: string; studentEmail: string
   status: 'draft' | 'submitted' | 'evaluated'; submittedAt: string | null; marks: number | null

@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { useAuthContext } from '@/context/useAuthContext'
 import { openLabRecord } from './labRecord'
-import StudentMiniProjects from './StudentMiniProjects'
+import { useNavigate } from 'react-router-dom'
 
 // ================= TYPES =================
 type TestCase = {
@@ -290,11 +290,12 @@ const StudentCollegeLabsPage = () => {
   const [language, setLanguage] = useState('python')
   const [code, setCode] = useState('')
 
-  // 'available' | 'completed' | 'projects' (Mini Projects); ?tab=mini-projects opens the projects tab
-  const [activeTab, setActiveTab] = useState(() => {
-    const tab = new URLSearchParams(window.location.search).get('tab')
-    return tab === 'mini-projects' ? 'projects' : 'available'
-  })
+  // 'available' | 'completed'. Mini Projects has its own page now; old ?tab=mini-projects links go there.
+  const [activeTab, setActiveTab] = useState('available')
+  const navigate = useNavigate()
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('tab') === 'mini-projects') navigate('/student/mini-projects', { replace: true })
+  }, [navigate])
   const [currentPage, setCurrentPage] = useState(1)
   const ITEMS_PER_PAGE = 10
 
@@ -834,7 +835,6 @@ const StudentCollegeLabsPage = () => {
           <div style={{ display: 'flex', borderBottom: '2px solid #e2e8f0', marginBottom: 0 }}>
             {[
               { key: 'available', label: `Lab Programs` },
-              { key: 'projects', label: 'Mini Projects' },
               { key: 'completed', label: `Completed (${completedCount})` },
             ].map(tab => (
               <button key={tab.key} onClick={() => setActiveTab(tab.key)} style={{
@@ -847,9 +847,7 @@ const StudentCollegeLabsPage = () => {
             ))}
           </div>
 
-          {activeTab === 'projects' ? (
-            <div style={{ paddingTop: 18 }}><StudentMiniProjects /></div>
-          ) : (<>
+          {(<>
           {/* Table */}
           <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderTop: 'none', borderRadius: '0 0 14px 14px', overflow: 'hidden' }}>
 

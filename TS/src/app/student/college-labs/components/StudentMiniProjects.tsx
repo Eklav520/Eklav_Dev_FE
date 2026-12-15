@@ -4,12 +4,15 @@ import { Spinner } from 'react-bootstrap'
 import {
   ArrowRight, Calendar, CheckCircle2, Check, Eye, FileText, FileCode2, Network, MonitorPlay, Bookmark,
   Trash2, Upload, Send, Target, ListChecks, Layers, Workflow, MessageSquare, Award, Clock, FolderKanban, AlertCircle,
-  X, FileDown, Download, Lightbulb, Code2, ArrowLeft, Play, ShoppingCart, Landmark, BookOpen, HeartPulse, Hotel, GraduationCap, MessageCircle, Bus, Utensils, Users, Package, Gamepad2,
+  X, FileDown, Download, Printer, BadgeCheck, Loader2, Lightbulb, Code2, ArrowLeft, Play, ShoppingCart, Landmark, BookOpen, HeartPulse, Hotel, GraduationCap, MessageCircle, Bus, Utensils, Users, Package, Gamepad2,
 } from 'lucide-react'
 import DOMPurify from 'dompurify'
 import { builtInTemplate, downloadTemplateDocx, type DeliverableTemplate } from './miniProjectTemplates'
 import { openMiniProjectReport } from './miniProjectReport'
+import { openMiniProjectRecord } from './miniProjectRecord'
+import MiniProjectCertificate from './MiniProjectCertificate'
 import { useAuthContext } from '@/context/useAuthContext'
+import { useProfile } from '@/app/student/dashboard/components/hooks/useProfile'
 import MiniProjectWorkspace, { type WorkspaceHandle } from './MiniProjectWorkspace'
 
 /* Mini Projects (student): the projects assigned to the student's batch, the deliverables
@@ -19,6 +22,7 @@ type Status = 'not_started' | 'draft' | 'submitted' | 'evaluated'
 type ListItem = {
   _id: string; title: string; technology: string; summary: string; dueDate: string | null; maxMarks: number
   deliverableCount: number; status: Status; uploaded: number; submittedAt: string | null; marks: number | null
+  evaluatedAt?: string | null
 }
 type Deliverable = { key: string; label: string; hint: string; required: boolean; maxMarks?: number; templateName?: string; templateSize?: number; templateUrl?: string }
 type Project = {
@@ -97,8 +101,18 @@ const StatusPill = ({ status }: { status: Status }) => (
   </span>
 )
 
+// One grading scale for the score column and the certificate.
+const gradeOf = (marks: number, max: number) => {
+  const pct = max ? Math.max(0, Math.min(100, Math.round((marks / max) * 100))) : 0
+  if (pct >= 85) return { pct, label: 'Excellent', color: '#15803d', bg: '#f0fdf4', border: '#bbf7d0' }
+  if (pct >= 70) return { pct, label: 'Good', color: '#0f766e', bg: '#f0fdfa', border: '#99f6e4' }
+  if (pct >= 50) return { pct, label: 'Average', color: '#b45309', bg: '#fffbeb', border: '#fde68a' }
+  return { pct, label: 'Satisfactory', color: '#b91c1c', bg: '#fef2f2', border: '#fecaca' }
+}
+
 const StudentMiniProjects = () => {
   const { user } = useAuthContext()
+  const { profile } = useProfile()
   const token = user?.token
   const baseURL = import.meta.env.VITE_API_BASE_URL
   const api = (path: string, init: RequestInit = {}) =>
@@ -115,11 +129,15 @@ const StudentMiniProjects = () => {
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
   const [open, setOpen] = useState<{ id: string; tab: Tab } | null>(null)
+  // completion certificate (same design as the course certificate)
+  const [certInfo, setCertInfo] = useState<{ studentName: string; college: string } | null>(null)
+  const [certFor, setCertFor] = useState<ListItem | null>(null)
+  const [certMode, setCertMode] = useState<'preview' | 'download'>('preview')
 
   const loadList = () => {
     setError('')
     api('/student/list')
-      .then(j => { setList(j.data || []); setNote(j.message || '') })
+      .then(j => { setList(j.data || []); setNote(j.message || ''); setCertInfo(j.certificate || null) })
       .catch(e => { setError(e.message); setList([]) })
   }
   useEffect(() => { if (token) loadList() }, [token]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -127,7 +145,21 @@ const StudentMiniProjects = () => {
   return (
     <div className="mp">
       <Styles />
-      <div className="mp-h2">Assigned Mini Projects {list ? `(${list.length})` : ''}</div>
+      {(() => {
+        const handedIn = (list ?? []).filter(p => p.status === 'submitted' || p.status === 'evaluated').length
+        return (
+          <div className="mp-list-head">
+            <div className="mp-h2">Assigned Mini Projects {list ? `(${list.length})` : ''}</div>
+            {list && list.length > 0 && (
+              <button type="button" className="mp-record-btn" disabled={!handedIn || !token}
+                title={handedIn ? 'Open a printable record of your submitted projects to hand in to your faculty' : 'Submit a project first, then download your record'}
+                onClick={() => token && openMiniProjectRecord({ token, baseURL })}>
+                <Printer size={15} /> Download Mini Project Record ({handedIn})
+              </button>
+            )}
+          </div>
+        )
+      })()}
 
       {list === null ? (
         <div className="mp-empty"><Spinner animation="border" size="sm" style={{ color: ORANGE }} /> Loading projects…</div>
@@ -169,8 +201,35 @@ const StudentMiniProjects = () => {
                   <div>
                     <div className="mp-due-l">Score</div>
                     {p.status === 'evaluated'
-                      ? <div className="mp-due-v mp-score-v">{p.marks}<span>/{p.maxMarks}</span></div>
+                      ? (() => {
+                          const g = gradeOf(p.marks ?? 0, p.maxMarks)
+                          return (
+                            <>
+                              <div className="mp-score-row">
+                                <span className="mp-due-v mp-score-v">{p.marks ?? 0}<span> / {p.maxMarks}</span></span>
+                                <span className="mp-grade" style={{ color: g.color, background: g.bg, borderColor: g.border }}>{g.label}</span>
+                              </div>
+                              <div className="mp-score-bar"><i style={{ width: `${g.pct}%`, background: g.color }} /></div>
+                            </>
+                          )
+                        })()
                       : <div className="mp-due-v mp-score-none">{p.status === 'submitted' ? 'Awaiting review' : `— / ${p.maxMarks}`}</div>}
+                  </div>
+                </div>
+                <div className="mp-card-cert">
+                  <BadgeCheck size={16} />
+                  <div>
+                    <div className="mp-due-l">Certificate</div>
+                    {p.status === 'evaluated'
+                      ? <div className="mp-cert-acts">
+                          <button type="button" className="mp-cert-btn" title="Preview certificate"
+                            onClick={e => { e.stopPropagation(); setCertMode('preview'); setCertFor(p) }}><Eye size={13} /> Preview</button>
+                          <button type="button" className="mp-cert-btn is-solid" title="Download certificate (PDF)" disabled={!!certFor && certMode === 'download'}
+                            onClick={e => { e.stopPropagation(); setCertMode('download'); setCertFor(p) }}>
+                            {certFor?._id === p._id && certMode === 'download' ? <Loader2 size={13} className="mp-spin" /> : <Download size={13} />} Download
+                          </button>
+                        </div>
+                      : <div className="mp-due-v mp-score-none" title="Available once your faculty evaluates the project">After evaluation</div>}
                   </div>
                 </div>
                 <div className="mp-card-act">
@@ -183,6 +242,23 @@ const StudentMiniProjects = () => {
           })}
         </div>
       )}
+      {certFor && (() => {
+        const grade = gradeOf(certFor.marks ?? 0, certFor.maxMarks).label
+        return (
+          <MiniProjectCertificate
+            studentName={certInfo?.studentName || profile?.fullName || profile?.name || user?.fullName || [user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.username || 'Student'}
+            projectTitle={certFor.title}
+            projectId={certFor._id}
+            studentId={String(user?.userId || user?.id || user?.email || '')}
+            college={certInfo?.college || undefined}
+            technology={certFor.technology || undefined}
+            grade={grade}
+            completionDate={certFor.evaluatedAt || certFor.submittedAt || undefined}
+            autoDownload={certMode === 'download'}
+            onClose={() => setCertFor(null)}
+          />
+        )
+      })()}
       {open && <ProjectModal id={open.id} initialTab={open.tab} api={api} onClose={() => { setOpen(null); loadList() }} />}
     </div>
   )
@@ -763,6 +839,12 @@ const Styles = () => (
     .mp-bar { height: 6px; background: #f1f5f9; border-radius: 4px; overflow: hidden; }
     .mp-bar i { display: block; height: 100%; border-radius: 4px; transition: width .2s; }
     .mp-h2 { font-size: 1.02rem; font-weight: 800; margin-bottom: 12px; }
+    .mp-list-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .mp-list-head .mp-h2 { margin-bottom: 0; }
+    .mp-record-btn { display: inline-flex; align-items: center; gap: 8px; border: none; border-radius: 12px; padding: 10px 18px; font-size: .86rem; font-weight: 700; color: #fff; cursor: pointer;
+      background: linear-gradient(90deg, #f97316, #ea580c); box-shadow: 0 6px 16px rgba(234,88,12,.28); transition: transform .12s, box-shadow .12s; }
+    .mp-record-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(234,88,12,.35); }
+    .mp-record-btn:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
     .mp-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 48px 20px; color: ${GRAY}; font-size: .85rem; background: #fff; border: 1px dashed ${BORDER}; border-radius: 14px; }
     .mp-cards { display: flex; flex-direction: column; gap: 12px; }
     .mp-card { display: flex; align-items: center; gap: 18px; background: #fff; border: 1px solid ${BORDER}; border-radius: 14px; padding: 16px 20px; cursor: pointer; box-shadow: 0 1px 3px rgba(15,23,42,.04); transition: box-shadow .15s, border-color .15s; }
@@ -772,13 +854,28 @@ const Styles = () => (
     .mp-card-title { font-weight: 700; font-size: .98rem; margin-bottom: 6px; color: ${TEXT}; }
     .mp-card-sum { font-size: .8rem; color: ${GRAY}; margin-top: 7px; line-height: 1.5; max-width: 560px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
     .mp-card-prog { font-size: .72rem; color: #b45309; margin-top: 5px; font-weight: 600; }
-    .mp-card-due, .mp-card-score { flex: 0 0 170px; align-self: stretch; display: flex; justify-content: flex-start; align-items: center; gap: 10px; color: ${GRAY}; padding: 0 20px; border-left: 1px solid ${BORDER}; }
-    .mp-score-v { color: #15803d; font-size: 1rem; }
+    .mp-card-due, .mp-card-score { box-sizing: border-box; flex: 0 0 180px; min-width: 0; align-self: stretch; display: flex; justify-content: flex-start; align-items: center; gap: 10px; color: ${GRAY}; padding: 0 20px; border-left: 1px solid ${BORDER}; }
+    .mp-card-score > div { flex: 1; min-width: 0; }
+    .mp-score-v { color: #0f172a; font-size: 1rem; font-weight: 800; }
+    .mp-score-row { display: flex; align-items: center; gap: 8px; margin-top: 1px; }
+    .mp-grade { font-size: .66rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+    .mp-score-bar { height: 4px; border-radius: 99px; background: #eef2f7; margin-top: 6px; overflow: hidden; max-width: 120px; }
+    .mp-score-bar i { display: block; height: 100%; border-radius: 99px; }
     .mp-score-v span { color: ${GRAY}; font-size: .74rem; font-weight: 600; }
     .mp-score-none { color: #94a3b8; font-weight: 600; }
     .mp-due-l { font-size: .7rem; color: ${GRAY}; }
     .mp-due-v { font-size: .84rem; font-weight: 700; }
-    .mp-card-act { flex: 0 0 190px; align-self: stretch; display: flex; align-items: center; justify-content: flex-end; padding-left: 20px; border-left: 1px solid ${BORDER}; }
+    .mp-card-cert { box-sizing: border-box; flex: 0 0 270px; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 10px; color: ${GRAY}; padding: 0 20px; border-left: 1px solid ${BORDER}; }
+    .mp-cert-btn { margin-top: 2px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #fed7aa; background: #fff7ed; color: #c2410c; font-size: .8rem; font-weight: 700;
+      border-radius: 8px; padding: 4px 11px; cursor: pointer; transition: background .12s, border-color .12s; }
+    .mp-cert-btn:hover { background: #ffedd5; border-color: #fb923c; }
+    .mp-cert-acts { display: flex; gap: 6px; margin-top: 2px; }
+    .mp-cert-btn.is-solid { background: #f26b00; border-color: #f26b00; color: #fff; }
+    .mp-cert-btn.is-solid:hover { background: #dc5f00; border-color: #dc5f00; }
+    .mp-cert-btn:disabled { opacity: .7; cursor: wait; }
+    @keyframes mpSpin { to { transform: rotate(360deg); } }
+    .mp-spin { animation: mpSpin .8s linear infinite; }
+    .mp-card-act { box-sizing: border-box; flex: 0 0 190px; align-self: stretch; display: flex; align-items: center; justify-content: flex-end; padding-left: 20px; border-left: 1px solid ${BORDER}; }
     .mp-card-act .mp-btn { width: 100%; justify-content: center; }
     .mp-marks { font-size: 1.15rem; font-weight: 800; color: #15803d; }
     .mp-marks span { font-size: .75rem; color: ${GRAY}; font-weight: 600; }
@@ -826,7 +923,7 @@ const Styles = () => (
     .mp-flash { display: flex; align-items: center; gap: 8px; font-size: .82rem; font-weight: 600; border: 1px solid; border-radius: 10px; padding: 9px 14px; margin-bottom: 14px; }
     .mp-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
     .mp-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-    @media (max-width: 960px) { .mp-grid { grid-template-columns: 1fr; } .mp-card { flex-wrap: wrap; } .mp-card-main { flex: 1 1 100%; } .mp-card-due { margin-left: 74px; } .mp-card-due, .mp-card-score, .mp-card-act { flex: 1 1 auto; border-left: 0; padding: 0; } .mp-card-act .mp-btn { width: auto; } }
+    @media (max-width: 960px) { .mp-grid { grid-template-columns: 1fr; } .mp-card { flex-wrap: wrap; } .mp-card-main { flex: 1 1 100%; } .mp-card-due { margin-left: 74px; } .mp-card-due, .mp-card-score, .mp-card-cert, .mp-card-act { flex: 1 1 auto; border-left: 0; padding: 0; } .mp-card-act .mp-btn { width: auto; } }
     .mp-box { background: #fff; border: 1px solid ${BORDER}; border-radius: 14px; padding: 18px 20px; }
     .mp-box-h { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1rem; margin-bottom: 10px; }
     .mp-text { font-size: .86rem; color: #334155; line-height: 1.65; white-space: pre-wrap; }

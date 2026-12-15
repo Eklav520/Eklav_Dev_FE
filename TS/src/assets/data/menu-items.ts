@@ -478,6 +478,13 @@ export const EKLAVADMIN_MENU_ITEMS: MenuItemType[] = [
         parentKey: 'eklavadmin',
       },
       {
+        key: 'miniProjectLibrary',
+        label: 'Mini Project Library',
+        icon: BsFolderCheck,
+        url: '/eklavadmin/mini-project-library',
+        parentKey: 'eklavadmin',
+      },
+      {
         key: 'hrDetails',
         label: 'HR Management',
         icon: BsBriefcase,
@@ -966,6 +973,13 @@ export const STUDENT_MENU_ITEMS: MenuItemType[] = [
         label: 'College Labs',
         icon: BsCpuFill,
         url: '/student/college-labs',
+        parentKey: 'myColleges',
+      },
+      {
+        key: 'miniProjects',
+        label: 'Mini Projects',
+        icon: BsFolderCheck,
+        url: '/student/mini-projects',
         parentKey: 'myColleges',
       },
       {

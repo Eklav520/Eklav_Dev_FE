@@ -321,6 +321,7 @@ const MiniProjectWorkspace = forwardRef<WorkspaceHandle, Props>(({ projectId, ti
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
       if (e.source !== iframeRef.current?.contentWindow || !e.data?.__mpWorkspace) return
+      if (e.data.ready) { setPreviewLoading(false); return }
       if (e.data.clearProblems) { setProblems([]); return }
       if (e.data.problem) {
         const p = e.data.problem
@@ -335,6 +336,16 @@ const MiniProjectWorkspace = forwardRef<WorkspaceHandle, Props>(({ projectId, ti
 
   // Live preview, debounced so typing doesn't reload the page on every key
   const [previewDoc, setPreviewDoc] = useState('')
+  // spinner over the preview until the page paints (the frame posts { ready })
+  const [previewLoading, setPreviewLoading] = useState(true)
+  const [spinnerShown, setSpinnerShown] = useState(false)
+  useEffect(() => { if (previewDoc) setPreviewLoading(true) }, [previewDoc, previewNonce])
+  useEffect(() => {
+    // a short delay keeps fast reloads (plain HTML) from flashing the spinner
+    if (!previewLoading) { setSpinnerShown(false); return }
+    const t = window.setTimeout(() => setSpinnerShown(true), 180)
+    return () => window.clearTimeout(t)
+  }, [previewLoading])
   useEffect(() => {
     if (!isWeb) return
     const t = window.setTimeout(() => {
@@ -867,7 +878,18 @@ const MiniProjectWorkspace = forwardRef<WorkspaceHandle, Props>(({ projectId, ti
                   </div>
                 </div>
                 {previewPath || isReact || isAngular
-                  ? <iframe key={previewNonce} ref={iframeRef} title="Project preview" className="ws-frame" sandbox="allow-scripts allow-forms allow-modals" srcDoc={previewDoc} />
+                  ? (
+                    <div className="ws-frame-wrap">
+                      <iframe key={previewNonce} ref={iframeRef} title="Project preview" className="ws-frame" sandbox="allow-scripts allow-forms allow-modals" srcDoc={previewDoc} />
+                      {(spinnerShown || !previewDoc) && (
+                        <div className="ws-frame-load" role="status" aria-live="polite">
+                          <span className="ws-frame-spin" aria-hidden="true" />
+                          <strong>{isAngular ? 'Compiling your Angular app' : isReact ? 'Building your React app' : 'Loading your page'}</strong>
+                          <small>{isAngular || isReact ? 'The first load downloads the packages, so it can take a few seconds' : 'Almost there'}</small>
+                        </div>
+                      )}
+                    </div>
+                  )
                   : <div className="ws-editor-empty ws-light"><Globe size={26} /><div>Add an <b>index.html</b> to see the preview.</div></div>}
               </div>
             ) : (
@@ -1134,7 +1156,15 @@ const WsStyles = () => (
     .ws-urlbar span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ws-urlbar .ws-page-title { flex: 0 1 auto; max-width: 45%; padding: 1px 8px; border-radius: 6px; background: #fff; border: 1px solid #e2e8f0; color: #334155; font-weight: 600; }
     .ws-urlbar button { display: grid; place-items: center; border: 0; background: transparent; color: #64748b; cursor: pointer; }
+    .ws-frame-wrap { position: relative; flex: 1; display: flex; min-height: 0; }
     .ws-frame { flex: 1; width: 100%; border: 0; background: #fff; }
+    .ws-frame-load { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      background: #fff; text-align: center; padding: 20px; animation: ws-fade-in .15s ease-out; }
+    .ws-frame-load strong { margin-top: 10px; font-size: .9rem; font-weight: 700; color: #1e293b; }
+    .ws-frame-load small { font-size: .76rem; color: #64748b; max-width: 280px; line-height: 1.45; }
+    .ws-frame-spin { width: 38px; height: 38px; border-radius: 50%; border: 3px solid #ede9fe; border-top-color: #7c3aed; animation: ws-frame-rot .8s linear infinite; }
+    @keyframes ws-frame-rot { to { transform: rotate(360deg); } }
+    @keyframes ws-fade-in { from { opacity: 0; } to { opacity: 1; } }
     .ws-bx-tabs { flex-shrink: 0; display: flex; align-items: flex-end; gap: 4px; height: 38px; padding: 0 10px; background: #e7eaf0; border-radius: 12px 12px 0 0; }
     .ws-bx-dots { margin-right: 8px; }
     .ws-bx-dots { display: flex; gap: 6px; align-self: center; }

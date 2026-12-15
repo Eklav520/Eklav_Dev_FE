@@ -126,6 +126,7 @@ const AdminCollegeDetails = lazy(() => import('@/app/eklavadmin/collegeDetails/p
 const AdminCouponManagement = lazy(() => import('@/app/eklavadmin/couponManagement/pages'))
 const AdminModulePricing = lazy(() => import('@/app/eklavadmin/module-pricing/page'))
 const AddInstitute = lazy(() => import('@/app/eklavadmin/instituteDetails/pages'))
+const MiniProjectLibrary = lazy(() => import('@/app/eklavadmin/mini-project-library/page'))
 // Parked for later (Manage Institute Students); uncomment with its route below
 // const ManageInstituteStudents = lazy(() => import('@/app/eklavadmin/institute-details/page'))
 const HRDetailsPage = lazy(() => import('@/app/eklavadmin/hr-details/page'))
@@ -190,6 +191,7 @@ const WritingPractice = lazy(() => import('@/app/student/writing-practice/pages'
 const LSRWCommunicationSkills = lazy(() => import('@/app/student/lsrw-communication/page'))
 const GrammarLessons = lazy(() => import('@/app/student/grammar-lessons/page'))
 const StudentCollegeLabs = lazy(() => import('@/app/student/college-labs/page'))
+const StudentMiniProjectsPage = lazy(() => import('@/app/student/mini-projects/page'))
 const StudentAchievements = lazy(() => import('@/app/student/achievements/page'))
 const StudentPlacement = lazy(() => import('@/app/student/placement/page'))
 const StudentCompanyRounds = lazy(() => import('@/app/student/company-rounds/pages'))
@@ -822,6 +824,11 @@ export const EklavAdminRoutes: RoutesProps[] = [
     name: 'Add Institute',
     element: <AddInstitute />,
   },
+  {
+    path: '/eklavadmin/mini-project-library',
+    name: 'Mini Project Library',
+    element: <MiniProjectLibrary />,
+  },
   // {
   //   path: '/eklavadmin/manage-institute-students',
   //   name: 'Manage Institute Students',
@@ -1173,6 +1180,11 @@ export const studentRoutes: RoutesProps[] = [
     path: '/student/college-labs',
     name: 'College Labs',
     element: <StudentCollegeLabs />,
+  },
+  {
+    path: '/student/mini-projects',
+    name: 'Mini Projects',
+    element: <StudentMiniProjectsPage />,
   },
   {
     path: '/student/company-rounds',

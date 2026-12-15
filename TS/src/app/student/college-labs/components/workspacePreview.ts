@@ -10,7 +10,18 @@ import { isAssetPath, type ProjectFile } from './workspaceShared'
 const dirName = (path: string) => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '')
 
 // Forwards console output and errors to the Console panel; links that would leave the page are stopped
-const CONSOLE_BRIDGE = `<script>(function(){function s(l,a){try{parent.postMessage({__mpWorkspace:1,level:l,text:Array.prototype.map.call(a,function(x){try{return typeof x==='object'?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(' ')},'*')}catch(e){}}['log','info','warn','error'].forEach(function(l){var o=console[l];console[l]=function(){s(l,arguments);o.apply(console,arguments)}});window.addEventListener('error',function(e){s('error',[e.message+(e.lineno?' (line '+e.lineno+')':'')])});window.addEventListener('unhandledrejection',function(e){s('error',[String(e.reason&&(e.reason.message||e.reason))])});document.addEventListener('click',function(e){if(e.defaultPrevented)return;var a=e.target.closest&&e.target.closest('a[href]');if(a&&!/^#/.test(a.getAttribute('href')||'')){e.preventDefault();s('info',['Navigation to '+a.getAttribute('href')+' is disabled in preview'])}})})();</script>`
+// The preview is a sandboxed srcdoc frame (origin "null"): Chrome refuses history.pushState/replaceState
+// with a URL there (SecurityError), which breaks Angular's router and any SPA router. HISTORY_SHIM keeps the
+// call working and moves the #fragment with location.hash, which the frame does allow.
+// (location.replace('#…') is not used: it resolves against the parent page and would navigate away.)
+const HISTORY_SHIM = `(function(){var H=window.history;['pushState','replaceState'].forEach(function(m){var o=H[m];H[m]=function(st,t,u){try{return o.call(H,st,t,u)}catch(e){try{o.call(H,st,t)}catch(_){}if(u!=null){var x=String(u),i=x.indexOf('#');if(i>=0){var h=x.slice(i+1);if(location.hash.slice(1)!==h)location.hash=h}}}}})})();`
+// Errors (incl. DOMException) read as "Name: message", not "{}"
+const FMT = `function f(x){try{if(x&&typeof x==='object'&&(x instanceof Error||(typeof x.message==='string'&&typeof x.name==='string'))){var m=(x.name&&x.name!=='Error'?x.name+': ':'')+x.message;var st=String(x.stack||'').split('\\n').slice(1,3).join(' ').trim();return st?m+'  '+st:m}return typeof x==='object'?JSON.stringify(x):String(x)}catch(e){return String(x)}}`
+// Tells the workspace when the page has painted something, so it can drop its loading spinner:
+// any visible text or a media/form element in <body> (watched with a MutationObserver), the first error,
+// page load for plain HTML, or 20 s at the latest.
+const READY_SIGNAL = `var R=0,Q=0;function ready(){if(R)return;R=1;try{mo.disconnect()}catch(e){}try{parent.postMessage({__mpWorkspace:1,ready:1},'*')}catch(e){}}function painted(){var b=document.body;if(!b)return 0;var els=[b].concat(Array.prototype.slice.call(b.querySelectorAll('*')));for(var i=0;i<els.length;i++){var el=els[i],t=el.tagName;if(/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(t))continue;if(/^(IMG|CANVAS|SVG|VIDEO|INPUT|BUTTON|IFRAME|TEXTAREA|SELECT)$/i.test(t))return 1;for(var n=el.firstChild;n;n=n.nextSibling)if(n.nodeType===3&&n.nodeValue.trim())return 1}return 0}function check(){if(R||Q)return;Q=1;Promise.resolve().then(function(){Q=0;if(!R&&painted())ready()})}var mo=new MutationObserver(check);mo.observe(document.documentElement,{childList:true,subtree:true,characterData:true});setTimeout(ready,20000);window.addEventListener('load',function(){if(!window.__mpModule)ready();else check()});`
+const CONSOLE_BRIDGE = `<script>${HISTORY_SHIM}(function(){${FMT}${READY_SIGNAL}function s(l,a){if(l==='error')ready();try{parent.postMessage({__mpWorkspace:1,level:l,text:Array.prototype.map.call(a,f).join(' ')},'*')}catch(e){}}['log','info','warn','error'].forEach(function(l){var o=console[l];console[l]=function(){s(l,arguments);o.apply(console,arguments)}});window.addEventListener('error',function(e){s('error',[e.message+(e.lineno?' (line '+e.lineno+')':'')])});window.addEventListener('unhandledrejection',function(e){s('error',[e.reason])});document.addEventListener('click',function(e){if(e.defaultPrevented)return;var a=e.target.closest&&e.target.closest('a[href]');if(a&&!/^#/.test(a.getAttribute('href')||'')){e.preventDefault();s('info',['Navigation to '+a.getAttribute('href')+' is disabled in preview'])}})})();</script>`
 const HEAD_RE = /<head(\s[^>]*)?>/i
 
 const resolvePath = (from: string, ref: string) => {
@@ -147,6 +158,7 @@ const COMPILERS: Record<Mode, string[]> = {
    Compiles every source file, rewrites imports to import-map keys, then imports the entry module. */
 export function modulePreviewRuntime(FILES: Record<string, string>, ENTRY: string, CFG: RuntimeConfig) {
   var w = window as any
+  w.__mpModule = 1   // the loading spinner waits for the app to paint, not for page load
   var post = function (data: any) { try { parent.postMessage(Object.assign({ __mpWorkspace: 1 }, data), '*') } catch (e) { /* ignore */ } }
   var showError = function (title: string, message: string) {
     var box = document.createElement('div')

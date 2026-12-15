@@ -106,6 +106,7 @@ const FULL_NAV_TREE = [
     key: 'myColleges', label: 'My Colleges',
     children: [
       { key: 'collegeLabs',      label: 'College Labs' },
+      { key: 'miniProjects',     label: 'Mini Projects' },
       { key: 'placementDetails', label: 'Placement Details' },
     ]
   },

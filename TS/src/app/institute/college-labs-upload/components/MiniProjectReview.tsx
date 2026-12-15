@@ -7,6 +7,9 @@ import {
 } from 'react-icons/fa'
 import { AdminSelect, EmptyState, SearchInput, TableFooter, initialsOf } from '@/components/admin-ui'
 import { openMiniProjectReport } from '@/app/student/college-labs/components/miniProjectReport'
+import { openMiniProjectRecord } from '@/app/student/college-labs/components/miniProjectRecord'
+import { useAuthContext } from '@/context/useAuthContext'
+import { FaPrint } from 'react-icons/fa'
 import MiniProjectWorkspace from '@/app/student/college-labs/components/MiniProjectWorkspace'
 import {
   type Api, type Deliverable, type Project, type RosterRow, type SubDetail,
@@ -761,6 +764,8 @@ const ROSTER_STATUS = [
 ]
 
 const StudentRoster = ({ project, rows, onView }: { project: Project; rows: RosterRow[]; onView: (id: string) => void }) => {
+  const { user } = useAuthContext()
+  const record = (studentId: string) => user?.token && openMiniProjectRecord({ token: user.token, baseURL: import.meta.env.VITE_API_BASE_URL, studentId })
   const [search, setSearch] = useState('')
   const [statusF, setStatusF] = useState('')
   const [page, setPage] = useState(1)
@@ -832,7 +837,12 @@ const StudentRoster = ({ project, rows, onView }: { project: Project; rows: Rost
                         <td>{r.status === 'evaluated' && r.marks != null
                           ? <span className={`aui-badge ${bandOf(Math.round((r.marks / (project.maxMarks || 100)) * 100)).cls}`}>{r.marks}/{project.maxMarks}</span>
                           : <span className="aui-hint">—</span>}</td>
-                        <td style={{ textAlign: 'right' }}>
+                        <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                          {(r.status === 'submitted' || r.status === 'evaluated') && (
+                            <button type="button" className="aui-icon-btn" style={{ marginRight: 6, verticalAlign: 'middle' }}
+                              title="Mini Project Record: every project this student has submitted (print / PDF)"
+                              onClick={e => { e.stopPropagation(); record(r.studentId) }}><FaPrint size={11} /></button>
+                          )}
                           {r._id
                             ? <button type="button" className={`aui-btn aui-btn-sm ${r.status === 'submitted' ? 'aui-btn-primary' : 'aui-btn-soft'}`} onClick={e => { e.stopPropagation(); onView(r._id!) }}>
                                 {r.status === 'submitted' ? <><FaClipboardCheck size={10} /> Evaluate</> : <><FaEye size={10} /> View</>}

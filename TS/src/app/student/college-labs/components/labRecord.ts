@@ -22,19 +22,19 @@ type RecordData = {
   approval?: { approvedAt: string; approvedByName: string; remarks?: string } | null
 }
 
-const LANGUAGE_NAMES: Record<string, string> = {
+export const LANGUAGE_NAMES: Record<string, string> = {
   javascript: 'JavaScript (Node.js)', python: 'Python 3', java: 'Java', cpp: 'C++', c: 'C',
   csharp: 'C#', php: 'PHP', ruby: 'Ruby', go: 'Go', rust: 'Rust', typescript: 'TypeScript',
 }
 
-const esc = (v: unknown) =>
+export const esc = (v: unknown) =>
   String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const unescapeText = (v: unknown) => String(v ?? '').replace(/\\n/g, '\n').replace(/\\t/g, '\t')
-const fmtDate = (d: string | Date) =>
+export const fmtDate = (d: string | Date) =>
   new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-const pad2 = (n: number) => String(n).padStart(2, '0')
+export const pad2 = (n: number) => String(n).padStart(2, '0')
 /** "brainovision college of engg" -> "Brainovision College Of Engg"; keeps acronyms like JNTU as they are. */
-const titleCase = (s: string) =>
+export const titleCase = (s: string) =>
   String(s).trim().replace(/\s+/g, ' ').split(' ').map(w => (w ? w.charAt(0).toUpperCase() + w.slice(1) : w)).join(' ')
 
 /* ── Program block: code-editor look (title bar, line-number gutter, syntax colours) ──
@@ -59,7 +59,9 @@ const TOKEN_HASH = /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"
 
 /** Highlighted HTML, one string per source line (spans never cross a line) */
 function highlightLines(code: string, language: string): string[] {
-  const kw = KEYWORDS[language] || KEYWORDS.java
+  // HTML, CSS, JSON, … (mini project files): printed as plain text
+  if (!KEYWORDS[language]) return code.split('\n').map(l => esc(l))
+  const kw = KEYWORDS[language]
   const re = new RegExp((HASH_COMMENT.has(language) ? TOKEN_HASH : TOKEN_C).source, (HASH_COMMENT.has(language) ? TOKEN_HASH : TOKEN_C).flags)
   const tokens: { text: string; cls: string }[] = []
   let last = 0
@@ -101,7 +103,8 @@ const fileNameFor = (language: string, code: string) => {
   return FILE_EXT[language] || 'main.txt'
 }
 
-function codeEditorHtml(rawCode: string, language: string) {
+/** fileName: shown in the title bar (default: worked out from the language) */
+export function codeEditorHtml(rawCode: string, language: string, fileName?: string) {
   // drop blank lines at the start / end, keep the student's indentation
   const code = String(rawCode || '').replace(/\r\n?/g, '\n').replace(/^(?:[ \t]*\n)+/, '').replace(/\s+$/, '')
   const lines = highlightLines(code, language)
@@ -109,8 +112,8 @@ function codeEditorHtml(rawCode: string, language: string) {
     <div class="lr-editor">
       <div class="lr-editor-bar">
         <span class="lr-dots"><i></i><i></i><i></i></span>
-        <span class="lr-file">${esc(fileNameFor(language, code))}</span>
-        <span class="lr-editor-lang">${esc(LANGUAGE_NAMES[language] || language)}</span>
+        <span class="lr-file">${esc(fileName || fileNameFor(language, code))}</span>
+        <span class="lr-editor-lang">${esc(LANGUAGE_NAMES[language] || language.toUpperCase())}</span>
       </div>
       <div class="lr-editor-body">
         ${lines.map((l, i) => `<div class="lr-ln"><span class="lr-no">${i + 1}</span><code>${l || '&nbsp;'}</code></div>`).join('')}
@@ -118,7 +121,7 @@ function codeEditorHtml(rawCode: string, language: string) {
     </div>`
 }
 
-const shell = (title: string, body: string) => `<!DOCTYPE html>
+export const shell = (title: string, body: string) => `<!DOCTYPE html>
 <html><head><meta charset="utf-8" /><title>${esc(title)}</title><style>${CSS}</style></head>
 <body>${body}</body></html>`
 
@@ -335,7 +338,7 @@ function buildRecordHtml(data: RecordData, baseURL: string, withIndex: boolean) 
 
 /* Header / footer are position:fixed when printing, so Chrome repeats them on every page;
    the empty thead / tfoot rows reserve their space so page content never runs underneath. */
-const CSS = `
+export const CSS = `
 @page { size: A4 portrait; margin: 8mm 10mm; }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
