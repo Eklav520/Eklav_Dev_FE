@@ -19,6 +19,10 @@ import runnerAnim from '@/assets/roadmap-runner.json'
 import { useNavigate } from 'react-router-dom'
 import { useAuthContext } from '@/context/useAuthContext'
 import { type CareerRoadmap, type RoadmapStep } from '../data/roadmaps'
+import { isMainSiteHost } from '@/utils/tenantHost'
+
+// Course prices are only shown on the main site — college subdomains get courses at no cost to the student
+const SHOW_PRICE = isMainSiteHost()
 
 /* ─────────────────────────────────────────────────
    Types
@@ -221,7 +225,7 @@ const CourseModal = ({
                             </div>
                           ))}
                         </div>
-                        {course.price && (
+                        {SHOW_PRICE && course.price && (
                           <div className="mt-3 pt-3 border-top">
                             {hasDiscount ? (
                               <div className="d-flex align-items-center gap-2">

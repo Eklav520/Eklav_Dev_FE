@@ -22,6 +22,11 @@ import {
 } from 'react-icons/fa'
 import { IoLockClosedOutline } from 'react-icons/io5'
 import ReactApexChart from 'react-apexcharts'
+import { isMainSiteHost } from '@/utils/tenantHost'
+
+// College subdomains (e.g. brainovision.eklav.in) get courses through Eklav at no cost to the student,
+// so prices are only shown on the main site (eklav.in).
+const SHOW_PRICE = isMainSiteHost()
 
 type CourseType = {
   _id: string
@@ -487,7 +492,7 @@ const CourseCard = ({ course, open, openMarketInsight, onClose, onCloseMarketIns
 
           {/* Price + Button row */}
           <div className="cc2-footer mt-auto">
-            {(hasOriginalPrice || hasDiscountPrice) ? (
+            {SHOW_PRICE && (hasOriginalPrice || hasDiscountPrice) ? (
               <div className="cc2-price">
                 <span className="cc2-price-now">₹{formatRupee(effectivePrice)}</span>
                 {hasValidDiscount && (
@@ -689,7 +694,7 @@ const CourseCard = ({ course, open, openMarketInsight, onClose, onCloseMarketIns
               </div>
 
               {/* Price */}
-              {hasOriginalPrice && (
+              {SHOW_PRICE && hasOriginalPrice && (
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
                   <span style={{ fontSize: '1.2rem', fontWeight: 800, color: effectivePrice === 0 ? '#16a34a' : PAGE_TEXT }}>
                     {effectivePrice === 0 ? 'Free' : `₹${formatRupee(effectivePrice)}`}
@@ -925,7 +930,7 @@ const CourseCard = ({ course, open, openMarketInsight, onClose, onCloseMarketIns
                     { label: 'Duration', value: duration || 'N/A' },
                     { label: 'Language', value: clean(language) || 'English' },
                     { label: 'Certificate', value: 'Yes' },
-                    ...(hasOriginalPrice ? [{ label: 'Price', value: effectivePrice === 0 ? 'Free' : `₹${formatRupee(effectivePrice)}` }] : []),
+                    ...(SHOW_PRICE && hasOriginalPrice ? [{ label: 'Price', value: effectivePrice === 0 ? 'Free' : `₹${formatRupee(effectivePrice)}` }] : []),
                   ].map(({ label, value }) => (
                     <div key={label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                       <span style={{ fontSize: '0.75rem', color: PAGE_GRAY }}>{label}</span>

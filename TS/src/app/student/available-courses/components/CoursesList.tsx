@@ -3,6 +3,11 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { FaAngleLeft, FaAngleRight, FaSearch, FaStar, FaRegClock, FaChartLine, FaGlobe, FaListUl } from 'react-icons/fa'
 import { BsSortDown } from 'react-icons/bs'
 import CourseCard from './CourseCard'
+import { isMainSiteHost } from '@/utils/tenantHost'
+
+// College subdomains (e.g. brainovision.eklav.in) get courses through Eklav at no cost to the student,
+// so prices are only shown on the main site (eklav.in).
+const SHOW_PRICE = isMainSiteHost()
 
 interface Course {
   image: any
@@ -188,13 +193,17 @@ const CourseRowItem = ({ course }: { course: any }) => {
           <div style={{ display: 'grid', gridTemplateColumns: '105px 88px', rowGap: 12 }}>
 
             {/* Row 1 — Rating | Hours */}
-            <div style={{ paddingRight: 16, borderRight: `1px solid ${PAGE_BORDER}` }}>
+            <div style={{ paddingRight: 16, borderRight: SHOW_PRICE ? `1px solid ${PAGE_BORDER}` : 'none' }}>
               {rating > 0
                 ? <StarRating rating={rating} count={reviewCount} />
                 : <div style={{ fontSize: '0.72rem', color: PAGE_GRAY, fontStyle: 'italic' }}>No ratings</div>
               }
             </div>
-            <div style={{ paddingLeft: 16 }}>
+            {/* without a price, Hours fills the right column and sits in its middle */}
+            <div style={SHOW_PRICE ? { paddingLeft: 16 } : {
+              paddingLeft: 16, gridRow: 'span 2', borderLeft: `1px solid ${PAGE_BORDER}`,
+              display: 'flex', flexDirection: 'column', justifyContent: 'center',
+            }}>
               {course.duration ? (
                 <>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -209,7 +218,7 @@ const CourseRowItem = ({ course }: { course: any }) => {
             </div>
 
             {/* Row 2 — Lectures | Price */}
-            <div style={{ paddingRight: 16, borderRight: `1px solid ${PAGE_BORDER}` }}>
+            <div style={{ paddingRight: 16, borderRight: SHOW_PRICE ? `1px solid ${PAGE_BORDER}` : 'none' }}>
               {lectures ? (
                 <>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -220,7 +229,7 @@ const CourseRowItem = ({ course }: { course: any }) => {
                 </>
               ) : <div />}
             </div>
-            <div style={{ paddingLeft: 16 }}>
+            {SHOW_PRICE && <div style={{ paddingLeft: 16 }}>
               {price ? (
                 <>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
@@ -232,7 +241,7 @@ const CourseRowItem = ({ course }: { course: any }) => {
                   <div style={{ fontSize: '0.7rem', color: PAGE_GRAY }}>Price</div>
                 </>
               ) : <div />}
-            </div>
+            </div>}
 
           </div>
 
