@@ -18,6 +18,17 @@ import logoIcon from '@/assets/images/logo-mobile-light.svg'
 import logoIconDark from '@/assets/images/logo-mobile.svg'
 import brainovisionLogo from '@/assets/images/partners/brainovision-logo.png'
 
+/** The menu link that best matches the current page: the longest URL the path starts with. */
+const bestMenuUrl = (items: MenuItemTypeLocal[], pathname: string): string => {
+  let best = ''
+  const walk = (nodes: MenuItemTypeLocal[]) => nodes.forEach(n => {
+    if (n.url && pathname.startsWith(n.url) && n.url.length > best.length) best = n.url
+    if (n.children) walk(n.children)
+  })
+  walk(items)
+  return best
+}
+
 const ordinal = (n: number) => {
   const s = ['th', 'st', 'nd', 'rd']
   const v = n % 100
@@ -220,15 +231,16 @@ const StudentLayout = ({ children }: ChildrenType) => {
 
   const toggleSidebar = () => { setIsCollapsed(p => !p); setIsHovering(false) }
 
-  const isActive = (url?: string) => !!url && location.pathname.startsWith(url)
+  const activeUrl = useMemo(() => bestMenuUrl(STUDENT_MENU_ITEMS as MenuItemTypeLocal[], location.pathname), [location.pathname])
+  const isActive = (url?: string) => !!url && url === activeUrl
 
   // Current page label from menu
   const currentPageLabel = useMemo(() => {
     const flat = (items: MenuItemTypeLocal[]): MenuItemTypeLocal[] =>
       items.flatMap(i => [i, ...(i.children ? flat(i.children) : [])])
-    const match = flat(STUDENT_MENU_ITEMS as MenuItemTypeLocal[]).find(i => i.url && location.pathname.startsWith(i.url))
+    const match = flat(STUDENT_MENU_ITEMS as MenuItemTypeLocal[]).find(i => i.url && i.url === activeUrl)
     return match?.label || 'Dashboard'
-  }, [location.pathname])
+  }, [activeUrl])
 
   const SidebarContent = ({ expanded }: { expanded: boolean }) => (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -704,18 +716,21 @@ const VerticalMenu = ({
   }, [isApproved, isMainDomain, allowedNavKeys, featureRules, batchAllowed])
 
   const [openKeys, setOpenKeys] = useState<Record<string, boolean>>({})
+  // only the closest menu link is highlighted: /student/startup-centre/events lights up
+  // "Pitch & Events", not "Startup Centre" as well
+  const activeUrl = useMemo(() => bestMenuUrl(filteredMenu, pathname), [filteredMenu, pathname])
 
   useEffect(() => {
     const newOpen: Record<string, boolean> = {}
     const walk = (nodes: MenuItemTypeLocal[], parents: string[] = []) => {
       nodes.forEach(n => {
-        if (n.url === pathname) parents.forEach(p => (newOpen[p] = true))
+        if (n.url && n.url === activeUrl) parents.forEach(p => (newOpen[p] = true))
         if (n.children) walk(n.children, [...parents, n.key])
       })
     }
     walk(filteredMenu)
     setOpenKeys(s => ({ ...s, ...newOpen }))
-  }, [pathname, filteredMenu])
+  }, [activeUrl, filteredMenu])
 
   const toggle = (key: string) =>
     setOpenKeys(prev => ({
@@ -731,7 +746,7 @@ const VerticalMenu = ({
     const Icon = node.icon || (node.children?.length ? FiLayers : null) as IconType | null
     const hasChildren = !!node.children?.length
     const open = !!openKeys[node.key]
-    const active = node.url ? pathname.startsWith(node.url) : false
+    const active = !!node.url && node.url === activeUrl
 
     if (node.isTitle) {
       return isCollapsed ? null : (

@@ -127,6 +127,8 @@ const AdminCouponManagement = lazy(() => import('@/app/eklavadmin/couponManageme
 const AdminModulePricing = lazy(() => import('@/app/eklavadmin/module-pricing/page'))
 const AddInstitute = lazy(() => import('@/app/eklavadmin/instituteDetails/pages'))
 const MiniProjectLibrary = lazy(() => import('@/app/eklavadmin/mini-project-library/page'))
+const EklavStartupCentre = lazy(() => import('@/app/eklavadmin/startup-centre/page'))
+const InstituteStartupIdeas = lazy(() => import('@/app/institute/startup-ideas/page'))
 // Parked for later (Manage Institute Students); uncomment with its route below
 // const ManageInstituteStudents = lazy(() => import('@/app/eklavadmin/institute-details/page'))
 const HRDetailsPage = lazy(() => import('@/app/eklavadmin/hr-details/page'))
@@ -192,6 +194,11 @@ const LSRWCommunicationSkills = lazy(() => import('@/app/student/lsrw-communicat
 const GrammarLessons = lazy(() => import('@/app/student/grammar-lessons/page'))
 const StudentCollegeLabs = lazy(() => import('@/app/student/college-labs/page'))
 const StudentMiniProjectsPage = lazy(() => import('@/app/student/mini-projects/page'))
+const StudentStartupCentre = lazy(() => import('@/app/student/startup-centre/page'))
+const StudentStartupSubmit = lazy(() => import('@/app/student/startup-centre/submit/page'))
+const StudentStartupIdea = lazy(() => import('@/app/student/startup-centre/idea/page'))
+const StudentStartupMentors = lazy(() => import('@/app/student/startup-centre/mentors/page'))
+const StudentStartupEvents = lazy(() => import('@/app/student/startup-centre/events/page'))
 const StudentAchievements = lazy(() => import('@/app/student/achievements/page'))
 const StudentPlacement = lazy(() => import('@/app/student/placement/page'))
 const StudentCompanyRounds = lazy(() => import('@/app/student/company-rounds/pages'))
@@ -829,6 +836,11 @@ export const EklavAdminRoutes: RoutesProps[] = [
     name: 'Mini Project Library',
     element: <MiniProjectLibrary />,
   },
+  {
+    path: '/eklavadmin/startup-centre',
+    name: 'Startup Centre',
+    element: <EklavStartupCentre />,
+  },
   // {
   //   path: '/eklavadmin/manage-institute-students',
   //   name: 'Manage Institute Students',
@@ -930,6 +942,11 @@ export const InstituteAdminRoutes: RoutesProps[] = [
     name: 'Mini Projects',
     element: <InstituteMiniProjects />,
   },
+  {
+    path: '/institute/startup-ideas',
+    name: 'Startup Ideas',
+    element: <InstituteStartupIdeas />,
+  },
 
   {
     path: '/institute/placement-drives',
@@ -972,6 +989,11 @@ export const facultyAdminRoutes: RoutesProps[] = [
     path: '/faculty-admin/dashboard',
     name: 'Faculty Admin Dashboard',
     element: <FacultyAdminPage />,
+  },
+  {
+    path: '/faculty-admin/startup-ideas',
+    name: 'Startup Ideas',
+    element: <InstituteStartupIdeas />,
   },
 ]
 
@@ -1186,6 +1208,11 @@ export const studentRoutes: RoutesProps[] = [
     name: 'Mini Projects',
     element: <StudentMiniProjectsPage />,
   },
+  { path: '/student/startup-centre', name: 'Startup Centre', element: <StudentStartupCentre /> },
+  { path: '/student/startup-centre/submit', name: 'Submit Startup Idea', element: <StudentStartupSubmit /> },
+  { path: '/student/startup-centre/idea/:id', name: 'Startup Idea', element: <StudentStartupIdea /> },
+  { path: '/student/startup-centre/mentors', name: 'Mentor Connect', element: <StudentStartupMentors /> },
+  { path: '/student/startup-centre/events', name: 'Pitch & Events', element: <StudentStartupEvents /> },
   {
     path: '/student/company-rounds',
     name: 'Company Rounds',

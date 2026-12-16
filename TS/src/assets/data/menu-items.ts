@@ -60,6 +60,8 @@ import {
   BsUiRadiosGrid,
   BsWallet2,
   BsTranslate,
+  BsRocketTakeoff,
+  BsCalendarEvent,
 } from 'react-icons/bs'
 import { HiOutlineCodeBracketSquare, HiOutlinePuzzlePiece, HiOutlineUserGroup } from 'react-icons/hi2'
 import { FaUserCog, FaChalkboardTeacher, FaVideo, FaFileUpload, FaComments, FaLaptopCode } from 'react-icons/fa'
@@ -485,6 +487,13 @@ export const EKLAVADMIN_MENU_ITEMS: MenuItemType[] = [
         parentKey: 'eklavadmin',
       },
       {
+        key: 'startupCentreAdmin',
+        label: 'Startup Centre',
+        icon: BsRocketTakeoff,
+        url: '/eklavadmin/startup-centre',
+        parentKey: 'eklavadmin',
+      },
+      {
         key: 'hrDetails',
         label: 'HR Management',
         icon: BsBriefcase,
@@ -656,6 +665,13 @@ export const INSTITUTEADMIN_MENU_ITEMS: MenuItemType[] = [
         url: '/institute/mini-projects',
         parentKey: 'instituteadmin',
       },
+      {
+        key: 'startupIdeas',
+        label: 'Startup Ideas',
+        icon: BsRocketTakeoff,
+        url: '/institute/startup-ideas',
+        parentKey: 'instituteadmin',
+      },
      /*  {
         key: 'collegeProjectsUpload',
         label: 'Upload Projects',
@@ -753,6 +769,13 @@ export const FACULTY_ADMIN_MENU_ITEMS: MenuItemType[] = [
     label: 'My Students',
     icon: BsPeople,
     url: '/faculty-admin/dashboard',
+    parentKey: 'facultyadmin',
+  },
+  {
+    key: 'startupIdeas',
+    label: 'Startup Ideas',
+    icon: BsRocketTakeoff,
+    url: '/faculty-admin/startup-ideas',
     parentKey: 'facultyadmin',
   },
 ]
@@ -988,6 +1011,29 @@ export const STUDENT_MENU_ITEMS: MenuItemType[] = [
         icon: FaUserTie,
         url: '/student/placement',
         parentKey: 'myColleges',
+      },
+    ],
+  },
+
+  {
+    key: 'innovationHub',
+    label: 'Innovation Hub',
+    icon: BsLightbulb,
+    children: [
+      {
+        key: 'startupCentre',
+        label: 'Startup Centre',
+        icon: BsRocketTakeoff,
+        url: '/student/startup-centre',
+        parentKey: 'innovationHub',
+      },
+      // Mentor Connect (/student/startup-centre/mentors) is hidden for now — see MENTOR_CONNECT_ENABLED in app/startup/startupShared.ts
+      {
+        key: 'pitchEvents',
+        label: 'Pitch & Events',
+        icon: BsCalendarEvent,
+        url: '/student/startup-centre/events',
+        parentKey: 'innovationHub',
       },
     ],
   },
