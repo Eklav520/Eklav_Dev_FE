@@ -1029,6 +1029,13 @@ export const STUDENT_MENU_ITEMS: MenuItemType[] = [
       },
       // Mentor Connect (/student/startup-centre/mentors) is hidden for now — see MENTOR_CONNECT_ENABLED in app/startup/startupShared.ts
       {
+        key: 'startupShowcase',
+        label: 'Startup Showcase',
+        icon: BsTrophy,
+        url: '/student/startup-centre/showcase',
+        parentKey: 'innovationHub',
+      },
+      {
         key: 'pitchEvents',
         label: 'Pitch & Events',
         icon: BsCalendarEvent,

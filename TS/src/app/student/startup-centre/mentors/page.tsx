@@ -1,4 +1,5 @@
 import PageMetaData from '@/components/PageMetaData'
+import StartupGate from '@/app/student/startup-centre/components/StartupGate'
 import { Card } from 'react-bootstrap'
 import { Navigate } from 'react-router-dom'
 import MentorConnect from '@/app/student/startup-centre/components/MentorConnect'
@@ -11,7 +12,7 @@ const MentorConnectPage = () => {
     <>
       <PageMetaData title="Mentor Connect" />
       <Card className="bg-transparent border rounded-4">
-        <MentorConnect />
+        <StartupGate><MentorConnect /></StartupGate>
       </Card>
     </>
   )

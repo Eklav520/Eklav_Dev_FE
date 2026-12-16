@@ -199,6 +199,8 @@ const StudentStartupSubmit = lazy(() => import('@/app/student/startup-centre/sub
 const StudentStartupIdea = lazy(() => import('@/app/student/startup-centre/idea/page'))
 const StudentStartupMentors = lazy(() => import('@/app/student/startup-centre/mentors/page'))
 const StudentStartupEvents = lazy(() => import('@/app/student/startup-centre/events/page'))
+const StudentStartupShowcase = lazy(() => import('@/app/student/startup-centre/showcase/page'))
+const StudentStartupShowcaseDetail = lazy(() => import('@/app/student/startup-centre/showcase/detail'))
 const StudentAchievements = lazy(() => import('@/app/student/achievements/page'))
 const StudentPlacement = lazy(() => import('@/app/student/placement/page'))
 const StudentCompanyRounds = lazy(() => import('@/app/student/company-rounds/pages'))
@@ -1213,6 +1215,8 @@ export const studentRoutes: RoutesProps[] = [
   { path: '/student/startup-centre/idea/:id', name: 'Startup Idea', element: <StudentStartupIdea /> },
   { path: '/student/startup-centre/mentors', name: 'Mentor Connect', element: <StudentStartupMentors /> },
   { path: '/student/startup-centre/events', name: 'Pitch & Events', element: <StudentStartupEvents /> },
+  { path: '/student/startup-centre/showcase', name: 'Startup Showcase', element: <StudentStartupShowcase /> },
+  { path: '/student/startup-centre/showcase/:id', name: 'Startup Showcase', element: <StudentStartupShowcaseDetail /> },
   {
     path: '/student/company-rounds',
     name: 'Company Rounds',

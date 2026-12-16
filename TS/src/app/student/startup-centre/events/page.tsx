@@ -1,4 +1,5 @@
 import PageMetaData from '@/components/PageMetaData'
+import StartupGate from '@/app/student/startup-centre/components/StartupGate'
 import { Card } from 'react-bootstrap'
 import PitchEvents from '@/app/student/startup-centre/components/PitchEvents'
 
@@ -7,7 +8,7 @@ const PitchEventsPage = () => (
   <>
     <PageMetaData title="Pitch & Events" />
     <Card className="bg-transparent border rounded-4">
-      <PitchEvents />
+      <StartupGate><PitchEvents /></StartupGate>
     </Card>
   </>
 )

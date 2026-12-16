@@ -297,6 +297,26 @@ export const MENTOR_CRITERIA: { key: string; label: string; info: string }[] = [
   { key: 'pitch', label: 'Pitch & Communication', info: 'Was the pitch clear, structured and convincing?' },
 ]
 
+/* ── Showcase: launched startups every student can see (public summary only) ── */
+export type ShowcaseCard = {
+  _id: string; title: string; domain: string; tagline: string; tags: string[]; teamName: string; instituteName: string; teamSize: number
+  launchedAt: string; hasDemo: boolean; demoLink: string; liveUrl: string; mine: boolean
+}
+export type ShowcaseDetail = ShowcaseCard & {
+  problem: string; solution: string; targetUsers: string; uniqueness: string; impacts: string[]; techStack: string[]; launchNote: string
+  team: { name: string; role: string; isLead: boolean }[]
+  demo: { name: string; isLink: boolean; url: string; type: string } | null
+}
+/** YouTube thumbnail for a demo link (cards), or '' */
+export const youtubeThumb = (url: string) => {
+  try {
+    const u = new URL(url)
+    const host = u.hostname.replace(/^www\.|^m\./, '')
+    const id = host === 'youtu.be' ? u.pathname.slice(1) : host === 'youtube.com' ? u.searchParams.get('v') || u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]+)/)?.[1] : ''
+    return id && /^[\w-]{6,20}$/.test(id) ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : ''
+  } catch { return '' }
+}
+
 /* ── Incubation ── */
 export type IncGoal = {
   _id: string; title: string; target: string; dueDate: string | null; status: 'todo' | 'in_progress' | 'done'; progress: number

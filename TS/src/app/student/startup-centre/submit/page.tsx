@@ -1,4 +1,5 @@
 import PageMetaData from '@/components/PageMetaData'
+import StartupGate from '@/app/student/startup-centre/components/StartupGate'
 import { Card } from 'react-bootstrap'
 import IdeaWizard from '@/app/student/startup-centre/components/IdeaWizard'
 
@@ -7,7 +8,7 @@ const IdeaWizardPage = () => (
   <>
     <PageMetaData title="Submit Startup Idea" />
     <Card className="bg-transparent border rounded-4">
-      <IdeaWizard />
+      <StartupGate><IdeaWizard /></StartupGate>
     </Card>
   </>
 )

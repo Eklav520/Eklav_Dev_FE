@@ -1,0 +1,186 @@
+/* Innovation Hub is a paid module (same as ATS Checker, Aptitude, …): full plan, or an "startupCentre"
+   module purchase for 6 / 12 months. The backend enforces it on every student /api/startup route;
+   this gate shows the unlock screen instead of a page full of errors. */
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { BadgeCheck, Bot, Check, Crown, Hammer, Lightbulb, Loader2, Lock, Presentation, Rocket, Trophy, Users } from 'lucide-react'
+import { useAuthContext } from '@/context/useAuthContext'
+import { Page, PageHead } from './common'
+
+export const STARTUP_MODULE_KEY = 'startupCentre'
+export const MAX_STARTUP_IDEAS = 12
+
+type Plan = '6months' | '12months'
+type ModuleInfo = { fullAccess: boolean; active: boolean; plans: Record<Plan, number>; label: string }
+
+const PLAN_LABEL: Record<Plan, string> = { '6months': '6 Months', '12months': '12 Months' }
+const rupees = (paise: number) => `₹${Math.round(paise / 100).toLocaleString('en-IN')}`
+
+const FEATURES = [
+  { icon: Lightbulb, title: `Place up to ${MAX_STARTUP_IDEAS} startup ideas`, text: 'Guided 4-step wizard for problem, solution, market and team.' },
+  { icon: Bot, title: 'Eklav AI evaluation', text: 'A score out of 100 across 5 parameters, with clear recommendations.' },
+  { icon: Hammer, title: 'Build MVP & mentor review', text: 'Step-by-step MVP checklist, then a review with an industry mentor.' },
+  { icon: Rocket, title: 'Incubation to launch', text: '12-week incubation with goals, check-ins and proof of progress.' },
+  { icon: Presentation, title: 'Pitch & Events', text: 'Register for pitch days, hackathons and startup programs.' },
+  { icon: Trophy, title: 'Startup Showcase', text: 'Watch demos of startups launched by Eklav students.' },
+]
+
+const Paywall = ({ info, onUnlocked }: { info: ModuleInfo | null; onUnlocked: () => void }) => {
+  const { user } = useAuthContext()
+  const navigate = useNavigate()
+  const baseURL = import.meta.env.VITE_API_BASE_URL
+  const [plan, setPlan] = useState<Plan>('12months')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+
+  const price6 = info?.plans['6months'] ?? 19900
+  const price12 = info?.plans['12months'] ?? 34900
+  const bestValue = price12 / 12 < price6 / 6
+
+  const buy = async () => {
+    if (!user?.token || busy) return
+    setBusy(true)
+    setErr('')
+    try {
+      const r = await fetch(`${baseURL}/api/student/module-access/create-order`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}` },
+        body: JSON.stringify({ moduleKey: STARTUP_MODULE_KEY, plan }),
+      })
+      const order = await r.json()
+      if (!order.success) throw new Error(order.message || 'Could not start the payment')
+      const Razorpay = (window as any).Razorpay
+      if (!Razorpay) throw new Error('The payment window could not load. Check your connection and try again.')
+      const rzp = new Razorpay({
+        key: order.key,
+        amount: order.amount,
+        currency: order.currency,
+        name: 'Eklav',
+        description: order.moduleLabel,
+        order_id: order.orderId,
+        prefill: { name: (user as any)?.fullName || '', email: user?.email || '' },
+        theme: { color: '#ff7a00' },
+        handler: async (response: any) => {
+          try {
+            const v = await fetch(`${baseURL}/api/student/module-access/verify`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}` },
+              body: JSON.stringify({ ...response, moduleKey: STARTUP_MODULE_KEY, plan }),
+            }).then((x) => x.json())
+            if (!v.success) throw new Error(v.message || 'Payment verification failed')
+            onUnlocked()
+          } catch (e: any) {
+            setErr(e.message || 'Payment verification failed. Contact support.')
+          } finally {
+            setBusy(false)
+          }
+        },
+        modal: { ondismiss: () => setBusy(false) },
+      })
+      rzp.on('payment.failed', (response: any) => {
+        setErr(`Payment failed: ${response.error?.description || 'Unknown error'}`)
+        setBusy(false)
+      })
+      rzp.open()
+    } catch (e: any) {
+      setErr(e.message || 'Could not start the payment')
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Page>
+      <div className="ssc-pw-page">
+      <PageHead
+        title={<>Innovation Hub <span className="ssc-pw-tag"><Lock size={12} /> Premium Module</span></>}
+        subtitle="Turn your idea into a launched startup — from AI evaluation to incubation."
+      />
+      <div className="ssc-pw">
+        <div className="ssc-pw-main">
+          <span className="ssc-pw-eyebrow"><Crown size={14} /> Unlock the Startup Centre</span>
+          <h2>Everything you need to build and launch your startup</h2>
+          <div className="ssc-pw-feats">
+            {FEATURES.map((f) => (
+              <div key={f.title} className="ssc-pw-feat">
+                <span><f.icon size={18} /></span>
+                <div><b>{f.title}</b><small>{f.text}</small></div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="ssc-pw-buy">
+          <h3>Choose your plan</h3>
+          <div className="ssc-pw-plans" role="radiogroup" aria-label="Plan">
+            {(['6months', '12months'] as const).map((p) => (
+              <button
+                key={p}
+                type="button"
+                role="radio"
+                aria-checked={plan === p}
+                className={`ssc-pw-plan${plan === p ? ' is-on' : ''}`}
+                onClick={() => setPlan(p)}
+              >
+                {p === '12months' && bestValue && <em>Best value</em>}
+                <small>{PLAN_LABEL[p]}</small>
+                <b>{rupees(p === '6months' ? price6 : price12)}</b>
+              </button>
+            ))}
+          </div>
+          <ul className="ssc-pw-list">
+            <li><Check size={14} /> Up to {MAX_STARTUP_IDEAS} startup ideas</li>
+            <li><Check size={14} /> Startup Centre, Pitch & Events and Showcase</li>
+            <li><Check size={14} /> Access for {PLAN_LABEL[plan].toLowerCase()}</li>
+          </ul>
+          <button type="button" className="sc-btn is-primary ssc-pw-cta" onClick={buy} disabled={busy || !info}>
+            {busy ? <><Loader2 size={16} className="sc-spin" /> Processing…</> : <>Unlock for {rupees(plan === '6months' ? price6 : price12)}</>}
+          </button>
+          {err && <div className="ssc-pw-err">{err}</div>}
+          <div className="ssc-pw-or"><span>or</span></div>
+          <button type="button" className="sc-btn ssc-pw-full" onClick={() => navigate('/student/subscription')}>
+            <BadgeCheck size={16} /> Get the full Eklav plan
+          </button>
+          <p className="ssc-pw-note"><Users size={13} /> The full plan unlocks every premium module, including Innovation Hub.</p>
+        </div>
+      </div>
+      </div>
+    </Page>
+  )
+}
+
+const StartupGate = ({ children }: { children: ReactNode }) => {
+  const { user } = useAuthContext()
+  const baseURL = import.meta.env.VITE_API_BASE_URL
+  const [info, setInfo] = useState<ModuleInfo | null>(null)
+  const [state, setState] = useState<'loading' | 'open' | 'locked'>('loading')
+
+  const check = useCallback(() => {
+    if (!user?.token) return
+    fetch(`${baseURL}/api/student/module-access`, { headers: { Authorization: `Bearer ${user.token}` } })
+      .then((r) => r.json())
+      .then((data) => {
+        if (!data.success) throw new Error(data.message)
+        const mod = data.modules?.[STARTUP_MODULE_KEY]
+        const next: ModuleInfo = {
+          fullAccess: !!data.fullAccess,
+          active: !!mod?.active,
+          plans: { '6months': mod?.plans?.['6months'] ?? 19900, '12months': mod?.plans?.['12months'] ?? 34900 },
+          label: mod?.label ?? 'Innovation Hub',
+        }
+        setInfo(next)
+        setState(next.fullAccess || next.active ? 'open' : 'locked')
+      })
+      // if the access check itself fails, let the page load — the backend still enforces the module
+      .catch(() => setState('open'))
+  }, [baseURL, user?.token])
+
+  useEffect(check, [check])
+
+  if (state === 'loading') {
+    return <Page><div className="ssc-pw-wait"><Loader2 size={22} className="sc-spin" /> Loading Innovation Hub…</div></Page>
+  }
+  if (state === 'locked') return <Paywall info={info} onUnlocked={check} />
+  return <>{children}</>
+}
+
+export default StartupGate

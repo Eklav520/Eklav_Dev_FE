@@ -150,10 +150,10 @@ const Ranked = ({ items, total, domain, limit = 6 }: { items: NV[]; total: numbe
 }
 
 const Box = ({ title, sub, wide, children }: { title: string; sub?: string; wide?: boolean; children: ReactNode }) => (
-  <section className={`scr-box scr-an-box${wide ? ' is-wide' : ''}`}>
+  <div className={`scr-box scr-an-box${wide ? ' is-wide' : ''}`}>
     <header><h6>{title}</h6>{sub && <p>{sub}</p>}</header>
     {children}
-  </section>
+  </div>
 )
 
 const ReviewAnalytics = ({ api, role, instituteId, onOpen }: { api: StartupApi; role: 'college' | 'eklav'; instituteId: string; onOpen: (id: string) => void }) => {

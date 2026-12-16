@@ -2,15 +2,18 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  ArrowRight, Award, CalendarDays, Lightbulb, Loader2, Plus, Rocket, Target, Trophy, UserRound, Users, Wallet, Sparkles, FilePen,
+  ArrowRight, Award, CalendarDays, Lightbulb, Loader2, Plus, Rocket, Trophy, UserRound, Users, Wallet, Sparkles, FilePen,
 } from 'lucide-react'
 import { type IdeaLight, type HistoryItem, EVENT_TYPE, fmtDate, fmtDateTime, progressOf, useStartupApi, MENTOR_CONNECT_ENABLED } from '@/app/startup/startupShared'
 import { Journey, StageBadge } from '@/app/startup/StartupParts'
-import { BASE, DomainTile, Page, PageHead, RocketArt } from './common'
+import { BASE, DomainTile, Page, PageHead } from './common'
+import heroImg from '@/assets/images/startup/startup-hero.webp'
 import NotificationBell, { type StartupNotification } from './NotificationBell'
+import { MAX_STARTUP_IDEAS } from './StartupGate'
 
 type Dash = {
   stats: { submitted: number; active: number; incubation: number; launched: number; drafts: number; xp: number }
+  limits?: { ideas: number; used: number }
   ideas: IdeaLight[]
   focus: (IdeaLight & { history: HistoryItem[] }) | null
   events: { _id: string; title: string; type: string; date: string; highlights: string[]; mode: string }[]
@@ -54,20 +57,34 @@ const StartupHome = () => {
     return () => clearInterval(t)
   }, [evaluating]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const submit = () => navigate(`${BASE}/submit`)
+  const slotMax = d?.limits?.ideas ?? MAX_STARTUP_IDEAS
+  const slotUsed = d?.limits?.used ?? 0
+  const slotsFull = !!d && slotUsed >= slotMax
+  const submit = () => { if (!slotsFull) navigate(`${BASE}/submit`) }
   const stats = d?.stats
   const statItems = [
     { label: 'Ideas Submitted', value: stats?.submitted, icon: Lightbulb, color: '#f59e0b', bg: '#fffbeb' },
     { label: 'Active Projects', value: stats?.active, icon: Users, color: '#7c3aed', bg: '#f3efff' },
     { label: 'In Incubation', value: stats?.incubation, icon: Rocket, color: '#f97316', bg: '#fff7ed' },
     { label: 'Launched Startups', value: stats?.launched, icon: Trophy, color: '#eab308', bg: '#fefce8' },
-    { label: 'Innovation Score', value: stats?.xp, icon: Target, color: '#6d28d9', bg: '#ede9fe', xp: true },
   ]
 
   return (
     <Page>
       <PageHead title="Startup Centre" subtitle="Turn your ideas into real startups"
-        right={<NotificationBell items={d?.notifications || []} storageKey={`eklav-startup-seen-${(user as any)?._id || (user as any)?.email || 'me'}`} />} />
+        right={(
+          <>
+            <div className="ssc-stats is-head">
+              {statItems.map(({ label, value, icon: Icon, color, bg }) => (
+                <div key={label} className="ssc-stat" title={label}>
+                  <span className="ssc-stat-i" style={{ background: bg, color }}><Icon size={17} /></span>
+                  <div><b>{d ? (value ?? 0) : '—'}</b><small>{label}</small></div>
+                </div>
+              ))}
+            </div>
+            <NotificationBell items={d?.notifications || []} storageKey={`eklav-startup-seen-${(user as any)?._id || (user as any)?.email || 'me'}`} />
+          </>
+        )} />
 
       <div className="ssc-hero">
         <div>
@@ -75,11 +92,11 @@ const StartupHome = () => {
           <div className="ssc-hero-tag">Ideate • Validate • Build • Incubate • Launch</div>
           <p>A complete ecosystem to turn your innovative ideas into real startups — AI evaluation, mentor guidance, MVP support, incubation and funding.</p>
           <div className="ssc-hero-btns">
-            <button type="button" className="sc-btn is-orange" onClick={submit}>Submit Your Idea <ArrowRight size={16} /></button>
+            <button type="button" className="sc-btn is-orange" onClick={submit} disabled={slotsFull} title={slotsFull ? `All ${slotMax} idea slots are used` : undefined}>Submit Your Idea <ArrowRight size={16} /></button>
             <button type="button" className="sc-btn ssc-outline" onClick={() => navigate(`${BASE}/events`)}>Explore Programs</button>
           </div>
         </div>
-        <div className="ssc-rocket"><RocketArt /></div>
+        <div className="ssc-rocket"><img src={heroImg} alt="A student working with the Eklav AI assistant" loading="eager" /></div>
         <div className="ssc-feats">
           {MENTOR_CONNECT_ENABLED ? (
             <button type="button" className="ssc-feat" onClick={() => navigate(`${BASE}/mentors`)}>
@@ -101,15 +118,6 @@ const StartupHome = () => {
             <span><b>Funding Opportunities</b><small>Connect with investors & grants</small></span>
           </button>
         </div>
-      </div>
-
-      <div className="ssc-stats">
-        {statItems.map(({ label, value, icon: Icon, color, bg, xp }) => (
-          <div key={label} className={`ssc-stat${xp ? ' is-xp' : ''}`}>
-            <span className="ssc-stat-i" style={{ background: bg, color }}><Icon size={22} /></span>
-            <div><b>{d ? (value ?? 0) : '—'}</b><small>{label}{xp ? ' (XP)' : ''}</small></div>
-          </div>
-        ))}
       </div>
 
       {err && <div className="ssc-err">{err}</div>}
@@ -172,13 +180,20 @@ const StartupHome = () => {
           </div>
 
           <div className="ssc-card">
-            <div className="ssc-card-h"><h3>My Startup Ideas ({d.ideas.length})</h3></div>
+            <div className="ssc-card-h">
+              <h3>My Startup Ideas ({d.ideas.length})</h3>
+              <span className={`ssc-slots${slotsFull ? ' is-full' : ''}`} title={`You can place up to ${slotMax} startup ideas`}>
+                <i style={{ ['--w' as string]: `${Math.min(100, (slotUsed / slotMax) * 100)}%` }} />
+                {slotUsed}/{slotMax} ideas placed
+              </span>
+            </div>
             <div className="ssc-ideas">
               {d.ideas.map((i) => (
                 <IdeaCard key={i._id} idea={i} onOpen={() => navigate(i.stage === 'draft' ? `${BASE}/submit?id=${i._id}` : `${BASE}/idea/${i._id}`)} />
               ))}
-              <div className="ssc-new" role="button" tabIndex={0} onClick={submit} onKeyDown={(e) => e.key === 'Enter' && submit()}>
-                <span><Plus size={20} /></span> Submit a new idea
+              <div className={`ssc-new${slotsFull ? ' is-full' : ''}`} role="button" tabIndex={0} aria-disabled={slotsFull} onClick={submit} onKeyDown={(e) => e.key === 'Enter' && submit()}>
+                <span><Plus size={20} /></span>
+                {slotsFull ? `All ${slotMax} idea slots used — delete a draft to free one` : 'Submit a new idea'}
               </div>
             </div>
           </div>
