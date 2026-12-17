@@ -254,7 +254,7 @@ export type MvpStep = {
   submittedAt: string | null; reviewedAt: string | null; reviewedByName: string; reviewNote: string
 }
 export type Mvp = { steps: MvpStep[]; pct: number; canUpload: boolean; canReview: boolean }
-export type MvpResource = { _id: string; title: string; kind: 'video' | 'pdf' | 'zip' | 'doc' | 'link'; note: string; size: number; url: string; isLink: boolean; active?: boolean
+export type MvpResource = { _id: string; title: string; kind: 'video' | 'pdf' | 'zip' | 'doc' | 'link'; note: string; size: number; url: string; isLink: boolean; active?: boolean; fileName?: string
   /** the official template for this MVP deliverable key (plan, design, source, report, final_code, demo) */
   templateFor?: string }
 export const MVP_STATUS: Record<MvpStatus, { label: string; tone: string }> = {
@@ -308,6 +308,9 @@ export type ShowcaseDetail = ShowcaseCard & {
   demo: { name: string; isLink: boolean; url: string; type: string } | null
 }
 /** YouTube thumbnail for a demo link (cards), or '' */
+/** Stages in which a student may still delete their own idea (until a reviewer takes it up) — mirrors the backend */
+export const STUDENT_DELETE_STAGES = ['draft', 'submitted', 'ai_evaluated', 'changes_requested', 'rejected']
+
 export const youtubeThumb = (url: string) => {
   try {
     const u = new URL(url)

@@ -2,14 +2,15 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  ArrowRight, Award, CalendarDays, Lightbulb, Loader2, Plus, Rocket, Trophy, UserRound, Users, Wallet, Sparkles, FilePen,
+  ArrowRight, Award, Play, Trash2, CalendarDays, Lightbulb, Loader2, Plus, Rocket, Trophy, UserRound, Users, Wallet, Sparkles, FilePen,
 } from 'lucide-react'
-import { type IdeaLight, type HistoryItem, EVENT_TYPE, fmtDate, fmtDateTime, progressOf, useStartupApi, MENTOR_CONNECT_ENABLED } from '@/app/startup/startupShared'
+import { type IdeaLight, type HistoryItem, EVENT_TYPE, fmtDate, fmtDateTime, progressOf, useStartupApi, MENTOR_CONNECT_ENABLED, STUDENT_DELETE_STAGES } from '@/app/startup/startupShared'
 import { Journey, StageBadge } from '@/app/startup/StartupParts'
 import { BASE, DomainTile, Page, PageHead } from './common'
 import heroImg from '@/assets/images/startup/startup-hero.webp'
 import NotificationBell, { type StartupNotification } from './NotificationBell'
 import { MAX_STARTUP_IDEAS } from './StartupGate'
+import HowItWorks from './HowItWorks'
 
 type Dash = {
   stats: { submitted: number; active: number; incubation: number; launched: number; drafts: number; xp: number }
@@ -22,7 +23,7 @@ type Dash = {
   notifications?: StartupNotification[]
 }
 
-export const IdeaCard = ({ idea, onOpen }: { idea: IdeaLight; onOpen: () => void }) => (
+export const IdeaCard = ({ idea, onOpen, onDelete, deleting }: { idea: IdeaLight; onOpen: () => void; onDelete?: () => void; deleting?: boolean }) => (
   <div className="ssc-idea" onClick={onOpen} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && onOpen()}>
     <div className="ssc-idea-h">
       <DomainTile domain={idea.domain} />
@@ -30,6 +31,12 @@ export const IdeaCard = ({ idea, onOpen }: { idea: IdeaLight; onOpen: () => void
         <b>{idea.title}</b>
         <small>{idea.startupCode ? `${idea.startupCode} · ` : ''}{idea.domain || 'No domain yet'}{idea.mine === false ? ' · Team member' : ''}</small>
       </div>
+      {onDelete && (
+        <button type="button" className="ssc-idea-del" title="Delete this idea" aria-label={`Delete ${idea.title}`} disabled={deleting}
+          onClick={(e) => { e.stopPropagation(); onDelete() }} onKeyDown={(e) => e.stopPropagation()}>
+          {deleting ? <Loader2 size={15} className="sc-spin" /> : <Trash2 size={15} />}
+        </button>
+      )}
     </div>
     {idea.shortDescription && <p>{idea.shortDescription}</p>}
     <div className="ssc-prog-bar" title={`${progressOf(idea.stage)}% of the journey`}><i style={{ width: `${progressOf(idea.stage)}%` }} /></div>
@@ -46,6 +53,18 @@ const StartupHome = () => {
   const navigate = useNavigate()
   const [d, setD] = useState<Dash | null>(null)
   const [err, setErr] = useState('')
+  const [howOpen, setHowOpen] = useState(false)
+  const [deleting, setDeleting] = useState('')
+  const [actionErr, setActionErr] = useState('')
+  const canDelete = (i: IdeaLight) => i.mine !== false && STUDENT_DELETE_STAGES.includes(i.stage) && !i.aiRunning
+  const removeIdea = async (i: IdeaLight) => {
+    const what = i.stage === 'draft' ? 'this draft' : 'this idea, its AI evaluation and its documents'
+    if (!window.confirm(`Delete “${i.title}”?\n\nThis permanently removes ${what}. It cannot be undone.`)) return
+    setDeleting(i._id); setActionErr('')
+    try { await api(`/ideas/${i._id}`, { method: 'DELETE' }); await load() }
+    catch (e: any) { setActionErr(e.message) }
+    finally { setDeleting('') }
+  }
 
   const load = () => api<Dash>('/dashboard').then(setD).catch((e) => setErr(e.message))
   useEffect(() => { load() }, [api]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -94,6 +113,7 @@ const StartupHome = () => {
           <div className="ssc-hero-btns">
             <button type="button" className="sc-btn is-orange" onClick={submit} disabled={slotsFull} title={slotsFull ? `All ${slotMax} idea slots are used` : undefined}>Submit Your Idea <ArrowRight size={16} /></button>
             <button type="button" className="sc-btn ssc-outline" onClick={() => navigate(`${BASE}/events`)}>Explore Programs</button>
+            <button type="button" className="ssc-hero-how" onClick={() => setHowOpen(true)}><span><Play size={12} fill="currentColor" /></span> How it works</button>
           </div>
         </div>
         <div className="ssc-rocket"><img src={heroImg} alt="A student working with the Eklav AI assistant" loading="eager" /></div>
@@ -187,18 +207,21 @@ const StartupHome = () => {
                 {slotUsed}/{slotMax} ideas placed
               </span>
             </div>
+            {actionErr && <div className="ssc-note is-warn" style={{ marginBottom: 12 }}><div>{actionErr}</div></div>}
             <div className="ssc-ideas">
               {d.ideas.map((i) => (
-                <IdeaCard key={i._id} idea={i} onOpen={() => navigate(i.stage === 'draft' ? `${BASE}/submit?id=${i._id}` : `${BASE}/idea/${i._id}`)} />
+                <IdeaCard key={i._id} idea={i} onOpen={() => navigate(i.stage === 'draft' ? `${BASE}/submit?id=${i._id}` : `${BASE}/idea/${i._id}`)}
+                  onDelete={canDelete(i) ? () => removeIdea(i) : undefined} deleting={deleting === i._id} />
               ))}
               <div className={`ssc-new${slotsFull ? ' is-full' : ''}`} role="button" tabIndex={0} aria-disabled={slotsFull} onClick={submit} onKeyDown={(e) => e.key === 'Enter' && submit()}>
                 <span><Plus size={20} /></span>
-                {slotsFull ? `All ${slotMax} idea slots used — delete a draft to free one` : 'Submit a new idea'}
+                {slotsFull ? `All ${slotMax} idea slots used — delete an idea that is not yet under review to free one` : 'Submit a new idea'}
               </div>
             </div>
           </div>
         </>
       )}
+      <HowItWorks show={howOpen} onClose={() => setHowOpen(false)} onStart={submit} canStart={!slotsFull} />
     </Page>
   )
 }

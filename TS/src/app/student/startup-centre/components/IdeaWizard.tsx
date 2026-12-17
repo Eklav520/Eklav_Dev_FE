@@ -411,7 +411,7 @@ const IdeaWizard = () => {
   )
 }
 
-function stepOf(k: string) { return ['title', 'shortDescription'].includes(k) ? 0 : ['problem', 'solution'].includes(k) ? 1 : 2 }
+function stepOf(k: string) { return ['title', 'shortDescription'].includes(k) ? 0 : ['problem', 'solution'].includes(k) ? 1 : ['targetUsers', 'valueProposition'].includes(k) ? 2 : 3 }
 function labelOf(k: string) {
   return ({ title: 'Title', shortDescription: 'Short description', problem: 'Problem statement', solution: 'Proposed solution', targetUsers: 'Target users', valueProposition: 'Value proposition' } as Record<string, string>)[k] || k
 }

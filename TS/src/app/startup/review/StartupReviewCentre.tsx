@@ -2,7 +2,7 @@
    mode "college": institute admin / faculty admin review their own students' ideas (faculty: assigned students).
    mode "eklav": Eklav admin sees every college, decides incubation and launch, and runs mentors and events. */
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { FaRocket, FaLightbulb, FaRobot, FaClipboardCheck, FaStar, FaSpinner, FaTimes, FaColumns, FaChartBar, FaUserTie, FaCalendarAlt, FaListUl, FaCalendarCheck, FaBook } from 'react-icons/fa'
+import { FaRocket, FaLightbulb, FaRobot, FaClipboardCheck, FaStar, FaSpinner, FaTimes, FaColumns, FaChartBar, FaUserTie, FaCalendarAlt, FaListUl, FaCalendarCheck, FaBook, FaPlayCircle } from 'react-icons/fa'
 import { AdminPage, AdminSelect, PageHeader, StatCards } from '@/components/admin-ui'
 import { type Idea, type IdeaLight, useStartupApi } from '../startupShared'
 import { EvaluationsTable, PipelineBoard } from './IdeasBoard'
@@ -10,7 +10,7 @@ import ReviewDialog from './ReviewDialog'
 import ReviewAnalytics from './ReviewAnalytics'
 import { MentorsPanel, SessionsPanel, type Institute } from './MentorsAdmin'
 import { EventsPanel } from './EventsAdmin'
-import { ResourcesPanel } from './ResourcesAdmin'
+import { HowVideoDialog, ResourcesPanel } from './ResourcesAdmin'
 import '../startup.css'
 import './review.css'
 
@@ -29,6 +29,7 @@ const StartupReviewCentre = ({ mode }: { mode: 'college' | 'eklav' }) => {
   const [instituteId, setInstituteId] = useState('')
   const [error, setError] = useState('')
   const [section, setSection] = useState<Section>('pipeline')
+  const [howOpen, setHowOpen] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
 
   const load = useCallback(() =>
@@ -68,7 +69,7 @@ const StartupReviewCentre = ({ mode }: { mode: 'college' | 'eklav' }) => {
     ...(mode === 'eklav' ? [{ value: 'mentors' as Section, label: 'Mentors', icon: FaUserTie }] : []),
     { value: 'sessions', label: 'Mentor Sessions', icon: FaCalendarCheck },
     { value: 'events', label: 'Pitch & Events', icon: FaCalendarAlt },
-    ...(mode === 'eklav' ? [{ value: 'resources' as Section, label: 'MVP Resources', icon: FaBook }] : []),
+    ...(mode === 'eklav' ? [{ value: 'resources' as Section, label: 'Resources', icon: FaBook }] : []),
   ]
   const ideaSection = ['evaluations', 'pipeline', 'analytics'].includes(section)
 
@@ -80,11 +81,19 @@ const StartupReviewCentre = ({ mode }: { mode: 'college' | 'eklav' }) => {
         subtitle={mode === 'eklav'
           ? 'Every college’s startup ideas: AI evaluation, review, incubation and launch. Mentors and pitch events live here too.'
           : 'Your students’ startup ideas, scored by Eklav AI. Review them, ask for changes, approve the best and recommend them to Eklav for incubation.'}
-        actions={mode === 'eklav' && institutes.length > 0 && ideaSection ? (
-          <AdminSelect label="College" prefix="College:" value={instituteId} onChange={v => { setInstituteId(v); setRows(null) }}
-            options={[{ value: '', label: 'All colleges' }, ...institutes.map(i => ({ value: i._id, label: i.name }))]} />
+        actions={mode === 'eklav' ? (
+          <>
+            {institutes.length > 0 && ideaSection && (
+              <AdminSelect label="College" prefix="College:" value={instituteId} onChange={v => { setInstituteId(v); setRows(null) }}
+                options={[{ value: '', label: 'All colleges' }, ...institutes.map(i => ({ value: i._id, label: i.name }))]} />
+            )}
+            <button type="button" className="aui-btn" onClick={() => setHowOpen(true)} title="The explainer video students see in How it works">
+              <FaPlayCircle size={12} /> How it works
+            </button>
+          </>
         ) : undefined}
       />
+      {howOpen && <HowVideoDialog api={api} onClose={() => setHowOpen(false)} />}
 
       <nav className="scr-nav" role="tablist" aria-label="Startup Centre sections">
         {sections.map(({ value, label, icon: Icon }) => (
