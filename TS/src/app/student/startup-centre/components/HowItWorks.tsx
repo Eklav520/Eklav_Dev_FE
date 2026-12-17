@@ -192,7 +192,7 @@ const STEPS: Step[] = [
   {
     key: 'idea', label: 'Submit Idea', title: 'Submit your startup idea', who: 'You and your team', icon: Lightbulb, art: ArtIdea,
     text: 'Share your idea in a guided 4-step form. Save it as a draft whenever you like and submit when it is ready.',
-    points: ['Idea Details → Problem & Solution → Business Model → Team & Submit', 'Add up to 5 team members with their roles', 'You can place up to 12 startup ideas'],
+    points: ['Idea Details → Problem & Solution → Business Model → Team & Submit', 'Add up to 5 team members with their roles', 'Place 6 or 12 startup ideas, depending on your plan'],
   },
   {
     key: 'ai', label: 'AI Evaluation', title: 'Eklav AI evaluates it in seconds', who: 'Eklav AI', icon: Bot, art: ArtAI,
@@ -232,7 +232,7 @@ const STEPS: Step[] = [
 ]
 
 const VIDEO_POINTS = [
-  'Place up to 12 startup ideas',
+  'Place 6 or 12 startup ideas, by your plan',
   'Eklav AI scores each idea in seconds',
   'Industry experts and mentors review your work',
   'Build an MVP, then join 12 weeks of incubation',

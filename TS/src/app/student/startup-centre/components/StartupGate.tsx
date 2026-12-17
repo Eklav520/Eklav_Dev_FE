@@ -1,5 +1,6 @@
-/* Innovation Hub is a paid module (same as ATS Checker, Aptitude, …): full plan, or an "startupCentre"
-   module purchase for 6 / 12 months. The backend enforces it on every student /api/startup route;
+/* Innovation Hub is a paid module (same as ATS Checker, Aptitude, …): full plan, or a "startupCentre"
+   module purchase — 6 ideas or 12 ideas, both for 1 year (plan keys "6months"/"12months" are kept
+   on the backend and mean 6 / 12 ideas here). The backend enforces it on every student /api/startup route;
    this gate shows the unlock screen instead of a page full of errors. */
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -13,11 +14,11 @@ export const MAX_STARTUP_IDEAS = 12
 type Plan = '6months' | '12months'
 type ModuleInfo = { fullAccess: boolean; active: boolean; plans: Record<Plan, number>; label: string }
 
-const PLAN_LABEL: Record<Plan, string> = { '6months': '6 Months', '12months': '12 Months' }
+export const PLAN_IDEAS: Record<Plan, number> = { '6months': 6, '12months': 12 }
 const rupees = (paise: number) => `₹${Math.round(paise / 100).toLocaleString('en-IN')}`
 
 const FEATURES = [
-  { icon: Lightbulb, title: `Place up to ${MAX_STARTUP_IDEAS} startup ideas`, text: 'Guided 4-step wizard for problem, solution, market and team.' },
+  { icon: Lightbulb, title: `Place 6 or ${MAX_STARTUP_IDEAS} startup ideas`, text: 'Guided 4-step wizard for problem, solution, market and team.' },
   { icon: Bot, title: 'Eklav AI evaluation', text: 'A score out of 100 across 5 parameters, with clear recommendations.' },
   { icon: Hammer, title: 'Build MVP & mentor review', text: 'Step-by-step MVP checklist, then a review with an industry mentor.' },
   { icon: Rocket, title: 'Incubation to launch', text: '12-week incubation with goals, check-ins and proof of progress.' },
@@ -25,19 +26,14 @@ const FEATURES = [
   { icon: Trophy, title: 'Startup Showcase', text: 'Watch demos of startups launched by Eklav students.' },
 ]
 
-const Paywall = ({ info, onUnlocked }: { info: ModuleInfo | null; onUnlocked: () => void }) => {
+// Razorpay checkout for Innovation Hub — used by the paywall and by "Upgrade to 12 ideas" on the home page
+export const useStartupCheckout = (onDone: () => void) => {
   const { user } = useAuthContext()
-  const navigate = useNavigate()
   const baseURL = import.meta.env.VITE_API_BASE_URL
-  const [plan, setPlan] = useState<Plan>('12months')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
 
-  const price6 = info?.plans['6months'] ?? 19900
-  const price12 = info?.plans['12months'] ?? 34900
-  const bestValue = price12 / 12 < price6 / 6
-
-  const buy = async () => {
+  const buy = async (plan: Plan) => {
     if (!user?.token || busy) return
     setBusy(true)
     setErr('')
@@ -68,7 +64,7 @@ const Paywall = ({ info, onUnlocked }: { info: ModuleInfo | null; onUnlocked: ()
               body: JSON.stringify({ ...response, moduleKey: STARTUP_MODULE_KEY, plan }),
             }).then((x) => x.json())
             if (!v.success) throw new Error(v.message || 'Payment verification failed')
-            onUnlocked()
+            onDone()
           } catch (e: any) {
             setErr(e.message || 'Payment verification failed. Contact support.')
           } finally {
@@ -87,6 +83,18 @@ const Paywall = ({ info, onUnlocked }: { info: ModuleInfo | null; onUnlocked: ()
       setBusy(false)
     }
   }
+  return { buy, busy, err }
+}
+
+const Paywall = ({ info, onUnlocked }: { info: ModuleInfo | null; onUnlocked: () => void }) => {
+  const navigate = useNavigate()
+  const [plan, setPlan] = useState<Plan>('12months')
+  const { buy: checkout, busy, err } = useStartupCheckout(onUnlocked)
+  const buy = () => checkout(plan)
+
+  const price6 = info?.plans['6months'] ?? 19900
+  const price12 = info?.plans['12months'] ?? 34900
+  const bestValue = price12 / PLAN_IDEAS['12months'] < price6 / PLAN_IDEAS['6months']
 
   return (
     <Page>
@@ -122,15 +130,17 @@ const Paywall = ({ info, onUnlocked }: { info: ModuleInfo | null; onUnlocked: ()
                 onClick={() => setPlan(p)}
               >
                 {p === '12months' && bestValue && <em>Best value</em>}
-                <small>{PLAN_LABEL[p]}</small>
+                <small>{PLAN_IDEAS[p]} Ideas</small>
                 <b>{rupees(p === '6months' ? price6 : price12)}</b>
+                <i>1 year access</i>
               </button>
             ))}
           </div>
           <ul className="ssc-pw-list">
-            <li><Check size={14} /> Up to {MAX_STARTUP_IDEAS} startup ideas</li>
+            <li><Check size={14} /> Place up to {PLAN_IDEAS[plan]} startup ideas</li>
             <li><Check size={14} /> Startup Centre, Pitch & Events and Showcase</li>
-            <li><Check size={14} /> Access for {PLAN_LABEL[plan].toLowerCase()}</li>
+            <li><Check size={14} /> Access for 1 year</li>
+            {plan === '6months' && <li className="is-soft"><Check size={14} /> Upgrade to 12 ideas any time — pay only the difference</li>}
           </ul>
           <button type="button" className="sc-btn is-primary ssc-pw-cta" onClick={buy} disabled={busy || !info}>
             {busy ? <><Loader2 size={16} className="sc-spin" /> Processing…</> : <>Unlock for {rupees(plan === '6months' ? price6 : price12)}</>}

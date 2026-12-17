@@ -165,7 +165,8 @@ const SubscriptionPage = () => {
     // sections they want and pays for all of them in one combined order —
     // or a single module, same flow either way.
     type ModulePlan = '6months' | '12months';
-    type ModuleRow = { key: string; label: string; description: string; active: boolean; plans: Record<ModulePlan, number> };
+    // planLabels: a module sold by something other than duration (Innovation Hub: 6 / 12 ideas, both 1 year)
+    type ModuleRow = { key: string; label: string; description: string; active: boolean; plans: Record<ModulePlan, number>; planLabels?: Record<ModulePlan, string> };
     const [moduleRows, setModuleRows] = useState<ModuleRow[]>([]);
     const [moduleFullAccess, setModuleFullAccess] = useState(false);
     const [loadingModules, setLoadingModules] = useState(true);
@@ -188,6 +189,7 @@ const SubscriptionPage = () => {
                     description: m.description,
                     active: !!m.active,
                     plans: { '6months': m.plans?.['6months'] ?? 19900, '12months': m.plans?.['12months'] ?? 34900 },
+                    planLabels: m.planLabels,
                 }));
                 setModuleRows(rows);
                 // Drop any selection that's since become active (e.g. after a
@@ -1484,6 +1486,11 @@ const SubscriptionPage = () => {
                                                             )}
                                                         </div>
                                                         <div style={{ fontSize: '0.72rem', color: PAGE_GRAY, marginTop: 2, lineHeight: 1.4 }}>{m.description}</div>
+                                                        {m.planLabels?.[modulePlan] && !m.active && (
+                                                            <span style={{ display: 'inline-block', marginTop: 6, padding: '2px 8px', borderRadius: 99, fontSize: '0.68rem', fontWeight: 700, color: OG, background: '#fff4ec', border: `1px solid ${OG}33` }}>
+                                                                {m.planLabels[modulePlan]}
+                                                            </span>
+                                                        )}
                                                     </div>
                                                 </div>
                                             )

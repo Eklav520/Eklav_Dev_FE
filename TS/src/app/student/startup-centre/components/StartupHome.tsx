@@ -9,12 +9,12 @@ import { Journey, StageBadge } from '@/app/startup/StartupParts'
 import { BASE, DomainTile, Page, PageHead } from './common'
 import heroImg from '@/assets/images/startup/startup-hero.webp'
 import NotificationBell, { type StartupNotification } from './NotificationBell'
-import { MAX_STARTUP_IDEAS } from './StartupGate'
+import { MAX_STARTUP_IDEAS, useStartupCheckout } from './StartupGate'
 import HowItWorks from './HowItWorks'
 
 type Dash = {
   stats: { submitted: number; active: number; incubation: number; launched: number; drafts: number; xp: number }
-  limits?: { ideas: number; used: number }
+  limits?: { ideas: number; used: number; canUpgrade?: boolean }
   ideas: IdeaLight[]
   focus: (IdeaLight & { history: HistoryItem[] }) | null
   events: { _id: string; title: string; type: string; date: string; highlights: string[]; mode: string }[]
@@ -79,6 +79,9 @@ const StartupHome = () => {
   const slotMax = d?.limits?.ideas ?? MAX_STARTUP_IDEAS
   const slotUsed = d?.limits?.used ?? 0
   const slotsFull = !!d && slotUsed >= slotMax
+  // on the 6-idea plan: upgrade to 12 ideas for the difference in price (same end date)
+  const canUpgrade = !!d?.limits?.canUpgrade
+  const upgrade = useStartupCheckout(() => { load() })
   const submit = () => { if (!slotsFull) navigate(`${BASE}/submit`) }
   const stats = d?.stats
   const statItems = [
@@ -206,8 +209,13 @@ const StartupHome = () => {
                 <i style={{ ['--w' as string]: `${Math.min(100, (slotUsed / slotMax) * 100)}%` }} />
                 {slotUsed}/{slotMax} ideas placed
               </span>
+              {canUpgrade && (
+                <button type="button" className="ssc-upgrade" onClick={() => upgrade.buy('12months')} disabled={upgrade.busy}>
+                  {upgrade.busy ? <Loader2 size={13} className="sc-spin" /> : <Sparkles size={13} />} Upgrade to {MAX_STARTUP_IDEAS} ideas
+                </button>
+              )}
             </div>
-            {actionErr && <div className="ssc-note is-warn" style={{ marginBottom: 12 }}><div>{actionErr}</div></div>}
+            {(actionErr || upgrade.err) && <div className="ssc-note is-warn" style={{ marginBottom: 12 }}><div>{actionErr || upgrade.err}</div></div>}
             <div className="ssc-ideas">
               {d.ideas.map((i) => (
                 <IdeaCard key={i._id} idea={i} onOpen={() => navigate(i.stage === 'draft' ? `${BASE}/submit?id=${i._id}` : `${BASE}/idea/${i._id}`)}
@@ -215,7 +223,9 @@ const StartupHome = () => {
               ))}
               <div className={`ssc-new${slotsFull ? ' is-full' : ''}`} role="button" tabIndex={0} aria-disabled={slotsFull} onClick={submit} onKeyDown={(e) => e.key === 'Enter' && submit()}>
                 <span><Plus size={20} /></span>
-                {slotsFull ? `All ${slotMax} idea slots used — delete an idea that is not yet under review to free one` : 'Submit a new idea'}
+                {slotsFull
+                  ? `All ${slotMax} idea slots used — ${canUpgrade ? `upgrade to ${MAX_STARTUP_IDEAS} ideas, or ` : ''}delete an idea that is not yet under review to free one`
+                  : 'Submit a new idea'}
               </div>
             </div>
           </div>

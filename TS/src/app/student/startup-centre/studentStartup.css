@@ -1376,3 +1376,11 @@ select.ssc-in { appearance: none; background-image: url("data:image/svg+xml,%3Cs
 .hw-rail.is-video li.is-on small { color: #ea580c; }
 @keyframes hwPing { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(1.6); } }
 @media (prefers-reduced-motion: reduce) { .hw-rail.is-video li, .hw-rail.is-video li.is-on button > span::after { animation: none; } .hw-rail.is-video li + li::after { transition: none; } }
+/* idea-based plans: both last a year */
+.ssc-pw-plan i { font-style: normal; font-size: .7rem; font-weight: 600; color: #9ca3af; }
+.ssc-pw-page .ssc-pw-plan.is-on i { color: #c2410c; }
+.ssc-pw-list li.is-soft { color: #6b7280; font-size: .82rem; }
+.ssc-upgrade { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding: 5px 12px; border: 0; border-radius: 999px; cursor: pointer;
+  font-size: .76rem; font-weight: 700; color: #fff; background: linear-gradient(135deg, #ff9a3c, #ff7a00); box-shadow: 0 4px 12px rgba(255, 122, 0, .25); }
+.ssc-upgrade:hover { filter: brightness(1.05); }
+.ssc-upgrade:disabled { opacity: .7; cursor: wait; }

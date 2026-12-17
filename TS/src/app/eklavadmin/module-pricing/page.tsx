@@ -16,6 +16,8 @@ type ModuleInfo = {
   label: string
   description: string
   plans: Record<Plan, number>
+  // set when a module is sold by something other than duration (Innovation Hub: 6 / 12 ideas, both 1 year)
+  planLabels?: Record<Plan, string>
   enrolledCount?: number
   enrolledByPlan?: Record<Plan, number>
   // Started checkout but never completed it (popup closed, payment failed, etc).
@@ -229,6 +231,7 @@ const ModulePricingPage = () => {
                               {savedKey === editKey ? <span className="mp-saved"><FaCheck size={9} /> Saved</span> : <FaPencilAlt className="mp-pen" size={10} />}
                             </button>
                           )}
+                          {mod.planLabels?.[plan] && <small className="mp-desc" style={{ display: 'block', marginTop: 4 }}>{mod.planLabels[plan]}</small>}
                         </td>
                       )
                     })}
