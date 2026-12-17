@@ -4,7 +4,7 @@ import type { ProjectFile } from './workspaceShared'
    common ones. Console runtimes run on Judge0 (server: utils/judge0Project.js); "web" is
    HTML/CSS/JS shown live in the Preview panel and never leaves the browser. */
 
-export type WsRuntime = 'java' | 'python' | 'c' | 'cpp' | 'javascript' | 'web' | 'react' | 'angular' | 'reactnative' | 'go' | 'rust' | 'typescript' | 'php' | 'ruby'
+export type WsRuntime = 'java' | 'python' | 'c' | 'cpp' | 'javascript' | 'web' | 'react' | 'angular' | 'reactnative' | 'go' | 'rust' | 'typescript' | 'php' | 'ruby' | 'sqlite'
 
 export const WS_RUNTIMES: { id: WsRuntime; label: string; command: (entry: string, mainClass: string) => string }[] = [
   { id: 'java', label: 'Java', command: (_e, main) => `javac -d build $(find . -name "*.java") && java -cp build ${main}` },
@@ -21,6 +21,7 @@ export const WS_RUNTIMES: { id: WsRuntime; label: string; command: (entry: strin
   { id: 'typescript', label: 'TypeScript', command: e => `tsc ${e} && node ${e.replace(/\.ts$/, '.js')}` },
   { id: 'php', label: 'PHP', command: e => `php ${e}` },
   { id: 'ruby', label: 'Ruby', command: e => `ruby ${e}` },
+  { id: 'sqlite', label: 'SQL (SQLite)', command: () => 'sqlite3 *.sql   (every .sql file, in name order)' },
 ]
 /** Runtimes that run in the Preview iframe instead of on Judge0. */
 export const isBrowserRuntime = (id: string) => id === 'web' || id === 'react' || id === 'angular' || id === 'reactnative'
@@ -37,6 +38,9 @@ export type WsTemplate = {
   id: string; label: string; runtime: WsRuntime; entry: string; stdin: string
   blurb: string; files: (title: string) => ProjectFile[]
 }
+
+/** The project title made safe to paste into a comment or a string literal in any language. */
+const codeTitle = (title: string) => title.replace(/[^\w .,:()&+-]/g, '').replace(/\s+/g, ' ').trim() || 'Mini Project'
 
 const readme = (title: string, how: string) =>
   `# ${title}\n\n## About\nDescribe what your project does and who uses it.\n\n## Modules\n- \n\n## How to run\n${how}\n\n## Team / Author\n- \n`
@@ -342,6 +346,436 @@ module.exports = { RecordService };
 ` },
       { path: 'package.json', content: '{\n  "name": "mini-project",\n  "version": "1.0.0",\n  "main": "src/index.js"\n}\n' },
       { path: 'README.md', content: readme(title, 'Run Project runs `node src/index.js`. No npm packages are available in the sandbox; use Node built-ins.') },
+    ],
+  },
+  {
+    id: 'typescript', label: 'TypeScript', runtime: 'typescript', entry: 'src/index.ts', stdin: 'add First record\nadd Second record\nlist\n',
+    blurb: 'Typed classes and modules, compiled with tsc',
+    files: title => [
+      { path: 'src/index.ts', content: `// ${codeTitle(title)}
+import { RecordService } from './services/RecordService';
+
+declare function require(name: string): any;
+
+const service = new RecordService();
+const lines: string[] = require('fs').readFileSync(0, 'utf8')
+  .split('\\n')
+  .map((l: string) => l.trim())
+  .filter((l: string) => l.length > 0);
+
+console.log('=== ${codeTitle(title)} ===');
+for (const line of lines) {
+  const parts = line.split(' ');
+  const command = parts[0];
+  const rest = parts.slice(1).join(' ');
+  if (command === 'add') {
+    const record = service.add(rest);
+    console.log('Added #' + record.id + ' ' + record.name);
+  } else if (command === 'list') {
+    service.findAll().forEach(r => console.log(r.toString()));
+  } else {
+    console.log('Unknown command: ' + command);
+  }
+}
+` },
+      { path: 'src/services/RecordService.ts', content: `import { RecordItem } from '../models/RecordItem';
+
+export class RecordService {
+  private records: RecordItem[] = [];
+  private nextId = 1;
+
+  add(name: string): RecordItem {
+    const record = new RecordItem(this.nextId++, name);
+    this.records.push(record);
+    return record;
+  }
+
+  findAll(): RecordItem[] {
+    return this.records.slice();
+  }
+}
+` },
+      { path: 'src/models/RecordItem.ts', content: `export class RecordItem {
+  constructor(public readonly id: number, public readonly name: string) {}
+
+  toString(): string {
+    return '#' + this.id + ' ' + this.name;
+  }
+}
+` },
+      { path: 'tsconfig.json', content: '{\n  "compilerOptions": {\n    "target": "es5",\n    "module": "commonjs",\n    "strict": true\n  },\n  "include": ["src"]\n}\n' },
+      { path: 'README.md', content: readme(title, 'Run Project compiles with `tsc src/index.ts` and runs the output with Node. No npm packages are available in the sandbox; use Node built-ins through `require`.') },
+    ],
+  },
+  {
+    id: 'go', label: 'Go', runtime: 'go', entry: 'main.go', stdin: 'add First record\nadd Second record\nlist\n',
+    blurb: 'Structs and methods in package main',
+    files: title => [
+      { path: 'main.go', content: `// ${codeTitle(title)}
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"strings"
+)
+
+func main() {
+	service := NewRecordService()
+	fmt.Println("=== ${codeTitle(title)} ===")
+
+	scanner := bufio.NewScanner(os.Stdin)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" {
+			continue
+		}
+		parts := strings.SplitN(line, " ", 2)
+		switch parts[0] {
+		case "add":
+			name := ""
+			if len(parts) > 1 {
+				name = parts[1]
+			}
+			record := service.Add(name)
+			fmt.Printf("Added #%d %s\\n", record.ID, record.Name)
+		case "list":
+			for _, record := range service.FindAll() {
+				fmt.Println(record)
+			}
+		default:
+			fmt.Println("Unknown command:", parts[0])
+		}
+	}
+}
+` },
+      { path: 'record.go', content: `package main
+
+import "fmt"
+
+// Record is one item stored by the app.
+type Record struct {
+	ID   int
+	Name string
+}
+
+func (r Record) String() string {
+	return fmt.Sprintf("#%d %s", r.ID, r.Name)
+}
+` },
+      { path: 'record_service.go', content: `package main
+
+// RecordService keeps records in memory.
+type RecordService struct {
+	records []Record
+	nextID  int
+}
+
+// NewRecordService creates an empty service.
+func NewRecordService() *RecordService {
+	return &RecordService{nextID: 1}
+}
+
+// Add stores a new record and returns it.
+func (s *RecordService) Add(name string) Record {
+	record := Record{ID: s.nextID, Name: name}
+	s.nextID++
+	s.records = append(s.records, record)
+	return record
+}
+
+// FindAll returns every record.
+func (s *RecordService) FindAll() []Record {
+	return s.records
+}
+` },
+      { path: 'README.md', content: readme(title, 'Run Project runs `go run *.go`. Keep every .go file in the top folder, in `package main`. Only the standard library is available.') },
+    ],
+  },
+  {
+    id: 'rust', label: 'Rust', runtime: 'rust', entry: 'src/main.rs', stdin: 'add First record\nadd Second record\nlist\n',
+    blurb: 'Modules, structs and traits, compiled with rustc',
+    files: title => [
+      { path: 'src/main.rs', content: `// ${codeTitle(title)}
+mod record;
+mod record_service;
+
+use record_service::RecordService;
+use std::io::{self, BufRead};
+
+fn main() {
+    let mut service = RecordService::new();
+    println!("=== ${codeTitle(title)} ===");
+
+    let stdin = io::stdin();
+    for line in stdin.lock().lines() {
+        let line = match line {
+            Ok(text) => text,
+            Err(_) => break,
+        };
+        let line = line.trim();
+        if line.is_empty() {
+            continue;
+        }
+        let mut parts = line.splitn(2, ' ');
+        let command = parts.next().unwrap_or("");
+        let rest = parts.next().unwrap_or("").to_string();
+        match command {
+            "add" => {
+                let record = service.add(rest);
+                println!("Added #{} {}", record.id, record.name);
+            }
+            "list" => {
+                for record in service.find_all() {
+                    println!("{}", record);
+                }
+            }
+            _ => println!("Unknown command: {}", command),
+        }
+    }
+}
+` },
+      { path: 'src/record.rs', content: `use std::fmt;
+
+pub struct Record {
+    pub id: u32,
+    pub name: String,
+}
+
+impl fmt::Display for Record {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "#{} {}", self.id, self.name)
+    }
+}
+` },
+      { path: 'src/record_service.rs', content: `use super::record::Record;
+
+pub struct RecordService {
+    records: Vec<Record>,
+    next_id: u32,
+}
+
+impl RecordService {
+    pub fn new() -> RecordService {
+        RecordService { records: Vec::new(), next_id: 1 }
+    }
+
+    pub fn add(&mut self, name: String) -> &Record {
+        let record = Record { id: self.next_id, name: name };
+        self.next_id += 1;
+        self.records.push(record);
+        self.records.last().unwrap()
+    }
+
+    pub fn find_all(&self) -> &[Record] {
+        &self.records
+    }
+}
+` },
+      { path: 'Cargo.toml', content: '[package]\nname = "mini-project"\nversion = "0.1.0"\nedition = "2018"\n\n[dependencies]\n' },
+      { path: 'README.md', content: readme(title, 'Run Project compiles `src/main.rs` with rustc (modules in src/ are found from `mod` lines) and runs it. Crates from crates.io are not available in the sandbox; Cargo.toml is there for building on your own machine with `cargo run`.') },
+    ],
+  },
+  {
+    id: 'php', label: 'PHP', runtime: 'php', entry: 'main.php', stdin: 'add First record\nadd Second record\nlist\n',
+    blurb: 'Classes in src/, loaded with require_once',
+    files: title => [
+      { path: 'main.php', content: `<?php
+// ${codeTitle(title)}
+require_once __DIR__ . '/src/Record.php';
+require_once __DIR__ . '/src/RecordService.php';
+
+$service = new RecordService();
+echo "=== ${codeTitle(title)} ===\\n";
+
+while (($line = fgets(STDIN)) !== false) {
+    $line = trim($line);
+    if ($line === '') {
+        continue;
+    }
+    $parts = explode(' ', $line, 2);
+    $command = $parts[0];
+    $rest = $parts[1] ?? '';
+    switch ($command) {
+        case 'add':
+            $record = $service->add($rest);
+            echo "Added #{$record->id} {$record->name}\\n";
+            break;
+        case 'list':
+            foreach ($service->findAll() as $record) {
+                echo $record, "\\n";
+            }
+            break;
+        default:
+            echo "Unknown command: $command\\n";
+    }
+}
+` },
+      { path: 'src/Record.php', content: `<?php
+
+class Record
+{
+    public int $id;
+    public string $name;
+
+    public function __construct(int $id, string $name)
+    {
+        $this->id = $id;
+        $this->name = $name;
+    }
+
+    public function __toString(): string
+    {
+        return "#{$this->id} {$this->name}";
+    }
+}
+` },
+      { path: 'src/RecordService.php', content: `<?php
+
+class RecordService
+{
+    /** @var Record[] */
+    private array $records = [];
+    private int $nextId = 1;
+
+    public function add(string $name): Record
+    {
+        $record = new Record($this->nextId++, $name);
+        $this->records[] = $record;
+        return $record;
+    }
+
+    /** @return Record[] */
+    public function findAll(): array
+    {
+        return $this->records;
+    }
+}
+` },
+      { path: 'README.md', content: readme(title, 'Run Project runs `php main.php` (PHP 7.4, command line). Read input with `fgets(STDIN)`. There is no web server or database in the sandbox.') },
+    ],
+  },
+  {
+    id: 'ruby', label: 'Ruby', runtime: 'ruby', entry: 'main.rb', stdin: 'add First record\nadd Second record\nlist\n',
+    blurb: 'Classes in lib/, loaded with require_relative',
+    files: title => [
+      { path: 'main.rb', content: `# ${codeTitle(title)}
+require_relative 'lib/record'
+require_relative 'lib/record_service'
+
+service = RecordService.new
+puts '=== ${codeTitle(title)} ==='
+
+STDIN.each_line do |raw|
+  line = raw.strip
+  next if line.empty?
+
+  command, rest = line.split(' ', 2)
+  case command
+  when 'add'
+    record = service.add(rest.to_s)
+    puts "Added ##{record.id} #{record.name}"
+  when 'list'
+    service.find_all.each { |record| puts record }
+  else
+    puts "Unknown command: #{command}"
+  end
+end
+` },
+      { path: 'lib/record.rb', content: `class Record
+  attr_reader :id, :name
+
+  def initialize(id, name)
+    @id = id
+    @name = name
+  end
+
+  def to_s
+    "##{@id} #{@name}"
+  end
+end
+` },
+      { path: 'lib/record_service.rb', content: `class RecordService
+  def initialize
+    @records = []
+    @next_id = 1
+  end
+
+  def add(name)
+    record = Record.new(@next_id, name)
+    @next_id += 1
+    @records << record
+    record
+  end
+
+  def find_all
+    @records.dup
+  end
+end
+` },
+      { path: 'README.md', content: readme(title, 'Run Project runs `ruby main.rb` (Ruby 2.7). Only the standard library is available in the sandbox.') },
+    ],
+  },
+  {
+    id: 'sqlite', label: 'SQL', runtime: 'sqlite', entry: '01_schema.sql', stdin: '',
+    blurb: 'Tables, data and queries in .sql files (SQLite)',
+    files: title => [
+      { path: '01_schema.sql', content: `-- ${codeTitle(title)}
+-- 1) Tables. Files run in name order (01, 02, 03 ...) on a fresh database every Run.
+
+DROP TABLE IF EXISTS students;
+
+CREATE TABLE students (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  roll_no     TEXT    NOT NULL UNIQUE,
+  name        TEXT    NOT NULL,
+  department  TEXT    NOT NULL,
+  year        INTEGER NOT NULL CHECK (year BETWEEN 1 AND 4),
+  marks       INTEGER NOT NULL CHECK (marks BETWEEN 0 AND 100)
+);
+
+CREATE INDEX idx_students_marks ON students (marks);
+` },
+      { path: '02_data.sql', content: `-- 2) Data. Add your own rows here.
+
+INSERT INTO students (roll_no, name, department, year, marks) VALUES
+  ('CS001', 'Aarav Sharma',  'CSE',  3, 92),
+  ('CS002', 'Diya Patel',    'CSE',  3, 88),
+  ('EC001', 'Rohan Iyer',    'ECE',  2, 79),
+  ('ME001', 'Sneha Reddy',   'MECH', 4, 95),
+  ('CV001', 'Kabir Singh',   'CIVIL', 1, 67);
+
+-- 150 sample students, generated so the queries have enough rows to work with.
+-- Delete this block once you have added your own data.
+WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 150)
+INSERT INTO students (roll_no, name, department, year, marks)
+SELECT printf('GEN%03d', i),
+       'Student ' || i,
+       CASE i % 4 WHEN 0 THEN 'CSE' WHEN 1 THEN 'ECE' WHEN 2 THEN 'MECH' ELSE 'CIVIL' END,
+       1 + i % 4,
+       (i * 37) % 101
+FROM n;
+` },
+      { path: '03_queries.sql', content: `-- 3) Queries. Every SELECT is shown as a table in the Output.
+
+-- Top 100 students by marks
+SELECT RANK() OVER (ORDER BY marks DESC) AS position,
+       roll_no, name, department, year, marks
+FROM students
+ORDER BY marks DESC, roll_no
+LIMIT 100;
+
+-- Students and average marks per department
+SELECT department,
+       COUNT(*)              AS students,
+       ROUND(AVG(marks), 1)  AS avg_marks,
+       MAX(marks)            AS top_marks
+FROM students
+GROUP BY department
+ORDER BY avg_marks DESC;
+` },
+      { path: 'README.md', content: readme(title, 'Run Project runs every .sql file in name order (01_schema.sql, 02_data.sql, 03_queries.sql …) on a fresh SQLite database, and shows each SELECT as a table. The database starts empty on every Run, so keep CREATE TABLE and INSERT statements in the files. Build checks every statement without printing the tables.\n\nSQLite supports standard SQL: JOIN, GROUP BY, subqueries, views, triggers, foreign keys and window functions such as RANK() OVER (...).') },
     ],
   },
   {
@@ -887,9 +1321,15 @@ export const recommendedTemplate = (technology = ''): WsTemplate | undefined => 
     : /python|django|flask/.test(t) ? 'python'
     : /c\+\+|cpp/.test(t) ? 'cpp'
     : /react|next\.?js/.test(t) ? 'react'
+    : /\bgo\b|golang/.test(t) ? 'go'
+    : /rust/.test(t) ? 'rust'
+    : /php|laravel|codeigniter|wordpress/.test(t) ? 'php'
+    : /ruby|rails/.test(t) ? 'ruby'
     : /node|express|mean|javascript|\bjs\b/.test(t) ? 'javascript'
     : /mern/.test(t) ? 'react'
     : /angular/.test(t) ? 'angular'
+    : /typescript|\bts\b|nest\.?js/.test(t) ? 'typescript'
+    : /\bsql\b|sqlite|mysql|postgres|oracle|dbms|database/.test(t) ? 'sqlite'
     : /html|css|web|vue|frontend|front-end/.test(t) ? 'web'
     : /(^|[^a-z])c([^a-z#+]|$)/.test(t) ? 'c'
     : ''

@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Spinner } from 'react-bootstrap'
 import {
-  ArrowRight, Calendar, CheckCircle2, Check, Eye, FileText, FileCode2, Network, MonitorPlay, Bookmark,
+  ArrowRight, ChevronLeft, ChevronRight, Calendar, CheckCircle2, Check, Eye, FileText, FileCode2, Network, MonitorPlay, Bookmark,
   Trash2, Upload, Send, Target, ListChecks, Layers, Workflow, MessageSquare, Award, Clock, FolderKanban, AlertCircle,
-  X, FileDown, Download, Printer, BadgeCheck, Loader2, Lightbulb, Code2, ArrowLeft, Play, ShoppingCart, Landmark, BookOpen, HeartPulse, Hotel, GraduationCap, MessageCircle, Bus, Utensils, Users, Package, Gamepad2, Sparkles, Maximize2, Minimize2,
+  X, FileDown, Download, Printer, BadgeCheck, Loader2, Lightbulb, Code2, Play, ShoppingCart, Landmark, BookOpen, HeartPulse, Hotel, GraduationCap, MessageCircle, Bus, Utensils, Users, Package, Gamepad2, Sparkles, Maximize2, Minimize2,
 } from 'lucide-react'
 import DOMPurify from 'dompurify'
 import { builtInTemplate, downloadTemplateDocx, type DeliverableTemplate } from './miniProjectTemplates'
@@ -13,7 +13,8 @@ import { openMiniProjectRecord } from './miniProjectRecord'
 import MiniProjectCertificate from './MiniProjectCertificate'
 import { useAuthContext } from '@/context/useAuthContext'
 import { useProfile } from '@/app/student/dashboard/components/hooks/useProfile'
-import MiniProjectWorkspace, { type WorkspaceHandle } from './MiniProjectWorkspace'
+import MiniProjectWorkspace, { TemplateIcon, type WorkspaceHandle } from './MiniProjectWorkspace'
+import { WS_TEMPLATES, recommendedTemplate, runtimeLabel, type WsRuntime, type WsTemplate } from './workspaceTemplates'
 import MiniProjectPractice, { AiReviewCard, gateFrom, loadReviewGate, reviewMissing, vivaMissing, type ReviewGate } from './MiniProjectPractice'
 
 /* Mini Projects (student): the projects assigned to the student's batch, the deliverables
@@ -343,6 +344,11 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
   const [preparing, setPreparing] = useState(false)
   const wsRef = useRef<WorkspaceHandle>(null)
   const [gate, setGate] = useState<ReviewGate | null>(null)   // AI code review needed before submit
+  // The project's language: chosen once on the Language step (before Source Code), then fixed
+  // existing: the language of code already in the workspace before the student chose (kept if they pick the same one)
+  const [lang, setLang] = useState<{ loaded: boolean; runtime: WsRuntime | null; existing?: WsRuntime | null }>({ loaded: false, runtime: null })
+  const [langPick, setLangPick] = useState<WsTemplate | null>(null)
+  const [langSaving, setLangSaving] = useState(false)
   /** Jump to a file / line in the workspace (it may still be loading the first time). */
   const openCode = (file: string, line: number) => {
     setTab('workspace')   // resolved to the Source Code step below
@@ -366,6 +372,33 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
       .then(j => { setProject(j.project); setSub(j.submission) })
       .catch(e => setError(e.message))
   }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    api(`/student/${id}/workspace`)
+      .then(j => {
+        const ws = j.workspace
+        const started = ws?.files?.some((f: { path: string }) => !/\.(png|jpe?g|gif|webp|svg|ico|bmp|avif)$/i.test(f.path))
+        setLang({ loaded: true, runtime: ws?.languageChosenAt ? ws.runtime : null, existing: started ? ws.runtime : null })
+      })
+      .catch(() => setLang({ loaded: true, runtime: null }))
+  }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Language step: create the starter files in the chosen language (this fixes the project's language). */
+  const chooseLanguage = async (tpl: WsTemplate) => {
+    if (!project) return
+    const keepFiles = !!lang.existing && lang.existing === tpl.runtime
+    if (lang.existing && !keepFiles && !window.confirm(`Your workspace already has ${runtimeLabel(lang.existing)} code. Choosing ${runtimeLabel(tpl.runtime)} replaces those files with the ${tpl.label} starter files. Continue?`)) return
+    setLangSaving(true)
+    try {
+      await api(`/student/${id}/workspace/language`, {
+        method: 'POST',
+        body: JSON.stringify({ runtime: tpl.runtime, keepFiles, entryFile: tpl.entry, stdin: tpl.stdin, files: tpl.files(project.title) }),
+      })
+      setLang({ loaded: true, runtime: tpl.runtime, existing: tpl.runtime }); setLangPick(null)
+      say(true, keepFiles ? `Language set to ${runtimeLabel(tpl.runtime)}. Your existing code is kept.` : `${runtimeLabel(tpl.runtime)} starter files are ready in your workspace.`)
+      goStep(codeStep)
+    } catch (e: any) { say(false, e.message) } finally { setLangSaving(false) }
+  }
 
   useEffect(() => {
     if (chatOpen) threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight })
@@ -611,13 +644,16 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
     if (src) steps.push(reviewStep)
   }
   if (!sourceKey) steps.push({ k: 'code', label: 'Source Code', short: hasCode ? 'Code in workspace' : 'Write your code', done: hasCode }, reviewStep)
+  // the Language step comes right before Source Code
+  const langStep: StepDef = { k: 'lang', label: 'Language', short: lang.runtime ? runtimeLabel(lang.runtime).replace(/ \(.*\)$/, '') : 'Choose one', done: !!lang.runtime }
+  steps.splice(Math.max(1, steps.findIndex(s => s.k === codeStep)), 0, langStep)
   steps.push({ k: 'submission', label: 'Submit', short: editable ? 'Final check' : 'Submitted', done: !editable })
   const work = steps.slice(1, -1)
   const ready = work.every(s => s.done || (s.d && !s.d.required) || (s.k === 'review' && !hasCode))
   const stepIdx = Math.max(0, steps.findIndex(s => s.k === cur))
   const curStep = steps[stepIdx]
   const firstTodo = steps.find(s => !s.done) || steps[steps.length - 1]
-  if (resume && gate) {   // the step ticks need the AI review / viva state, so wait for it
+  if (resume && gate && lang.loaded) {   // the step ticks need the AI review / viva state, so wait for it
     setResume(false)
     const to = firstTodo.k === 'details' ? steps[1].k : firstTodo.k
     if (to !== tab) setTab(to)
@@ -628,29 +664,17 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
     onOpenCode: openCode,
     onChange: (pr: Parameters<typeof gateFrom>[0]) => setGate(g => gateFrom(pr, g?.hasCode ?? false, g)),
   }
-  const stepNav = (
-    <div className="mp-stepnav">
-      <div className="mp-stepnav-side">
-        {stepIdx > 0 && <button className="mp-nav-btn mp-nav-back" onClick={() => goStep(steps[stepIdx - 1].k)}><ArrowLeft size={15} /> <span>Back</span><small>{steps[stepIdx - 1].label}</small></button>}
-      </div>
-      <div className="mp-stepnav-mid">
-        <span>{stepIdx === 0 ? 'Overview' : `Step ${stepIdx} of ${steps.length - 1}`}</span>
-        <div className="mp-stepnav-dots">{steps.map((st, i) => <i key={st.k} className={`${st.done ? 'is-done' : ''}${i === stepIdx ? ' is-on' : ''}`} />)}</div>
-      </div>
-      <div className="mp-stepnav-side is-right">
-        {stepIdx < steps.length - 1 && <button className="mp-nav-btn mp-nav-next" onClick={() => goStep(steps[stepIdx + 1].k)}><span>Next</span><small>{steps[stepIdx + 1].label}</small> <ArrowRight size={15} /></button>}
-      </div>
-    </div>
-  )
-
   return (
     <div className="mp">
       <Styles />
 
       {/* header: one row — back, the step flow, discussion, actions */}
       <div className="mp-head">
-        {onClose && <button className="mp-icon-btn mp-head-back" onClick={onClose} title="Back to Mini Projects" aria-label="Back to Mini Projects"><ArrowLeft size={17} /></button>}
           {/* the project flow, in the header */}
+        <button className="mp-step-prev" onClick={() => stepIdx > 0 && goStep(steps[stepIdx - 1].k)} disabled={stepIdx === 0}
+          title={stepIdx > 0 ? `Back: ${steps[stepIdx - 1].label}` : undefined} aria-label={stepIdx > 0 ? `Back to ${steps[stepIdx - 1].label}` : 'Back'}>
+          <ChevronLeft size={18} />
+        </button>
         <nav className="mp-stepper is-head" aria-label="Project steps">
           {steps.map((st, i) => {
             const on = cur === st.k
@@ -663,6 +687,11 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
             )
           })}
         </nav>
+        {stepIdx < steps.length - 1 && (
+          <button className="mp-step-next" onClick={() => goStep(steps[stepIdx + 1].k)} title={`Next: ${steps[stepIdx + 1].label}`} aria-label={`Next: ${steps[stepIdx + 1].label}`}>
+            Next <ChevronRight size={17} />
+          </button>
+        )}
         <div className="mp-tabs">
           <button className={`mp-tab mp-tab-chat${chatOpen ? ' is-chat' : ''}`} onClick={() => setChatOpen(o => !o)} aria-expanded={chatOpen}>
             <MessageSquare size={15} /> Discussion{sub?.messages.length ? ` (${sub.messages.length})` : ''}
@@ -797,9 +826,10 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
       )}
 
       {/* ── workspace (kept mounted after the first visit so open files and undo history survive tab switches) ── */}
-      {wsOpened && (
+      {wsOpened && lang.runtime && (
         <div style={{ display: cur === codeStep ? 'block' : 'none' }}>
           <MiniProjectWorkspace
+            key={lang.runtime}
             ref={wsRef}
             projectId={id}
             title={project.title}
@@ -810,6 +840,63 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
           />
         </div>
       )}
+
+      {/* ── Language step: the student picks the project's language once ── */}
+      {cur === 'lang' && (() => {
+        const rec = recommendedTemplate(project.technology)
+        const chosen = lang.runtime
+        const pick = langPick
+        return (
+          <div className="mp-box mp-lang">
+            <div className="mp-lang-h">
+              <div>
+                <h3>{chosen ? 'Your project language' : 'Choose your project language'}</h3>
+                <p className="mp-muted">
+                  {chosen
+                    ? <>This project is being built in <b>{runtimeLabel(chosen)}</b>. The language can't be changed once a project is started.</>
+                    : <>Pick the language you will build <b>{project.title}</b> in. Your workspace gets its starter files. {rec && <>Recommended for <b>{project.technology}</b>: <b>{rec.label}</b>.</>}</>}
+                </p>
+                {!chosen && lang.existing && (
+                  <div className="mp-lang-note"><AlertCircle size={15} /><span>Your workspace already has <b>{runtimeLabel(lang.existing)}</b> code. Choose <b>{runtimeLabel(lang.existing)}</b> to keep it; another language replaces it with new starter files.</span></div>
+                )}
+              </div>
+              {chosen && <span className="mp-lang-locked"><CheckCircle2 size={15} /> {runtimeLabel(chosen)}</span>}
+            </div>
+            <div className="mp-lang-grid">
+              {WS_TEMPLATES.map(t => {
+                const isChosen = chosen === t.runtime
+                const off = !!chosen && !isChosen
+                return (
+                  <button key={t.id} type="button"
+                    className={`mp-lang-card${isChosen || pick?.id === t.id ? ' is-on' : ''}${off ? ' is-off' : ''}`}
+                    disabled={off || !!chosen || !editable} aria-pressed={isChosen || pick?.id === t.id}
+                    onClick={() => setLangPick(t)}>
+                    {!chosen && (lang.existing ? lang.existing === t.runtime && <span className="mp-lang-rec is-yours">Your code</span> : rec?.id === t.id && <span className="mp-lang-rec">Recommended</span>)}
+                    <span className="mp-lang-ico"><TemplateIcon id={t.id} size={22} /></span>
+                    <b>{t.label}</b>
+                    <small>{t.blurb}</small>
+                    {(isChosen || pick?.id === t.id) && <span className="mp-lang-tick"><Check size={12} strokeWidth={3} /></span>}
+                  </button>
+                )
+              })}
+            </div>
+            {!chosen && editable && (
+              <div className="mp-lang-foot">
+                <span>{pick ? <><b>{pick.label}</b> selected{lang.existing ? (lang.existing === pick.runtime ? ': your existing code is kept' : ': your existing code will be replaced') : ''}. You can't change the language after you continue.</> : 'Select a language to continue.'}</span>
+                <button className="mp-btn mp-btn-violet" disabled={!pick || langSaving} onClick={() => pick && chooseLanguage(pick)}>
+                  {langSaving ? <Spinner animation="border" size="sm" /> : null} Confirm & open workspace <ArrowRight size={14} />
+                </button>
+              </div>
+            )}
+            {chosen && (
+              <div className="mp-lang-foot">
+                <span>Your code is in the workspace on the Source Code step.</span>
+                <button className="mp-btn mp-btn-violet" onClick={() => goStep(codeStep)}><Code2 size={14} /> Open Workspace</button>
+              </div>
+            )}
+          </div>
+        )
+      })()}
 
       {/* ── AI Review step: score + issues (and the faculty's feature tests) ── */}
       {cur === 'review' && (gate && !gate.hasCode && !gate.review ? (
@@ -833,6 +920,14 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
             <div className="mp-box-h" style={{ marginBottom: 12 }}>{d.label}{d.required ? <span className="mp-req">*</span> : <em className="mp-opt">optional</em>}</div>
             {src && <p className="mp-muted" style={{ margin: '0 0 12px' }}>Write, run and test your code in the workspace below. When it works, press “From Workspace” to attach it, or upload a ZIP.</p>}
             <div className="mp-files">{renderSlot(d)}</div>
+          </div>
+        )
+        if (src && lang.loaded && !lang.runtime && editable) return (
+          <div className="mp-box mp-step-empty">
+            <Code2 size={30} style={{ color: '#7c3aed' }} />
+            <b>Choose your language first</b>
+            <span className="mp-muted">Pick the language you will build this project in. Your workspace is set up with its starter files.</span>
+            <button className="mp-btn mp-btn-violet" onClick={() => goStep('lang')}>Choose Language <ArrowRight size={14} /></button>
           </div>
         )
         if (src) return slotBox
@@ -921,8 +1016,6 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
         </div>
       )}
 
-      <div className="mp-stepnav-space" />
-      {stepNav}
 
       {/* ── discussion: chat panel in the corner, over whatever tab is open ── */}
       {chatOpen && (
@@ -1052,7 +1145,7 @@ const Styles = () => (
     .mp-st.is-on .mp-st-t b { color: #6d28d9; }
     .mp-st.is-on .mp-st-t small { color: #8b5cf6; }
     @media (max-width: 900px) { .mp-st { min-width: 92px; } .mp-st-t small { display: none; } }
-    .mp-stepper.is-head { flex: 1 1 0; min-width: 0; margin: 0; padding: 2px 4px 0; border: 0; border-radius: 0; background: none; padding: 6px 14px 4px 4px; border-right: 1px solid ${BORDER}; }
+    .mp-stepper.is-head { flex: 1 1 0; min-width: 0; margin: 0; padding: 2px 4px 0; border: 0; border-radius: 0; background: none; padding: 6px 6px 4px 4px; }
     .mp-stepper.is-head .mp-st { min-width: 92px; gap: 5px; padding: 0 2px; }
     .mp-stepper.is-head .mp-st-n { width: 28px; height: 28px; font-size: .74rem; }
     .mp-stepper.is-head .mp-st:not(:last-child)::after { top: 13px; left: calc(50% + 20px); right: calc(-50% + 20px); height: 2px; }
@@ -1063,6 +1156,33 @@ const Styles = () => (
     .mp-ov-title-main { flex: 1; min-width: 0; }
     .mp-ov-title-h { font-size: 1.15rem; font-weight: 800; margin: 0 0 6px; color: ${TEXT}; line-height: 1.3; }
     .mp-tab-full { padding-left: 11px !important; padding-right: 11px !important; }
+    .mp-lang { padding: 22px 24px; }
+    .mp-lang-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .mp .mp-lang-h h3 { margin: 0 0 4px; font-size: 1.08rem; font-weight: 800; color: #0f172a !important; }
+    .mp-lang-h p { margin: 0; font-size: .86rem; }
+    .mp-lang-locked { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; font-size: .8rem; font-weight: 700; }
+    .mp-lang-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 12px; }
+    .mp-lang-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px 14px 14px; text-align: left; border: 1px solid ${BORDER}; border-radius: 14px; background: #fff; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+    .mp-lang-card:hover:not(:disabled) { border-color: #c4b5fd; box-shadow: 0 6px 18px rgba(124,58,237,.10); transform: translateY(-1px); }
+    .mp-lang-card b { font-size: .92rem; color: #0f172a; }
+    .mp-lang-card small { font-size: .75rem; color: #64748b; line-height: 1.4; }
+    .mp-lang-ico { width: 40px; height: 40px; margin-bottom: 6px; border-radius: 11px; display: grid; place-items: center; background: #f8fafc; border: 1px solid #eef0f3; }
+    .mp-lang-card.is-on { border-color: #7c3aed; background: #faf5ff; box-shadow: 0 0 0 1px #7c3aed inset, 0 6px 18px rgba(124,58,237,.12); }
+    .mp-lang-card.is-off { opacity: .4; filter: grayscale(.7); cursor: not-allowed; }
+    .mp-lang-card:disabled:not(.is-off) { cursor: default; }
+    .mp-lang-tick { position: absolute; top: 12px; right: 12px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #7c3aed; color: #fff; }
+    .mp-lang-rec { position: absolute; top: 12px; right: 12px; padding: 2px 8px; border-radius: 999px; background: #fff7ed; border: 1px solid #fed7aa; color: #c2410c; font-size: .64rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+    .mp-lang-card.is-on .mp-lang-rec { display: none; }
+    .mp-lang-rec.is-yours { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .mp-lang-note { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-size: .82rem; line-height: 1.5; }
+    .mp-lang-note svg { flex-shrink: 0; margin-top: 2px; }
+    .mp-lang-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 18px; padding-top: 16px; border-top: 1px solid ${BORDER}; font-size: .85rem; color: #475569; }
+    .mp-step-prev, .mp-step-next { flex-shrink: 0; align-self: center; box-sizing: border-box; height: 36px; margin: 0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all .15s; }
+    .mp-step-prev { width: 36px; padding: 0; border-radius: 50%; border: 1px solid ${BORDER}; background: #fff; color: #475569; }
+    .mp-step-prev:hover:not(:disabled) { border-color: #c4b5fd; color: #6d28d9; background: #f5f3ff; }
+    .mp-step-prev:disabled { opacity: .35; cursor: default; }
+    .mp-step-next { margin-right: 6px; gap: 4px; padding: 0 12px 0 16px; border: 0; border-radius: 999px; background: linear-gradient(90deg, #f97316, #ea580c); color: #fff; font-size: .84rem; font-weight: 700; box-shadow: 0 3px 10px rgba(234,88,12,.25); }
+    .mp-step-next:hover { box-shadow: 0 5px 14px rgba(234,88,12,.35); transform: translateX(1px); }
     .mp-ov-body > .mp { min-height: 100%; display: flex; flex-direction: column; }
     .mp-stepnav { position: sticky; bottom: 0; z-index: 15; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px;
       margin-top: auto; padding: 12px 16px; background: rgba(255,255,255,.96); backdrop-filter: blur(6px); border: 1px solid ${BORDER}; border-radius: 16px; box-shadow: 0 10px 28px rgba(15,23,42,.08); }
@@ -1156,7 +1276,6 @@ const Styles = () => (
     .mp-btn-ghost:hover:not(:disabled) { background: #fff7ed; border-color: ${ORANGE}; }
     .mp-btn-sm { padding: 6px 12px; font-size: .76rem; }
     .mp-head { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: #fff; border-bottom: 1px solid ${BORDER}; padding: 10px 16px; margin: -12px -8px 24px; box-shadow: 0 2px 8px rgba(15,23,42,.06); }
-    .mp-head-back { flex-shrink: 0; }
     .mp-head-main { flex: 1 1 220px; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding-right: 18px; border-right: 1px solid ${BORDER}; }
     .mp-head-main .mp-chips { flex-wrap: nowrap; overflow: hidden; }
     .mp-head-main .mp-chip { font-size: .66rem; padding: 2px 8px; white-space: nowrap; }

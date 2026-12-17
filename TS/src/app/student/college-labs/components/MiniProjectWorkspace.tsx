@@ -3,7 +3,7 @@ import Editor from '@monaco-editor/react'
 import {
   AlertCircle, AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, Clock, Code2, Eraser, FileCode2, FilePlus2,
   FileText, Folder, FolderOpen, FolderPlus, Globe, Hammer, History, Maximize2, Minimize2, PackageCheck,
-  Pencil, Play, Atom, Eye, Lock, PanelLeftClose, PanelLeftOpen, Hexagon, Image as ImageIcon, Copy, RefreshCw, Save, Terminal, Trash2, WrapText, X, Braces, MonitorPlay, Layers, Smartphone, Wifi, BatteryFull, Signal,
+  Pencil, Play, Atom, Eye, Lock, PanelLeftClose, PanelLeftOpen, Hexagon, Database, Image as ImageIcon, Copy, RefreshCw, Save, Terminal, Trash2, WrapText, X, Braces, MonitorPlay, Layers, Smartphone, Wifi, BatteryFull, Signal,
 } from 'lucide-react'
 import {
   getEditorLanguage, isAssetPath, isValidPath, MAX_IMAGE_BYTES, storedBytes, WS_MAX_FILES, WS_MAX_PROJECT_BYTES, type ProjectFile,
@@ -17,7 +17,7 @@ import { isBrowserRuntime, javaMainClass, recommendedTemplate, runtimeLabel, WS_
 
 type Api = (path: string, init?: RequestInit) => Promise<any>
 type Run = { kind: 'run' | 'build'; success: boolean; status: string; time: string; memory: number | null; at: string }
-type Workspace = { runtime: WsRuntime; entryFile: string; stdin: string; files: ProjectFile[]; runs: Run[]; updatedAt: string }
+type Workspace = { runtime: WsRuntime; entryFile: string; stdin: string; files: ProjectFile[]; runs: Run[]; languageChosenAt?: string | null; updatedAt: string }
 type TermLine = { kind: 'cmd' | 'out' | 'err' | 'ok' | 'info'; text: string }
 type Problem = { file: string; line: number; column: number; message: string; severity: 'error' | 'warning' }
 type ConsoleLine = { level: string; text: string }
@@ -37,7 +37,15 @@ type Props = {
 
 const EXT_COLOR: Record<string, string> = {
   java: '#f97316', py: '#3b82f6', js: '#eab308', jsx: '#06b6d4', tsx: '#06b6d4', ng: '#dd0031', ts: '#2563eb', html: '#ea580c', css: '#8b5cf6', json: '#16a34a',
-  c: '#0ea5e9', cpp: '#0284c7', h: '#64748b', hpp: '#64748b', md: '#64748b', go: '#06b6d4', rs: '#b45309', php: '#7c3aed', rb: '#dc2626',
+  c: '#0ea5e9', cpp: '#0284c7', h: '#64748b', hpp: '#64748b', md: '#64748b', go: '#06b6d4', rs: '#b45309', php: '#7c3aed', rb: '#dc2626', sql: '#0d9488',
+}
+/** Which file colour each starter template's icon uses. */
+const TPL_EXT: Record<string, string> = { javascript: 'js', python: 'py', web: 'html', react: 'jsx', angular: 'ng', typescript: 'ts', rust: 'rs', ruby: 'rb', sqlite: 'sql' }
+/** A starter template's icon in its language colour (also used by the project's Language step). */
+export const TemplateIcon = ({ id, size = 18 }: { id: string; size?: number }) => {
+  const color = id === 'reactnative' ? '#16a34a' : EXT_COLOR[TPL_EXT[id] || id]
+  const Icon = id === 'web' ? Globe : id === 'react' ? Atom : id === 'angular' ? Hexagon : id === 'reactnative' ? Smartphone : id === 'sqlite' ? Database : Code2
+  return <Icon size={size} style={{ color }} />
 }
 const extOf = (path: string) => path.split('.').pop()?.toLowerCase() || ''
 const baseName = (path: string) => path.split('/').pop() || path
@@ -116,6 +124,7 @@ const entryCandidatesFor = (runtime: WsRuntime, files: ProjectFile[]) => files.f
   if (runtime === 'angular') return e === 'ts' && !/\.(d|spec)\.ts$/.test(f.path)
   if (runtime === 'react' || runtime === 'reactnative') return /^(jsx?|tsx?)$/.test(e)
   if (runtime === 'web') return /^html?$/.test(e)
+  if (runtime === 'sqlite') return e === 'sql'
   return !['md', 'json', 'txt', 'h', 'hpp', 'css', 'html', 'xml', 'yml', 'yaml'].includes(e) && !/__init__\.py$/.test(f.path)
 })
 const ENTRY_NAMES: Partial<Record<WsRuntime, RegExp>> = {
@@ -131,6 +140,7 @@ const ENTRY_NAMES: Partial<Record<WsRuntime, RegExp>> = {
   rust: /^(.*\/)?main\.rs$/,
   typescript: /^(.*\/)?(index|main)\.ts$/,
   php: /^(.*\/)?index\.php$/,
+  sqlite: /^(.*\/)?(0*1_)?schema\.sql$/,
   ruby: /^(.*\/)?main\.rb$/,
 }
 /** The file a project starts from: the conventional name, or (Java) the class with main(). */
@@ -194,6 +204,8 @@ const MiniProjectWorkspace = forwardRef<WorkspaceHandle, Props>(({ projectId, ti
   const [loaded, setLoaded] = useState(false)
   const [loadError, setLoadError] = useState('')
   const [runtime, setRuntime] = useState<WsRuntime>('java')
+  // The project's language, fixed once it is started (the server enforces this too)
+  const [lockedRuntime, setLockedRuntime] = useState<WsRuntime | null>(null)
   const [entryFile, setEntryFile] = useState('')
   const [stdin, setStdin] = useState('')
   const [files, setFiles] = useState<ProjectFile[]>([])
@@ -269,6 +281,7 @@ const MiniProjectWorkspace = forwardRef<WorkspaceHandle, Props>(({ projectId, ti
           const rt = detectRuntime(ws.runtime, ws.files)
           const entry = rt === ws.runtime && entryCandidatesFor(rt, ws.files).some(f => f.path === ws.entryFile) ? ws.entryFile : defaultEntry(rt, ws.files)
           setRuntime(rt); setEntryFile(entry); setStdin(ws.stdin); setFiles(ws.files); setRuns(ws.runs || [])
+          if (ws.languageChosenAt) setLockedRuntime(rt)
           savedAssets.current = new Map(ws.files.filter(f => isAssetPath(f.path)).map(f => [f.path, f.content]))
           const corrected = (rt !== ws.runtime || entry !== ws.entryFile) && editable
           if (corrected) revision.current += 1      // autosave stores the corrected runtime / entry
@@ -510,7 +523,12 @@ const MiniProjectWorkspace = forwardRef<WorkspaceHandle, Props>(({ projectId, ti
   }
 
   const applyTemplate = (tpl: WsTemplate) => {
+    if (lockedRuntime && tpl.runtime !== lockedRuntime) {
+      setPicker(null)
+      return say(false, `This project uses ${runtimeLabel(lockedRuntime)}. The language can't be changed once a project is started.`)
+    }
     const fs = tpl.files(title || 'Mini Project')
+    setLockedRuntime(tpl.runtime)
     setRuntime(tpl.runtime); setEntryFile(tpl.entry); setStdin(tpl.stdin); setFiles(fs); setFolders([])
     setActiveFile(tpl.entry); setOpenTabs([tpl.entry]); setCollapsed(new Set()); setSelectedFolder('')
     setTerminal([]); setProblems([]); setBuildOutput(''); setLastStdout(null); setConsoleLines([])
@@ -529,7 +547,7 @@ const MiniProjectWorkspace = forwardRef<WorkspaceHandle, Props>(({ projectId, ti
     const rt = WS_RUNTIMES.find(r => r.id === runtime)
     const entry = files.find(f => f.path === entryFile)
     const cmd = kind === 'build'
-      ? (runtime === 'java' ? 'javac -d build $(find . -name "*.java")' : runtime === 'c' || runtime === 'cpp' ? `${runtime === 'c' ? 'gcc' : 'g++'} … -o app` : `check ${entryFile}`)
+      ? (runtime === 'java' ? 'javac -d build $(find . -name "*.java")' : runtime === 'c' || runtime === 'cpp' ? `${runtime === 'c' ? 'gcc' : 'g++'} … -o app` : runtime === 'sqlite' ? 'sqlite3 --check *.sql' : `check ${entryFile}`)
       : rt?.command(entryFile, javaMainClass(entryFile, entry?.content)) || entryFile
     setTerminal(t => [...t, { kind: 'cmd', text: `$ ${cmd}` }])
     setBottomTab('terminal')
@@ -962,11 +980,15 @@ const MiniProjectWorkspace = forwardRef<WorkspaceHandle, Props>(({ projectId, ti
               </div>
             ) : (
               <div className="ws-app">
+                {runtime === 'sqlite' ? (
+                  <div className="ws-sql-note"><Database size={14} /><span>SQL projects have no Program Input. <b>Run Project</b> runs every <code>.sql</code> file in name order (01, 02, 03…) on a fresh database and shows each <code>SELECT</code> as a table below.</span></div>
+                ) : <>
                 <div className="ws-app-h"><span>Program Input <small>(stdin, sent when you run)</small></span></div>
                 <textarea className="ws-stdin" value={stdin} readOnly={!editable && !review} spellCheck={false}
                   placeholder="Type the input your program reads, one value per line…"
                   onChange={e => { setStdin(e.target.value); if (!review) touch() }} />
-                <div className="ws-app-h"><span>Program Output</span>{busy === 'run' && <span className="ws-spin ws-spin-sm" />}</div>
+                </>}
+                <div className="ws-app-h"><span>{runtime === 'sqlite' ? 'Query Results' : 'Program Output'}</span>{busy === 'run' && <span className="ws-spin ws-spin-sm" />}</div>
                 <pre className="ws-stdout">{lastStdout === null ? <span className="ws-muted">Click Run Project to see your program's output here.</span> : lastStdout || <span className="ws-muted">(no output)</span>}</pre>
               </div>
             )
@@ -1064,16 +1086,22 @@ const MiniProjectWorkspace = forwardRef<WorkspaceHandle, Props>(({ projectId, ti
           {errorCount > 0 && <div className="ws-qa-note"><AlertCircle size={12} /> {errorCount} error(s) in the last build. See Problems.</div>}
           {!review && <>
           <div className="ws-sub-h">Starter Templates</div>
+          {lockedRuntime && (
+            <div className="ws-lang-lock"><Lock size={12} /><span>Language: <b>{runtimeLabel(lockedRuntime)}</b>. It can't be changed once the project is started.</span></div>
+          )}
           <div className="ws-tpls">
-            {WS_TEMPLATES.map(t => (
-              <button key={t.id} className={`ws-tpl ${runtime === t.runtime ? 'is-on' : ''}`} disabled={!editable} title={t.blurb}
+            {WS_TEMPLATES.map(t => {
+              const blocked = !!lockedRuntime && t.runtime !== lockedRuntime
+              return (
+              <button key={t.id} className={`ws-tpl ${runtime === t.runtime ? 'is-on' : ''}${blocked ? ' is-locked' : ''}`} disabled={!editable || blocked}
+                title={blocked ? `Locked: this project uses ${runtimeLabel(lockedRuntime!)}` : runtime === t.runtime ? `Reset to the ${t.label} starter files` : t.blurb}
                 onClick={() => setPicker(t)}>
-                <span className="ws-tpl-ico" style={{ color: t.id === 'reactnative' ? '#16a34a' : EXT_COLOR[t.id === 'javascript' ? 'js' : t.id === 'python' ? 'py' : t.id === 'web' ? 'html' : t.id === 'react' ? 'jsx' : t.id === 'angular' ? 'ng' : t.id] }}>
-                  {t.id === 'web' ? <Globe size={18} /> : t.id === 'react' ? <Atom size={18} /> : t.id === 'angular' ? <Hexagon size={18} /> : t.id === 'reactnative' ? <Smartphone size={18} /> : <Code2 size={18} />}
-                </span>
+                {blocked && <Lock size={10} className="ws-tpl-lock" aria-hidden="true" />}
+                <span className="ws-tpl-ico"><TemplateIcon id={t.id} size={18} /></span>
                 {t.label}
               </button>
-            ))}
+              )
+            })}
           </div>
           </>}
         </div>
@@ -1089,7 +1117,7 @@ const MiniProjectWorkspace = forwardRef<WorkspaceHandle, Props>(({ projectId, ti
                 <div className="ws-modal-h">Set up your project workspace</div>
                 <p className="ws-muted">Pick a starter project. It creates a folder structure you can edit, add files to and run. {recommended && <>Recommended for <b>{technology}</b>: <b>{recommended.label}</b>.</>}</p>
                 <div className="ws-pick">
-                  {WS_TEMPLATES.map(t => (
+                  {WS_TEMPLATES.filter(t => !lockedRuntime || t.runtime === lockedRuntime).map(t => (
                     <button key={t.id} className={`ws-pick-card ${recommended?.id === t.id ? 'is-rec' : ''}`} onClick={() => applyTemplate(t)}>
                       {recommended?.id === t.id && <span className="ws-rec">Recommended</span>}
                       <b>{t.label}</b><span>{t.blurb}</span>
@@ -1278,7 +1306,10 @@ const WsStyles = () => (
     .ws-app { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 8px; gap: 6px; }
     .ws-app-h { display: flex; align-items: center; justify-content: space-between; font-size: .72rem; font-weight: 700; color: #475569; }
     .ws-app-h small { font-weight: 500; color: #94a3b8; }
-    .ws-stdin { height: 90px; flex-shrink: 0; resize: vertical; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; font: 12px/1.5 'JetBrains Mono', Consolas, monospace; color: #1e293b; background: #f8fafc; outline-color: #c4b5fd; }
+    .ws-sql-note { display: flex; gap: 9px; align-items: flex-start; margin-bottom: 10px; padding: 10px 12px; border-radius: 10px; background: #f0fdfa; border: 1px solid #99f6e4; color: #115e59; font-size: .8rem; line-height: 1.5; }
+  .ws-sql-note svg { flex-shrink: 0; margin-top: 2px; }
+  .ws-sql-note code { padding: 0 4px; border-radius: 4px; background: #ccfbf1; color: #0f766e; font-size: .76rem; }
+  .ws-stdin { height: 90px; flex-shrink: 0; resize: vertical; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; font: 12px/1.5 'JetBrains Mono', Consolas, monospace; color: #1e293b; background: #f8fafc; outline-color: #c4b5fd; }
     .ws-stdout { flex: 1; min-height: 0; margin: 0; overflow: auto; padding: 10px 12px; border-radius: 8px; background: #0f172a; color: #e2e8f0; font: 12px/1.55 'JetBrains Mono', Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
     .ws-console { flex: 1; overflow: auto; font: 12px/1.5 'JetBrains Mono', Consolas, monospace; }
     .ws-console-bar { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #fff; border-bottom: 1px solid #f1f5f9; }
@@ -1322,6 +1353,11 @@ const WsStyles = () => (
     .ws-tpl:hover:not(:disabled) { border-color: #c4b5fd; }
     .ws-tpl.is-on { border-color: #8b5cf6; background: #f5f3ff; box-shadow: 0 0 0 1px #8b5cf6 inset; }
     .ws-tpl:disabled { opacity: .55; cursor: not-allowed; }
+    .ws-tpl { position: relative; }
+    .ws-tpl.is-locked { opacity: .4; background: #f8fafc; filter: grayscale(.6); }
+    .ws-tpl-lock { position: absolute; top: 5px; right: 5px; color: #94a3b8; }
+    .ws-lang-lock { display: flex; align-items: flex-start; gap: 7px; margin: 0 12px 8px; padding: 7px 10px; border-radius: 8px; background: #f5f3ff; border: 1px solid #ede9fe; color: #5b21b6; font-size: .74rem; line-height: 1.45; }
+    .ws-lang-lock svg { flex-shrink: 0; margin-top: 2px; }
     .ws-tpl-ico { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: #f8fafc; }
 
     .ws-notice { position: absolute; top: 6px; right: 0; z-index: 5; display: flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 9px; font-size: .78rem; font-weight: 600; box-shadow: 0 6px 18px rgba(15,23,42,.12); }
