@@ -4,9 +4,11 @@
    this gate shows the unlock screen instead of a page full of errors. */
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BadgeCheck, Bot, Check, Crown, Hammer, Lightbulb, Loader2, Lock, Presentation, Rocket, Trophy, Users } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Check, Crown, Hammer, Lightbulb, Loader2, Lock, Play, Presentation, Rocket } from 'lucide-react'
 import { useAuthContext } from '@/context/useAuthContext'
 import { Page, PageHead } from './common'
+import HowItWorks from './HowItWorks'
+import heroImg from '@/assets/images/startup/startup-hero.webp'
 
 export const STARTUP_MODULE_KEY = 'startupCentre'
 export const MAX_STARTUP_IDEAS = 12
@@ -19,11 +21,9 @@ const rupees = (paise: number) => `₹${Math.round(paise / 100).toLocaleString('
 
 const FEATURES = [
   { icon: Lightbulb, title: `Place 6 or ${MAX_STARTUP_IDEAS} startup ideas`, text: 'Guided 4-step wizard for problem, solution, market and team.' },
-  { icon: Bot, title: 'Eklav AI evaluation', text: 'A score out of 100 across 5 parameters, with clear recommendations.' },
   { icon: Hammer, title: 'Build MVP & mentor review', text: 'Step-by-step MVP checklist, then a review with an industry mentor.' },
   { icon: Rocket, title: 'Incubation to launch', text: '12-week incubation with goals, check-ins and proof of progress.' },
   { icon: Presentation, title: 'Pitch & Events', text: 'Register for pitch days, hackathons and startup programs.' },
-  { icon: Trophy, title: 'Startup Showcase', text: 'Watch demos of startups launched by Eklav students.' },
 ]
 
 // Razorpay checkout for Innovation Hub — used by the paywall and by "Upgrade to 12 ideas" on the home page
@@ -89,6 +89,7 @@ export const useStartupCheckout = (onDone: () => void) => {
 const Paywall = ({ info, onUnlocked }: { info: ModuleInfo | null; onUnlocked: () => void }) => {
   const navigate = useNavigate()
   const [plan, setPlan] = useState<Plan>('12months')
+  const [howOpen, setHowOpen] = useState(false)
   const { buy: checkout, busy, err } = useStartupCheckout(onUnlocked)
   const buy = () => checkout(plan)
 
@@ -105,8 +106,20 @@ const Paywall = ({ info, onUnlocked }: { info: ModuleInfo | null; onUnlocked: ()
       />
       <div className="ssc-pw">
         <div className="ssc-pw-main">
-          <span className="ssc-pw-eyebrow"><Crown size={14} /> Unlock the Startup Centre</span>
-          <h2>Everything you need to build and launch your startup</h2>
+          <div className="ssc-pw-top">
+            <div>
+              <span className="ssc-pw-eyebrow"><Crown size={14} /> Unlock the Startup Centre</span>
+              <h2>Everything you need to build and launch your startup</h2>
+            </div>
+            {/* the walkthrough video, shown as a thumbnail so it stands out on the orange panel */}
+            <button type="button" className="ssc-pw-video" onClick={() => setHowOpen(true)} aria-label="Watch how the Startup Centre works">
+              <span className="ssc-pw-video-img" style={{ backgroundImage: `url(${heroImg})` }}>
+                <span className="ssc-pw-video-play"><Play size={20} fill="currentColor" /></span>
+                <em>Video</em>
+              </span>
+              <span className="ssc-pw-video-cap"><b>Watch how it works</b><small>Video + 8 illustrated steps</small></span>
+            </button>
+          </div>
           <div className="ssc-pw-feats">
             {FEATURES.map((f) => (
               <div key={f.title} className="ssc-pw-feat">
@@ -147,13 +160,22 @@ const Paywall = ({ info, onUnlocked }: { info: ModuleInfo | null; onUnlocked: ()
           </button>
           {err && <div className="ssc-pw-err">{err}</div>}
           <div className="ssc-pw-or"><span>or</span></div>
-          <button type="button" className="sc-btn ssc-pw-full" onClick={() => navigate('/student/subscription')}>
-            <BadgeCheck size={16} /> Get the full Eklav plan
+          {/* the full plan, worded against the plan picked above */}
+          <button type="button" className="ssc-pw-full2" onClick={() => navigate('/student/subscription')}>
+            <span className="ssc-pw-full2-i"><BadgeCheck size={18} /></span>
+            <span className="ssc-pw-full2-t">
+              <b>Get the full Eklav plan</b>
+              <small>{plan === '6months'
+                ? `12 ideas instead of ${PLAN_IDEAS['6months']}, plus every premium module`
+                : `The same ${PLAN_IDEAS['12months']} ideas, plus every premium module`}</small>
+            </span>
+            <ArrowRight size={16} className="ssc-pw-full2-go" />
           </button>
-          <p className="ssc-pw-note"><Users size={13} /> The full plan unlocks every premium module, including Innovation Hub.</p>
         </div>
       </div>
       </div>
+      {/* no "Submit Your Idea" at the end — they have not unlocked yet */}
+      <HowItWorks show={howOpen} onClose={() => setHowOpen(false)} canStart={false} />
     </Page>
   )
 }
