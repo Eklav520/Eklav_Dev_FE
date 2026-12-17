@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import {
   FaArrowLeft, FaArrowRight, FaChevronLeft, FaChevronRight, FaCheckCircle, FaClipboardCheck, FaCommentDots, FaDownload,
   FaExclamationCircle, FaExternalLinkAlt, FaFileAlt, FaFilePdf, FaFileWord, FaFolderOpen, FaInfoCircle, FaLayerGroup,
-  FaPaperPlane, FaSpinner, FaTimes, FaCalendarAlt, FaPaperclip, FaStar, FaUsers, FaHourglassHalf, FaCode, FaEye, FaPencilAlt, FaCheck,
+  FaPaperPlane, FaSpinner, FaTimes, FaCalendarAlt, FaPaperclip, FaStar, FaUsers, FaHourglassHalf, FaCode, FaEye, FaPencilAlt, FaCheck, FaRobot,
 } from 'react-icons/fa'
 import { AdminSelect, EmptyState, SearchInput, TableFooter, initialsOf } from '@/components/admin-ui'
 import { openMiniProjectReport } from '@/app/student/college-labs/components/miniProjectReport'
@@ -11,6 +11,7 @@ import { openMiniProjectRecord } from '@/app/student/college-labs/components/min
 import { useAuthContext } from '@/context/useAuthContext'
 import { FaPrint } from 'react-icons/fa'
 import MiniProjectWorkspace from '@/app/student/college-labs/components/MiniProjectWorkspace'
+import MiniProjectPracticeSummary, { type PracticeSummary } from './MiniProjectPracticeSummary'
 import {
   type Api, type Deliverable, type Project, type RosterRow, type SubDetail,
   STATUS_BADGE, bandOf, fmtDate, fmtSize, sectionMaxOf,
@@ -43,6 +44,7 @@ const MiniProjectReview = ({ project, api, onBack, initialSubId, backLabel = 'Ba
   const [error, setError] = useState('')
   const [selId, setSelId] = useState<string | null>(null)
   const [detail, setDetail] = useState<SubDetail | null>(null)
+  const [practice, setPractice] = useState<PracticeSummary | null>(null)
   const [loadingDetail, setLoadingDetail] = useState(false)
   const [secMarks, setSecMarks] = useState<Record<string, string>>({})
   const [secRemarks, setSecRemarks] = useState<Record<string, string>>({})
@@ -64,12 +66,12 @@ const MiniProjectReview = ({ project, api, onBack, initialSubId, backLabel = 'Ba
 
   const open = (id: string) => {
     if (dirty && !window.confirm('You have unsaved marks for this student. Leave without saving?')) return
-    setMode('student'); setSelId(id); setDetail(null); setSaved(''); setDirty(false); setLoadingDetail(true)
+    setMode('student'); setSelId(id); setDetail(null); setPractice(null); setSaved(''); setDirty(false); setLoadingDetail(true)
     setView(v => (v === 'discussion' || v === 'evaluation' ? project.deliverables[0]?.key || v : v))
     api(`/submissions/${id}`)
       .then(j => {
         const sub: SubDetail = j.submission
-        setDetail(sub); setFeedback(sub.feedback || '')
+        setDetail(sub); setPractice(j.practice || null); setFeedback(sub.feedback || '')
         const sc = Object.fromEntries((sub.sectionScores || []).map(x => [x.deliverable, x]))
         setSecMarks(Object.fromEntries(project.deliverables.map(d => [d.key, sc[d.key] ? String(sc[d.key].marks) : ''])))
         setSecRemarks(Object.fromEntries(project.deliverables.map(d => [d.key, sc[d.key]?.remark || ''])))
@@ -215,6 +217,15 @@ const MiniProjectReview = ({ project, api, onBack, initialSubId, backLabel = 'Ba
                     </li>
                   )
                 })}
+                <li className={`mpr-step is-${practice && (practice.review || practice.viva.length || practice.tests) ? 'up' : 'miss'}${view === 'practice' ? ' is-on' : ''}`}>
+                  <button type="button" onClick={() => setView('practice')} aria-current={view === 'practice' ? 'step' : undefined}>
+                    <span className="mpr-step-c"><FaRobot size={13} /></span>
+                    <span className="mpr-step-t">
+                      <b>Practice</b>
+                      <small>{practice?.review ? `AI review ${practice.review.score}/100` : practice?.viva.length ? `Viva ${Math.max(...practice.viva.map(v => v.score || 0))}/100` : 'AI review, tests, viva'}</small>
+                    </span>
+                  </button>
+                </li>
                 <li className={`mpr-step is-${detail.status === 'evaluated' ? 'done' : graded && marksOk ? 'up' : 'miss'}${view === 'evaluation' ? ' is-on' : ''}`}>
                   <button type="button" onClick={() => setView('evaluation')} aria-current={view === 'evaluation' ? 'step' : undefined}>
                     <span className="mpr-step-c">{detail.status === 'evaluated' ? <FaCheck size={13} /> : <FaClipboardCheck size={13} />}</span>
@@ -279,11 +290,15 @@ const MiniProjectReview = ({ project, api, onBack, initialSubId, backLabel = 'Ba
                     {idx > 0 && <button type="button" className="aui-btn aui-btn-sm" onClick={() => setView(project.deliverables[idx - 1].key)}><FaArrowLeft size={10} /> {tabLabel(project.deliverables[idx - 1])}</button>}
                     <span />
                     {next ? <button type="button" className="aui-btn aui-btn-sm" onClick={() => setView(next.key)}>{tabLabel(next)} <FaArrowRight size={10} /></button>
-                      : <button type="button" className="aui-btn aui-btn-sm aui-btn-primary" onClick={() => setView('evaluation')}>Evaluation <FaArrowRight size={10} /></button>}
+                      : <button type="button" className="aui-btn aui-btn-sm aui-btn-primary" onClick={() => setView('practice')}>Practice <FaArrowRight size={10} /></button>}
                   </div>
                 </div>
               )
             })}
+
+            {view === 'practice' && (
+              <div className="mpr-pane"><MiniProjectPracticeSummary practice={practice} studentName={detail.studentName} /></div>
+            )}
 
             {view === 'evaluation' && (
             <div className="mpr-pane">

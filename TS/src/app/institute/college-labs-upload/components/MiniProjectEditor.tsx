@@ -5,10 +5,10 @@ import 'quill/dist/quill.snow.css'
 import {
   FaPlus, FaTrash, FaTimes, FaSpinner, FaDownload, FaCheckCircle, FaFileAlt, FaArrowLeft, FaArrowRight, FaCheck,
   FaInfoCircle, FaLayerGroup, FaBullseye, FaListUl, FaExclamationCircle, FaGraduationCap, FaUpload, FaFileWord, FaExternalLinkAlt,
-  FaBalanceScale,
+  FaBalanceScale, FaFlask, FaFlagCheckered, FaEyeSlash,
 } from 'react-icons/fa'
 import { builtInTemplate, downloadTemplateDocx } from '@/app/student/college-labs/components/miniProjectTemplates'
-import { type Api, type Deliverable, type EditableProject, fmtSize } from './miniProjectAdminShared'
+import { type Api, type Deliverable, type EditableProject, type FeatureTest, type Milestone, fmtSize } from './miniProjectAdminShared'
 
 /* The three-step project editor. Institutes use it for batch projects ('batch');
    the Eklav admin uses it for the shared Mini Project Library ('library'), which has no batch or deadline. */
@@ -37,7 +37,16 @@ const STEPS = [
   { title: 'Basic Details', hint: 'Title, batch and deadline' },
   { title: 'Project Details', hint: 'Problem statement and requirements' },
   { title: 'Deliverables', hint: 'Files students upload' },
+  { title: 'Practice', hint: 'Milestones and feature tests' },
 ]
+// What students follow when a project has no milestones of its own (same as the backend default)
+const DEFAULT_MILESTONES: Milestone[] = [
+  { key: 'plan', week: 1, title: 'Plan & set up', description: 'Understand the problem, list the features, design the data / classes and set up the project structure.' },
+  { key: 'core', week: 2, title: 'Build the core features', description: 'Implement the main features from the requirements so the basic flow works end to end.' },
+  { key: 'test', week: 3, title: 'Validate & test', description: 'Handle wrong input and edge cases, fix bugs and test every feature with sample data.' },
+  { key: 'finish', week: 4, title: 'Polish & document', description: 'Clean up the code, add comments, take output screenshots and prepare the report and viva.' },
+]
+const MAX_MILESTONES = 10, MAX_TESTS = 20
 const QUILL_MODULES = {
   toolbar: [
     [{ header: [2, 3, false] }],
@@ -51,10 +60,12 @@ const QUILL_MODULES = {
 type Form = {
   title: string; technology: string; summary: string; problemStatement: string; requirementsHtml: string
   branch: string; year: string; dueDate: string; maxMarks: string; deliverables: Deliverable[]
+  milestones: Milestone[]; tests: FeatureTest[]
 }
 const emptyForm = (deliverables: Deliverable[]): Form => ({
   title: '', technology: '', summary: '', problemStatement: '', requirementsHtml: '',
   branch: '', year: String(new Date().getFullYear()), dueDate: '', maxMarks: '100', deliverables: deliverables.map(d => ({ ...d })),
+  milestones: [], tests: [],
 })
 
 
@@ -93,6 +104,8 @@ const MiniProjectEditor = ({ target, defaults, api, mode = 'batch', onClose, onS
       branch: p.branch || '', year: p.year || String(new Date().getFullYear()),
       dueDate: p.dueDate ? new Date(p.dueDate).toISOString().slice(0, 10) : '', maxMarks: String(p.maxMarks),
       deliverables: p.deliverables.map(d => ({ ...d })),
+      milestones: (p.milestones || []).map(m => ({ ...m })),
+      tests: (p.tests || []).map(t => ({ ...t, match: t.match === 'exact' ? 'exact' : 'contains', hidden: !!t.hidden })),
     })
   }
   const set = <K extends keyof Form>(k: K, v: Form[K]) => { setFormErr(''); setForm(f => ({ ...f, [k]: v })) }
@@ -112,6 +125,8 @@ const MiniProjectEditor = ({ target, defaults, api, mode = 'batch', onClose, onS
       setDel(i, { templateKey: key, templateName: file.name, templateSize: file.size, templateUrl: '' })
     } catch (e: any) { setFormErr(e.message) } finally { setTplBusy(null) }
   }
+  const setMs = (i: number, patch: Partial<Milestone>) => { setFormErr(''); setForm(f => ({ ...f, milestones: f.milestones.map((m, j) => (j === i ? { ...m, ...patch } : m)) })) }
+  const setTest = (i: number, patch: Partial<FeatureTest>) => { setFormErr(''); setForm(f => ({ ...f, tests: f.tests.map((t, j) => (j === i ? { ...t, ...patch } : t)) })) }
   const builtInDownload = (d: Deliverable) => {
     const ctx = { project: form.title.trim() || 'Mini Project', technology: form.technology.trim() }
     const tpl = builtInTemplate(d, ctx)
@@ -136,6 +151,12 @@ const MiniProjectEditor = ({ target, defaults, api, mode = 'batch', onClose, onS
         const sum = marks.reduce((a, m) => a + m, 0), total = Number(form.maxMarks) || 100
         if (Math.abs(sum - total) > 0.001) return `Section marks add up to ${sum}, but the project is out of ${total}`
       }
+    }
+    if (i === 3) {
+      const ms = form.milestones.findIndex(m => !m.title.trim())
+      if (ms >= 0) return `Give milestone ${ms + 1} a title (or remove it)`
+      const t = form.tests.findIndex(x => !x.name.trim() || !x.expected.trim())
+      if (t >= 0) return `Test ${t + 1} needs a name and an expected output`
     }
     return ''
   }
@@ -162,6 +183,8 @@ const MiniProjectEditor = ({ target, defaults, api, mode = 'batch', onClose, onS
         requirementsHtml: form.requirementsHtml.replace(/&nbsp;/g, ' '),
         maxMarks: Number(form.maxMarks) || 100,
         deliverables: form.deliverables.filter(d => d.label.trim()).map((d, i) => ({ ...d, key: d.key || `item${i + 1}`, maxMarks: Number(d.maxMarks) || 0 })),
+        milestones: form.milestones.map((m, i) => ({ ...m, week: Number(m.week) || i + 1 })),
+        tests: form.tests,
       })
       if (!editing) return
       if (editing === 'new') {
@@ -363,6 +386,83 @@ const MiniProjectEditor = ({ target, defaults, api, mode = 'batch', onClose, onS
               </div>
             )}
 
+            {step === 3 && (
+              <div className="mpa-row">
+                <div className="mpa-card">
+                  <div className="mpa-card-h">
+                    <span className="mpa-card-ico"><FaFlagCheckered /></span>
+                    <div><h4>Milestones <span className="aui-optional">optional</span></h4><p>A week-by-week plan on the student’s Practice tab. Students tick them off and can ask Eklav AI for hints.</p></div>
+                  </div>
+                  {form.milestones.length === 0 ? (
+                    <div className="mpa-empty">
+                      <p>Students get Eklav’s default 4-week plan:</p>
+                      <ol>{DEFAULT_MILESTONES.map(m => <li key={m.key}><b>Week {m.week}:</b> {m.title}</li>)}</ol>
+                      <button type="button" className="mpa-tpl-btn" onClick={() => set('milestones', DEFAULT_MILESTONES.map(m => ({ ...m })))}>Customise this plan</button>
+                    </div>
+                  ) : (
+                    <div className="mpa-list">
+                      {form.milestones.map((m, i) => (
+                        <div key={i} className="mpa-ms">
+                          <div className="mpa-ms-top">
+                            <label className="mpa-week">Week <input className="aui-input" type="number" min={1} max={52} value={m.week || ''} onChange={e => setMs(i, { week: Number(e.target.value) || 0 })} /></label>
+                            <input className="aui-input" value={m.title} maxLength={100} placeholder="e.g. Build the login and book catalogue" onChange={e => setMs(i, { title: e.target.value })} />
+                            <button type="button" className="aui-icon-btn" title="Remove" onClick={() => set('milestones', form.milestones.filter((_, j) => j !== i))}><FaTrash size={10} /></button>
+                          </div>
+                          <textarea className="aui-input mpa-textarea mpa-ta-sm" rows={2} maxLength={600} value={m.description} placeholder="What students should finish this week"
+                            onChange={e => setMs(i, { description: e.target.value })} />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {form.milestones.length > 0 && form.milestones.length < MAX_MILESTONES && (
+                    <button type="button" className="mpa-add" onClick={() => set('milestones', [...form.milestones, { key: '', week: (form.milestones[form.milestones.length - 1]?.week || 0) + 1, title: '', description: '' }])}>
+                      <FaPlus size={10} /> Add milestone
+                    </button>
+                  )}
+                  {form.milestones.length > 0 && <button type="button" className="mpa-link" onClick={() => set('milestones', [])}>Use Eklav’s default plan instead</button>}
+                </div>
+
+                <div className="mpa-card">
+                  <div className="mpa-card-h">
+                    <span className="mpa-card-ico"><FaFlask /></span>
+                    <div><h4>Feature tests <span className="aui-optional">optional</span></h4><p>For console projects (Java, Python, C, C++, Node.js). Each test feeds the input to the student’s program and checks the output. Spacing and letter case are ignored.</p></div>
+                  </div>
+                  {form.tests.length === 0 && <div className="mpa-empty"><p>No tests yet. Students can still use the AI code review, milestones and viva practice.</p></div>}
+                  <div className="mpa-list">
+                    {form.tests.map((t, i) => (
+                      <div key={i} className="mpa-test">
+                        <div className="mpa-ms-top">
+                          <span className="mpa-del-n">{i + 1}</span>
+                          <input className="aui-input" value={t.name} maxLength={120} placeholder="e.g. Adds a book and lists it" onChange={e => setTest(i, { name: e.target.value })} />
+                          <select className="aui-input mpa-match" value={t.match} onChange={e => setTest(i, { match: e.target.value as FeatureTest['match'] })}>
+                            <option value="contains">Output contains</option>
+                            <option value="exact">Exact output</option>
+                          </select>
+                          <label className={`mpa-hidden${t.hidden ? ' is-on' : ''}`} title="Hidden tests show only pass / fail to students">
+                            <input type="checkbox" checked={t.hidden} onChange={e => setTest(i, { hidden: e.target.checked })} /><FaEyeSlash size={11} /> Hidden
+                          </label>
+                          <button type="button" className="aui-icon-btn" title="Remove" onClick={() => set('tests', form.tests.filter((_, j) => j !== i))}><FaTrash size={10} /></button>
+                        </div>
+                        <div className="mpa-grid-2 mpa-io">
+                          <label><span>Input (what the user types)</span>
+                            <textarea className="aui-input mpa-textarea mpa-ta-sm mpa-mono" rows={3} maxLength={5000} value={t.stdin} placeholder={'1\nJava Basics\n450\n2\n5'} onChange={e => setTest(i, { stdin: e.target.value })} />
+                          </label>
+                          <label><span>Expected output {t.match === 'contains' ? '(these lines, in order)' : '(whole output)'}</span>
+                            <textarea className="aui-input mpa-textarea mpa-ta-sm mpa-mono" rows={3} maxLength={5000} value={t.expected} placeholder={'Book added\nJava Basics'} onChange={e => setTest(i, { expected: e.target.value })} />
+                          </label>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  {form.tests.length < MAX_TESTS && (
+                    <button type="button" className="mpa-add" onClick={() => set('tests', [...form.tests, { key: '', name: '', stdin: '', expected: '', match: 'contains', hidden: false }])}>
+                      <FaPlus size={10} /> Add test
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
             {formErr && <div className="mpa-err"><FaExclamationCircle /> {formErr}</div>}
           </div>
         </div>
@@ -471,6 +571,26 @@ const MiniProjectEditor = ({ target, defaults, api, mode = 'batch', onClose, onS
         .mpa-tpl-btn.is-danger:hover { border-color: rgba(248,113,113,.55); color: #f87171; }
         @keyframes mpaSpin { to { transform: rotate(360deg) } }
         .mpa-tpl .spin { animation: mpaSpin 1s linear infinite; }
+        .mpa-empty { padding: 12px 14px; border-radius: 10px; background: #17191c; border: 1px dashed #34383d; font-size: .8rem; color: #9aa0a6; }
+        .mpa-empty p { margin: 0 0 6px; } .mpa-empty ol { margin: 0 0 10px; padding-left: 18px; color: #cbd5e1; } .mpa-empty b { color: #ff9a3c; font-weight: 700; }
+        .mpa-list { display: flex; flex-direction: column; gap: 10px; }
+        .mpa-ms, .mpa-test { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: #17191c; border: 1px solid #25282b; }
+        .mpa-ms-top { display: flex; align-items: center; gap: 8px; }
+        .mpa-ms-top > input.aui-input { flex: 1; min-width: 0; }
+        .mpa-week { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: .74rem; font-weight: 700; color: #ff9a3c; white-space: nowrap; }
+        .mpa-week input { width: 58px !important; text-align: center; }
+        .mpa-ta-sm { min-height: 60px !important; }
+        .mpa-mono { font-family: Consolas, 'Courier New', monospace !important; font-size: .78rem !important; }
+        .mpa-match { width: 150px !important; flex-shrink: 0; }
+        .mpa-hidden { display: inline-flex; align-items: center; gap: 5px; margin: 0; padding: 5px 10px; border-radius: 999px; border: 1px solid #34383d; color: #9aa0a6; font-size: .72rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .mpa-hidden input { display: none; }
+        .mpa-hidden.is-on { border-color: #ff7a00; color: #ff9a3c; background: rgba(255,122,0,.1); }
+        .mpa-io label { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+        .mpa-io label > span { font-size: .7rem; font-weight: 700; color: #858a90; }
+        .mpa-io { gap: 0 10px !important; }
+        .mpa-link { margin-top: 10px; align-self: flex-start; border: 0; background: none; padding: 0; color: #858a90; font-size: .76rem; text-decoration: underline; cursor: pointer; }
+        .mpa-link:hover { color: #ff9a3c; }
+        .mpa-row .mpa-card .mpa-list { max-height: 58vh; overflow-y: auto; padding-right: 2px; }
         .mpa-del { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1.6fr) 76px 72px 34px; gap: 10px; align-items: center; }
       `}</style>
     </>

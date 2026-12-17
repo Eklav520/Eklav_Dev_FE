@@ -4,7 +4,7 @@ import { Spinner } from 'react-bootstrap'
 import {
   ArrowRight, Calendar, CheckCircle2, Check, Eye, FileText, FileCode2, Network, MonitorPlay, Bookmark,
   Trash2, Upload, Send, Target, ListChecks, Layers, Workflow, MessageSquare, Award, Clock, FolderKanban, AlertCircle,
-  X, FileDown, Download, Printer, BadgeCheck, Loader2, Lightbulb, Code2, ArrowLeft, Play, ShoppingCart, Landmark, BookOpen, HeartPulse, Hotel, GraduationCap, MessageCircle, Bus, Utensils, Users, Package, Gamepad2,
+  X, FileDown, Download, Printer, BadgeCheck, Loader2, Lightbulb, Code2, ArrowLeft, Play, ShoppingCart, Landmark, BookOpen, HeartPulse, Hotel, GraduationCap, MessageCircle, Bus, Utensils, Users, Package, Gamepad2, Sparkles, Maximize2, Minimize2,
 } from 'lucide-react'
 import DOMPurify from 'dompurify'
 import { builtInTemplate, downloadTemplateDocx, type DeliverableTemplate } from './miniProjectTemplates'
@@ -14,6 +14,7 @@ import MiniProjectCertificate from './MiniProjectCertificate'
 import { useAuthContext } from '@/context/useAuthContext'
 import { useProfile } from '@/app/student/dashboard/components/hooks/useProfile'
 import MiniProjectWorkspace, { type WorkspaceHandle } from './MiniProjectWorkspace'
+import MiniProjectPractice, { AiReviewCard, gateFrom, loadReviewGate, reviewMissing, vivaMissing, type ReviewGate } from './MiniProjectPractice'
 
 /* Mini Projects (student): the projects assigned to the student's batch, the deliverables
    they upload for each one, the discussion with faculty and the grade once evaluated. */
@@ -74,6 +75,12 @@ const projectIcon = (title: string) => {
   return hit ? { Icon: hit[1], color: hit[2], bg: hit[3] } : { Icon: FolderKanban, color: '#4f46e5', bg: '#eef2ff' }
 }
 
+const STEP_TIPS: Record<string, string[]> = {
+  document: ['Use the template: problem, objectives, design, implementation, results and conclusion', 'Add screenshots of your running program', 'Upload it as PDF or Word (.docx)'],
+  blueprint: ['System architecture or block diagram', 'Flowchart of the main features', 'Class diagram or ER diagram for your data', 'Upload as one PDF (or images in a ZIP)'],
+  output: ['Screenshots of every main feature working', 'Or a short screen recording (MP4) of a demo', 'Show sample input and the output it gives'],
+  conclusion: ['What you built and which features work', 'What you learned while building it', 'Limitations and ideas for future improvement'],
+}
 const WORKFLOW = [
   'Read the problem & requirements',
   'Design the solution (blueprint)',
@@ -118,7 +125,8 @@ const StudentMiniProjects = () => {
   const api = (path: string, init: RequestInit = {}) =>
     fetch(`${baseURL}/api/institute/mini-projects${path}`, {
       ...init,
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...(init.headers || {}) },
+      // FormData (a recorded viva answer) sets its own multipart content type
+      headers: { ...(init.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }), Authorization: `Bearer ${token}`, ...(init.headers || {}) },
     }).then(async r => {
       const j = await r.json().catch(() => ({}))
       if (!r.ok || j.success === false) throw new Error(j.message || 'Something went wrong')
@@ -177,7 +185,12 @@ const StudentMiniProjects = () => {
             const overdue = isOverdue(p.dueDate) && (p.status === 'not_started' || p.status === 'draft')
             const ic = projectIcon(p.title)
             return (
-              <div key={p._id} className="mp-card" onClick={() => setOpen({ id: p._id, tab: p.status === 'draft' ? 'workspace' : 'details' })}>
+              <div key={p._id} className="mp-card" onClick={() => {
+                // Start Project / Resume open the project in browser full screen (must start inside the click);
+                // Resume lands on the first step that is not done yet
+                if (p.status === 'not_started' || p.status === 'draft') enterFullscreen()
+                setOpen({ id: p._id, tab: p.status === 'draft' ? 'resume' : 'details' })
+              }}>
                 <span className="mp-card-ico" style={{ color: ic.color, background: ic.bg }}><ic.Icon size={26} /></span>
                 <div className="mp-card-main">
                   <div className="mp-card-title">{p.title}</div>
@@ -218,7 +231,7 @@ const StudentMiniProjects = () => {
                 </div>
                 <div className="mp-card-act">
                   <button className={p.status === 'not_started' || p.status === 'draft' ? 'mp-btn' : 'mp-btn mp-btn-ghost'}>
-                    {p.status === 'not_started' ? 'Start Project' : p.status === 'draft' ? 'Continue' : 'View Details'} <ArrowRight size={14} />
+                    {p.status === 'not_started' ? <>Start Project <ArrowRight size={14} /></> : p.status === 'draft' ? <><Play size={13} fill="currentColor" /> Resume</> : <>View Details <ArrowRight size={14} /></>}
                   </button>
                   {p.status === 'evaluated' ? (
                     <div className="mp-cert-acts">
@@ -255,12 +268,33 @@ const StudentMiniProjects = () => {
           />
         )
       })()}
-      {open && <ProjectModal id={open.id} initialTab={open.tab} api={api} onClose={() => { setOpen(null); loadList() }} />}
+      {open && <ProjectModal id={open.id} initialTab={open.tab} api={api} onClose={() => { leaveFullscreen(); setOpen(null); loadList() }} />}
     </div>
   )
 }
 
 /* ─────────────────────────── project modal ─────────────────────────── */
+
+// Browser full screen for an open project. Only leaves full screen that this page entered, and the whole
+// stack (the workspace can be full screen on top), so closing the project always returns to the normal page.
+let pageFullscreen = false
+const enterFullscreen = () => {
+  const el = document.documentElement
+  if (document.fullscreenElement || !el.requestFullscreen) return
+  el.requestFullscreen().then(() => { pageFullscreen = true }).catch(() => { /* not allowed: stays a full-window overlay */ })
+}
+/** Header button: the whole page in or out of browser full screen. */
+const togglePageFullscreen = () => {
+  if (document.fullscreenElement === document.documentElement) {
+    pageFullscreen = false
+    document.exitFullscreen().catch(() => { /* already left */ })
+  } else enterFullscreen()
+}
+const leaveFullscreen = () => {
+  if (!pageFullscreen) return
+  pageFullscreen = false
+  if (document.fullscreenElement) document.exitFullscreen().then(() => { if (document.fullscreenElement) return document.exitFullscreen() }).catch(() => { /* already left */ })
+}
 
 const ProjectModal = ({ id, initialTab, api, onClose }: { id: string; initialTab: Tab; api: Api; onClose: () => void }) => {
   // Esc closes, unless the submit confirmation is open on top
@@ -288,17 +322,34 @@ const ProjectModal = ({ id, initialTab, api, onClose }: { id: string; initialTab
 /* ─────────────────────────── one project ─────────────────────────── */
 
 type Api = (path: string, init?: RequestInit) => Promise<any>
-type Tab = 'details' | 'workspace' | 'submission' | 'discussion'
+type Tab = 'details' | 'workspace' | 'practice' | 'submission' | 'discussion' | 'resume'
 
 const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string; api: Api; initialTab?: Tab; onClose?: () => void }) => {
   const [project, setProject] = useState<Project | null>(null)
   const [sub, setSub] = useState<Submission | null>(null)
   const [error, setError] = useState('')
-  const [tab, setTab] = useState<Tab>(initialTab === 'discussion' ? 'details' : initialTab)
+  // the open step: 'details' (Overview), 'd:<deliverable>', 'code' (workspace when there is no Source Code deliverable), 'review', 'submission' (Submit)
+  const [tab, setTab] = useState<string>(initialTab === 'discussion' || initialTab === 'resume' ? 'details' : initialTab === 'practice' ? 'review' : initialTab)
+  const [resume, setResume] = useState(initialTab === 'resume')   // open at the first unfinished step once it is known
   const [chatOpen, setChatOpen] = useState(initialTab === 'discussion')   // Discussion is a chat panel over the page, not a tab
+  const [isFull, setIsFull] = useState(() => typeof document !== 'undefined' && document.fullscreenElement === document.documentElement)
+  useEffect(() => {
+    const sync = () => setIsFull(document.fullscreenElement === document.documentElement)
+    document.addEventListener('fullscreenchange', sync)
+    return () => document.removeEventListener('fullscreenchange', sync)
+  }, [])
   const [wsOpened, setWsOpened] = useState(initialTab === 'workspace')   // mounted once visited, then kept (editor state)
+  const goStep = (k: string) => { setTab(k); document.querySelector('.mp-stepper')?.scrollIntoView({ block: 'nearest' }) }
   const [preparing, setPreparing] = useState(false)
   const wsRef = useRef<WorkspaceHandle>(null)
+  const [gate, setGate] = useState<ReviewGate | null>(null)   // AI code review needed before submit
+  /** Jump to a file / line in the workspace (it may still be loading the first time). */
+  const openCode = (file: string, line: number) => {
+    setTab('workspace')   // resolved to the Source Code step below
+    let tries = 0
+    const go = () => { if (!wsRef.current?.reveal(file, line) && ++tries < 40) window.setTimeout(go, 150) }
+    window.setTimeout(go, 50)
+  }
   const [busy, setBusy] = useState<Record<string, number | 'del'>>({}) // deliverable → upload % or deleting
   const [flash, setFlash] = useState<{ ok: boolean; text: string } | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -320,7 +371,16 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
     if (chatOpen) threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight })
   }, [chatOpen, sub?.messages.length])
 
-  useEffect(() => { if (tab === 'workspace') setWsOpened(true) }, [tab])
+  // step ticks need the AI review / viva state; save the editor first so "has code" is current
+  useEffect(() => {
+    let live = true
+    ;(async () => {
+      if (wsRef.current?.hasFiles()) await wsRef.current.flush()
+      const g = await loadReviewGate(api, id)
+      if (live) setGate(g)
+    })().catch(() => {})
+    return () => { live = false }
+  }, [tab, id]) // eslint-disable-line react-hooks/exhaustive-deps
   // Esc closes the chat first (the project page's own Esc handler skips while it is open)
   useEffect(() => {
     if (!chatOpen) return
@@ -388,6 +448,10 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
 
   const sourceKey = project?.deliverables.find(d => d.key === 'source')?.key
     || project?.deliverables.find(d => /source|code/i.test(`${d.key} ${d.label}`))?.key
+  const concKey = (project?.deliverables.find(d => /conclusion/i.test(`${d.key} ${d.label}`)) || project?.deliverables[project.deliverables.length - 1])?.key
+  const codeStep = sourceKey ? `d:${sourceKey}` : 'code'
+  const cur = tab === 'workspace' ? codeStep : tab
+  useEffect(() => { if (cur === codeStep) setWsOpened(true) }, [cur, codeStep])
   const missingIn = (s: Submission | null) =>
     (project?.deliverables ?? []).filter(d => d.required && !s?.files.some(f => f.deliverable === d.key))
 
@@ -417,9 +481,17 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
         latest = (await attachSource(true)) || latest     // a workspace saved earlier, if any
       }
       const left = missingIn(latest)
+      const g = await loadReviewGate(api, id).catch(() => null)
+      if (g) setGate(g)
       if (left.length) {
-        setTab('submission')
+        goStep(`d:${left[0].key}`)
         say(false, `Upload these before submitting: ${left.map(d => d.label).join(', ')}`)
+      } else if (reviewMissing(g)) {
+        goStep('review')
+        say(false, 'Run the AI Code Review before submitting.')
+      } else if (vivaMissing(g)) {
+        goStep(concKey ? `d:${concKey}` : 'review')
+        say(false, 'Complete one viva practice before submitting.')
       } else {
         setConfirm(true)
       }
@@ -448,186 +520,8 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
   }
 
   const overdue = isOverdue(project.dueDate) && editable
-  const progress = status === 'submitted' || status === 'evaluated' ? 100
-    : project.deliverables.length ? Math.round((uploadedCount / project.deliverables.length) * 90) : 0   // the last 10% is submitting
-
-  return (
-    <div className="mp">
-      <Styles />
-
-      {/* header: one row — back, project, tabs, progress, actions */}
-      <div className="mp-head">
-        {onClose && <button className="mp-icon-btn mp-head-back" onClick={onClose} title="Back to Mini Projects" aria-label="Back to Mini Projects"><ArrowLeft size={17} /></button>}
-        {(() => { const ic = projectIcon(project.title); return <span className="mp-head-ico" style={{ color: ic.color, background: ic.bg }}><ic.Icon size={22} /></span> })()}
-        <div className="mp-head-main">
-          <h2 className="mp-head-title" title={project.title}>{project.title}</h2>
-          <div className="mp-chips">
-            {project.technology && <span className="mp-chip mp-chip-tech">{project.technology}</span>}
-            <span className="mp-chip mp-chip-green">{project.maxMarks} marks</span>
-            <span className="mp-chip" style={overdue ? { color: '#dc2626', background: '#fef2f2' } : undefined}>
-              <Calendar size={11} style={{ marginRight: 4, verticalAlign: -1 }} />{project.dueDate ? fmtDate(project.dueDate) : 'No deadline'}
-            </span>
-          </div>
-        </div>
-
-        <div className="mp-tabs">
-          {([
-            { k: 'details', label: 'Overview', Icon: FileText },
-            { k: 'workspace', label: 'Open Workspace', Icon: Code2 },
-            { k: 'submission', label: `Files (${uploadedCount}/${project.deliverables.length})`, Icon: Upload },
-          ] as const).map(t => (
-            <button key={t.k} className={`mp-tab${tab === t.k ? ' is-on' : ''}`} onClick={() => setTab(t.k)}>
-              <t.Icon size={15} /> {t.label}
-            </button>
-          ))}
-          <button className={`mp-tab mp-tab-chat${chatOpen ? ' is-chat' : ''}`} onClick={() => setChatOpen(o => !o)} aria-expanded={chatOpen}>
-            <MessageSquare size={15} /> Discussion{sub?.messages.length ? ` (${sub.messages.length})` : ''}
-          </button>
-        </div>
-
-        <div className="mp-head-progress">
-          <div className="mp-prog-row">
-            <span className="mp-pill" style={{ color: STATUS[status].color, background: STATUS[status].bg }}>
-              ● {status === 'draft' ? 'In Development' : STATUS[status].label}
-            </span>
-            <b>{progress}%</b>
-          </div>
-          <div className="mp-bar"><i style={{ width: `${progress}%`, background: progress === 100 ? '#16a34a' : '#22c55e' }} /></div>
-        </div>
-
-        <div className="mp-head-btns">
-          {status === 'evaluated' && sub && (
-            <button className="mp-hbtn" onClick={() => openMiniProjectReport({ project, submission: sub })}><Download size={15} /> Report</button>
-          )}
-          {editable ? (
-            <button className="mp-hbtn mp-hbtn-primary" disabled={preparing || submitting} onClick={startSubmit}>
-              {preparing ? <Spinner animation="border" size="sm" /> : <Send size={15} />} Submit Project
-            </button>
-          ) : (
-            <span className="mp-hbtn mp-hbtn-done"><CheckCircle2 size={15} /> {status === 'evaluated' ? `Scored ${sub?.marks ?? '—'}/${project.maxMarks}` : 'Submitted'}</span>
-          )}
-          {onClose && <button className="mp-icon-btn" onClick={onClose} title="Close" aria-label="Close"><X size={17} /></button>}
-        </div>
-      </div>
-
-      {flash && (
-        <div className="mp-flash" style={{ color: flash.ok ? '#15803d' : '#b91c1c', background: flash.ok ? '#f0fdf4' : '#fef2f2', borderColor: flash.ok ? '#bbf7d0' : '#fecaca' }}>
-          {flash.ok ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />} {flash.text}
-        </div>
-      )}
-
-      {/* ── details ── */}
-      {tab === 'details' && (
-        <div className="mp-grid">
-          <div className="mp-col">
-            {status === 'evaluated' && sub && (
-              <div className="mp-box mp-result">
-                <div className="mp-box-h" style={{ justifyContent: 'space-between' }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Award size={20} style={{ color: '#16a34a' }} /> Evaluation</span>
-                  <button className="mp-btn mp-btn-ghost mp-btn-sm" onClick={() => openMiniProjectReport({
-                    project,
-                    submission: sub,
-                  })}><Download size={14} /> Download Report</button>
-                </div>
-                <div className="mp-result-row">
-                  <div className="mp-result-marks">{sub.marks}<span>/{project.maxMarks}</span></div>
-                  <div style={{ flex: 1 }}>
-                    {sub.feedback ? <div className="mp-result-fb">“{sub.feedback}”</div> : <div className="mp-muted">No written feedback.</div>}
-                    <div className="mp-muted" style={{ marginTop: 6 }}>by {sub.evaluatedByName || 'Faculty'} · {fmtDate(sub.evaluatedAt)}</div>
-                  </div>
-                </div>
-                {!!sub.sectionScores?.length && (
-                  <div className="mp-secs">
-                    {sub.sectionScores.map(x => (
-                      <div key={x.deliverable} className="mp-sec">
-                        <div className="mp-sec-top">
-                          <span>{x.label}</span>
-                          <b>{x.marks}<small>/{x.maxMarks}</small></b>
-                        </div>
-                        <div className="mp-bar"><i style={{ width: `${x.maxMarks ? Math.min(100, (x.marks / x.maxMarks) * 100) : 0}%`, background: '#16a34a' }} /></div>
-                        {x.remark && <div className="mp-sec-remark">{x.remark}</div>}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-            <div className="mp-box">
-              <div className="mp-box-h"><Target size={20} style={{ color: ORANGE }} /> Problem Statement</div>
-              <Rich html={project.problemStatement || project.summary || 'No description provided.'} />
-            </div>
-            {(project.requirementsHtml || project.requirements.length > 0) && (
-              <div className="mp-box">
-                <div className="mp-box-h"><ListChecks size={20} style={{ color: ORANGE }} /> Requirements</div>
-                {project.requirementsHtml ? <Rich html={project.requirementsHtml} className="mp-rich-req" /> : (
-                  <ul className="mp-checks">
-                    {project.requirements.map((r, i) => <li key={i}><Check size={15} /> {r}</li>)}
-                  </ul>
-                )}
-              </div>
-            )}
-            <div className="mp-box">
-              <div className="mp-box-h"><Layers size={20} style={{ color: ORANGE }} /> Deliverables</div>
-              <ul className="mp-bullets">
-                {project.deliverables.map(d => <li key={d.key}><b>{d.label}</b>{d.hint ? <span> — {d.hint}</span> : null}{!d.required && <em> (optional)</em>}</li>)}
-              </ul>
-            </div>
-          </div>
-          <div className="mp-col">
-            <div className="mp-box">
-              <div className="mp-box-h"><Workflow size={20} style={{ color: ORANGE }} /> Project Workflow</div>
-              <ol className="mp-flow">
-                {WORKFLOW.map((s, i) => <li key={s}><span>{i + 1}</span>{s}</li>)}
-              </ol>
-              {editable && (
-                <button className="mp-btn" style={{ width: '100%', justifyContent: 'center', marginTop: 8 }} onClick={() => setTab('submission')}>
-                  Go to Submission <ArrowRight size={14} />
-                </button>
-              )}
-            </div>
-            <div className="mp-box mp-ws-cta">
-              <div className="mp-box-h"><Code2 size={20} style={{ color: '#7c3aed' }} /> Online Workspace</div>
-              <p className="mp-muted" style={{ margin: '0 0 12px', lineHeight: 1.55 }}>
-                Write your project in the browser: create folders and files, compile and run them, see errors and output, and
-                attach the code to your submission with one click. Your work is saved automatically.
-              </p>
-              <button className="mp-btn mp-btn-violet" style={{ width: '100%', justifyContent: 'center' }} onClick={() => setTab('workspace')}>
-                <Play size={14} fill="currentColor" /> {editable ? (status === 'not_started' ? 'Start Coding' : 'Continue Coding') : 'View Code'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── workspace (kept mounted after the first visit so open files and undo history survive tab switches) ── */}
-      {wsOpened && (
-        <div style={{ display: tab === 'workspace' ? 'block' : 'none' }}>
-          <MiniProjectWorkspace
-            ref={wsRef}
-            projectId={id}
-            title={project.title}
-            technology={project.technology}
-            editable={editable}
-            api={api}
-            onAttachSource={async () => { await attachSource() }}
-          />
-        </div>
-      )}
-
-      {/* ── submission ── */}
-      {tab === 'submission' && (
-        <div className="mp-grid mp-grid-sub">
-          <div className="mp-col">
-            <div className="mp-box">
-              <div className="mp-box-h" style={{ marginBottom: 14 }}>Submit Mini Project</div>
-              {!editable && sub && (
-                <div className="mp-flash" style={{ color: '#1d4ed8', background: '#eff6ff', borderColor: '#bfdbfe', margin: '0 0 12px' }}>
-                  <Clock size={15} /> Submitted on {fmtDate(sub.submittedAt, true)}.{' '}
-                  {status === 'evaluated' ? 'Your faculty has evaluated it; see Project Details.' : 'Files are locked while your faculty evaluates it.'}
-                </div>
-              )}
-              <div className="mp-files">
-                {project.deliverables.map(d => {
+  /** One deliverable's upload slot (used on its step and on the Submit step). */
+  const renderSlot = (d: Deliverable) => {
                   const f = fileOf(d.key)
                   const b = busy[d.key]
                   const Icon = DELIVERABLE_ICON[d.key] || FileText
@@ -691,7 +585,306 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
                       </div>
                     </div>
                   )
-                })}
+  }
+
+  // ── the project flow: Overview → deliverables in the faculty's order (AI Review right after Source Code,
+  //    Viva with the Conclusion) → Submit ──
+  type StepDef = { k: string; label: string; short: string; done: boolean; d?: Deliverable }
+  const hasCode = !!gate?.hasCode
+  const reviewStep: StepDef = {
+    k: 'review', label: 'AI Review',
+    short: gate?.review ? `Score ${gate.review.score}/100` : hasCode ? 'Required' : 'After coding',
+    done: !!gate?.review,
+  }
+  const steps: StepDef[] = [{ k: 'details', label: 'Overview', short: 'Read the brief', done: status !== 'not_started' }]
+  for (const d of project.deliverables) {
+    const up = !!fileOf(d.key), viva = d.key === concKey, src = d.key === sourceKey
+    const vivaOk = !hasCode || gate?.vivaBest != null
+    steps.push({
+      k: `d:${d.key}`, d,
+      label: viva ? `${d.label} + Viva` : d.label,
+      short: src ? (up ? 'Attached' : hasCode ? 'Code in workspace' : 'Write & attach code')
+        : viva ? (up && vivaOk ? (gate?.vivaBest != null ? `Viva ${gate.vivaBest}/100` : 'Uploaded') : up ? 'Viva pending' : 'To upload')
+        : up ? 'Uploaded' : d.required ? 'To upload' : 'Optional',
+      done: up && (!viva || vivaOk),
+    })
+    if (src) steps.push(reviewStep)
+  }
+  if (!sourceKey) steps.push({ k: 'code', label: 'Source Code', short: hasCode ? 'Code in workspace' : 'Write your code', done: hasCode }, reviewStep)
+  steps.push({ k: 'submission', label: 'Submit', short: editable ? 'Final check' : 'Submitted', done: !editable })
+  const work = steps.slice(1, -1)
+  const ready = work.every(s => s.done || (s.d && !s.d.required) || (s.k === 'review' && !hasCode))
+  const stepIdx = Math.max(0, steps.findIndex(s => s.k === cur))
+  const curStep = steps[stepIdx]
+  const firstTodo = steps.find(s => !s.done) || steps[steps.length - 1]
+  if (resume && gate) {   // the step ticks need the AI review / viva state, so wait for it
+    setResume(false)
+    const to = firstTodo.k === 'details' ? steps[1].k : firstTodo.k
+    if (to !== tab) setTab(to)
+  }
+  const practiceProps = {
+    projectId: id, api, editable,
+    onFlush: async () => (wsRef.current ? wsRef.current.flush() : true),
+    onOpenCode: openCode,
+    onChange: (pr: Parameters<typeof gateFrom>[0]) => setGate(g => gateFrom(pr, g?.hasCode ?? false, g)),
+  }
+  const stepNav = (
+    <div className="mp-stepnav">
+      <div className="mp-stepnav-side">
+        {stepIdx > 0 && <button className="mp-nav-btn mp-nav-back" onClick={() => goStep(steps[stepIdx - 1].k)}><ArrowLeft size={15} /> <span>Back</span><small>{steps[stepIdx - 1].label}</small></button>}
+      </div>
+      <div className="mp-stepnav-mid">
+        <span>{stepIdx === 0 ? 'Overview' : `Step ${stepIdx} of ${steps.length - 1}`}</span>
+        <div className="mp-stepnav-dots">{steps.map((st, i) => <i key={st.k} className={`${st.done ? 'is-done' : ''}${i === stepIdx ? ' is-on' : ''}`} />)}</div>
+      </div>
+      <div className="mp-stepnav-side is-right">
+        {stepIdx < steps.length - 1 && <button className="mp-nav-btn mp-nav-next" onClick={() => goStep(steps[stepIdx + 1].k)}><span>Next</span><small>{steps[stepIdx + 1].label}</small> <ArrowRight size={15} /></button>}
+      </div>
+    </div>
+  )
+
+  return (
+    <div className="mp">
+      <Styles />
+
+      {/* header: one row — back, the step flow, discussion, actions */}
+      <div className="mp-head">
+        {onClose && <button className="mp-icon-btn mp-head-back" onClick={onClose} title="Back to Mini Projects" aria-label="Back to Mini Projects"><ArrowLeft size={17} /></button>}
+          {/* the project flow, in the header */}
+        <nav className="mp-stepper is-head" aria-label="Project steps">
+          {steps.map((st, i) => {
+            const on = cur === st.k
+            const Icon = st.k === 'details' ? FileText : st.k === 'submission' ? Send : st.k === 'review' ? Sparkles : null
+            return (
+              <button key={st.k} className={`mp-st${on ? ' is-on' : ''}${st.done ? ' is-done' : ''}`} onClick={() => goStep(st.k)} aria-current={on ? 'step' : undefined}>
+                <span className="mp-st-n">{st.done && !on ? <Check size={13} strokeWidth={3} /> : Icon ? <Icon size={13} /> : i}</span>
+                <span className="mp-st-t"><b>{st.label}</b><small>{st.short}</small></span>
+              </button>
+            )
+          })}
+        </nav>
+        <div className="mp-tabs">
+          <button className={`mp-tab mp-tab-chat${chatOpen ? ' is-chat' : ''}`} onClick={() => setChatOpen(o => !o)} aria-expanded={chatOpen}>
+            <MessageSquare size={15} /> Discussion{sub?.messages.length ? ` (${sub.messages.length})` : ''}
+          </button>
+          <button className="mp-tab mp-tab-full" onClick={togglePageFullscreen} title={isFull ? 'Exit full screen' : 'Full screen'} aria-label={isFull ? 'Exit full screen' : 'Full screen'} aria-pressed={isFull}>
+            {isFull ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+          </button>
+        </div>
+
+        <div className="mp-head-btns">
+          {status === 'evaluated' && sub && (
+            <button className="mp-hbtn" onClick={() => openMiniProjectReport({ project, submission: sub })}><Download size={15} /> Report</button>
+          )}
+          {editable ? (
+            <button className="mp-hbtn mp-hbtn-primary" disabled={preparing || submitting} onClick={startSubmit}>
+              {preparing ? <Spinner animation="border" size="sm" /> : <Send size={15} />} Submit Project
+            </button>
+          ) : (
+            <span className="mp-hbtn mp-hbtn-done"><CheckCircle2 size={15} /> {status === 'evaluated' ? `Scored ${sub?.marks ?? '—'}/${project.maxMarks}` : 'Submitted'}</span>
+          )}
+          {onClose && <button className="mp-icon-btn" onClick={onClose} title="Close" aria-label="Close"><X size={17} /></button>}
+        </div>
+      </div>
+
+      {flash && (
+        <div className="mp-flash" style={{ color: flash.ok ? '#15803d' : '#b91c1c', background: flash.ok ? '#f0fdf4' : '#fef2f2', borderColor: flash.ok ? '#bbf7d0' : '#fecaca' }}>
+          {flash.ok ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />} {flash.text}
+        </div>
+      )}
+
+      {/* ── details ── */}
+      {cur === 'details' && (
+        <div className="mp-grid">
+          <div className="mp-col">
+            {status === 'evaluated' && sub && (
+              <div className="mp-box mp-result">
+                <div className="mp-box-h" style={{ justifyContent: 'space-between' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Award size={20} style={{ color: '#16a34a' }} /> Evaluation</span>
+                  <button className="mp-btn mp-btn-ghost mp-btn-sm" onClick={() => openMiniProjectReport({
+                    project,
+                    submission: sub,
+                  })}><Download size={14} /> Download Report</button>
+                </div>
+                <div className="mp-result-row">
+                  <div className="mp-result-marks">{sub.marks}<span>/{project.maxMarks}</span></div>
+                  <div style={{ flex: 1 }}>
+                    {sub.feedback ? <div className="mp-result-fb">“{sub.feedback}”</div> : <div className="mp-muted">No written feedback.</div>}
+                    <div className="mp-muted" style={{ marginTop: 6 }}>by {sub.evaluatedByName || 'Faculty'} · {fmtDate(sub.evaluatedAt)}</div>
+                  </div>
+                </div>
+                {!!sub.sectionScores?.length && (
+                  <div className="mp-secs">
+                    {sub.sectionScores.map(x => (
+                      <div key={x.deliverable} className="mp-sec">
+                        <div className="mp-sec-top">
+                          <span>{x.label}</span>
+                          <b>{x.marks}<small>/{x.maxMarks}</small></b>
+                        </div>
+                        <div className="mp-bar"><i style={{ width: `${x.maxMarks ? Math.min(100, (x.marks / x.maxMarks) * 100) : 0}%`, background: '#16a34a' }} /></div>
+                        {x.remark && <div className="mp-sec-remark">{x.remark}</div>}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+            <div className="mp-box mp-ov-title">
+            {(() => { const ic = projectIcon(project.title); return <span className="mp-head-ico" style={{ color: ic.color, background: ic.bg }}><ic.Icon size={22} /></span> })()}
+            <div className="mp-ov-title-main">
+              <h2 className="mp-ov-title-h" title={project.title}>{project.title}</h2>
+              <div className="mp-chips">
+                {project.technology && <span className="mp-chip mp-chip-tech">{project.technology}</span>}
+                <span className="mp-chip mp-chip-green">{project.maxMarks} marks</span>
+                <span className="mp-chip" style={overdue ? { color: '#dc2626', background: '#fef2f2' } : undefined}>
+                  <Calendar size={11} style={{ marginRight: 4, verticalAlign: -1 }} />{project.dueDate ? fmtDate(project.dueDate) : 'No deadline'}
+                </span>
+              </div>
+            </div>
+            </div>
+            <div className="mp-box">
+              <div className="mp-box-h"><Target size={20} style={{ color: ORANGE }} /> Problem Statement</div>
+              <Rich html={project.problemStatement || project.summary || 'No description provided.'} />
+            </div>
+            {(project.requirementsHtml || project.requirements.length > 0) && (
+              <div className="mp-box">
+                <div className="mp-box-h"><ListChecks size={20} style={{ color: ORANGE }} /> Requirements</div>
+                {project.requirementsHtml ? <Rich html={project.requirementsHtml} className="mp-rich-req" /> : (
+                  <ul className="mp-checks">
+                    {project.requirements.map((r, i) => <li key={i}><Check size={15} /> {r}</li>)}
+                  </ul>
+                )}
+              </div>
+            )}
+            <div className="mp-box">
+              <div className="mp-box-h"><Layers size={20} style={{ color: ORANGE }} /> Deliverables</div>
+              <ul className="mp-bullets">
+                {project.deliverables.map(d => <li key={d.key}><b>{d.label}</b>{d.hint ? <span> — {d.hint}</span> : null}{!d.required && <em> (optional)</em>}</li>)}
+              </ul>
+            </div>
+          </div>
+          <div className="mp-col">
+            <div className="mp-box">
+              <div className="mp-box-h"><Workflow size={20} style={{ color: ORANGE }} /> Your Steps</div>
+              <ol className="mp-flow mp-flow-steps">
+                {steps.slice(1).map((st, i) => (
+                  <li key={st.k} className={st.done ? 'is-done' : ''} onClick={() => goStep(st.k)}>
+                    <span>{st.done ? <Check size={13} strokeWidth={3} /> : i + 1}</span>
+                    <div><b>{st.label}</b><small>{st.short}</small></div>
+                    <ArrowRight size={14} className="mp-flow-go" />
+                  </li>
+                ))}
+              </ol>
+              {editable && (
+                <button className="mp-btn" style={{ width: '100%', justifyContent: 'center', marginTop: 8 }} onClick={() => goStep(firstTodo.k === 'details' ? steps[1].k : firstTodo.k)}>
+                  {status === 'not_started' ? 'Start Project' : `Resume: ${firstTodo.label}`} <ArrowRight size={14} />
+                </button>
+              )}
+            </div>
+            <MiniProjectPractice only={['milestones']} {...practiceProps} />
+            <div className="mp-box mp-ws-cta">
+              <div className="mp-box-h"><Code2 size={20} style={{ color: '#7c3aed' }} /> Online Workspace</div>
+              <p className="mp-muted" style={{ margin: '0 0 12px', lineHeight: 1.55 }}>
+                Write your project in the browser: create folders and files, compile and run them, see errors and output, and
+                attach the code to your submission with one click. Your work is saved automatically.
+              </p>
+              <button className="mp-btn mp-btn-violet" style={{ width: '100%', justifyContent: 'center' }} onClick={() => goStep(codeStep)}>
+                <Play size={14} fill="currentColor" /> {editable ? (status === 'not_started' ? 'Start Coding' : 'Continue Coding') : 'View Code'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── workspace (kept mounted after the first visit so open files and undo history survive tab switches) ── */}
+      {wsOpened && (
+        <div style={{ display: cur === codeStep ? 'block' : 'none' }}>
+          <MiniProjectWorkspace
+            ref={wsRef}
+            projectId={id}
+            title={project.title}
+            technology={project.technology}
+            editable={editable}
+            api={api}
+            onAttachSource={async () => { await attachSource() }}
+          />
+        </div>
+      )}
+
+      {/* ── AI Review step: score + issues (and the faculty's feature tests) ── */}
+      {cur === 'review' && (gate && !gate.hasCode && !gate.review ? (
+        <div className="mp-box mp-step-empty">
+          <Sparkles size={30} style={{ color: '#7c3aed' }} />
+          <b>Write your code first</b>
+          <span className="mp-muted">Eklav AI reviews the code in your Open Workspace and scores it out of 100.</span>
+          <button className="mp-btn mp-btn-violet" onClick={() => goStep(codeStep)}><Code2 size={14} /> Open Workspace</button>
+        </div>
+      ) : (
+        <MiniProjectPractice only={gate?.testCount ? ['review', 'tests'] : ['review']} {...practiceProps} />
+      ))}
+
+      {/* ── a deliverable step: its upload slot; Source Code also shows the workspace (below), Conclusion the viva ── */}
+      {curStep.d && (() => {
+        const d = curStep.d
+        const src = d.key === sourceKey, conc = d.key === concKey
+        const tips = STEP_TIPS[d.key] || (d.hint ? [d.hint] : ['Upload the file your faculty asked for.'])
+        const slotBox = (
+          <div className="mp-box">
+            <div className="mp-box-h" style={{ marginBottom: 12 }}>{d.label}{d.required ? <span className="mp-req">*</span> : <em className="mp-opt">optional</em>}</div>
+            {src && <p className="mp-muted" style={{ margin: '0 0 12px' }}>Write, run and test your code in the workspace below. When it works, press “From Workspace” to attach it, or upload a ZIP.</p>}
+            <div className="mp-files">{renderSlot(d)}</div>
+          </div>
+        )
+        if (src) return slotBox
+        return (
+          <div className="mp-grid mp-grid-sub">
+            <div className="mp-col">
+              {slotBox}
+              <div className="mp-box">
+                <div className="mp-box-h" style={{ fontSize: '.92rem' }}><Lightbulb size={18} style={{ color: ORANGE }} /> What to include</div>
+                <ul className="mp-checks">{tips.map(t => <li key={t}><Check size={15} /> {t}</li>)}</ul>
+              </div>
+            </div>
+            <div className="mp-col">
+              {conc ? <MiniProjectPractice only={['viva']} {...practiceProps} />
+                : (
+                  <div className="mp-box mp-ready">
+                    <div className="mp-ready-h">Your progress</div>
+                    <ul className="mp-ready-list">
+                      {work.map(st => <li key={st.k} className={st.done ? 'is-done' : ''}>{st.done ? <CheckCircle2 size={15} /> : <span className="mp-dot" />} {st.label}</li>)}
+                    </ul>
+                  </div>
+                )}
+            </div>
+          </div>
+        )
+      })()}
+
+      {/* ── submission ── */}
+      {cur === 'submission' && (
+        <div className="mp-grid mp-grid-sub">
+          <div className="mp-col">
+            {(editable || gate?.review) && (
+              <AiReviewCard
+                projectId={id}
+                api={api}
+                gate={gate}
+                editable={editable}
+                onFlush={async () => (wsRef.current ? wsRef.current.flush() : true)}
+                onGate={setGate}
+                onOpenCode={openCode}
+              />
+            )}
+            <div className="mp-box">
+              <div className="mp-box-h" style={{ marginBottom: 14 }}>Submit Mini Project</div>
+              {!editable && sub && (
+                <div className="mp-flash" style={{ color: '#1d4ed8', background: '#eff6ff', borderColor: '#bfdbfe', margin: '0 0 12px' }}>
+                  <Clock size={15} /> Submitted on {fmtDate(sub.submittedAt, true)}.{' '}
+                  {status === 'evaluated' ? 'Your faculty has evaluated it; see Project Details.' : 'Files are locked while your faculty evaluates it.'}
+                </div>
+              )}
+              <div className="mp-files">
+                {project.deliverables.map(d => renderSlot(d))}
               </div>
               {editable && (
                 <div className="mp-actions">
@@ -706,20 +899,20 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
           </div>
           <div className="mp-col">
             <div className="mp-box mp-ready">
-              <span className="mp-ready-ico" style={{ background: missing.length ? '#fff7ed' : '#dcfce7', color: missing.length ? ORANGE : '#16a34a' }}>
-                {missing.length ? <Upload size={30} /> : <CheckCircle2 size={30} />}
+              <span className="mp-ready-ico" style={{ background: !ready ? '#fff7ed' : '#dcfce7', color: !ready ? ORANGE : '#16a34a' }}>
+                {!ready ? <Upload size={30} /> : <CheckCircle2 size={30} />}
               </span>
               <div className="mp-ready-h">
-                {status === 'submitted' || status === 'evaluated' ? 'Project Submitted' : missing.length ? `${uploadedCount} of ${project.deliverables.length} uploaded` : 'All Set to Submit!'}
+                {status === 'submitted' || status === 'evaluated' ? 'Project Submitted' : !ready ? `${work.filter(st => st.done).length} of ${work.length} steps done` : 'All Set to Submit!'}
               </div>
               <div className="mp-muted" style={{ textAlign: 'center' }}>
                 {status === 'submitted' || status === 'evaluated' ? 'Your faculty can now see your files.'
-                  : missing.length ? 'Upload every required document to submit.' : 'You have uploaded all required documents for the mini project.'}
+                  : !ready ? 'Finish every step to submit.' : 'Every step is done. Submit when you are ready.'}
               </div>
               <ul className="mp-ready-list">
-                {project.deliverables.map(d => (
-                  <li key={d.key} className={fileOf(d.key) ? 'is-done' : ''}>
-                    {fileOf(d.key) ? <CheckCircle2 size={15} /> : <span className="mp-dot" />} {d.label}
+                {work.map(st => (
+                  <li key={st.k} className={st.done ? 'is-done' : ''} onClick={() => goStep(st.k)} style={{ cursor: 'pointer' }}>
+                    {st.done ? <CheckCircle2 size={15} /> : <span className="mp-dot" />} {st.label}<small style={{ marginLeft: 'auto', color: '#94a3b8' }}>{st.short}</small>
                   </li>
                 ))}
               </ul>
@@ -727,6 +920,9 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
           </div>
         </div>
       )}
+
+      <div className="mp-stepnav-space" />
+      {stepNav}
 
       {/* ── discussion: chat panel in the corner, over whatever tab is open ── */}
       {chatOpen && (
@@ -815,7 +1011,14 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
         <div className="mp-modal" onClick={() => !submitting && setConfirm(false)}>
           <div className="mp-modal-box" onClick={e => e.stopPropagation()}>
             <div className="mp-box-h">Submit “{project.title}”?</div>
-            <p className="mp-muted" style={{ margin: '8px 0 18px' }}>After submitting you can’t change the files. Your faculty will evaluate the project.</p>
+            <p className="mp-muted" style={{ margin: '8px 0 14px' }}>After submitting you can’t change the files. Your faculty will evaluate the project.</p>
+            {gate?.review && (
+              <div className="mp-confirm-ai">
+                <span>AI Code Review</span>
+                <b style={{ color: gate.review.score >= 65 ? '#16a34a' : gate.review.score >= 45 ? '#d97706' : '#dc2626' }}>{gate.review.score}/100</b>
+                <small>Your faculty sees this score. You can still improve your code and review again before submitting.</small>
+              </div>
+            )}
             <div className="mp-actions" style={{ border: 'none', padding: 0 }}>
               <button className="mp-btn mp-btn-ghost" disabled={submitting} onClick={() => setConfirm(false)}>Cancel</button>
               <button className="mp-btn" disabled={submitting} onClick={submit}>
@@ -832,6 +1035,70 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
 const Styles = () => (
   <style>{`
     .mp { font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color: ${TEXT}; }
+    .mp-stepper { display: flex; align-items: flex-start; margin: 0 0 16px; padding: 18px 10px 14px; background: #fff; border: 1px solid ${BORDER}; border-radius: 16px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+    .mp-st { position: relative; flex: 1 1 0; min-width: 104px; height: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; padding: 0 6px;
+      border: 0; background: none; box-shadow: none; text-align: center; cursor: pointer; line-height: 1.2; }
+    .mp-st:not(:last-child)::after { content: ''; position: absolute; top: 16px; left: calc(50% + 24px); right: calc(-50% + 24px); height: 3px; border-radius: 3px; background: #e2e8f0; transition: background .2s; }
+    .mp-st.is-done:not(:last-child)::after { background: #22c55e; }
+    .mp-st-n { position: relative; z-index: 1; width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; font-size: .82rem; font-weight: 800;
+      color: #64748b; background: #fff; border: 2px solid #cbd5e1; transition: all .15s; }
+    .mp-st:hover .mp-st-n { border-color: #a78bfa; color: #6d28d9; }
+    .mp-st-t { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 150px; }
+    .mp-st-t b { font-size: .79rem; font-weight: 700; color: #334155; white-space: normal; line-height: 1.25; }
+    .mp-st-t small { font-size: .68rem; font-weight: 600; color: #94a3b8; white-space: nowrap; }
+    .mp-st.is-done .mp-st-n { background: #22c55e; border-color: #22c55e; color: #fff; }
+    .mp-st.is-done .mp-st-t small { color: #16a34a; }
+    .mp-st.is-on .mp-st-n { background: #7c3aed; border-color: #7c3aed; color: #fff; box-shadow: 0 0 0 5px rgba(124,58,237,.16); }
+    .mp-st.is-on .mp-st-t b { color: #6d28d9; }
+    .mp-st.is-on .mp-st-t small { color: #8b5cf6; }
+    @media (max-width: 900px) { .mp-st { min-width: 92px; } .mp-st-t small { display: none; } }
+    .mp-stepper.is-head { flex: 1 1 0; min-width: 0; margin: 0; padding: 2px 4px 0; border: 0; border-radius: 0; background: none; padding: 6px 14px 4px 4px; border-right: 1px solid ${BORDER}; }
+    .mp-stepper.is-head .mp-st { min-width: 92px; gap: 5px; padding: 0 2px; }
+    .mp-stepper.is-head .mp-st-n { width: 28px; height: 28px; font-size: .74rem; }
+    .mp-stepper.is-head .mp-st:not(:last-child)::after { top: 13px; left: calc(50% + 20px); right: calc(-50% + 20px); height: 2px; }
+    .mp-stepper.is-head .mp-st.is-on .mp-st-n { box-shadow: 0 0 0 4px rgba(124,58,237,.16); }
+    .mp-stepper.is-head .mp-st-t b { font-size: .72rem; }
+    .mp-stepper.is-head .mp-st-t small { font-size: .62rem; }
+    .mp-ov-title { display: flex; align-items: center; gap: 14px; }
+    .mp-ov-title-main { flex: 1; min-width: 0; }
+    .mp-ov-title-h { font-size: 1.15rem; font-weight: 800; margin: 0 0 6px; color: ${TEXT}; line-height: 1.3; }
+    .mp-tab-full { padding-left: 11px !important; padding-right: 11px !important; }
+    .mp-ov-body > .mp { min-height: 100%; display: flex; flex-direction: column; }
+    .mp-stepnav { position: sticky; bottom: 0; z-index: 15; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px;
+      margin-top: auto; padding: 12px 16px; background: rgba(255,255,255,.96); backdrop-filter: blur(6px); border: 1px solid ${BORDER}; border-radius: 16px; box-shadow: 0 10px 28px rgba(15,23,42,.08); }
+    .mp-stepnav-side { display: flex; min-width: 0; }
+    .mp-stepnav-side.is-right { justify-content: flex-end; }
+    .mp-stepnav-mid { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: .74rem; font-weight: 700; color: #64748b; }
+    .mp-stepnav-dots { display: flex; gap: 5px; }
+    .mp-stepnav-dots i { width: 8px; height: 8px; border-radius: 99px; background: #e2e8f0; transition: all .2s; }
+    .mp-stepnav-dots i.is-done { background: #22c55e; }
+    .mp-stepnav-dots i.is-on { width: 22px; background: #7c3aed; }
+    .mp-stepnav-space { height: 18px; flex-shrink: 0; }
+    .mp-nav-btn { box-sizing: border-box; margin: 0; height: 46px; max-width: 100%; display: inline-grid; grid-template-columns: auto auto; grid-template-rows: auto auto; align-items: center; column-gap: 10px;
+      padding: 0 18px; border-radius: 12px; cursor: pointer; text-align: left; line-height: 1.15; transition: background .15s, border-color .15s, box-shadow .15s; }
+    .mp-nav-btn span { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; opacity: .75; }
+    .mp-nav-btn small { font-size: .86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+    .mp-nav-btn svg { grid-row: 1 / 3; }
+    .mp-nav-back { border: 1px solid ${BORDER}; background: #fff; color: #334155; }
+    .mp-nav-back svg { grid-column: 1; } .mp-nav-back span, .mp-nav-back small { grid-column: 2; }
+    .mp-nav-back:hover { border-color: #cbd5e1; background: #f8fafc; }
+    .mp-nav-next { border: 0; background: linear-gradient(90deg, #f97316, #ea580c); color: #fff; box-shadow: 0 3px 10px rgba(234,88,12,.22); text-align: right; }
+    .mp-nav-next span, .mp-nav-next small { grid-column: 1; justify-self: end; }
+    .mp-nav-back span, .mp-nav-back small { justify-self: start; } .mp-nav-next svg { grid-column: 2; }
+    .mp-nav-next:hover { box-shadow: 0 5px 14px rgba(234,88,12,.32); }
+    @media (max-width: 640px) { .mp-nav-btn small { display: none; } .mp-nav-btn { height: 40px; } }
+    .mp-step-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 42px 20px; }
+    .mp-opt { font-style: normal; margin-left: 8px; font-size: .7rem; font-weight: 600; color: #94a3b8; }
+    .mp-flow-steps li { cursor: pointer; align-items: center; border-radius: 10px; padding: 4px 6px; }
+    .mp-flow-steps li:hover { background: #f8fafc; }
+    .mp-flow-steps li > div { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+    .mp-flow-steps li > div small { font-size: .72rem; color: #94a3b8; }
+    .mp-flow-steps li.is-done > span { background: #16a34a !important; border-color: #16a34a !important; color: #fff !important; }
+    .mp-flow-steps li.is-done > div small { color: #16a34a; }
+    .mp-flow-go { color: #cbd5e1; flex-shrink: 0; }
+    .mp-confirm-ai { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; padding: 10px 14px; margin-bottom: 18px; border-radius: 10px; background: #f5f3ff; border: 1px solid #e9d5ff; }
+    .mp-confirm-ai span { font-size: .82rem; font-weight: 700; color: #5b21b6; } .mp-confirm-ai b { font-size: 1.1rem; }
+    .mp-confirm-ai small { grid-column: 1 / -1; font-size: .72rem; color: #6b7280; }
     .mp-bar { height: 6px; background: #f1f5f9; border-radius: 4px; overflow: hidden; }
     .mp-bar i { display: block; height: 100%; border-radius: 4px; transition: width .2s; }
     .mp-h2 { font-size: 1.02rem; font-weight: 800; margin-bottom: 12px; }
@@ -1016,7 +1283,7 @@ const Styles = () => (
     .mp-ov-body::-webkit-scrollbar { width: 8px; height: 8px; }
     .mp-ov-body::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
     .mp-ov-body::-webkit-scrollbar-button { display: none; }
-    @media (max-width: 1280px) { .mp-head .mp-tabs { order: 10; flex-basis: 100%; } .mp-head-main { flex-basis: 160px; } }
+    @media (max-width: 1280px) { .mp-stepper.is-head { order: 10; flex-basis: 100%; border-right: 0; padding-right: 4px; } }
     @keyframes mpFade { from { opacity: 0 } to { opacity: 1 } }
     @keyframes mpPop { from { opacity: 0; transform: translateY(10px) scale(.99) } to { opacity: 1; transform: none } }
     @media (max-width: 640px) { .mp-ov { padding: 0 } .mp-ov-box { height: 100%; border-radius: 0 } .mp-ov-body { padding: 12px 8px } }

@@ -4,7 +4,7 @@ import type { ProjectFile } from './workspaceShared'
    common ones. Console runtimes run on Judge0 (server: utils/judge0Project.js); "web" is
    HTML/CSS/JS shown live in the Preview panel and never leaves the browser. */
 
-export type WsRuntime = 'java' | 'python' | 'c' | 'cpp' | 'javascript' | 'web' | 'react' | 'angular' | 'go' | 'rust' | 'typescript' | 'php' | 'ruby'
+export type WsRuntime = 'java' | 'python' | 'c' | 'cpp' | 'javascript' | 'web' | 'react' | 'angular' | 'reactnative' | 'go' | 'rust' | 'typescript' | 'php' | 'ruby'
 
 export const WS_RUNTIMES: { id: WsRuntime; label: string; command: (entry: string, mainClass: string) => string }[] = [
   { id: 'java', label: 'Java', command: (_e, main) => `javac -d build $(find . -name "*.java") && java -cp build ${main}` },
@@ -15,6 +15,7 @@ export const WS_RUNTIMES: { id: WsRuntime; label: string; command: (entry: strin
   { id: 'web', label: 'Web (HTML/CSS/JS)', command: () => 'live preview' },
   { id: 'react', label: 'React (JSX)', command: () => 'live preview' },
   { id: 'angular', label: 'Angular (TS)', command: () => 'live preview' },
+  { id: 'reactnative', label: 'Android (React Native)', command: () => 'live preview' },
   { id: 'go', label: 'Go', command: () => 'go run *.go' },
   { id: 'rust', label: 'Rust', command: e => `rustc ${e} -o app && ./app` },
   { id: 'typescript', label: 'TypeScript', command: e => `tsc ${e} && node ${e.replace(/\.ts$/, '.js')}` },
@@ -22,7 +23,7 @@ export const WS_RUNTIMES: { id: WsRuntime; label: string; command: (entry: strin
   { id: 'ruby', label: 'Ruby', command: e => `ruby ${e}` },
 ]
 /** Runtimes that run in the Preview iframe instead of on Judge0. */
-export const isBrowserRuntime = (id: string) => id === 'web' || id === 'react' || id === 'angular'
+export const isBrowserRuntime = (id: string) => id === 'web' || id === 'react' || id === 'angular' || id === 'reactnative'
 export const runtimeLabel = (id: string) => WS_RUNTIMES.find(r => r.id === id)?.label || id
 
 /** The fully qualified Java class to run (package + file name). */
@@ -716,12 +717,173 @@ ul { padding: 0; }
       { path: 'README.md', content: readme(title, 'The Preview panel compiles src/ live with TypeScript and runs Angular in JIT mode (entry: src/main.ts, page: src/index.html). Available packages: @angular/core, common, forms, router, platform-browser, rxjs. Use withHashLocation() for routing.') },
     ],
   },
+  {
+    id: 'reactnative', label: 'Android', runtime: 'reactnative', entry: 'index.js', stdin: '',
+    blurb: 'Android app in React Native, previewed on a phone',
+    files: title => [
+      { path: 'index.js', content: `import { AppRegistry } from 'react-native';
+import App from './App';
+import { name as appName } from './app.json';
+
+AppRegistry.registerComponent(appName, () => App);
+` },
+      { path: 'app.json', content: JSON.stringify({ name: 'MiniProject', displayName: title }, null, 2) + '\n' },
+      { path: 'App.js', content: `import { useState } from 'react';
+import { SafeAreaView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import HomeScreen from './src/screens/HomeScreen';
+import AboutScreen from './src/screens/AboutScreen';
+import { colors } from './src/theme';
+
+const TABS = [
+  { key: 'home', label: 'Home', Screen: HomeScreen },
+  { key: 'about', label: 'About', Screen: AboutScreen },
+];
+
+export default function App() {
+  const [tab, setTab] = useState('home');
+  const { Screen } = TABS.find(t => t.key === tab);
+
+  return (
+    <SafeAreaView style={styles.app}>
+      <StatusBar backgroundColor={colors.primaryDark} barStyle="light-content" />
+      <View style={styles.appBar}>
+        <Text style={styles.appBarTitle}>${title}</Text>
+      </View>
+      <View style={styles.body}>
+        <Screen />
+      </View>
+      <View style={styles.tabs}>
+        {TABS.map(t => (
+          <TouchableOpacity key={t.key} style={styles.tab} onPress={() => setTab(t.key)}>
+            <Text style={[styles.tabText, tab === t.key && styles.tabOn]}>{t.label}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  app: { flex: 1, backgroundColor: colors.background },
+  appBar: { paddingHorizontal: 16, paddingVertical: 14, backgroundColor: colors.primary, elevation: 4 },
+  appBarTitle: { color: '#fff', fontSize: 18, fontWeight: '600' },
+  body: { flex: 1 },
+  tabs: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: '#fff' },
+  tab: { flex: 1, alignItems: 'center', paddingVertical: 12 },
+  tabText: { color: colors.muted, fontWeight: '600' },
+  tabOn: { color: colors.primary },
+});
+` },
+      { path: 'src/screens/HomeScreen.js', content: `import { useState } from 'react';
+import { Alert, FlatList, StyleSheet, Text, TextInput, ToastAndroid, TouchableOpacity, View } from 'react-native';
+import ItemCard from '../components/ItemCard';
+import { colors } from '../theme';
+
+export default function HomeScreen() {
+  const [items, setItems] = useState([]);
+  const [name, setName] = useState('');
+
+  const add = () => {
+    if (!name.trim()) return;
+    setItems([...items, { id: String(Date.now()), name: name.trim() }]);
+    ToastAndroid.show('Added: ' + name.trim(), ToastAndroid.SHORT);
+    setName('');
+  };
+
+  const remove = item => {
+    Alert.alert('Remove item', 'Remove "' + item.name + '"?', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Remove', onPress: () => setItems(items.filter(i => i.id !== item.id)) },
+    ]);
+  };
+
+  return (
+    <View style={styles.screen}>
+      <Text style={styles.heading}>Start building your app here.</Text>
+      <View style={styles.row}>
+        <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="Add an item" onSubmitEditing={add} />
+        <TouchableOpacity style={styles.button} onPress={add}>
+          <Text style={styles.buttonText}>Add</Text>
+        </TouchableOpacity>
+      </View>
+      <FlatList
+        data={items}
+        keyExtractor={item => item.id}
+        renderItem={({ item }) => <ItemCard item={item} onRemove={() => remove(item)} />}
+        ListEmptyComponent={<Text style={styles.empty}>No items yet.</Text>}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, padding: 16 },
+  heading: { fontSize: 16, color: colors.text, marginBottom: 12 },
+  row: { flexDirection: 'row', marginBottom: 16 },
+  input: { flex: 1, minWidth: 0, borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: '#fff', marginRight: 8 },
+  button: { backgroundColor: colors.primary, borderRadius: 8, paddingHorizontal: 18, justifyContent: 'center' },
+  buttonText: { color: '#fff', fontWeight: '700' },
+  empty: { textAlign: 'center', color: colors.muted, marginTop: 24 },
+});
+` },
+      { path: 'src/screens/AboutScreen.js', content: `import { StyleSheet, Text, View } from 'react-native';
+import { colors } from '../theme';
+
+export default function AboutScreen() {
+  return (
+    <View style={styles.screen}>
+      <Text style={styles.title}>About</Text>
+      <Text style={styles.text}>Describe the app, its screens and the team here.</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, padding: 16 },
+  title: { fontSize: 22, fontWeight: '700', color: colors.text, marginBottom: 8 },
+  text: { fontSize: 15, color: colors.muted, lineHeight: 22 },
+});
+` },
+      { path: 'src/components/ItemCard.js', content: `import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { colors } from '../theme';
+
+export default function ItemCard({ item, onRemove }) {
+  return (
+    <View style={styles.card}>
+      <Text style={styles.name}>{item.name}</Text>
+      <TouchableOpacity onPress={onRemove}>
+        <Text style={styles.remove}>Remove</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 14, marginBottom: 8, backgroundColor: '#fff', borderRadius: 10, elevation: 2, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 2 } },
+  name: { fontSize: 15, color: colors.text },
+  remove: { color: '#dc2626', fontWeight: '600' },
+});
+` },
+      { path: 'src/theme.js', content: `export const colors = {
+  primary: '#3ddc84',
+  primaryDark: '#1f9d5c',
+  background: '#f4f6f8',
+  text: '#0f172a',
+  muted: '#64748b',
+  border: '#e2e8f0',
+};
+` },
+      { path: 'package.json', content: '{\n  "name": "mini-project",\n  "private": true,\n  "main": "index.js",\n  "dependencies": {\n    "react": "18.2.0",\n    "react-native": "0.74.5"\n  }\n}\n' },
+      { path: 'README.md', content: readme(title, 'The Preview panel runs the app on an Android phone frame (entry: index.js, which registers App.js). Use React Native components: View, Text, TextInput, TouchableOpacity, FlatList, Image, StyleSheet, Alert, ToastAndroid and BackHandler.\n\nTo build a real Android APK, copy these files into a new React Native project (npx @react-native-community/cli init) or an Expo project, then run it on a phone or emulator.') },
+    ],
+  },
 ]
 
 /** The starter that matches the project's technology ("Java", "Python / Flask", "MERN"…). */
 export const recommendedTemplate = (technology = ''): WsTemplate | undefined => {
   const t = technology.toLowerCase()
-  const id = /java(?!script)|spring/.test(t) ? 'java'
+  const id = /android|react[\s-]?native|expo|mobile|kotlin/.test(t) ? 'reactnative'
+    : /java(?!script)|spring/.test(t) ? 'java'
     : /python|django|flask/.test(t) ? 'python'
     : /c\+\+|cpp/.test(t) ? 'cpp'
     : /react|next\.?js/.test(t) ? 'react'

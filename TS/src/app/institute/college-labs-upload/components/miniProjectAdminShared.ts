@@ -5,9 +5,13 @@ export type Deliverable = {
   maxMarks?: number  // marks for this section (0 / empty = share the total equally)
   templateKey?: string; templateName?: string; templateSize?: number; templateUrl?: string  // faculty template
 }
+/* Practice tools: weekly milestones (empty = Eklav's default 4-week plan) and input → output feature tests */
+export type Milestone = { key: string; week: number; title: string; description: string }
+export type FeatureTest = { key: string; name: string; stdin: string; expected: string; match: 'contains' | 'exact'; hidden: boolean }
 export type Project = {
   _id: string; title: string; technology: string; summary: string; problemStatement: string
   requirements: string[]; requirementsHtml?: string; deliverables: Deliverable[]; branch: string; year: string
+  milestones?: Milestone[]; tests?: FeatureTest[]
   dueDate: string | null; maxMarks: number; submitted?: number; evaluated?: number
   /** Set when the project comes from the Eklav library: its content is managed by Eklav. */
   source?: { libraryId: string; syncedAt?: string } | null

@@ -3,7 +3,7 @@ import Editor from '@monaco-editor/react'
 import {
   AlertCircle, AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, Clock, Code2, Eraser, FileCode2, FilePlus2,
   FileText, Folder, FolderOpen, FolderPlus, Globe, Hammer, History, Maximize2, Minimize2, PackageCheck,
-  Pencil, Play, Atom, Eye, Lock, PanelLeftClose, PanelLeftOpen, Hexagon, Image as ImageIcon, Copy, RefreshCw, Save, Terminal, Trash2, WrapText, X, Braces, MonitorPlay, Layers,
+  Pencil, Play, Atom, Eye, Lock, PanelLeftClose, PanelLeftOpen, Hexagon, Image as ImageIcon, Copy, RefreshCw, Save, Terminal, Trash2, WrapText, X, Braces, MonitorPlay, Layers, Smartphone, Wifi, BatteryFull, Signal,
 } from 'lucide-react'
 import {
   getEditorLanguage, isAssetPath, isValidPath, MAX_IMAGE_BYTES, storedBytes, WS_MAX_FILES, WS_MAX_PROJECT_BYTES, type ProjectFile,
@@ -22,7 +22,7 @@ type TermLine = { kind: 'cmd' | 'out' | 'err' | 'ok' | 'info'; text: string }
 type Problem = { file: string; line: number; column: number; message: string; severity: 'error' | 'warning' }
 type ConsoleLine = { level: string; text: string }
 type SaveState = 'idle' | 'saving' | 'saved' | 'dirty' | 'error'
-export type WorkspaceHandle = { flush: () => Promise<boolean>; hasFiles: () => boolean }
+export type WorkspaceHandle = { flush: () => Promise<boolean>; hasFiles: () => boolean; reveal: (path: string, line?: number) => boolean }
 
 type Props = {
   projectId: string
@@ -106,17 +106,22 @@ const parseProblems = (text: string, files: ProjectFile[]): Problem[] => {
   return out
 }
 
+// Android preview: a real 360 × 640 phone screen (+ frame), scaled down to fit the panel
+const PHONE_W = 380
+const PHONE_H = 722   // 640 screen + 24 status bar + 38 navigation bar + 2 × 10 frame
+
 /* ---------- runtime & entry file, worked out from the files ---------- */
 const entryCandidatesFor = (runtime: WsRuntime, files: ProjectFile[]) => files.filter(f => {
   const e = extOf(f.path)
   if (runtime === 'angular') return e === 'ts' && !/\.(d|spec)\.ts$/.test(f.path)
-  if (runtime === 'react') return /^(jsx?|tsx?)$/.test(e)
+  if (runtime === 'react' || runtime === 'reactnative') return /^(jsx?|tsx?)$/.test(e)
   if (runtime === 'web') return /^html?$/.test(e)
   return !['md', 'json', 'txt', 'h', 'hpp', 'css', 'html', 'xml', 'yml', 'yaml'].includes(e) && !/__init__\.py$/.test(f.path)
 })
 const ENTRY_NAMES: Partial<Record<WsRuntime, RegExp>> = {
   react: /^(src\/)?(main|index)\.(jsx|tsx|js|ts)$/,
   angular: /^(src\/)?main\.ts$/,
+  reactnative: /^index\.(jsx|tsx|js|ts)$/,
   web: /^(.*\/)?index\.html?$/,
   python: /^(.*\/)?(main|app)\.py$/,
   javascript: /^(.*\/)?(index|main|app|server)\.js$/,
@@ -141,6 +146,7 @@ const defaultEntry = (runtime: WsRuntime, files: ProjectFile[]) => {
 const detectRuntime = (saved: WsRuntime, files: ProjectFile[]): WsRuntime => {
   if (!isBrowserRuntime(saved)) return saved
   if (files.some(f => /\.ts$/.test(f.path) && /from\s+['"]@angular\//.test(f.content))) return 'angular'
+  if (files.some(f => /\.(jsx?|tsx?)$/.test(f.path) && /from\s+['"]react-native['"]/.test(f.content))) return 'reactnative'
   if (files.some(f => /\.(jsx|tsx)$/.test(f.path) || (/\.js$/.test(f.path) && /from\s+['"]react(-dom)?(\/client)?['"]/.test(f.content)))) return 'react'
   return 'web'
 }
@@ -156,7 +162,8 @@ const imageUsage = (path: string, runtime: WsRuntime): string[] => {
     return [`<img src="${asset}" alt="" />`]
   }
   if (runtime === 'web') return [`<img src="${path}" alt="" />`, `background-image: url("${path}");`]
-  return [`${path}  (images show in web, React and Angular previews)`]
+  if (runtime === 'reactnative') return [`import photo from '/${path}';`, '<Image source={{ uri: photo }} style={{ width: 120, height: 120 }} />']
+  return [`${path}  (images show in web, React, Angular and Android previews)`]
 }
 const ImageViewer = ({ file, runtime, onCopied }: { file: ProjectFile; runtime: WsRuntime; onCopied: (text: string) => void }) => {
   const [size, setSize] = useState<{ w: number; h: number } | null>(null)
@@ -242,6 +249,9 @@ const MiniProjectWorkspace = forwardRef<WorkspaceHandle, Props>(({ projectId, ti
   const isWeb = isBrowserRuntime(runtime)        // web or React: shown in Preview, not run on Judge0
   const isReact = runtime === 'react'
   const isAngular = runtime === 'angular'
+  const isMobile = runtime === 'reactnative'    // React Native: shown on an Android phone frame
+  const phoneBoxRef = useRef<HTMLDivElement>(null)
+  const [phoneScale, setPhoneScale] = useState(1)
   const htmlFiles = files.filter(f => /\.html?$/i.test(f.path))
   const previewPath = isWeb ? (htmlFiles.find(f => f.path === entryFile && !isReact && !isAngular) || htmlFiles.find(f => /(^|\/)index\.html?$/i.test(f.path)) || htmlFiles[0])?.path || '' : ''
   const entryCandidates = useMemo(() => entryCandidatesFor(runtime, files), [files, runtime])
@@ -315,7 +325,17 @@ const MiniProjectWorkspace = forwardRef<WorkspaceHandle, Props>(({ projectId, ti
     return () => { window.removeEventListener('beforeunload', onBefore); if (savedRevision.current !== revision.current) save() }
   }, [save])
 
-  useImperativeHandle(ref, () => ({ flush: save, hasFiles: () => stateRef.current.files.length > 0 }), [save])
+  const openFileRef = useRef<(path: string, line?: number) => void>(() => {})
+  useImperativeHandle(ref, () => ({
+    flush: save,
+    hasFiles: () => stateRef.current.files.length > 0,
+    // e.g. an AI review issue: open the file at that line
+    reveal: (path, line) => {
+      const f = stateRef.current.files.find(x => x.path === path) || stateRef.current.files.find(x => x.path.endsWith('/' + path))
+      if (f) openFileRef.current(f.path, line)
+      return !!f
+    },
+  }), [save])
 
   /* ---------- web console bridge ---------- */
   useEffect(() => {
@@ -349,13 +369,23 @@ const MiniProjectWorkspace = forwardRef<WorkspaceHandle, Props>(({ projectId, ti
   useEffect(() => {
     if (!isWeb) return
     const t = window.setTimeout(() => {
-      setPreviewDoc(isAngular || isReact
-        ? buildModulePreview(isAngular ? 'angular' : 'react', files, previewPath, entryFile)
+      setPreviewDoc(isAngular || isReact || isMobile
+        ? buildModulePreview(isAngular ? 'angular' : isMobile ? 'reactnative' : 'react', files, previewPath, entryFile)
         : buildWebPreview(files, previewPath))
       setConsoleLines([])
-    }, isAngular ? 900 : isReact ? 700 : 500)
+    }, isAngular ? 900 : isReact || isMobile ? 700 : 500)
     return () => window.clearTimeout(t)
-  }, [files, previewPath, isWeb, isReact, isAngular, entryFile, previewNonce])
+  }, [files, previewPath, isWeb, isReact, isAngular, isMobile, entryFile, previewNonce])
+  // keep the phone at true size and scale it to the space the panel has
+  useEffect(() => {
+    const el = phoneBoxRef.current
+    if (!isMobile || !el) return
+    const fit = () => { const r = el.getBoundingClientRect(); if (r.width && r.height) setPhoneScale(Math.min(1, r.width / PHONE_W, r.height / PHONE_H)) }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [isMobile, rightTab, loaded])
 
   useEffect(() => { termRef.current?.scrollTo({ top: termRef.current.scrollHeight }) }, [terminal])
 
@@ -378,6 +408,8 @@ const MiniProjectWorkspace = forwardRef<WorkspaceHandle, Props>(({ projectId, ti
     setOpenTabs(t => (t.includes(path) ? t : [...t, path]))
     if (line) window.setTimeout(() => { editorRef.current?.revealLineInCenter(line); editorRef.current?.setPosition({ lineNumber: line, column: 1 }); editorRef.current?.focus() }, 60)
   }
+  openFileRef.current = openFile
+
   const closeTab = (path: string) => {
     setOpenTabs(t => {
       const next = t.filter(p => p !== path)
@@ -587,9 +619,9 @@ const MiniProjectWorkspace = forwardRef<WorkspaceHandle, Props>(({ projectId, ti
       print({ kind: 'err', text: `npm ${verb}: not available in the workspace. Type "help" to see what is.` })
       return
     }
-    if (runtime !== 'react' && runtime !== 'angular') {
+    if (runtime !== 'react' && runtime !== 'angular' && runtime !== 'reactnative') {
       print({ kind: 'err', text: runtime === 'web'
-        ? 'npm packages need a React or Angular project. In a plain web project, add a <script src="https://cdn.jsdelivr.net/npm/<package>"> tag to index.html instead.'
+        ? 'npm packages need a React, Angular or Android project. In a plain web project, add a <script src="https://cdn.jsdelivr.net/npm/<package>"> tag to index.html instead.'
         : `${runtimeLabel(runtime)} projects run in an offline sandbox, so packages can't be installed. Use the language's standard library.` })
       return
     }
@@ -676,14 +708,16 @@ const MiniProjectWorkspace = forwardRef<WorkspaceHandle, Props>(({ projectId, ti
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runProjectRef.current())
   }
 
+  // The project page may itself be full screen: the workspace goes full screen on top of it, and leaving
+  // returns to the full-screen project page (the browser keeps a stack of full-screen elements).
   const toggleFullscreen = () => {
     const el = rootRef.current
-    if (!document.fullscreenElement && el?.requestFullscreen) el.requestFullscreen().then(() => setFullscreen(true)).catch(() => setFullscreen(f => !f))
-    else if (document.fullscreenElement) document.exitFullscreen().finally(() => setFullscreen(false))
+    if (el && document.fullscreenElement === el) document.exitFullscreen().finally(() => setFullscreen(false))
+    else if (el?.requestFullscreen) el.requestFullscreen().then(() => setFullscreen(true)).catch(() => setFullscreen(f => !f))
     else setFullscreen(f => !f)
   }
   useEffect(() => {
-    const onChange = () => setFullscreen(!!document.fullscreenElement)
+    const onChange = () => setFullscreen(!!rootRef.current && document.fullscreenElement === rootRef.current)
     document.addEventListener('fullscreenchange', onChange)
     return () => document.removeEventListener('fullscreenchange', onChange)
   }, [])
@@ -866,7 +900,41 @@ const MiniProjectWorkspace = forwardRef<WorkspaceHandle, Props>(({ projectId, ti
           </div>
           )}
           {rightTab === 'preview' ? (
-            isWeb ? (
+            isMobile ? (
+              <div className="ws-phone-stage">
+                <div className="ws-phone-bar">
+                  <span><Smartphone size={13} /> Android · React Native</span>
+                  <button className="ws-bx-btn" title="Reload app" onClick={() => setPreviewNonce(n => n + 1)}><RefreshCw size={13} /></button>
+                </div>
+                <div className="ws-phone-fit" ref={phoneBoxRef}>
+                <div className="ws-phone-sizer" style={{ width: PHONE_W * phoneScale, height: PHONE_H * phoneScale }}>
+                <div className="ws-phone" style={{ width: PHONE_W, height: PHONE_H, transform: `scale(${phoneScale})` }}>
+                  <div className="ws-phone-status" aria-hidden="true">
+                    <span>9:41</span>
+                    <i className="ws-phone-cam" />
+                    <span className="ws-phone-icons"><Signal size={11} /><Wifi size={11} /><BatteryFull size={13} /></span>
+                  </div>
+                  <div className="ws-frame-wrap">
+                    <iframe key={previewNonce} ref={iframeRef} title="App preview" className="ws-frame" sandbox="allow-scripts allow-forms allow-modals" srcDoc={previewDoc} />
+                    {(spinnerShown || !previewDoc) && (
+                      <div className="ws-frame-load" role="status" aria-live="polite">
+                        <span className="ws-frame-spin" aria-hidden="true" />
+                        <strong>Starting your Android app</strong>
+                        <small>The first load downloads React Native, so it can take a few seconds</small>
+                      </div>
+                    )}
+                  </div>
+                  {/* Android navigation bar: Back fires BackHandler's hardwareBackPress inside the app */}
+                  <div className="ws-phone-nav">
+                    <button type="button" title="Back" aria-label="Back" onClick={() => iframeRef.current?.contentWindow?.postMessage({ __mpBack: 1 }, '*')}><ChevronRight size={16} style={{ transform: 'rotate(180deg)' }} /></button>
+                    <button type="button" title="Home: restart the app" aria-label="Home" onClick={() => setPreviewNonce(n => n + 1)}><i className="ws-phone-home" /></button>
+                    <button type="button" title="Recent apps" aria-label="Recent apps" disabled><i className="ws-phone-recent" /></button>
+                  </div>
+                </div>
+                </div>
+                </div>
+              </div>
+            ) :             isWeb ? (
               <div className="ws-browser">
                 <div className="ws-bx-bar">
                   <span className="ws-bx-nav" aria-hidden="true"><ChevronRight size={15} style={{ transform: 'rotate(180deg)' }} /><ChevronRight size={15} /></span>
@@ -925,7 +993,7 @@ const MiniProjectWorkspace = forwardRef<WorkspaceHandle, Props>(({ projectId, ti
           {bottomTab === 'terminal' && (
             <div className="ws-term-body" ref={termRef} onClick={e => { if (!window.getSelection()?.toString()) (e.currentTarget.querySelector('.ws-prompt input') as HTMLInputElement | null)?.focus() }}>
               {terminal.length ? terminal.map((l, i) => <div key={i} className={`ws-tl ws-tl-${l.kind}`}>{l.text}</div>)
-                : <div className="ws-tl ws-tl-info">{isAngular ? `> Angular project: ${entryFile || 'src/main.ts'} is compiled live with TypeScript in Preview. The first load downloads Angular, so give it a few seconds.` : isReact ? `> React project: ${entryFile || 'src/main.jsx'} is compiled live in Preview. Compile errors show in Problems.` : isWeb ? '> Web project: changes show live in Preview.' : `> ${runtimeLabel(runtime)} project ready. Click Run Project (Ctrl+Enter) to compile and run ${entryFile || 'your code'}.`}</div>}
+                : <div className="ws-tl ws-tl-info">{isAngular ? `> Angular project: ${entryFile || 'src/main.ts'} is compiled live with TypeScript in Preview. The first load downloads Angular, so give it a few seconds.` : isReact ? `> React project: ${entryFile || 'src/main.jsx'} is compiled live in Preview. Compile errors show in Problems.` : isMobile ? `> Android (React Native) project: ${entryFile || 'index.js'} runs live on the phone in Preview. Compile errors show in Problems.` : isWeb ? '> Web project: changes show live in Preview.' : `> ${runtimeLabel(runtime)} project ready. Click Run Project (Ctrl+Enter) to compile and run ${entryFile || 'your code'}.`}</div>}
               {busy && busy !== 'attach' && <div className="ws-tl ws-tl-info"><span className="ws-spin ws-spin-sm" /> {busy === 'build' ? 'Building' : 'Running'} in the sandbox…</div>}
               {installing && <div className="ws-tl ws-tl-info"><span className="ws-spin ws-spin-sm" /> Resolving packages from the npm registry…</div>}
               <form className="ws-prompt" onSubmit={e => { e.preventDefault(); if (installing) return; const c = command; setCommand(''); runCommand(c) }}>
@@ -1000,8 +1068,8 @@ const MiniProjectWorkspace = forwardRef<WorkspaceHandle, Props>(({ projectId, ti
             {WS_TEMPLATES.map(t => (
               <button key={t.id} className={`ws-tpl ${runtime === t.runtime ? 'is-on' : ''}`} disabled={!editable} title={t.blurb}
                 onClick={() => setPicker(t)}>
-                <span className="ws-tpl-ico" style={{ color: EXT_COLOR[t.id === 'javascript' ? 'js' : t.id === 'python' ? 'py' : t.id === 'web' ? 'html' : t.id === 'react' ? 'jsx' : t.id === 'angular' ? 'ng' : t.id] }}>
-                  {t.id === 'web' ? <Globe size={18} /> : t.id === 'react' ? <Atom size={18} /> : t.id === 'angular' ? <Hexagon size={18} /> : <Code2 size={18} />}
+                <span className="ws-tpl-ico" style={{ color: t.id === 'reactnative' ? '#16a34a' : EXT_COLOR[t.id === 'javascript' ? 'js' : t.id === 'python' ? 'py' : t.id === 'web' ? 'html' : t.id === 'react' ? 'jsx' : t.id === 'angular' ? 'ng' : t.id] }}>
+                  {t.id === 'web' ? <Globe size={18} /> : t.id === 'react' ? <Atom size={18} /> : t.id === 'angular' ? <Hexagon size={18} /> : t.id === 'reactnative' ? <Smartphone size={18} /> : <Code2 size={18} />}
                 </span>
                 {t.label}
               </button>
@@ -1158,6 +1226,27 @@ const WsStyles = () => (
     .ws-urlbar button { display: grid; place-items: center; border: 0; background: transparent; color: #64748b; cursor: pointer; }
     .ws-frame-wrap { position: relative; flex: 1; display: flex; min-height: 0; }
     .ws-frame { flex: 1; width: 100%; border: 0; background: #fff; }
+    /* Android (React Native) preview: the app on a phone */
+    .ws-phone-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 12px 12px;
+      background: radial-gradient(circle at 50% 0%, #eef2ff, #f1f5f9 60%); overflow: hidden; }
+    .ws-phone-bar { align-self: stretch; display: flex; align-items: center; justify-content: space-between; font-size: .74rem; font-weight: 700; color: #475569; }
+    .ws-phone-bar > span { display: inline-flex; align-items: center; gap: 6px; }
+    .ws-phone-bar > span svg { color: #16a34a; }
+    .ws-phone-fit { flex: 1; min-height: 0; align-self: stretch; display: flex; justify-content: center; align-items: flex-start; }
+    .ws-phone-sizer { position: relative; flex-shrink: 0; }
+    .ws-phone { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex; flex-direction: column;
+      border: 10px solid #111827; border-radius: 34px; background: #111827; overflow: hidden; box-shadow: 0 18px 40px rgba(15, 23, 42, .28), inset 0 0 0 1px #374151; }
+    .ws-phone .ws-frame-wrap { background: #fff; }
+    .ws-phone .ws-frame-load small { max-width: 200px; }
+    .ws-phone-status { position: relative; display: flex; align-items: center; justify-content: space-between; height: 24px; padding: 0 14px; background: #1f9d5c; color: #fff; font: 600 11px/1 Roboto, system-ui, sans-serif; flex-shrink: 0; }
+    .ws-phone-cam { position: absolute; left: 50%; top: 6px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background: #0b0f19; box-shadow: inset 0 0 0 2px #1f2937; }
+    .ws-phone-icons { display: inline-flex; align-items: center; gap: 4px; }
+    .ws-phone-nav { display: flex; align-items: center; justify-content: space-around; height: 38px; background: #000; flex-shrink: 0; }
+    .ws-phone-nav button { width: 44px; height: 30px; border: 0; border-radius: 15px; display: grid; place-items: center; background: none; color: #e5e7eb; cursor: pointer; }
+    .ws-phone-nav button:hover:not(:disabled) { background: rgba(255, 255, 255, .1); }
+    .ws-phone-nav button:disabled { cursor: default; opacity: .6; }
+    .ws-phone-home { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; }
+    .ws-phone-recent { width: 12px; height: 12px; border-radius: 2px; border: 2px solid currentColor; }
     .ws-frame-load { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
       background: #fff; text-align: center; padding: 20px; animation: ws-fade-in .15s ease-out; }
     .ws-frame-load strong { margin-top: 10px; font-size: .9rem; font-weight: 700; color: #1e293b; }

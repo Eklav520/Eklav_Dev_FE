@@ -3,6 +3,9 @@ import { isAssetPath, type ProjectFile } from './workspaceShared'
 /* The workspace's Preview panel: builds the HTML document shown in the sandboxed iframe.
    - web:     index.html with its local CSS/JS inlined.
    - react:   every .jsx/.tsx/.js file compiled with Babel, angular: every .ts file compiled with TypeScript,
+   - reactnative: compiled like React; "react-native" is react-native-web behind a small shim that makes it
+              behave like Android (AppRegistry mounts the app, Platform.OS is "android", Alert / ToastAndroid /
+              the back button work). Shown in a phone frame by the workspace.
               both linked as ES modules through an import map. npm packages listed in package.json are
               loaded from esm.sh, so "npm install" in the Terminal only has to edit package.json.
    The iframe is sandboxed without allow-same-origin, so nothing in it can reach this app. */
@@ -100,8 +103,10 @@ const NG = '17.3.12'
 const NG_PACKAGES = ['core', 'common', 'compiler', 'platform-browser', 'platform-browser-dynamic', 'forms', 'router', 'animations']
 
 type Mode = 'react' | 'angular'
+type PreviewMode = Mode | 'reactnative'
 type RuntimeConfig = {
-  mode: Mode
+  mode: Mode                        // the compiler: React Native compiles like React
+  autoMount?: boolean               // React Native: mount the entry's default export if it registered nothing
   imports: Record<string, string>   // packages the framework itself needs (always available)
   deps: Record<string, string>      // package.json dependencies → exact versions
   depsError: boolean
@@ -124,6 +129,79 @@ const reactConfig = (deps: Record<string, string>): Omit<RuntimeConfig, 'deps' |
     },
     external: 'react,react-dom',
     preload: [],
+  }
+}
+/* ---------- React Native (Android) ---------- */
+const RNW = '0.19.12'
+// "react-native" → react-native-web, plus the Android behaviour the web build leaves out.
+// Plain ES module source; it runs inside the preview iframe.
+const RN_SHIM = (url: string) => `import * as RN from ${JSON.stringify(url)};
+export * from ${JSON.stringify(url)};
+var bind = function (t, k) { var v = t[k]; return typeof v === 'function' ? v.bind(t) : v; };
+var root = function () { return document.getElementById('root'); };
+// AppRegistry.registerComponent('MyApp', () => App) in index.js also starts the app, as Android would
+export var AppRegistry = new Proxy(RN.AppRegistry, { get: function (t, k) {
+  if (k !== 'registerComponent') return bind(t, k);
+  return function (name, get) {
+    var r = t.registerComponent(name, get);
+    if (!window.__rnStarted) { window.__rnStarted = 1; setTimeout(function () { t.runApplication(name, { rootTag: root() }); }); }
+    return r;
+  };
+} });
+export var Platform = new Proxy(RN.Platform, { get: function (t, k) {
+  if (k === 'OS') return 'android';
+  if (k === 'Version') return 34;
+  if (k === 'select') return function (o) { return 'android' in o ? o.android : 'native' in o ? o.native : o.default; };
+  return bind(t, k);
+} });
+var toast = function (msg, ms) {
+  var el = document.createElement('div');
+  el.textContent = String(msg);
+  el.style.cssText = 'position:fixed;left:50%;bottom:56px;transform:translateX(-50%);max-width:80%;padding:9px 16px;border-radius:20px;background:rgba(48,48,48,.94);color:#fff;font:14px/1.35 Roboto,system-ui,sans-serif;text-align:center;z-index:99999;transition:opacity .3s';
+  document.body.appendChild(el);
+  setTimeout(function () { el.style.opacity = '0'; setTimeout(function () { el.remove(); }, 300); }, ms || 2000);
+};
+export var ToastAndroid = { SHORT: 2000, LONG: 3500, TOP: 48, BOTTOM: 80, CENTER: 17,
+  show: function (m, d) { toast(m, d); }, showWithGravity: function (m, d) { toast(m, d); },
+  showWithGravityAndOffset: function (m, d) { toast(m, d); } };
+// Alert.alert(title, message, buttons): one button → alert, more → confirm (OK = the last non-cancel button)
+export var Alert = { alert: function (title, message, buttons) {
+  var text = [title, message].filter(Boolean).join('\\n\\n');
+  var bs = buttons || [];
+  if (bs.length < 2) { window.alert(text); if (bs[0] && bs[0].onPress) bs[0].onPress(); return; }
+  var cancel = bs.filter(function (b) { return b.style === 'cancel'; })[0] || bs[0];
+  var ok = bs.filter(function (b) { return b !== cancel; }).pop();
+  var b = window.confirm(text + '\\n\\nOK = ' + (ok.text || 'OK') + ',  Cancel = ' + (cancel.text || 'Cancel')) ? ok : cancel;
+  if (b && b.onPress) b.onPress();
+}, prompt: function (title, message, cb) { var v = window.prompt([title, message].filter(Boolean).join('\\n\\n')); if (v != null && typeof cb === 'function') cb(v); } };
+// the phone frame's back button sends {__mpBack:1}; the newest listener that returns true handles it
+var backs = [];
+window.addEventListener('message', function (e) {
+  if (!e.data || !e.data.__mpBack) return;
+  for (var i = backs.length - 1; i >= 0; i--) if (backs[i]()) return;
+  console.info('Back pressed: no BackHandler handled it, so Android would close the app');
+});
+export var BackHandler = {
+  addEventListener: function (type, fn) { if (type === 'hardwareBackPress') backs.push(fn); return { remove: function () { backs = backs.filter(function (x) { return x !== fn; }); } }; },
+  removeEventListener: function (type, fn) { backs = backs.filter(function (x) { return x !== fn; }); },
+  exitApp: function () { console.info('BackHandler.exitApp(): the app would close on Android'); },
+};
+`
+const reactNativeConfig = (deps: Record<string, string>): Omit<RuntimeConfig, 'deps' | 'depsError'> => {
+  const base = reactConfig(deps)
+  const data = (code: string) => 'data:text/javascript;charset=utf-8,' + encodeURIComponent(code)
+  const rnw = `${ESM}/react-native-web@${exactVersion(deps['react-native-web'] || RNW)}?external=react,react-dom`
+  return {
+    ...base,
+    imports: {
+      ...base.imports,
+      'react-native': data(RN_SHIM(rnw)),
+      // Expo projects: registerRootComponent(App) and <StatusBar /> from expo-status-bar
+      'expo': data("import { AppRegistry } from 'react-native';\nexport function registerRootComponent(C) { AppRegistry.registerComponent('main', function () { return C; }); }"),
+      'expo-status-bar': data('export function StatusBar() { return null; }'),
+    },
+    external: 'react,react-dom,react-native',
+    autoMount: true,
   }
 }
 const angularConfig = (): Omit<RuntimeConfig, 'deps' | 'depsError'> => {
@@ -278,7 +356,15 @@ export function modulePreviewRuntime(FILES: Record<string, string>, ENTRY: strin
       return
     }
     if (/\.json$/.test(path)) {
-      try { imports[key(path)] = dataUrl('export default ' + JSON.stringify(JSON.parse(source)) + ';') } catch (e) { /* only an error if imported */ }
+      try {
+        // default export, plus each top-level key by name: import { name } from './app.json'
+        var data = JSON.parse(source)
+        var named = data && typeof data === 'object' && !Array.isArray(data)
+          ? Object.keys(data).filter(function (k) { return /^[A-Za-z_$][\w$]*$/.test(k) && k !== 'default' })
+            .map(function (k) { return 'export var ' + k + ' = __json[' + JSON.stringify(k) + '];' }).join('\n')
+          : ''
+        imports[key(path)] = dataUrl('var __json = ' + JSON.stringify(data) + ';\nexport default __json;\n' + named)
+      } catch (e) { /* only an error if imported */ }
       return
     }
     var code = /\.(jsx?|tsx?)$/.test(path) && !/\.(d|spec|test)\.tsx?$/.test(path) ? compile(path, source) : null
@@ -317,26 +403,34 @@ export function modulePreviewRuntime(FILES: Record<string, string>, ENTRY: strin
   var chain = CFG.preload.concat([key(ENTRY)]).map(function (spec) { return 'function(){return import(' + JSON.stringify(spec) + ')}' })
   var boot = document.createElement('script')
   boot.type = 'module'
-  boot.textContent = 'Promise.resolve()' + chain.map(function (f) { return '.then(' + f + ')' }).join('') + '.catch(function(e){window.__wsFail(e)})'
+  // React Native: an entry that only exports a component (App.js) is mounted as the app
+  var mount = CFG.autoMount
+    ? ".then(function(m){if(!window.__rnStarted&&m&&m.default)return import('react-native').then(function(RN){RN.AppRegistry.registerComponent('main',function(){return m.default})})})"
+    : ''
+  boot.textContent = 'Promise.resolve()' + chain.map(function (f) { return '.then(' + f + ')' }).join('') + mount + '.catch(function(e){window.__wsFail(e)})'
   document.body.appendChild(boot)
 }
 
-const DEFAULT_HTML: Record<Mode, string> = {
+const DEFAULT_HTML: Record<PreviewMode, string> = {
+  reactnative: '<!DOCTYPE html>\n<html>\n<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />' +
+    '<style>html,body{height:100%;margin:0}body{font-family:Roboto,system-ui,sans-serif;background:#fff;overflow:hidden}' +
+    '#root{display:flex;flex-direction:column;height:100%}::-webkit-scrollbar{width:0;height:0}</style></head>\n<body><div id="root"></div></body>\n</html>',
   react: '<!DOCTYPE html>\n<html>\n<head><meta charset="UTF-8" /></head>\n<body><div id="root"></div></body>\n</html>',
   angular: '<!doctype html>\n<html>\n<head><meta charset="utf-8" /></head>\n<body><app-root></app-root></body>\n</html>',
 }
 
-export const buildModulePreview = (mode: Mode, files: ProjectFile[], htmlPath: string, entry: string) => {
+export const buildModulePreview = (mode: PreviewMode, files: ProjectFile[], htmlPath: string, entry: string) => {
   const byPath = prepareFiles(files)
   const deps = readDependencies(files)
   const versions: Record<string, string> = {}
   Object.entries(deps || {}).forEach(([name, range]) => { versions[name] = exactVersion(range) })
-  const cfg: RuntimeConfig = { ...(mode === 'react' ? reactConfig(versions) : angularConfig()), deps: versions, depsError: deps === null }
+  const cfg: RuntimeConfig = { ...(mode === 'react' ? reactConfig(versions) : mode === 'reactnative' ? reactNativeConfig(versions) : angularConfig()), deps: versions, depsError: deps === null }
 
   const sources: Record<string, string> = {}
   byPath.forEach((content, path) => { if (/\.(jsx?|tsx?|css|json|html)$/i.test(path) || isAssetPath(path)) sources[path] = content })
 
-  let page = byPath.get(htmlPath) ?? DEFAULT_HTML[mode]
+  // React Native has no HTML page of its own
+  let page = (mode === 'reactnative' ? undefined : byPath.get(htmlPath)) ?? DEFAULT_HTML[mode]
   // The Vite-style <script type="module" src="/src/main.jsx"> is replaced by the live compiler
   page = page.replace(/<script\b[^>]*\bsrc=["'][^"']*\.(jsx|tsx|ts)["'][^>]*><\/script>/gi, '')
   let html = inlineAssets(page, htmlPath, byPath)
@@ -345,7 +439,7 @@ export const buildModulePreview = (mode: Mode, files: ProjectFile[], htmlPath: s
   if (mode === 'angular' && globalCss != null && !/<link\b[^>]*styles\.css/i.test(page)) {
     html = HEAD_RE.test(html) ? html.replace(HEAD_RE, m => `${m}<style>${globalCss.replace(/<\/style/gi, '<\\/style')}</style>`) : `<style>${globalCss}</style>${html}`
   }
-  const tail = `${COMPILERS[mode].map(src => `<script src="${src}" crossorigin></script>`).join('\n')}
+  const tail = `${COMPILERS[cfg.mode].map(src => `<script src="${src}" crossorigin></script>`).join('\n')}
 <script>(${modulePreviewRuntime.toString()})(${json(sources)}, ${json(entry)}, ${json(cfg)});</script>`
   return withBridge(/<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${tail}</body>`) : html + tail)
 }
