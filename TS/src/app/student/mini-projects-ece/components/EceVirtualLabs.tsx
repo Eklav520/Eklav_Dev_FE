@@ -325,7 +325,21 @@ const EceVirtualLabs = () => {
     if (!confirmLeave(l)) return
     openDoc(l, { data: 'circuit' in e ? e.circuit() : 'params' in e ? e.params() : embParams(e), experimentId: e.id, name: e.title })
   }
-  const newDesign = () => { if (!confirmLeave(lab)) return; openDoc(lab, freshDoc(lab)) }
+  /** New: an unsaved design for the experiment that is open (or the lab's first one) with an empty canvas, so the
+      student builds the setup; Reference setup / Reference wiring loads the experiment's wiring again */
+  const newDesign = () => {
+    if (!confirmLeave(lab)) return
+    const cur = experiment && expLab(experiment) === lab ? experiment : undefined
+    const base: Doc = cur ? { data: 'circuit' in cur ? cur.circuit() : 'params' in cur ? cur.params() : embParams(cur), experimentId: cur.id, name: cur.title } : freshDoc(lab)
+    const d = base.data as any
+    let data: Doc['data'] = base.data, msg = 'New design started on an empty canvas.'
+    if (lab === 'circuit' || (lab === 'vlsi' && !isHdl(d))) { data = lab === 'circuit' ? emptyCircuit('analog') : emptyCircuit('digital'); base.experimentId = undefined; base.name = undefined; msg = 'New design started: empty canvas (free design). Pick an experiment above to load a ready-wired circuit.' }
+    else if (lab === 'comm' || lab === 'dsp') { data = { ...d, graph: { blocks: [], wires: [], ...(lab === 'dsp' ? { fs: d.graph?.fs ?? 8000 } : {}) }, obs: {} }; msg = `New design for ${base.name}: the canvas is empty. Build the setup from the Components Library, or press Reference setup.` }
+    else if (lab === 'iot' || lab === 'embedded') { data = { ...d, devs: [], obs: {} }; msg = `New design for ${base.name}: the board is empty. Add the devices yourself, or press Reference wiring.` }
+    else msg = `New design for ${base.name}: the design and testbench are back to the starting code.`
+    openDoc(lab, { ...base, data })
+    say(true, msg)
+  }
   const openDesign = async (d: Design) => {
     if (!confirmLeave(d.lab)) return
     try {
@@ -367,7 +381,7 @@ const EceVirtualLabs = () => {
   const L = labOf(lab)
   const actions = (
     <>
-      <button className="cl-btn" onClick={newDesign} title="Start a new empty design"><FilePlus size={15} /> New</button>
+      <button className="cl-btn" onClick={newDesign} title="Start a new, unsaved design on an empty canvas (your saved work is kept)"><FilePlus size={15} /> New</button>
       <button className="cl-btn" onClick={() => setGuide(true)}><BookOpen size={15} /> Guidelines</button>
       <button className="cl-btn cl-btn-ai" onClick={() => setAi(true)}><Sparkles size={15} /> AI Assistant</button>
       <button className="cl-btn" onClick={() => save()} disabled={saving} title="Save (Ctrl+S)">{saving ? <Loader2 size={15} className="spin" /> : <Save size={15} />} Save{doc.dirty ? ' *' : ''}</button>
@@ -479,6 +493,8 @@ const EceVirtualLabs = () => {
                 onChange={p => setDocs(x => ({ ...x, [lab]: { ...x[lab], data: p, dirty: true } }))} title={title} icon={icon} actions={actions} />
             ) : lab === 'circuit' || lab === 'vlsi' ? (
               <CircuitLab key={`${lab}-${wsKey}`} ref={circuitRef} kit={lab === 'vlsi' ? 'digital' : 'analog'} initial={doc.data as Circuit}
+                experiments={EXPERIMENTS.filter(e => e.lab === lab)} experimentId={doc.experimentId}
+                onPick={id => { const e = EXPERIMENTS.find(x => x.id === id); if (e) startExperiment(e) }}
                 onChange={c => setDocs(x => ({ ...x, [lab]: { ...x[lab], data: c, dirty: true } }))} title={title} icon={icon} actions={actions} />
             ) : lab === 'comm' ? (
               <CommLab key={`${lab}-${wsKey}`} ref={signalRef} initial={doc.data as CommParams} experiments={COMM_EXPERIMENTS} experimentId={doc.experimentId}

@@ -8,9 +8,9 @@ const SUB: Record<string, string> = { a: 'ₐ', e: 'ₑ', h: 'ₕ', i: 'ᵢ', j:
 export const sub = (t: string) => t.replace(/_([A-Za-z0-9]+)/g, (m, g: string) => (g.split('').every(c => SUB[c]) ? g.split('').map(c => SUB[c]).join('') : m))
 const subG = (g: Graph): Graph => ({ ...g, title: sub(g.title), x: sub(g.x), y: sub(g.y), series: g.series.map(x => ({ ...x, label: sub(x.label) })) })
 
-export function PChart({ g, light, height = 190 }: { g: Graph; light?: boolean; height?: number }) {
+export function PChart({ g, light, height = 190, cursor }: { g: Graph; light?: boolean; height?: number; cursor?: number | null }) {
   const h = subG(g)
-  return <><LineChart g={h} light={light} height={height} /><Legend g={h} /></>
+  return <><LineChart g={h} light={light} height={height} cursor={cursor} /><Legend g={h} /></>
 }
 
 export function Spectrum({ harm, title = 'Harmonic Spectrum', light, height = 190, which = 'v' }: { harm: { n: number; v: number; i: number }[]; title?: string; light?: boolean; height?: number; which?: 'v' | 'i' }) {

@@ -7,13 +7,13 @@ import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, 
 import {
   Maximize2, Minimize2, AlertTriangle, Play, Square, RotateCcw, Copy, Download, CheckCircle2, ChevronDown, ChevronRight, Search, X, Trash2, Undo2, Redo2,
   Monitor, BookOpen, ListOrdered, ClipboardList, FileText, CodeXml, LayoutDashboard, Cpu, Thermometer, Droplets, Footprints, SunDim, Sprout, Zap, MapPin,
-  ToggleRight, Lightbulb, Volume2, MonitorSmartphone, Wifi, WifiOff, Radio, Globe, Cloud, Server, Settings2, Eraser, LayoutGrid, Activity, Circle, Info, MousePointer2, Send, Gauge,
+  StepForward, ToggleRight, Lightbulb, Volume2, MonitorSmartphone, Wifi, WifiOff, Radio, Globe, Cloud, Server, Settings2, Eraser, LayoutGrid, Activity, Circle, Info, MousePointer2, Send, Gauge,
 } from 'lucide-react'
 import { highlight } from './EmbeddedLab'
 import { XYChart, type ChartSpec } from './dsplab/Charts'
 import {
   DEVS, SIG_INFO, IOT_EXPERIMENTS, IotSim, goals, generateCode, newDev, pinName, pinNote, pinProblem, boardPins, isActuator, cmdWord, clock, devSigs, BROKERS, LAB_SSID, LAB_PASS,
-  type IotParams, type IotDev, type DevKind, type Sig, type Board, type IotExperiment,
+  type IotParams, type IotDev, type DevKind, type Sig, type Board, type IotExperiment, type ExecEv, type ExecKind,
 } from './iot/engine'
 
 export type IotHandle = { getParams: () => IotParams; resultSummary: () => string }
@@ -61,6 +61,7 @@ const LIB: { id: string; name: string; color: string; items: LibItem[] }[] = [
 const ESP_L: (number | string)[] = ['EN', 36, 39, 34, 35, 32, 33, 25, 26, 27, 14, 12, 13, 'GND', 'VIN']
 const ESP_R: (number | string)[] = [23, 22, 1, 3, 21, 19, 18, 5, 17, 16, 4, 2, 15, 'GND', '3V3']
 const BX = 382, BY = 52, BWD = 136, BHT = 300, PSTEP = 19
+const WFX = BX + BWD / 2 + 22, WFY = BY - 30, CLX = 812, CLY = 22     // Wi-Fi antenna → cloud / broker node
 const UNO_T = [13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2]
 const UNO_B: (number | string)[] = ['5V', 'GND', 14, 15, 16, 17, 18, 19]
 function headerXY(b: Board, p: number | string, side?: 'l' | 'r'): [number, number] | null {
@@ -75,6 +76,46 @@ function headerXY(b: Board, p: number | string, side?: 'l' | 'r'): [number, numb
   if (bo >= 0) return [BX - 40 + 40 + bo * 17, BY + 238]
   return null
 }
+/* ── execution animation helpers ── */
+export type Anim = { ev: ExecEv; f: number }        // f: 0 → 1 progress of the packet
+export const ANIM_MS = 1500
+const KIND_COL: Record<ExecKind, string> = { boot: '#a78bfa', wifi: '#38bdf8', mqtt: '#38bdf8', read: '#22d3ee', act: '#ff7a1a', pub: '#4ade80', cmd: '#f472b6' }
+/** point at fraction f along an orthogonal wire path made of M / H / V commands */
+function pathAt(d: string, f: number): [number, number] {
+  const pts: [number, number][] = []
+  const tok = d.match(/[MHV]|-?\d+(\.\d+)?/g) || []
+  let x = 0, y = 0
+  for (let i = 0; i < tok.length; i++) {
+    const c = tok[i]
+    if (c === 'M') { x = +tok[++i]; y = +tok[++i]; pts.push([x, y]) } else if (c === 'H') { x = +tok[++i]; pts.push([x, y]) } else if (c === 'V') { y = +tok[++i]; pts.push([x, y]) }
+  }
+  const seg = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]))
+  let L = seg.reduce((a, b) => a + b, 0) * Math.max(0, Math.min(1, f))
+  for (let i = 0; i < seg.length; i++) {
+    if (L <= seg[i] || i === seg.length - 1) { const t = seg[i] ? Math.min(1, L / seg[i]) : 0; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t] }
+    L -= seg[i]
+  }
+  return pts[0] || [0, 0]
+}
+/** firmware line that an event executes */
+export function execLine(code: string[], ev: ExecEv | null | undefined): number {
+  if (!ev?.code) return -1
+  // rule events run in loop(), never in the MQTT callback (msg == …)
+  const lastOf = (t: string) => { for (let i = code.length - 1; i >= 0; i--) if (code[i].includes(t) && !code[i].includes('msg ==')) return i; return -1 }
+  // a rule with hysteresis has separate HIGH / LOW lines: point at the one that ran
+  if (ev.last) { const exact = ev.tag ? lastOf(`${ev.code}, ${ev.tag})`) : -1; return exact >= 0 ? exact : lastOf(ev.code) }
+  return code.findIndex(l => l.includes(ev.code!))
+}
+function Packet({ x, y, c, tag, ok }: { x: number; y: number; c: string; tag?: string; ok: boolean }) {
+  const w = tag ? Math.max(30, tag.length * 6.2 + 12) : 0
+  return (
+    <g transform={`translate(${x.toFixed(1)},${y.toFixed(1)})`} className="iot-pkt" style={{ pointerEvents: 'none' }}>
+      <circle r={9} fill={c} opacity={0.22} /><circle r={5} fill={ok ? c : '#ef4444'} stroke="#fff" strokeWidth={1.4} />
+      {tag && <g transform="translate(0,-17)"><rect x={-w / 2} y={-9} width={w} height={16} rx={5} fill="#0b1220" stroke={ok ? c : '#ef4444'} /><text y={3} textAnchor="middle" className="iot-pkt-t" fill={ok ? c : '#fca5a5'}>{tag}</text></g>}
+    </g>
+  )
+}
+
 const WIRE = ['#facc15', '#22d3ee', '#f472b6', '#4ade80', '#fb923c', '#a78bfa', '#38bdf8', '#f87171']
 
 function DevGlyph({ d, s, on }: { d: IotDev; s: IotSim | null; on: boolean }) {
@@ -110,14 +151,14 @@ function DevGlyph({ d, s, on }: { d: IotDev; s: IotSim | null; on: boolean }) {
   }
 }
 
-function BoardView({ p, s, on, sel, onSel, wifi }: { p: IotParams; s: IotSim | null; on: Record<string, boolean>; sel: string | null; onSel: (id: string | null) => void; wifi: string }) {
+function BoardView({ p, s, on, sel, onSel, wifi, anims = [] }: { p: IotParams; s: IotSim | null; on: Record<string, boolean>; sel: string | null; onSel: (id: string | null) => void; wifi: string; anims?: Anim[] }) {
   const left = p.devs.filter(d => DEVS[d.k].cat === 'sens'), right = p.devs.filter(d => DEVS[d.k].cat !== 'sens')
   const slots = (n: number) => Array.from({ length: n }, (_, i) => 70 + ((i + 0.5) * 290) / Math.max(n, 1))
   const pos: Record<string, [number, number, 'l' | 'r']> = {}
   slots(left.length).forEach((y, i) => { pos[left[i].id] = [150, y, 'l'] })
   slots(right.length).forEach((y, i) => { pos[right[i].id] = [760, y, 'r'] })
   const esp = p.board === 'esp32'
-  const wires: { d: string; c: string; dash?: boolean }[] = []
+  const wires: { d: string; c: string; dash?: boolean; dev: string }[] = []
   let li = 0, ri = 0, k = 0
   for (const d of p.devs) {
     const [cx, cy, side] = pos[d.id]
@@ -132,24 +173,24 @@ function BoardView({ p, s, on, sel, onSel, wifi }: { p: IotParams; s: IotSim | n
         const toL = hp[0] < BX + BWD / 2
         const ex = toL ? hp[0] - 14 : hp[0] + 14
         // pins on the far header route over the top of the board
-        if ((side === 'l') !== toL) { const yTop = BY - 14 - (k % 5) * 6; wires.push({ d: `M${sx} ${sy} H${lane} V${yTop} H${ex} V${hp[1]} H${hp[0]}`, c, dash: bad }) }
-        else wires.push({ d: `M${sx} ${sy} H${lane} V${hp[1]} H${hp[0]}`, c, dash: bad })
+        if ((side === 'l') !== toL) { const yTop = BY - 14 - (k % 5) * 6; wires.push({ d: `M${sx} ${sy} H${lane} V${yTop} H${ex} V${hp[1]} H${hp[0]}`, c, dash: bad, dev: d.id }) }
+        else wires.push({ d: `M${sx} ${sy} H${lane} V${hp[1]} H${hp[0]}`, c, dash: bad, dev: d.id })
       } else {
         const lane = side === 'l' ? 250 + (li++ % 8) * 12 : 640 - (ri++ % 8) * 12
-        wires.push({ d: `M${sx} ${sy} H${lane} V${hp[1] + (hp[1] < BY + 150 ? -18 - (k % 4) * 5 : 18 + (k % 4) * 5)} H${hp[0]} V${hp[1]}`, c, dash: bad })
+        wires.push({ d: `M${sx} ${sy} H${lane} V${hp[1] + (hp[1] < BY + 150 ? -18 - (k % 4) * 5 : 18 + (k % 4) * 5)} H${hp[0]} V${hp[1]}`, c, dash: bad, dev: d.id })
       }
     })
   }
   return (
-    <svg viewBox="0 0 900 400" className="iot-board" onClick={() => onSel(null)} role="img" aria-label={`${esp ? 'ESP32' : 'Arduino Uno'} with ${p.devs.map(d => d.label).join(', ') || 'no devices'}`}>
+    <svg viewBox="0 -24 900 424" className="iot-board" onClick={() => onSel(null)} role="img" aria-label={`${esp ? 'ESP32' : 'Arduino Uno'} with ${p.devs.map(d => d.label).join(', ') || 'no devices'}`}>
       <defs><pattern id="iot-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="rgba(148,163,184,.12)" /></pattern></defs>
-      <rect width={900} height={400} fill="url(#iot-grid)" />
+      <rect y={-24} width={900} height={424} fill="url(#iot-grid)" />
       {wires.map((w, i) => <path key={i} d={w.d} className="iot-wire" stroke={w.c} strokeDasharray={w.dash ? '6 5' : undefined} />)}
       {esp ? (
         <g>
           <rect x={BX} y={BY} width={BWD} height={BHT} rx={8} fill="#0f172a" stroke="#334155" strokeWidth={2} />
           <rect x={BX + 24} y={BY + 12} width={BWD - 48} height={92} rx={4} fill="#1e293b" stroke="#64748b" />
-          <rect x={BX + 34} y={BY + 20} width={BWD - 68} height={60} rx={3} fill="#cbd5e1" />
+          <rect x={BX + 34} y={BY + 20} width={BWD - 68} height={60} rx={3} fill="#cbd5e1" stroke={anims.some(a => a.f < 0.6) ? '#ff7a1a' : 'none'} strokeWidth={3} className={anims.some(a => a.f < 0.6) ? 'iot-cpu' : ''} />
           <text x={BX + BWD / 2} y={BY + 56} textAnchor="middle" className="iot-chip">ESP32</text>
           <path d={`M${BX + 36} ${BY + 88} h10 v8 h10 v-8 h10 v8 h10 v-8 h10 v8 h10 v-8`} stroke="#facc15" fill="none" strokeWidth={1.5} />
           <rect x={BX + BWD / 2 - 12} y={BY + BHT - 14} width={24} height={14} rx={2} fill="#94a3b8" />
@@ -181,6 +222,35 @@ function BoardView({ p, s, on, sel, onSel, wifi }: { p: IotParams; s: IotSim | n
             {def.pins.map((pd, j) => <circle key={pd.key} cx={side === 'l' ? 44 : -44} cy={-6 + j * 12} r={3} className="iot-term" />)}
           </g>
         )
+      })}
+      {esp && s && (() => {
+        const host = p.net.proto === 'mqtt' ? (p.net.broker || 'broker') : 'ThingSpeak'
+        const up = wifi === 'up', busy = anims.some(a => (a.ev.kind === 'pub' || a.ev.kind === 'cmd') && a.f < 1)
+        return (
+          <g transform={`translate(${CLX},${CLY})`} className={`iot-cloud ${up ? 'is-up' : ''} ${busy ? 'is-busy' : ''}`} style={{ pointerEvents: 'none' }}>
+            <rect x={-62} y={-17} width={124} height={34} rx={10} />
+            <Cloud size={20} x={-56} y={-10} />
+            <text x={-32} y={-2} className="iot-cloud-t">{p.net.proto === 'mqtt' ? 'MQTT Broker' : 'Cloud (HTTP)'}</text>
+            <text x={-32} y={10} className="iot-cloud-s">{host.length > 17 ? `${host.slice(0, 16)}…` : host}</text>
+          </g>
+        )
+      })()}
+      {esp && s && <path d={`M${WFX} ${WFY} Q${(WFX + CLX - 62) / 2} ${WFY - 26} ${CLX - 62} ${CLY}`} className={`iot-air ${wifi === 'up' ? 'is-up' : ''}`} />}
+      {anims.map(a => {
+        const c = KIND_COL[a.ev.kind]
+        if ((a.ev.kind === 'read' || a.ev.kind === 'act') && a.ev.dev) {
+          const w = wires.find(x => x.dev === a.ev.dev)
+          if (!w) return null
+          const [x, y] = pathAt(w.d, a.ev.kind === 'read' ? a.f : 1 - a.f)
+          return <Packet key={a.ev.n} x={x} y={y} c={c} tag={a.ev.tag} ok={a.ev.ok} />
+        }
+        if ((a.ev.kind === 'pub' || a.ev.kind === 'cmd' || a.ev.kind === 'mqtt') && esp) {
+          const f = a.ev.kind === 'cmd' ? 1 - a.f : a.f, x1 = CLX - 62, mx = (WFX + x1) / 2, my = WFY - 26
+          const x = (1 - f) * (1 - f) * WFX + 2 * f * (1 - f) * mx + f * f * x1, y = (1 - f) * (1 - f) * WFY + 2 * f * (1 - f) * my + f * f * CLY
+          return <Packet key={a.ev.n} x={x} y={y} c={c} tag={a.ev.tag || (a.ev.kind === 'mqtt' ? 'CONNECT' : undefined)} ok={a.ev.ok} />
+        }
+        if (a.ev.kind === 'boot' || a.ev.kind === 'wifi') return <circle key={a.ev.n} cx={BX + BWD / 2} cy={BY + BHT / 2} r={30 + a.f * 120} fill="none" stroke={a.ev.ok ? c : '#ef4444'} strokeWidth={2.5} opacity={1 - a.f} style={{ pointerEvents: 'none' }} />
+        return null
       })}
     </svg>
   )
@@ -225,16 +295,52 @@ const IotLab = forwardRef<IotHandle, Props>(({ initial, onChange, title, icon, a
   const undo = () => { if (!hist.undo.length) return; const prev = hist.undo[hist.undo.length - 1]; setHist({ undo: hist.undo.slice(0, -1), redo: [...hist.redo, p] }); setP(prev); emit(prev); stop(true) }
   const redo = () => { if (!hist.redo.length) return; const nx = hist.redo[hist.redo.length - 1]; setHist({ undo: [...hist.undo, p], redo: hist.redo.slice(0, -1) }); setP(nx); emit(nx); stop(true) }
 
+  /* execution view: new simulator events become packets that travel for ANIM_MS (staggered so read → act → publish play in order) */
+  const animQ = useRef<{ ev: ExecEv; born: number }[]>([])
+  const seenEv = useRef(0)
+  const [kick, setKick] = useState(0)
+  const [, setAnimT] = useState(0)
+  const collect = () => {
+    const x = simRef.current; if (!x) return
+    const now = performance.now(), fresh = x.ev.filter(e => e.n > seenEv.current)
+    if (fresh.length) {
+      seenEv.current = fresh[fresh.length - 1].n
+      const lastBorn = animQ.current.length ? animQ.current[animQ.current.length - 1].born : 0
+      let at = Math.max(now, lastBorn + 380)
+      // keep the backlog short when the simulation runs fast
+      for (const e of fresh.slice(-6)) { animQ.current.push({ ev: e, born: at }); at += 380 }
+      if (animQ.current.length > 14) animQ.current = animQ.current.slice(-14)
+    }
+    animQ.current = animQ.current.filter(a => now - a.born < ANIM_MS)
+  }
+  useEffect(() => {
+    let id = 0
+    const loop = () => { collect(); setAnimT(t => t + 1); if (timer.current || animQ.current.length) id = requestAnimationFrame(loop) }
+    id = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(id)
+  }, [running, kick])
+  const nowMs = performance.now()
+  const anims: Anim[] = animQ.current.filter(a => a.born <= nowMs).map(a => ({ ev: a.ev, f: Math.min(1, (nowMs - a.born) / ANIM_MS) }))
+  const curEv: ExecEv | null = anims.length ? anims[anims.length - 1].ev : (simRef.current?.ev[simRef.current.ev.length - 1] ?? null)
+  /** run until the firmware does the next thing, then pause */
+  const stepNext = () => {
+    if (timer.current) stop()
+    if (!simRef.current) { simRef.current = new IotSim(p); setNetDirty(false); seenEv.current = 0; animQ.current = [] }
+    const x = simRef.current, n0 = x.evN
+    for (let k = 0; k < 1200 && x.evN === n0; k++) x.advance(0.1)
+    setFrame(f => f + 1); setKick(k => k + 1)
+  }
+
   const tick = () => { const x = simRef.current; if (!x) return; x.advance(0.1 * rateRef.current); setFrame(f => f + 1) }
   const start = (fresh = false) => {
     window.clearInterval(timer.current)
-    if (fresh || !simRef.current) { simRef.current = new IotSim(p); setNetDirty(false) }
+    if (fresh || !simRef.current) { simRef.current = new IotSim(p); setNetDirty(false); seenEv.current = 0; animQ.current = [] }
     timer.current = window.setInterval(tick, 100)
     setRunning(true)
   }
-  function stop(clear = false) { window.clearInterval(timer.current); timer.current = 0; setRunning(false); if (clear) simRef.current = null; setFrame(f => f + 1) }
+  function stop(clear = false) { window.clearInterval(timer.current); timer.current = 0; setRunning(false); if (clear) { simRef.current = null; seenEv.current = 0; animQ.current = [] } setFrame(f => f + 1) }
   useEffect(() => () => window.clearInterval(timer.current), [])
-  useEffect(() => { if (serialRef.current) serialRef.current.scrollTop = serialRef.current.scrollHeight })
+  useEffect(() => { if (serialRef.current) serialRef.current.scrollTop = serialRef.current.scrollHeight }, [simRef.current?.log.length, simRef.current?.t])
   useEffect(() => {
     if (!menu) return
     const off = (e: MouseEvent) => { if (!menuRef.current?.contains(e.target as Node)) setMenu(false) }
@@ -243,6 +349,16 @@ const IotLab = forwardRef<IotHandle, Props>(({ initial, onChange, title, icon, a
   }, [menu])
 
   const code = useMemo(() => generateCode(p), [p])
+  const codeLines = useMemo(() => code.split('\n'), [code])
+  const execAt = s ? execLine(codeLines, curEv) : -1
+  useEffect(() => {
+    if (execAt < 0) return
+    document.querySelectorAll<HTMLElement>('.iot-code').forEach(pre => {
+      const row = pre.querySelector<HTMLElement>('.is-exec'); if (!row) return
+      const top = row.offsetTop - pre.offsetTop
+      if (top < pre.scrollTop + 20 || top > pre.scrollTop + pre.clientHeight - 40) pre.scrollTo({ top: top - pre.clientHeight / 2, behavior: 'smooth' })
+    })
+  }, [execAt])
   const G = goals(p, s)
   const allDone = G.length > 0 && G.every(g => g.done)
   const on = s?.on || {}
@@ -421,6 +537,27 @@ const IotLab = forwardRef<IotHandle, Props>(({ initial, onChange, title, icon, a
     </div>
   )
 
+  const STAGES: [string, string, ExecKind[]][] = [['Connect', 'Boot · Wi-Fi · MQTT', ['boot', 'wifi', 'mqtt']], ['Sense', 'read sensors', ['read']], ['Decide', 'if / rules', ['act']], ['Act', 'digitalWrite', ['act']], ['Publish', esp ? (p.net.proto === 'mqtt' ? 'client.publish' : 'HTTP') : 'Serial', ['pub']], ['Cloud', esp ? 'dashboard · commands' : 'not on Uno', ['pub', 'cmd']]]
+  const live = (ks: ExecKind[]) => anims.some(a => ks.includes(a.ev.kind) && a.f < 1)
+  // the steps just before the one being shown, newest first
+  const recent = (s?.ev || []).filter(e => !curEv || e.n <= curEv.n).slice(-4).reverse()
+  const execStrip = (
+    <div className="iot-exec" aria-live="polite">
+      <div className="iot-pipe">
+        {STAGES.map(([n, sub, ks], i) => (
+          <span key={n} className="iot-pipe-i">
+            {i > 0 && <i className={`iot-pipe-arr ${live(ks) ? 'is-on' : ''}`}>→</i>}
+            <b className={`iot-stg ${live(ks) ? 'is-on' : ''} ${curEv && ks.includes(curEv.kind) && !curEv.ok ? 'is-bad' : ''}`}>{n}<small>{sub}</small></b>
+          </span>
+        ))}
+      </div>
+      <div className={`iot-exec-now ${curEv && !curEv.ok ? 'is-bad' : ''}`}>
+        {curEv ? <><em style={{ background: KIND_COL[curEv.kind] }} /><code>{clock(curEv.t)}</code><span>{curEv.text}</span></> : <span className="cm-muted">Press Run Simulation (or Step) to watch the firmware execute: each sensor read, rule decision, relay switch and publish is animated on the board and highlighted in the code.</span>}
+      </div>
+      {recent.length > 1 && <ul className="iot-exec-log">{recent.slice(1).map(e => <li key={e.n} className={e.ok ? '' : 'is-bad'}><em style={{ background: KIND_COL[e.kind] }} /><code>{clock(e.t)}</code>{e.text}</li>)}</ul>}
+    </div>
+  )
+
   const canvas = (
     <div className="cw-canvas iot-canvas">
       <div className="cw-canvas-h">
@@ -439,7 +576,7 @@ const IotLab = forwardRef<IotHandle, Props>(({ initial, onChange, title, icon, a
         </div>
       </div>
       <div className="iot-stage">
-        <BoardView p={p} s={s} on={on} sel={sel} onSel={setSel} wifi={wifiState} />
+        <BoardView p={p} s={s} on={on} sel={sel} onSel={setSel} wifi={wifiState} anims={anims} />
         {inspector}
         {!p.devs.length && <div className="eb-empty">Add sensors and actuators from the Components Library, then click a device to set its pins and rules.</div>}
       </div>
@@ -447,8 +584,10 @@ const IotLab = forwardRef<IotHandle, Props>(({ initial, onChange, title, icon, a
         <button className="cl-btn iot-run" onClick={() => (running ? undefined : start(!s))} disabled={running}><Play size={15} fill="currentColor" /> {s && !running ? 'Resume' : 'Run Simulation'}</button>
         <button className="cl-btn" onClick={() => stop()} disabled={!running}><Square size={14} fill="currentColor" /> Stop</button>
         <button className="cl-btn" onClick={() => start(true)}><RotateCcw size={14} /> Reset</button>
+        <button className="cl-btn" onClick={stepNext} title="Run until the firmware does the next thing (read, decide, switch, publish), then pause"><StepForward size={14} /> Step</button>
         {netDirty && <span className="iot-hint"><Info size={13} /> Network settings changed: press Reset to reconnect</span>}
       </div>
+      {execStrip}
       {envBar}
     </div>
   )
@@ -458,7 +597,7 @@ const IotLab = forwardRef<IotHandle, Props>(({ initial, onChange, title, icon, a
       <div className="iot-panel-h"><b>Code</b><span className="iot-lang">{esp ? 'ESP32' : 'Uno'} · Arduino (C/C++)</span>
         <button className="cw-tool" onClick={() => copy('code', code)} title="Copy">{copied === 'code' ? <CheckCircle2 size={14} /> : <Copy size={14} />}</button>
         <button className="cw-tool" onClick={() => download(`${slug}.ino`, code)} title="Download .ino"><Download size={14} /></button></div>
-      <pre className="iot-code" style={{ height: h }}>{code.split('\n').map((l, i) => <div key={i}><i>{i + 1}</i><span>{highlight(l)}</span></div>)}</pre>
+      <pre className="iot-code" style={{ height: h }}>{codeLines.map((l, i) => <div key={i} className={i === execAt ? `is-exec${curEv && !curEv.ok ? ' is-bad' : ''}` : ''}><i>{i === execAt ? '▶' : i + 1}</i><span>{highlight(l)}</span></div>)}</pre>
     </div>
   )
   const serialPanel = (h: number | string) => (

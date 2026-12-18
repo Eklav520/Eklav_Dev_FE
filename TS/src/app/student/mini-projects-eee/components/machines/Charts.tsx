@@ -14,8 +14,8 @@ const ticks = (lo: number, hi: number, n = 4) => {
 }
 const fmt = (v: number) => (Math.abs(v) >= 10000 ? `${+(v / 1000).toFixed(1)}k` : Math.abs(v) >= 100 ? v.toFixed(0) : String(+v.toFixed(2)))
 
-interface Props { g: Graph; light?: boolean; height?: number }
-export function LineChart({ g, light, height = 190 }: Props) {
+interface Props { g: Graph; light?: boolean; height?: number; cursor?: number | null }
+export function LineChart({ g, light, height = 190, cursor }: Props) {
   const W = 330, H = height, pad = { l: 40, r: 10, t: 8, b: 32 }
   const all = g.series.flatMap(s => s.pts).filter(p => Number.isFinite(p[0]) && Number.isFinite(p[1]))
   const ink = light ? '#334155' : '#94a3b8', grid = light ? '#e2e8f0' : 'rgba(148,163,184,.14)'
@@ -51,6 +51,19 @@ export function LineChart({ g, light, height = 190 }: Props) {
           </g>
         )
       })}
+      {cursor != null && Number.isFinite(cursor) && cursor >= x0 && cursor <= x1 && (
+        <g className="em-cursor">
+          <line x1={X(cursor)} x2={X(cursor)} y1={pad.t} y2={H - pad.b} stroke="#ff7a1a" strokeWidth="1.6" />
+          <path d={`M${X(cursor) - 4} ${pad.t - 1}h8l-4 6z`} fill="#ff7a1a" />
+          {g.series.filter(s => !s.dots).map(s => {
+            const pts = s.pts; if (pts.length < 2) return null
+            let k = 0; while (k < pts.length - 2 && pts[k + 1][0] < cursor) k++
+            const a = pts[k], b = pts[k + 1]; const f = b[0] === a[0] ? 0 : (cursor - a[0]) / (b[0] - a[0])
+            const yv = a[1] + (b[1] - a[1]) * Math.max(0, Math.min(1, f))
+            return Number.isFinite(yv) ? <circle key={s.label} cx={X(cursor)} cy={Y(Math.max(y0, Math.min(y1, yv)))} r="3" fill={s.color} stroke="#fff" strokeWidth="1" /> : null
+          })}
+        </g>
+      )}
     </svg>
   )
 }

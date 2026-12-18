@@ -1,6 +1,7 @@
 /* Circuit diagrams for the Power Electronics Lab. Devices are drawn at a centre point and rotated; current
    paths animate while the simulation runs. Colours are inline so the diagram prints in the report. */
 import type { Sim } from './engine'
+import type { ExecState } from './exec'
 import { MOTOR, PDEFS, type PTopic } from './engine'
 
 const INK = '#e2e8f0', WIRE = '#cbd5e1', MUT = '#94a3b8', VAL = '#fde68a', SCR = '#f43f5e', DIO = '#38bdf8', SW = '#a78bfa', PART = '#fbbf24'
@@ -15,7 +16,7 @@ const T = ({ x, y, c = '#fff', s = 13, w = 800, a = 'middle', children, mono }: 
 
 /* thyristor / diode pointing in direction `rot` (0 = anode left → cathode right, −90 = upward) between two
    leads of total length 2·len */
-function Dev({ c, rot = -90, kind, name, sub, gate = 'r', len = 40, glow, labelSide = 'r' }: { c: P; rot?: number; kind: 'scr' | 'd'; name?: string; sub?: string; gate?: 'r' | 'l'; len?: number; glow?: boolean; labelSide?: 'r' | 'l' | 't' | 'b' }) {
+function Dev({ c, rot = -90, kind, name, sub, gate = 'r', len = 40, glow, fire, dim, labelSide = 'r' }: { c: P; rot?: number; kind: 'scr' | 'd'; name?: string; sub?: string; gate?: 'r' | 'l'; len?: number; glow?: boolean; fire?: boolean; dim?: boolean; labelSide?: 'r' | 'l' | 't' | 'b' }) {
   const col = kind === 'scr' ? SCR : DIO
   const vert = Math.abs(rot % 180) === 90
   const lx = labelSide === 'r' ? c[0] + 22 : labelSide === 'l' ? c[0] - 22 : c[0], ly = labelSide === 't' ? c[1] - 24 : labelSide === 'b' ? c[1] + 34 : c[1] - 2
@@ -24,10 +25,13 @@ function Dev({ c, rot = -90, kind, name, sub, gate = 'r', len = 40, glow, labelS
     <g>
       <g transform={`translate(${c[0]} ${c[1]}) rotate(${rot})`}>
         <line x1={-len} y1="0" x2="-13" y2="0" stroke={WIRE} strokeWidth="2.4" /><line x1="13" y1="0" x2={len} y2="0" stroke={WIRE} strokeWidth="2.4" />
-        {glow && <path d="M-13 -14L13 0L-13 14Z" fill={col} opacity=".35" filter="url(#peGlow)" />}
-        <path d="M-13 -14L13 0L-13 14Z" fill={col} stroke={col} strokeWidth="1.5" strokeLinejoin="round" />
-        <line x1="13" y1="-15" x2="13" y2="15" stroke={col} strokeWidth="3" />
-        {kind === 'scr' && <path d={gate === 'r' ? 'M8 4L18 18L26 18' : 'M8 -4L18 -18L26 -18'} fill="none" stroke={col} strokeWidth="2" />}
+        {glow && <path d="M-13 -14L13 0L-13 14Z" fill={col} opacity=".55" filter="url(#peGlow)" />}
+        <g opacity={dim ? 0.38 : 1}>
+          <path d="M-13 -14L13 0L-13 14Z" fill={col} stroke={glow ? '#fff' : col} strokeWidth={glow ? 2 : 1.5} strokeLinejoin="round" />
+          <line x1="13" y1="-15" x2="13" y2="15" stroke={col} strokeWidth="3" />
+        </g>
+        {kind === 'scr' && <path d={gate === 'r' ? 'M8 4L18 18L26 18' : 'M8 -4L18 -18L26 -18'} fill="none" stroke={fire ? '#fde047' : col} strokeWidth={fire ? 3 : 2} opacity={dim && !fire ? 0.38 : 1} style={fire ? { filter: 'drop-shadow(0 0 4px #fde047)' } : undefined} />}
+        {kind === 'scr' && fire && <path d={gate === 'r' ? 'M30 10l-5 8h4l-3 7 7-9h-4l3-6z' : 'M30 -26l-5 8h4l-3 7 7-9h-4l3-6z'} fill="#fde047" />}
       </g>
       {name && <T x={lx} y={ly} a={an} s={13}>{name}</T>}
       {sub && <T x={lx} y={ly + 15} a={an} s={11} c={MUT} w={700}>{sub}</T>}
@@ -36,16 +40,19 @@ function Dev({ c, rot = -90, kind, name, sub, gate = 'r', len = 40, glow, labelS
   )
 }
 /* IGBT (or MOSFET) with optional anti-parallel diode; collector at the top for rot = 0 */
-function Igbt({ c, name, diode, rot = 0, len = 40, glow }: { c: P; name?: string; diode?: boolean; rot?: number; len?: number; glow?: boolean }) {
+function Igbt({ c, name, diode, rot = 0, len = 40, glow, fire, dim }: { c: P; name?: string; diode?: boolean; rot?: number; len?: number; glow?: boolean; fire?: boolean; dim?: boolean }) {
   return (
     <g>
       <g transform={`translate(${c[0]} ${c[1]}) rotate(${rot})`}>
         <path d={`M0 ${-len}V-16L-8 -9M0 ${len}V16L-8 9`} fill="none" stroke={WIRE} strokeWidth="2.4" />
-        {glow && <rect x="-16" y="-16" width="16" height="32" fill={SW} opacity=".3" filter="url(#peGlow)" />}
-        <line x1="-9" y1="-14" x2="-9" y2="14" stroke={SW} strokeWidth="3" />
-        <line x1="-15" y1="-12" x2="-15" y2="12" stroke={SW} strokeWidth="2.4" />
-        <path d="M-15 0H-26" stroke={SW} strokeWidth="2.2" />
-        <path d="M-8 9L0 16M-4 15.5L0 16L-1.5 11.5" stroke={SW} strokeWidth="2" fill="none" />
+        {glow && <rect x="-18" y="-18" width="20" height="36" fill={SW} opacity=".55" filter="url(#peGlow)" />}
+        <g opacity={dim ? 0.38 : 1}>
+          <line x1="-9" y1="-14" x2="-9" y2="14" stroke={glow ? '#fff' : SW} strokeWidth="3" />
+          <line x1="-15" y1="-12" x2="-15" y2="12" stroke={SW} strokeWidth="2.4" />
+          <path d="M-8 9L0 16M-4 15.5L0 16L-1.5 11.5" stroke={SW} strokeWidth="2" fill="none" />
+        </g>
+        <path d="M-15 0H-26" stroke={fire ? '#fde047' : SW} strokeWidth={fire ? 3 : 2.2} style={fire ? { filter: 'drop-shadow(0 0 4px #fde047)' } : undefined} />
+        {fire && <path d="M-30 -14l-5 8h4l-3 7 7-9h-4l3-6z" fill="#fde047" />}
         {diode && <g><path d={`M0 -24H18V24H0`} fill="none" stroke={WIRE} strokeWidth="1.8" /><path d="M11 8L25 8L18 -6Z" fill={DIO} stroke={DIO} /><line x1="10" y1="-7" x2="26" y2="-7" stroke={DIO} strokeWidth="2.4" /></g>}
       </g>
       {name && <T x={c[0] + (diode ? 34 : 14)} y={c[1] + 4} a="start" s={13}>{name}</T>}
@@ -104,8 +111,16 @@ const Tag = ({ p, t, dir = 'l' }: { p: P; t: string; dir?: 'l' | 'r' }) => (
 
 const f1 = (x: number | undefined, d = 1) => (x !== undefined && Number.isFinite(x) ? x.toFixed(d) : '—')
 
-export default function PeSchematic({ id, v, sim, on }: { id: string; v: Record<string, number>; sim: Sim; on: boolean }) {
+export default function PeSchematic({ id, v, sim, on, at }: { id: string; v: Record<string, number>; sim: Sim; on: boolean; at?: ExecState | null }) {
   const k = PDEFS[id].kind, o = sim.out
+  /* with `at` (cycle playback) only the devices conducting at that instant light up */
+  const st = (n: string) => {
+    if (!on) return { glow: false }
+    if (!at) return { glow: true }
+    const lit = at.on.has(n) || (n.startsWith('S') && at.on.has('D' + n.slice(1)))
+    return { glow: lit, fire: at.gate.has(n), dim: !lit }
+  }
+  const won = on && (!at || at.flow)
   const box = (children: JSX.Element) => (
     <svg viewBox="0 0 760 300" className="ec-sch" role="img" aria-label="Circuit diagram">
       <defs><filter id="peGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4" /></filter></defs>
@@ -116,13 +131,12 @@ export default function PeSchematic({ id, v, sim, on }: { id: string; v: Record<
     const n = 1 + (opts.L ? 1 : 0) + (opts.E || opts.M ? 1 : 0), seg = (bot - top) / n
     const out: JSX.Element[] = []
     let y = top
-    out.push(<Part key="R" k="R" a={[x, y]} b={[x, y + seg]} name={opts.M ? 'R_a' : 'R'} value={opts.M ? `${MOTOR.Ra} Ω` : `${v.R} Ω`} on={on} />); y += seg
-    if (opts.L) { out.push(<Part key="L" k="L" a={[x, y]} b={[x, y + seg]} name="L" value={`${opts.M ? v.La : v.L} mH`} on={on} />); y += seg }
-    if (opts.M) out.push(<g key="M"><Part k="M" a={[x, y]} b={[x, y + seg]} name="DC Motor" value={on ? `E_b = ${f1(o.Eb)} V` : 'Separately excited'} on={on} /><path d={`M${x - 60} ${y + seg / 2 - 18}a5 5 0 0 1 0 10a5 5 0 0 1 0 10a5 5 0 0 1 0 10a5 5 0 0 1 0 10`} fill="none" stroke={PART} strokeWidth="2.2" /><T x={x - 72} y={y + seg / 2 + 4} a="end" s={11} c={MUT} w={700}>Field</T></g>)
-    else if (opts.E) out.push(<Part key="E" k="E" a={[x, y]} b={[x, y + seg]} name="E" value={`${v.E} V`} on={on} />)
+    out.push(<Part key="R" k="R" a={[x, y]} b={[x, y + seg]} name={opts.M ? 'R_a' : 'R'} value={opts.M ? `${MOTOR.Ra} Ω` : `${v.R} Ω`} on={won} />); y += seg
+    if (opts.L) { out.push(<Part key="L" k="L" a={[x, y]} b={[x, y + seg]} name="L" value={`${opts.M ? v.La : v.L} mH`} on={won} />); y += seg }
+    if (opts.M) out.push(<g key="M"><Part k="M" a={[x, y]} b={[x, y + seg]} name="DC Motor" value={on ? `E_b = ${f1(o.Eb)} V` : 'Separately excited'} on={won} /><path d={`M${x - 60} ${y + seg / 2 - 18}a5 5 0 0 1 0 10a5 5 0 0 1 0 10a5 5 0 0 1 0 10a5 5 0 0 1 0 10`} fill="none" stroke={PART} strokeWidth="2.2" /><T x={x - 72} y={y + seg / 2 + 4} a="end" s={11} c={MUT} w={700}>Field</T></g>)
+    else if (opts.E) out.push(<Part key="E" k="E" a={[x, y]} b={[x, y + seg]} name="E" value={`${v.E} V`} on={won} />)
     return out
   }
-  const glow = on
 
   /* ── single-phase bridge (full converter, semi-converter, DC drive) ── */
   if (k === 'fw' || k === 'semi' || k === 'drive') {
@@ -131,14 +145,14 @@ export default function PeSchematic({ id, v, sim, on }: { id: string; v: Record<
     return box(<g>
       <Card x={14} y={20} title="Firing Circuit" lines={[`α = ${v.a}°`, semi ? 'Pulses → T₁, T₃' : 'Pulses → T₁ … T₄', `Sync: ${v.f} Hz supply`]} />
       <Card x={14} y={150} title={drive ? 'Motor' : 'Supply'} lines={drive ? ['220 V, 1500 rpm', `R_a ${MOTOR.Ra} Ω, Kφ ${MOTOR.Kphi}`, `T_L = ${v.TL} N·m`] : [`V_s = ${v.Vs} V rms`, `V_m = ${(Math.SQRT2 * v.Vs).toFixed(1)} V`, `f = ${v.f} Hz`]} />
-      <Wire d={`M${xl} ${yt}H${xL}`} on={on} /><Wire d={`M${xl} ${yb}H${xL}`} on={on} />
-      <Wire d={`M${xl} ${ym}H${340 - 22}M${340 + 22} ${ym}H${xr}`} on={on} />
+      <Wire d={`M${xl} ${yt}H${xL}`} on={won} /><Wire d={`M${xl} ${yb}H${xL}`} on={won} />
+      <Wire d={`M${xl} ${ym}H${340 - 22}M${340 + 22} ${ym}H${xr}`} on={won} />
       <Part k="ac" a={[318, ym]} b={[362, ym]} />
       <T x={340} y={ym + 42} s={12}>AC Supply</T><T x={340} y={ym + 57} s={11} c={MUT} w={700}>{v.Vs} V, {v.f} Hz</T>
-      <Dev c={[xl, (yt + ym) / 2]} kind="scr" name="T₁" glow={glow} labelSide="l" len={53} />
-      <Dev c={[xr, (yt + ym) / 2]} kind="scr" name="T₃" glow={glow} len={53} />
-      <Dev c={[xl, (ym + yb) / 2]} kind={semi ? 'd' : 'scr'} name={semi ? 'D₄' : 'T₄'} glow={glow} labelSide="l" len={53} />
-      <Dev c={[xr, (ym + yb) / 2]} kind={semi ? 'd' : 'scr'} name={semi ? 'D₂' : 'T₂'} glow={glow} len={53} />
+      <Dev c={[xl, (yt + ym) / 2]} kind="scr" name="T₁" {...st('T₁')} labelSide="l" len={53} />
+      <Dev c={[xr, (yt + ym) / 2]} kind="scr" name="T₃" {...st('T₃')} len={53} />
+      <Dev c={[xl, (ym + yb) / 2]} kind={semi ? 'd' : 'scr'} name={semi ? 'D₄' : 'T₄'} {...st(semi ? 'D₄' : 'T₄')} labelSide="l" len={53} />
+      <Dev c={[xr, (ym + yb) / 2]} kind={semi ? 'd' : 'scr'} name={semi ? 'D₂' : 'T₂'} {...st(semi ? 'D₂' : 'T₂')} len={53} />
       <Dot p={[xl, ym]} /><Dot p={[xr, ym]} /><Dot p={[xl, yt]} /><Dot p={[xl, yb]} />
       <Vo x={drive ? 525 : 560} y1={yt} y2={yb} label={drive ? 'Vₐ' : 'V₀'} read={on ? `${f1(o.Vo)} V` : undefined} />
       {RL(xL, yt, yb, drive ? { L: true, M: true } : { L: v.load >= 1, E: k === 'fw' && v.load === 2 })}
@@ -150,10 +164,10 @@ export default function PeSchematic({ id, v, sim, on }: { id: string; v: Record<
     const yt = 60, yb = 250, xs = 230, xL = 600
     return box(<g>
       <Card x={14} y={20} title="Firing Circuit" lines={[`α = ${v.a}°`, 'Pulse → T₁', `Sync: ${v.f} Hz`]} />
-      <Part k="ac" a={[xs, yt]} b={[xs, yb]} name="AC Supply" value={`${v.Vs} V, ${v.f} Hz`} side="l" on={on} />
-      <Wire d={`M${xs} ${yt}H330`} on={on} /><Dev c={[370, yt]} rot={0} kind="scr" name="T₁" labelSide="t" glow={glow} />
-      <Wire d={`M410 ${yt}H${xL}`} on={on} /><Wire d={`M${xs} ${yb}H${xL}`} on={on} />
-      {v.load === 2 && <><Dev c={[470, (yt + yb) / 2]} kind="d" name="D_F" sub="Freewheeling" glow={glow} len={95} labelSide="l" /><Dot p={[470, yt]} /><Dot p={[470, yb]} /></>}
+      <Part k="ac" a={[xs, yt]} b={[xs, yb]} name="AC Supply" value={`${v.Vs} V, ${v.f} Hz`} side="l" on={won} />
+      <Wire d={`M${xs} ${yt}H330`} on={won} /><Dev c={[370, yt]} rot={0} kind="scr" name="T₁" labelSide="t" {...st('T₁')} />
+      <Wire d={`M410 ${yt}H${xL}`} on={won} /><Wire d={`M${xs} ${yb}H${xL}`} on={won} />
+      {v.load === 2 && <><Dev c={[470, (yt + yb) / 2]} kind="d" name="D_F" sub="Freewheeling" {...st('D_F')} len={95} labelSide="l" /><Dot p={[470, yt]} /><Dot p={[470, yb]} /></>}
       <Vo x={530} y1={yt} y2={yb} read={on ? `${f1(o.Vo)} V` : undefined} />
       {RL(xL, yt, yb, { L: v.load >= 1 })}
       {on && <T x={xL + 14} y={yb + 26} a="start" s={11.5} c={VAL} mono>I₀ = {f1(o.Io, 2)} A</T>}
@@ -168,10 +182,10 @@ export default function PeSchematic({ id, v, sim, on }: { id: string; v: Record<
         <Wire d="M60 70V240" /><Dot p={[60, 155]} /><T x={48} y={159} a="end" s={12}>n</T>
         <T x={105} y={288} s={11.5} c={MUT} w={700}>{v.Vs} V (line), {v.f} Hz</T>
       </g>
-      <Wire d={`M${xs[0]} ${yt}H${xL}`} on={on} /><Wire d={`M${xs[0]} ${yb}H${xL}`} on={on} />
+      <Wire d={`M${xs[0]} ${yt}H${xL}`} on={won} /><Wire d={`M${xs[0]} ${yb}H${xL}`} on={won} />
       {xs.map((x, i) => <g key={x}>
-        <Dev c={[x, (yt + ym) / 2]} kind="scr" name={['T₁', 'T₃', 'T₅'][i]} glow={glow} len={57} />
-        <Dev c={[x, (ym + yb) / 2]} kind="scr" name={['T₄', 'T₆', 'T₂'][i]} glow={glow} len={57} />
+        <Dev c={[x, (yt + ym) / 2]} kind="scr" name={['T₁', 'T₃', 'T₅'][i]} {...st(['T₁', 'T₃', 'T₅'][i])} len={57} />
+        <Dev c={[x, (ym + yb) / 2]} kind="scr" name={['T₄', 'T₆', 'T₂'][i]} {...st(['T₄', 'T₆', 'T₂'][i])} len={57} />
         <Wire d={`M${x} ${ym}H${x - 22}`} /><Tag p={[x - 22, ym]} t={'abc'[i]} dir="l" /><Dot p={[x, ym]} />
       </g>)}
       <Vo x={575} y1={yt} y2={yb} read={on ? `${f1(o.Vo)} V` : undefined} />
@@ -183,11 +197,11 @@ export default function PeSchematic({ id, v, sim, on }: { id: string; v: Record<
     const yt = 60, yb = 250, xL = 620
     return box(<g>
       <Card x={14} y={20} title="PWM Controller" lines={[`D = ${v.D}`, `f = ${v.fs} Hz`, `T_on = ${((v.D / v.fs) * 1000).toFixed(2)} ms`]} />
-      <Part k="dc" a={[200, yt]} b={[200, yb]} name="V_dc" value={`${v.Vdc} V`} side="l" on={on} />
-      <Wire d={`M200 ${yt}H${300}`} on={on} />
-      <Igbt c={[340, yt]} rot={90} len={40} glow={glow} /><T x={340} y={yt - 30} s={13}>S (IGBT)</T>
-      <Wire d={`M380 ${yt}H${xL}`} on={on} /><Wire d={`M200 ${yb}H${xL}`} on={on} />
-      <Dev c={[450, (yt + yb) / 2]} kind="d" name="D_F" sub="Freewheeling" glow={glow} len={95} labelSide="l" /><Dot p={[450, yt]} /><Dot p={[450, yb]} />
+      <Part k="dc" a={[200, yt]} b={[200, yb]} name="V_dc" value={`${v.Vdc} V`} side="l" on={won} />
+      <Wire d={`M200 ${yt}H${300}`} on={won} />
+      <Igbt c={[340, yt]} rot={90} len={40} {...st('S')} /><T x={340} y={yt - 30} s={13}>S (IGBT)</T>
+      <Wire d={`M380 ${yt}H${xL}`} on={won} /><Wire d={`M200 ${yb}H${xL}`} on={won} />
+      <Dev c={[450, (yt + yb) / 2]} kind="d" name="D_F" sub="Freewheeling" {...st('D_F')} len={95} labelSide="l" /><Dot p={[450, yt]} /><Dot p={[450, yb]} />
       <Vo x={540} y1={yt} y2={yb} read={on ? `${f1(o.Vo)} V` : undefined} />
       {RL(xL, yt, yb, { L: v.load >= 1, E: v.load === 2 })}
       {on && <T x={xL + 14} y={yb + 26} a="start" s={11.5} c={VAL} mono>I₀ = {f1(o.Io, 2)} A</T>}
@@ -199,16 +213,16 @@ export default function PeSchematic({ id, v, sim, on }: { id: string; v: Record<
     return box(<g>
       <Card x={14} y={20} w={170} title="Gate Driver" lines={[['Square wave', `Quasi-square 2δ=${v.w}°`, 'SPWM bipolar', 'SPWM unipolar'][v.mode], v.mode >= 2 ? `m_a = ${v.ma}, m_f = ${v.mf}` : `f₀ = ${v.fo} Hz`, 'Dead time 2 µs']} />
       <Part k="dc" a={[200, yt + 40]} b={[200, yb - 40]} name="V_dc" value={`${v.Vdc} V`} side="l" />
-      <Wire d={`M200 ${yt + 40}V${yt}H${xb}M200 ${yb - 40}V${yb}H${xb}`} on={on} />
+      <Wire d={`M200 ${yt + 40}V${yt}H${xb}M200 ${yb - 40}V${yb}H${xb}`} on={won} />
       <Part k="C" a={[250, yt]} b={[250, yb]} />
       <Dot p={[250, yt]} /><Dot p={[250, yb]} /><T x={266} y={ym + 4} a="start" s={12}>C_dc</T>
-      <Igbt c={[xa, (yt + ym) / 2]} name="S₁" diode len={57} glow={glow} />
-      <Igbt c={[xa, (ym + yb) / 2]} name="S₄" diode len={57} glow={glow} />
-      <Igbt c={[xb, (yt + ym) / 2]} name="S₃" diode len={57} glow={glow} />
-      <Igbt c={[xb, (ym + yb) / 2]} name="S₂" diode len={57} glow={glow} />
+      <Igbt c={[xa, (yt + ym) / 2]} name="S₁" diode len={57} {...st('S₁')} />
+      <Igbt c={[xa, (ym + yb) / 2]} name="S₄" diode len={57} {...st('S₄')} />
+      <Igbt c={[xb, (yt + ym) / 2]} name="S₃" diode len={57} {...st('S₃')} />
+      <Igbt c={[xb, (ym + yb) / 2]} name="S₂" diode len={57} {...st('S₂')} />
       <Dot p={[xa, ym]} /><Dot p={[xb, ym]} />
-      <Part k="R" a={[xa, ym]} b={[430, ym]} name="R" value={`${v.R} Ω`} side="t" on={on} />
-      <Part k="L" a={[430, ym]} b={[xb, ym]} name="L" value={`${v.L} mH`} side="t" on={on} />
+      <Part k="R" a={[xa, ym]} b={[430, ym]} name="R" value={`${v.R} Ω`} side="t" on={won} />
+      <Part k="L" a={[430, ym]} b={[xb, ym]} name="L" value={`${v.L} mH`} side="t" on={won} />
       <T x={430} y={ym + 34} s={14}>v₀ →</T>
       {on && <T x={430} y={ym + 52} s={11.5} c={VAL} mono>{f1(o.Vorms)} V rms · {f1(o.Iorms, 2)} A</T>}
       <T x={xa - 4} y={ym + 22} a="end" s={12} c="#fdba74">A</T><T x={xb + 4} y={ym + 22} a="start" s={12} c="#fdba74">B</T>
@@ -219,12 +233,12 @@ export default function PeSchematic({ id, v, sim, on }: { id: string; v: Record<
     const yt = 70, yb = 250, xs = 200, xL = 620
     return box(<g>
       <Card x={14} y={20} title="Firing Circuit" lines={[`α = ${v.a}°`, v.gate ? 'Pulse train α → 180°' : 'Single 10° pulse', 'T₁ at α, T₂ at 180° + α']} />
-      <Part k="ac" a={[xs, yt]} b={[xs, yb]} name="AC Supply" value={`${v.Vs} V, ${v.f} Hz`} side="l" on={on} />
-      <Wire d={`M${xs} ${yt}H300M300 ${yt - 30}V${yt + 30}M440 ${yt - 30}V${yt + 30}`} on={on} />
+      <Part k="ac" a={[xs, yt]} b={[xs, yb]} name="AC Supply" value={`${v.Vs} V, ${v.f} Hz`} side="l" on={won} />
+      <Wire d={`M${xs} ${yt}H300M300 ${yt - 30}V${yt + 30}M440 ${yt - 30}V${yt + 30}`} on={won} />
       <Dot p={[300, yt]} /><Dot p={[440, yt]} />
-      <Dev c={[370, yt - 30]} rot={0} kind="scr" name="T₁" labelSide="t" len={70} glow={glow} />
-      <Dev c={[370, yt + 30]} rot={180} kind="scr" name="T₂" labelSide="b" gate="l" len={70} glow={glow} />
-      <Wire d={`M440 ${yt}H${xL}`} on={on} /><Wire d={`M${xs} ${yb}H${xL}`} on={on} />
+      <Dev c={[370, yt - 30]} rot={0} kind="scr" name="T₁" labelSide="t" len={70} {...st('T₁')} />
+      <Dev c={[370, yt + 30]} rot={180} kind="scr" name="T₂" labelSide="b" gate="l" len={70} {...st('T₂')} />
+      <Wire d={`M440 ${yt}H${xL}`} on={won} /><Wire d={`M${xs} ${yb}H${xL}`} on={won} />
       <Vo x={530} y1={yt} y2={yb} label="v₀" read={on ? `${f1(o.Vorms)} V rms` : undefined} />
       {RL(xL, yt, yb, { L: v.load >= 1 })}
       {on && <T x={xL + 14} y={yb + 26} a="start" s={11.5} c={VAL} mono>I₀ = {f1(o.Iorms, 2)} A rms</T>}
@@ -233,55 +247,60 @@ export default function PeSchematic({ id, v, sim, on }: { id: string; v: Record<
   /* ── DC-DC converters ── */
   if (k === 'buck' || k === 'boost' || k === 'bb') {
     const yt = 70, yb = 250, xin = 120, xC = 490, xR = 650
-    const Lpart = (a: P, b: P, side: 'r' | 't' = 't') => <Part k="L" a={a} b={b} name="L" value={`${v.L} µH`} side={side} on={on} />
+    const Lpart = (a: P, b: P, side: 'r' | 't' = 't') => <Part k="L" a={a} b={b} name="L" value={`${v.L} µH`} side={side} on={won} />
     const common = <>
-      <Part k="dc" a={[xin, yt]} b={[xin, yb]} name="V_in" value={`${v.Vin} V`} side="l" on={on} />
+      <Part k="dc" a={[xin, yt]} b={[xin, yb]} name="V_in" value={`${v.Vin} V`} side="l" on={won} />
       <Part k="C" a={[xC, yt]} b={[xC, yb]} name="C" value={`${v.C} µF`} />
-      <Part k="R" a={[xR, yt]} b={[xR, yb]} name="R" value={`${v.R} Ω`} on={on} />
-      <Wire d={`M${xin} ${yb}H${xR}`} on={on} /><Dot p={[xC, yt]} /><Dot p={[xC, yb]} />
+      <Part k="R" a={[xR, yt]} b={[xR, yb]} name="R" value={`${v.R} Ω`} on={won} />
+      <Wire d={`M${xin} ${yb}H${xR}`} on={won} /><Dot p={[xC, yt]} /><Dot p={[xC, yb]} />
       <Card x={14} y={6} w={128} title="PWM" lines={[`D = ${v.D}, ${v.fs} kHz`]} />
     </>
     if (k === 'buck') return box(<g>{common}
-      <Wire d={`M${xin} ${yt}H180`} on={on} /><Igbt c={[220, yt]} rot={90} glow={glow} /><T x={220} y={yt - 30} s={12.5}>S</T>
-      <Wire d={`M260 ${yt}H300`} on={on} /><Dot p={[300, yt]} />
-      <Dev c={[300, (yt + yb) / 2]} kind="d" name="D" len={90} glow={glow} />
-      {Lpart([300, yt], [440, yt])}<Wire d={`M440 ${yt}H${xR}`} on={on} />
+      <Wire d={`M${xin} ${yt}H180`} on={won} /><Igbt c={[220, yt]} rot={90} {...st('S')} /><T x={220} y={yt - 30} s={12.5}>S</T>
+      <Wire d={`M260 ${yt}H300`} on={won} /><Dot p={[300, yt]} />
+      <Dev c={[300, (yt + yb) / 2]} kind="d" name="D" len={90} {...st('D')} />
+      {Lpart([300, yt], [440, yt])}<Wire d={`M440 ${yt}H${xR}`} on={won} />
       <Vo x={585} y1={yt} y2={yb} read={on ? `${f1(o.Vo, 2)} V` : undefined} />
     </g>)
     if (k === 'boost') return box(<g>{common}
-      <Wire d={`M${xin} ${yt}H170`} on={on} />{Lpart([170, yt], [300, yt])}<Dot p={[320, yt]} /><Wire d={`M300 ${yt}H360`} on={on} />
-      <Igbt c={[320, (yt + yb) / 2]} len={90} glow={glow} /><T x={284} y={(yt + yb) / 2 + 4} a="end" s={12.5}>S</T>
-      <Dev c={[400, yt]} rot={0} kind="d" name="D" labelSide="t" glow={glow} />
-      <Wire d={`M440 ${yt}H${xR}`} on={on} />
+      <Wire d={`M${xin} ${yt}H170`} on={won} />{Lpart([170, yt], [300, yt])}<Dot p={[320, yt]} /><Wire d={`M300 ${yt}H360`} on={won} />
+      <Igbt c={[320, (yt + yb) / 2]} len={90} {...st('S')} /><T x={284} y={(yt + yb) / 2 + 4} a="end" s={12.5}>S</T>
+      <Dev c={[400, yt]} rot={0} kind="d" name="D" labelSide="t" {...st('D')} />
+      <Wire d={`M440 ${yt}H${xR}`} on={won} />
       <Vo x={585} y1={yt} y2={yb} read={on ? `${f1(o.Vo, 2)} V` : undefined} />
     </g>)
     return box(<g>{common}
-      <Wire d={`M${xin} ${yt}H170`} on={on} /><Igbt c={[210, yt]} rot={90} glow={glow} /><T x={210} y={yt - 30} s={12.5}>S</T>
-      <Wire d={`M250 ${yt}H330`} on={on} /><Dot p={[330, yt]} />
+      <Wire d={`M${xin} ${yt}H170`} on={won} /><Igbt c={[210, yt]} rot={90} {...st('S')} /><T x={210} y={yt - 30} s={12.5}>S</T>
+      <Wire d={`M250 ${yt}H330`} on={won} /><Dot p={[330, yt]} />
       {Lpart([330, yt], [330, yb], 'r')}
-      <Dev c={[420, yt]} rot={180} kind="d" name="D" labelSide="t" glow={glow} />
-      <Wire d={`M460 ${yt}H${xR}`} on={on} />
+      <Dev c={[420, yt]} rot={180} kind="d" name="D" labelSide="t" {...st('D')} />
+      <Wire d={`M460 ${yt}H${xR}`} on={won} />
       <T x={xR + 30} y={yt + 4} s={16} c="#fca5a5">−</T><T x={xR + 30} y={yb + 4} s={16} c="#86efac">+</T>
       <Vo x={585} y1={yt} y2={yb} read={on ? `${f1(o.Vo, 2)} V` : undefined} />
     </g>)
   }
   /* ── cycloconverter ── */
   const yt = 60, yb = 250, xL = 640
-  const Group = ({ y, name, dir }: { y: number; name: string; dir: 1 | -1 }) => (
-    <g>
-      <rect x="300" y={y - 34} width="190" height="68" rx="10" fill="rgba(30,41,59,.85)" stroke={dir > 0 ? '#fb923c' : '#38bdf8'} strokeWidth="1.8" />
+  const Group = ({ y, name, dir }: { y: number; name: string; dir: 1 | -1 }) => {
+    const gs = st(dir > 0 ? 'P' : 'N')
+    return (
+    <g opacity={gs.dim ? 0.5 : 1}>
+      {gs.glow && <rect x="296" y={y - 38} width="198" height="76" rx="12" fill={dir > 0 ? '#fb923c' : '#38bdf8'} opacity=".35" filter="url(#peGlow)" />}
+      <rect x="300" y={y - 34} width="190" height="68" rx="10" fill="rgba(30,41,59,.85)" stroke={gs.glow ? '#fff' : dir > 0 ? '#fb923c' : '#38bdf8'} strokeWidth={gs.glow ? 2.4 : 1.8} />
       <T x={395} y={y - 12} s={13} c={dir > 0 ? '#fdba74' : '#7dd3fc'}>{name}</T>
       {[0, 1, 2, 3].map(i => <g key={i} transform={`translate(${338 + i * 38} ${y + 12}) rotate(${dir > 0 ? 0 : 180}) scale(.55)`}><path d="M-13 -14L13 0L-13 14Z" fill={SCR} /><line x1="13" y1="-15" x2="13" y2="15" stroke={SCR} strokeWidth="3" /></g>)}
+      {gs.fire && <T x={478} y={y - 12} a="end" s={11} c="#fde047">⚡ gated</T>}
     </g>
-  )
+    )
+  }
   return box(<g>
     <Card x={14} y={20} title="Group Selection" lines={[`f₀ = f / ${v.N} = ${(v.f / v.N).toFixed(2)} Hz`, `α = ${v.a}°`, 'P → N blanking']} />
-    <Part k="ac" a={[210, yt + 20]} b={[210, yb - 20]} name="AC Supply" value={`${v.Vs} V, ${v.f} Hz`} side="l" on={on} />
-    <Wire d={`M210 ${yt + 20}V${yt}H300M210 ${yb - 20}V${yb}H300`} on={on} />
+    <Part k="ac" a={[210, yt + 20]} b={[210, yb - 20]} name="AC Supply" value={`${v.Vs} V, ${v.f} Hz`} side="l" on={won} />
+    <Wire d={`M210 ${yt + 20}V${yt}H300M210 ${yb - 20}V${yb}H300`} on={won} />
     <Wire d={`M270 ${yt}V${yt + 40}H300M270 ${yb}V${yb - 40}H300`} />
     <Group y={yt + 34} name="P-converter (+ half)" dir={1} />
     <Group y={yb - 34} name="N-converter (− half)" dir={-1} />
-    <Wire d={`M490 ${yt + 34}H520V${yt}H${xL}M490 ${yb - 34}H520V${yb}H${xL}`} on={on} />
+    <Wire d={`M490 ${yt + 34}H520V${yt}H${xL}M490 ${yb - 34}H520V${yb}H${xL}`} on={won} />
     <Vo x={570} y1={yt} y2={yb} label="v₀" read={on ? `${f1(o.Vorms)} V rms` : undefined} />
     {RL(xL, yt, yb, {})}
     {on && <T x={xL + 14} y={yb + 26} a="start" s={11.5} c={VAL} mono>f₀ = {f1(o.fo, 2)} Hz</T>}

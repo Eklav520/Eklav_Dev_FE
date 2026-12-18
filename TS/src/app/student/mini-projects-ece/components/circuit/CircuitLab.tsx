@@ -32,6 +32,10 @@ type Props = {
   actions?: ReactNode
   /** extra content above the canvas (experiment brief) */
   banner?: ReactNode
+  /** guided experiments the student can load from inside the workspace */
+  experiments?: { id: string; title: string; level: string; minutes: number; aim?: string }[]
+  experimentId?: string
+  onPick?: (id: string) => void
 }
 type Tool = 'select' | 'wire' | 'delete' | 'text'
 type Sel = { kind: 'part' | 'wire' | 'note'; id: string } | null
@@ -52,7 +56,18 @@ const PartIcon = ({ def }: { def: PartDef }) => {
   return <svg viewBox={`${x0 - pad} ${y0 - pad} ${x1 - x0 + pad * 2} ${y1 - y0 + pad * 2}`} className="cl-ico" aria-hidden>{def.draw(fake)}</svg>
 }
 
-const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readOnly, title, icon, actions, banner }, ref) => {
+const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readOnly, title, icon, actions, banner, experiments, experimentId, onPick }, ref) => {
+  const [expMenu, setExpMenu] = useState(false)
+  const expMenuRef = useRef<HTMLDivElement>(null)
+  const chipsRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!expMenu) return
+    const off = (e: MouseEvent) => { if (!expMenuRef.current?.contains(e.target as Node)) setExpMenu(false) }
+    window.addEventListener('mousedown', off)
+    return () => window.removeEventListener('mousedown', off)
+  }, [expMenu])
+  // keep the open experiment's chip in view
+  useEffect(() => { chipsRef.current?.querySelector<HTMLElement>('.is-on')?.scrollIntoView({ block: 'nearest', inline: 'center' }) }, [experimentId])
   /* ── document + history ── */
   const [doc, setDoc] = useState<Circuit>(() => ({ ...initial, kit, notes: initial.notes || [] }))
   const docRef = useRef(doc)
@@ -711,6 +726,31 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
           <button className="cl-btn cl-btn-icon" title={full ? 'Exit full screen (Esc)' : 'Full screen'} onClick={() => setFull(f => !f)}>{full ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
         </div>
       </div>
+      {experiments && experiments.length > 0 && (
+        <div className="cw-top cl-exps">
+          <div className="cw-expmenu" ref={expMenuRef}>
+            <button className="cw-expbtn" onClick={() => setExpMenu(m => !m)} aria-expanded={expMenu}>Experiments <small>{experiments.length}</small><ChevronDown size={15} /></button>
+            {expMenu && (
+              <div className="cw-menu" role="menu">
+                {(['Basic', 'Intermediate', 'Advanced'] as const).map(lv => {
+                  const list = experiments.filter(e => e.level === lv)
+                  if (!list.length) return null
+                  return (
+                    <div key={lv}>
+                      <div className="cl-exp-lv">{lv}</div>
+                      {list.map(e => <button key={e.id} role="menuitem" className={e.id === experimentId ? 'is-on' : ''} onClick={() => { setExpMenu(false); if (e.id !== experimentId) onPick?.(e.id) }}><b>{e.title}</b><span>{e.level} · {e.minutes} min</span></button>)}
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+          <div className="cw-chips cl-exp-chips" ref={chipsRef}>
+            {!experimentId && <span className="cw-chip is-free">Free design</span>}
+            {experiments.map(e => <button key={e.id} className={`cw-chip ${e.id === experimentId ? 'is-on' : ''}`} onClick={() => e.id !== experimentId && onPick?.(e.id)} title={e.aim}>{e.title}</button>)}
+          </div>
+        </div>
+      )}
       {banner}
       <div className="cl-body">
         {/* ── palette ── */}

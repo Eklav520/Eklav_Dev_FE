@@ -94,6 +94,11 @@ export const cmdWord = (d: IotDev) => (d.k === 'relay' ? (d.load || 'Relay') : d
 
 /* ── simulation ── */
 export type Msg = { t: number; dir: 'out' | 'in'; topic: string; payload: string }
+/** one step of the firmware's execution, for the animated view: what ran, on which device, and which code line did it */
+export type ExecKind = 'boot' | 'wifi' | 'mqtt' | 'read' | 'act' | 'pub' | 'cmd'
+export type ExecEv = { n: number; t: number; kind: ExecKind; dev?: string; text: string; tag?: string; code?: string; last?: boolean; ok: boolean }
+/** the C identifier the firmware uses for a device (DHT_PIN, RELAY_PIN …) */
+export const cnameOf = (d: IotDev) => d.label.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '') || d.id.toUpperCase()
 export type Sample = { t: number } & Partial<Record<Sig, number>>
 const rnd = (seed: number) => { let s = seed >>> 0 || 1; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
 const START = 10 * 3600
@@ -123,6 +128,8 @@ export class IotSim {
   fenceAlerts = 0
   warns: string[] = []
   path: [number, number][] = []
+  ev: ExecEv[] = []
+  evN = 0
   private r: () => number
   private nextRead = 2
   private nextPub = 0
@@ -140,22 +147,29 @@ export class IotSim {
     const seen = new Map<number, string>()
     for (const d of p.devs) for (const v of Object.values(d.pins)) { if (seen.has(v) && seen.get(v) !== d.label && !(d.k === 'oled')) this.warns.push(`${pinName(p.board, v)} is used by both ${seen.get(v)} and ${d.label}.`); seen.set(v, d.label) }
     for (const d of p.devs) this.on[d.id] = false
+    this.emit('boot', `${p.board === 'esp32' ? 'ESP32' : 'Arduino Uno'} powers up and runs setup(): pins configured, Serial started`, { code: 'Serial.begin' })
     this.say(p.board === 'esp32' ? 'ESP32 booting… (Serial 115200 baud)' : 'Arduino Uno booting… (Serial 9600 baud)')
     if (p.devs.some(d => d.k === 'dht11')) this.say('DHT11 initialised')
     if (p.devs.some(d => d.k === 'oled')) this.say('SSD1306 OLED initialised (I2C 0x3C)')
     if (!wifi) { this.say(p.board === 'uno' ? 'No Wi-Fi on the Arduino Uno: data stays local (use an ESP32 for cloud IoT).' : 'Network code not configured.'); return }
     this.wifi = 'connecting'
     this.say(`Connecting to Wi-Fi "${p.net.ssid}"…`)
+    this.emit('wifi', `Joining Wi-Fi "${p.net.ssid}"…`, { code: 'WiFi.begin' })
   }
   hasWifi() { return this.p.board === 'esp32' }
+  emit(kind: ExecKind, text: string, o: { dev?: string; tag?: string; code?: string; last?: boolean; ok?: boolean } = {}) {
+    this.ev.push({ n: ++this.evN, t: this.t, kind, text, ok: o.ok ?? true, ...o })
+    if (this.ev.length > 200) this.ev.splice(0, this.ev.length - 200)
+  }
   say(m: string) { this.log.push(`[${clock(this.t)}] ${m}`); if (this.log.length > 500) this.log.splice(0, this.log.length - 500) }
   private badPin(d: IotDev, key: string) { const pd = DEVS[d.k].pins.find(x => x.key === key)!; return !!pinProblem(this.p.board, pd.type, d.pins[key], this.hasWifi()) }
   triggerMotion() { this.motionEnd = this.t + 6 }
   command(payload: string, topic = this.p.net.subTopic) {
     this.msgs.push({ t: this.t, dir: 'in', topic, payload })
-    if (this.mqtt !== 'up') { this.say(`Command "${payload}" not delivered: the board is not connected to the broker`); return false }
+    if (this.mqtt !== 'up') { this.say(`Command "${payload}" not delivered: the board is not connected to the broker`); this.emit('cmd', `Command "${payload}" lost: the board is not connected to the broker`, { tag: payload, ok: false }); return false }
     if (topic !== this.p.net.subTopic) { this.say(`(message on ${topic} ignored: subscribed to ${this.p.net.subTopic})`); return false }
     this.say(`Message arrived [${topic}] ${payload}`)
+    this.emit('cmd', `Broker delivers "${payload}" on ${topic}: callback() runs`, { tag: payload, code: 'Message arrived' })
     this.cmdsIn++
     const m = /^(.*)_(ON|OFF)$/.exec(payload.trim().toUpperCase())
     const d = m && this.p.devs.find(x => isActuator(x) && cmdWord(x) === m[1])
@@ -171,6 +185,11 @@ export class IotSim {
     if (v) { this.onAt[d.id] = this.t; this.switches[d.id] = (this.switches[d.id] || 0) + 1 } else this.onTime[d.id] = (this.onTime[d.id] || 0) + (this.t - (this.onAt[d.id] ?? this.t))
     const what = d.k === 'relay' ? `${d.load || 'Load'} ${v ? 'ON' : 'OFF'} (relay ${d.label})` : `${d.label} ${v ? 'ON' : 'OFF'}`
     this.say(`${what} — ${why}`)
+    const cmd = why === 'cloud command', guard = why.startsWith('protection')
+    this.emit('act', `${cmd ? 'Callback' : guard ? 'Safety cut-off' : 'Rule'}: ${why} → digitalWrite(${pinName(this.p.board, d.pins.in)}, ${v ? 'HIGH' : 'LOW'}) → ${what}`, {
+      dev: d.id, tag: v ? 'HIGH' : 'LOW',
+      code: cmd ? `msg == "${cmdWord(d)}_${v ? 'ON' : 'OFF'}"` : guard ? `digitalWrite(${cnameOf(d)}_PIN, LOW);   // safety` : `digitalWrite(${cnameOf(d)}_PIN`, last: !cmd && !guard,
+    })
   }
   sigVal(s: Sig) { return this.read[s] }
   /** advance the simulated time by dt seconds (small steps) */
@@ -213,8 +232,8 @@ export class IotSim {
     if (this.wifi === 'connecting' && this.t >= this.wifiAt) {
       if (n.ssid !== LAB_SSID) { this.wifi = 'fail'; this.say(`Wi-Fi "${n.ssid}" not found (WL_NO_SSID_AVAIL). Check the SSID. Retrying in 10 s`) }
       else if (n.pass !== LAB_PASS) { this.wifi = 'fail'; this.say('Wi-Fi connection failed (WL_CONNECT_FAILED): wrong password. Retrying in 10 s') }
-      else { this.wifi = 'up'; this.ip = '192.168.1.125'; this.say(`WiFi connected. IP: ${this.ip}`); this.mqttAt = this.t + 1 }
-      if (this.wifi === 'fail') this.wifiAt = this.t + 10
+      else { this.wifi = 'up'; this.ip = '192.168.1.125'; this.say(`WiFi connected. IP: ${this.ip}`); this.mqttAt = this.t + 1; this.emit('wifi', `Wi-Fi connected, router gave IP ${this.ip}`, { code: 'WiFi.localIP' }) }
+      if (this.wifi === 'fail') { this.wifiAt = this.t + 10; this.emit('wifi', n.ssid !== LAB_SSID ? `Wi-Fi "${n.ssid}" not found: check the SSID` : 'Wi-Fi rejected the password', { code: 'WiFi.begin', ok: false }) }
     } else if (this.wifi === 'fail' && this.t >= this.wifiAt) { this.wifi = 'connecting'; this.wifiAt = this.t + 1.5; this.say(`Connecting to Wi-Fi "${n.ssid}"…`) }
     if (n.proto !== 'mqtt' || this.wifi !== 'up' || this.mqtt === 'up' || this.t < this.mqttAt) return
     const host = n.broker.trim().replace(/^mqtts?:\/\//, '')
@@ -222,10 +241,12 @@ export class IotSim {
       this.mqtt = 'up'
       this.say(`MQTT connected to ${host}:${n.port}`)
       if (n.subTopic.trim()) this.say(`Subscribed to ${n.subTopic}`)
+      this.emit('mqtt', `MQTT connected to ${host}:${n.port}${n.subTopic.trim() ? `, subscribed to ${n.subTopic}` : ''}`, { code: 'client.connect(' })
     } else {
       this.mqtt = 'fail'
       this.say(`MQTT connect to ${host || '(no broker)'}:${n.port} failed, rc=${host ? -2 : -1}. Retrying in 5 s`)
       this.mqttAt = this.t + 5
+      this.emit('mqtt', `MQTT connect to ${host || '(no broker)'}:${n.port} failed: check the broker and port`, { code: 'client.state()', ok: false })
     }
   }
   private sample() {
@@ -233,16 +254,18 @@ export class IotSim {
     for (const d of this.p.devs) {
       const bad = (k: string) => this.badPin(d, k)
       if (d.k === 'dht11') {
-        if (bad('data')) { this.readErr++; this.say('Failed to read from DHT sensor!'); R.temp = NaN; R.hum = NaN; continue }
+        if (bad('data')) { this.readErr++; this.say('Failed to read from DHT sensor!'); R.temp = NaN; R.hum = NaN; this.emit('read', `${d.label} on ${pinName(this.p.board, d.pins.data)} gave no answer: readTemperature() returned NaN`, { dev: d.id, tag: 'NaN', code: 'Failed to read', ok: false }); continue }
         R.temp = Math.round(E.temp * 10) / 10; R.hum = Math.round(E.hum)
-      } else if (d.k === 'pir') R.motion = bad('out') ? 0 : E.motion
-      else if (d.k === 'ldr') R.light = bad('ao') ? 0 : Math.round(Math.max(0, Math.min(100, E.light)))
-      else if (d.k === 'soil') R.soil = bad('ao') ? 0 : Math.round(E.soil)
-      else if (d.k === 'acs712') { const i = bad('out') ? 0 : E.current; R.current = Math.round(i * 100) / 100; R.power = Math.round(230 * i) }
+        this.emit('read', `Read ${d.label} on ${pinName(this.p.board, d.pins.data)}: ${R.temp} °C, ${R.hum} %`, { dev: d.id, tag: `${R.temp}°C ${R.hum}%`, code: 'readTemperature' })
+      } else if (d.k === 'pir') { R.motion = bad('out') ? 0 : E.motion; this.emit('read', `digitalRead(${pinName(this.p.board, d.pins.out)}) on ${d.label}: ${R.motion ? 'HIGH, motion' : 'LOW, no motion'}`, { dev: d.id, tag: R.motion ? 'HIGH' : 'LOW', code: `digitalRead(${cnameOf(d)}_PIN)` }) }
+      else if (d.k === 'ldr') { R.light = bad('ao') ? 0 : Math.round(Math.max(0, Math.min(100, E.light))); this.emit('read', `analogRead(${pinName(this.p.board, d.pins.ao)}) on ${d.label}: light ${R.light} %`, { dev: d.id, tag: `${R.light}%`, code: `analogRead(${cnameOf(d)}_PIN)` }) }
+      else if (d.k === 'soil') { R.soil = bad('ao') ? 0 : Math.round(E.soil); this.emit('read', `analogRead(${pinName(this.p.board, d.pins.ao)}) on ${d.label}: soil moisture ${R.soil} %`, { dev: d.id, tag: `${R.soil}%`, code: `analogRead(${cnameOf(d)}_PIN)` }) }
+      else if (d.k === 'acs712') { const i = bad('out') ? 0 : E.current; R.current = Math.round(i * 100) / 100; R.power = Math.round(230 * i); this.emit('read', `analogRead(${pinName(this.p.board, d.pins.out)}) on ${d.label}: ${R.current} A, ${R.power} W`, { dev: d.id, tag: `${R.current} A`, code: `analogRead(${cnameOf(d)}_PIN)` }) }
       else if (d.k === 'gps') {
         if (bad('tx')) { R.dist = NaN; continue }
         const dy = (E.lat - HOME.lat) * 111000, dx = (E.lon - HOME.lon) * 111000 * Math.cos(HOME.lat * Math.PI / 180)
         R.dist = Math.round(Math.hypot(dx, dy)); this.maxDist = Math.max(this.maxDist, R.dist)
+        this.emit('read', `GPS fix over UART: ${R.dist} m from base`, { dev: d.id, tag: `${R.dist} m`, code: 'distanceBetween' })
         this.path.push([E.lat, E.lon]); if (this.path.length > 400) this.path.shift()
         const out = R.dist > this.p.env.fence
         if (out && !this.outside) { this.fenceAlerts++; this.say(`Geofence alert: asset is ${R.dist} m from base (limit ${this.p.env.fence} m)`) }
@@ -279,8 +302,8 @@ export class IotSim {
     const n = this.p.net, pl = this.payload()
     if (pl === '{}') return
     this.pubs++
-    if (n.proto === 'mqtt') { this.msgs.push({ t: this.t, dir: 'out', topic: n.pubTopic, payload: pl }); this.say(`Published to ${n.pubTopic}: ${pl}`) }
-    else { this.msgs.push({ t: this.t, dir: 'out', topic: 'HTTP POST /update', payload: pl }); this.say(`HTTP POST api.thingspeak.com/update → 200 OK (${pl.length} bytes)`) }
+    if (n.proto === 'mqtt') { this.msgs.push({ t: this.t, dir: 'out', topic: n.pubTopic, payload: pl }); this.say(`Published to ${n.pubTopic}: ${pl}`); this.emit('pub', `client.publish() sends the JSON to ${n.broker} on ${n.pubTopic}; the dashboard updates`, { tag: `${pl.length} B`, code: 'client.publish' }) }
+    else { this.msgs.push({ t: this.t, dir: 'out', topic: 'HTTP POST /update', payload: pl }); this.say(`HTTP POST api.thingspeak.com/update → 200 OK (${pl.length} bytes)`); this.emit('pub', `HTTP request to api.thingspeak.com → 200 OK`, { tag: '200 OK', code: 'httpc.GET' }) }
     if (this.msgs.length > 300) this.msgs.splice(0, this.msgs.length - 300)
   }
   totalOn(id: string) { return (this.onTime[id] || 0) + (this.on[id] ? this.t - (this.onAt[id] ?? this.t) : 0) }
@@ -307,7 +330,7 @@ export function goals(p: IotParams, s: IotSim | null): Goal[] {
 export function generateCode(p: IotParams): string {
   const D = p.devs, n = p.net, esp = p.board === 'esp32', L: string[] = []
   const has = (k: DevKind) => D.filter(d => d.k === k)
-  const cname = (d: IotDev) => d.label.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '') || d.id.toUpperCase()
+  const cname = cnameOf
   const pin = (d: IotDev, k: string) => (esp ? String(d.pins[k]) : d.pins[k] >= 14 ? `A${d.pins[k] - 14}` : String(d.pins[k]))
   const mqtt = esp && n.proto === 'mqtt', http = esp && n.proto === 'http'
   if (esp) L.push('#include <WiFi.h>')

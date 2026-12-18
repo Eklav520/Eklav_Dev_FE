@@ -3,10 +3,11 @@
    oscilloscope, records readings over a range of α / D / m_a, and checks them against theory.
    All values come from the time-domain simulation in pe/engine.ts. */
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
-import { Activity, BookOpen, Calculator, CheckCircle2, ChevronDown, Circle, ClipboardList, Cpu, Download, Eye, FlaskConical, Gauge, ListOrdered, MessageCircleQuestion, Play, Printer, RotateCcw, ShieldAlert, Square, Table2, Trash2, TriangleAlert, Waves, Zap } from 'lucide-react'
+import { Activity, BookOpen, Calculator, CheckCircle2, ChevronDown, Circle, ClipboardList, Cpu, Download, Eye, FlaskConical, Gauge, ListOrdered, Pause, SkipBack, SkipForward, MessageCircleQuestion, Play, Printer, RotateCcw, ShieldAlert, Square, Table2, Trash2, TriangleAlert, Waves, Zap } from 'lucide-react'
 import { EEE_EXPERIMENTS, type EeeExperiment } from './experiments'
 import { PDEFS, PTOPICS, TOPIC_NAME, TOPIC_SUB, answerOk, calcs, columns, critL, ctlsFor, curveGraph, meters, pchecks, rating, simulate, sweepOf, takeReading, theory, torqueSpeed, waveGraph, type PCtl, type PDoc, type PReading } from './pe/engine'
 import PeSchematic, { PeTopicIcon } from './pe/Schematic'
+import { execState } from './pe/exec'
 import { PChart, Spectrum, sub } from './pe/Charts'
 import { mxConfirm } from '../../mini-projects-mech/components/MxDialog'
 import type { MachinesHandle } from './MachinesLab'
@@ -53,6 +54,30 @@ const PeLab = forwardRef<MachinesHandle, Props>(({ exp, initial, studentName, on
   const done = ck.list.filter(c => c.ok).length
   const topicExps = EEE_EXPERIMENTS.filter(e => e.lab === 'pe' && PDEFS[e.id]?.topic === def.topic)
   const sw = sweepOf(exp.id, v)
+
+  /* ── execution playback: replays the simulated cycle in slow motion ── */
+  const N = sim.w.vo.length, per = def.kind === 'cyclo' ? 1 : 2
+  const [play, setPlay] = useState(true)
+  const [speed, setSpeed] = useState(0.5)          // 1× = one supply cycle every 4 s
+  const [pos, setPos] = useState(0)                // sample index over the plotted cycles
+  const posRef = useRef(0)
+  useEffect(() => { posRef.current = 0; setPos(0) }, [exp.id])
+  useEffect(() => {
+    if (!on || !play) return
+    let raf = 0, last = performance.now()
+    const tick = (t: number) => {
+      const dt = Math.min(100, t - last); last = t
+      posRef.current = (posRef.current + (dt / 4000) * N * speed) % (N * per)
+      setPos(posRef.current)
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [on, play, speed, N, per])
+  const seek = (p: number) => { const q = ((p % (N * per)) + N * per) % (N * per); posRef.current = q; setPos(q) }
+  const stepBy = (deg: number) => { setPlay(false); seek(Math.floor(posRef.current) + Math.max(1, Math.round((N * Math.abs(deg)) / 360)) * Math.sign(deg)) }
+  const at = on ? execState(exp.id, sim, v, Math.floor(pos) % N) : null
+  const cursorX = on ? (Math.floor(pos / N) * sim.T + sim.w.t[Math.floor(pos) % N]) * 1000 * (sim.T < 2e-3 ? 1000 : 1) : null
 
   const startState = useRef<string | null>(null)
   useEffect(() => {
@@ -157,7 +182,24 @@ const PeLab = forwardRef<MachinesHandle, Props>(({ exp, initial, studentName, on
 
           <section className="em-panel ec-sch-p" style={{ margin: 0 }}>
             <div className="em-rig-h"><div className="em-ph">Circuit <small>{def.name}</small></div><span className={`em-status ${on ? 'on' : ''}`}><i />{on ? 'Running' : 'Supply OFF'}</span></div>
-            <PeSchematic id={exp.id} v={v} sim={sim} on={on} />
+            <PeSchematic id={exp.id} v={v} sim={sim} on={on} at={at} />
+            {on && at && (
+              <div className="pe-play">
+                <div className="pe-play-row">
+                  <button className="pe-pb" onClick={() => stepBy(-1)} title="Step back 1°" aria-label="Step back"><SkipBack size={14} /></button>
+                  <button className="pe-pb main" onClick={() => setPlay(x => !x)} title={play ? 'Pause' : 'Play'} aria-label={play ? 'Pause' : 'Play'}>{play ? <Pause size={15} /> : <Play size={15} fill="currentColor" />}</button>
+                  <button className="pe-pb" onClick={() => stepBy(1)} title="Step forward 1°" aria-label="Step forward"><SkipForward size={14} /></button>
+                  <input className="pe-scrub" type="range" min={0} max={N * per - 1} step={1} value={Math.floor(pos)} onChange={e => { setPlay(false); seek(+e.target.value) }} aria-label="Position in cycle" style={{ '--p': `${(pos / (N * per)) * 100}%` } as React.CSSProperties} />
+                  <span className="pe-time"><b>θ = {at.deg.toFixed(0)}°</b><em>t = {at.tLabel}</em></span>
+                  <label className="pe-speed">Speed
+                    <select value={speed} onChange={e => setSpeed(+e.target.value)}>{[0.1, 0.25, 0.5, 1, 2].map(x => <option key={x} value={x}>{x}×</option>)}</select>
+                  </label>
+                </div>
+                <div className="pe-now"><Zap size={14} /><span>{sub(at.now)}</span></div>
+                <div className="pe-event"><b>Last event:</b> {sub(at.event)}</div>
+                {at.vals.length > 0 && <div className="pe-vals">{at.vals.map(x => <span key={x.label}>{sub(x.label)} <b>{x.value}</b></span>)}</div>}
+              </div>
+            )}
           </section>
 
           <aside className="em-panel em-live">
@@ -167,7 +209,7 @@ const PeLab = forwardRef<MachinesHandle, Props>(({ exp, initial, studentName, on
             </div>
           </aside>
 
-          <div className="em-panel ec-g1"><div className="em-ph" style={{ fontSize: 14.5 }}>{wave.title}</div><PChart g={wave} height={190} />{!on && <div className="em-chart-note">Press Run Simulation to see the waveforms.</div>}</div>
+          <div className="em-panel ec-g1"><div className="em-ph" style={{ fontSize: 14.5 }}>{wave.title}</div><PChart g={wave} height={190} cursor={cursorX} />{!on && <div className="em-chart-note">Press Run Simulation to see the waveforms.</div>}</div>
           <div className="em-panel ec-g2"><div className="em-ph" style={{ fontSize: 14.5 }}>{curve.title}</div><PChart g={curve} height={190} /></div>
 
           <aside className="em-panel em-res">
@@ -183,9 +225,9 @@ const PeLab = forwardRef<MachinesHandle, Props>(({ exp, initial, studentName, on
         <div className="em-page">
           {!on && <div className="em-msg warn" style={{ margin: 0 }}><TriangleAlert size={14} /><span>The supply is off. Press Run Simulation on the Circuit &amp; Simulation tab to see live waveforms.</span></div>}
           <div className="pe-scope">
-            <div className="em-card"><h3 style={{ fontSize: 14 }}>{wave.title}</h3><PChart g={wave} height={220} /></div>
-            <div className="em-card"><h3 style={{ fontSize: 14 }}>Current Waveforms</h3><PChart g={waveGraph(exp.id, v, on, 'cur')} height={220} /></div>
-            <div className="em-card"><h3 style={{ fontSize: 14 }}>{waveGraph(exp.id, v, on, 'gate').title}</h3><PChart g={waveGraph(exp.id, v, on, 'gate')} height={220} /></div>
+            <div className="em-card"><h3 style={{ fontSize: 14 }}>{wave.title}</h3><PChart g={wave} height={220} cursor={cursorX} /></div>
+            <div className="em-card"><h3 style={{ fontSize: 14 }}>Current Waveforms</h3><PChart g={waveGraph(exp.id, v, on, 'cur')} height={220} cursor={cursorX} /></div>
+            <div className="em-card"><h3 style={{ fontSize: 14 }}>{waveGraph(exp.id, v, on, 'gate').title}</h3><PChart g={waveGraph(exp.id, v, on, 'gate')} height={220} cursor={cursorX} /></div>
             {sim.harm && <div className="em-card"><h3 style={{ fontSize: 14 }}>Output Voltage Spectrum <small style={{ color: '#94a3b8', fontWeight: 600 }}>THD {f(o.thdV, 1)} %</small></h3><Spectrum harm={sim.harm} height={220} /></div>}
             {def.kind === 'drive' && <div className="em-card"><h3 style={{ fontSize: 14 }}>Speed – Torque Characteristics</h3><PChart g={torqueSpeed(v)} height={220} /></div>}
           </div>
