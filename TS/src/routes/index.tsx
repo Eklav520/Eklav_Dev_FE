@@ -196,6 +196,7 @@ const StudentCollegeLabs = lazy(() => import('@/app/student/college-labs/page'))
 const StudentMiniProjectsPage = lazy(() => import('@/app/student/mini-projects/page'))
 const StudentMiniProjectsEcePage = lazy(() => import('@/app/student/mini-projects-ece/page'))
 const StudentMiniProjectsMechPage = lazy(() => import('@/app/student/mini-projects-mech/page'))
+const StudentMiniProjectsEeePage = lazy(() => import('@/app/student/mini-projects-eee/page'))
 const StudentStartupCentre = lazy(() => import('@/app/student/startup-centre/page'))
 const StudentStartupSubmit = lazy(() => import('@/app/student/startup-centre/submit/page'))
 const StudentStartupIdea = lazy(() => import('@/app/student/startup-centre/idea/page'))
@@ -1204,23 +1205,28 @@ export const studentRoutes: RoutesProps[] = [
   },
   {
     path: '/student/college-labs',
-    name: 'College Labs',
+    name: 'CSE Virtual Labs',
     element: <StudentCollegeLabs />,
   },
   {
     path: '/student/mini-projects',
-    name: 'Mini Projects',
+    name: 'Mini Projects - CSE',
     element: <StudentMiniProjectsPage />,
   },
   {
     path: '/student/mini-projects-ece',
-    name: 'Mini Projects ECE',
+    name: 'ECE Virtual Labs',
     element: <StudentMiniProjectsEcePage />,
   },
   {
     path: '/student/mini-projects-mech',
-    name: 'Mini Projects Mech',
+    name: 'Mech Virtual Labs',
     element: <StudentMiniProjectsMechPage />,
+  },
+  {
+    path: '/student/mini-projects-eee',
+    name: 'EEE Virtual Labs',
+    element: <StudentMiniProjectsEeePage />,
   },
   { path: '/student/startup-centre', name: 'Startup Centre', element: <StudentStartupCentre /> },
   { path: '/student/startup-centre/submit', name: 'Submit Startup Idea', element: <StudentStartupSubmit /> },

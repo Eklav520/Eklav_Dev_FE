@@ -1,13 +1,14 @@
-/* My Colleges → Mini Projects ECE: the ECE Virtual Labs. Browser-based workspaces (circuit simulation,
+/* My Colleges → ECE Virtual Labs: the ECE Virtual Labs. Browser-based workspaces (circuit simulation,
    communication, signal processing, VLSI / digital logic), guided lab experiments, the student's assigned
    mini projects and their saved designs / submitted experiments. */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   Cpu, RadioTower, AudioWaveform, CircuitBoard, Cloud, Microchip, Layers, FlaskConical, History, BookOpen, Sparkles,
-  Save, Send, FilePlus, X, Search, ListChecks, FileText, UploadCloud, ArrowRight, ArrowLeft, Clock, CheckCircle2, Trash2, FolderOpen, Loader2, Lightbulb, ChevronDown, ChevronUp, AlertCircle,
+  Save, Send, FilePlus, X, Search, ListChecks, FileText, UploadCloud, ArrowRight, ArrowLeft, Clock, CheckCircle2, Trash2, FolderOpen, Loader2, Lightbulb, ChevronDown, ChevronUp, AlertCircle, Lock,
 } from 'lucide-react'
 import { useAuthContext } from '@/context/useAuthContext'
 import EceStyles from './EceStyles'
+import EceModuleArt from './EceModuleArt'
 import CircuitLab, { type LabHandle } from './circuit/CircuitLab'
 import CommLab, { type CommExperiment } from './CommLab'
 import DspLab from './DspLab'
@@ -419,14 +420,20 @@ const EceVirtualLabs = () => {
       {tab === 'workspaces' && (
         <>
           <div className="ece-cards">
-            {LABS.map(l => (
-              <button key={l.id} className={`ece-card ${l.soon ? 'is-soon' : ''}`} style={{ '--edge': l.edge, '--ico': l.color } as CSSProperties}
-                title={l.soon ? `${l.card} — coming soon` : `Open the ${l.card}`}
-                onClick={() => { if (l.soon) { say(true, `${l.card} is coming soon.`); return } openLab(l.id as SaveLab) }}>
-                <span className="ece-card-ico"><l.Icon size={56} strokeWidth={1.5} /></span>
-                <b>{l.card}</b><span>{l.sub}</span>
-              </button>
-            ))}
+            {LABS.map(l => {
+              const exps = ALL_EXPERIMENTS.filter(e => expLab(e) === l.id)
+              const done = exps.filter(e => submittedIds.has(e.id)).length
+              return (
+                <button key={l.id} className={`ece-card${l.soon ? ' is-soon' : ''}`} style={{ '--edge': l.edge } as CSSProperties}
+                  title={l.soon ? `${l.card} — coming soon` : `Open the ${l.card}`}
+                  onClick={() => { if (l.soon) { say(true, `${l.card} is coming soon.`); return } openLab(l.id as SaveLab) }}>
+                  <span className="ece-card-art"><EceModuleArt kind={l.id} />{l.soon && <span className="ece-card-soon"><Lock size={10} /> Soon</span>}</span>
+                  <b>{l.card}</b><small>{l.sub}</small>
+                  {l.soon ? <span className="ece-card-cta soon"><Lock size={12} /> Coming soon</span>
+                    : <span className="ece-card-cta">{exps.length} experiments{done > 0 && ` · ${done} submitted`}<i>Open Lab <ArrowRight size={13} /></i></span>}
+                </button>
+              )
+            })}
           </div>
           <div className="ece-flow">
             <div className="ece-flow-head"><ListChecks size={26} /><b>How It Works –<br />Student Flow</b></div>

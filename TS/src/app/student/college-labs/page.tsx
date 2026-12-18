@@ -6,7 +6,7 @@ import StudentCollegeLabsPage from './components/StudentCollegeLabsPage'
 const CollegeLabsPage = () => {
   return (
     <>
-      <PageMetaData title="College Labs Upload" />
+      <PageMetaData title="CSE Virtual Labs" />
       <Card className="bg-transparent border rounded-4">
         <StudentCollegeLabsPage />
       </Card>

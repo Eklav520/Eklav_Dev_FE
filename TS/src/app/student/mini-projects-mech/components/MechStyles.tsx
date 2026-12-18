@@ -1,4 +1,5 @@
 import { MX_DIALOG_CSS } from './MxDialog'
+import { PROC_CSS } from './ProcStyles'
 /* Styles for the Mechanical Engineering virtual labs (prefix mx-). Uses the portal's --dash-* theme vars. */
 const BG = 'var(--dash-page-bg, #f5f7fb)'
 const CARD = 'var(--dash-card-bg, #ffffff)'
@@ -31,13 +32,25 @@ const css = `
 @media (max-width:1000px){.mx-hero-art{display:none}}
 
 /* nav */
-.mx-nav{display:flex;gap:6px;flex-wrap:wrap;background:${CARD};border:1px solid ${BORDER};border-radius:14px;padding:5px;margin-bottom:16px}
-.mx-nav-b{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:${GRAY};font-weight:700;font-size:13px;padding:9px 16px;border-radius:10px;cursor:pointer}
-.mx-nav-b:hover{color:${TEXT};background:rgba(148,163,184,.12)}
-.mx-nav-b.on{background:${OR};color:#fff;box-shadow:0 6px 14px -8px ${OR}}
-.mx-nav-b small{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:rgba(148,163,184,.2);color:${GRAY};border-radius:999px;padding:1px 6px}
+.mx-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;background:${CARD};border:1px solid ${BORDER};border-radius:14px;padding:5px;margin-bottom:18px;box-shadow:0 6px 18px -14px rgba(15,23,42,.35)}
+.mx-nav-b{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;border:0;background:transparent;color:${GRAY};font-weight:700;font-size:13px;padding:10px 10px;border-radius:10px;cursor:pointer;transition:background .15s,color .15s}
+.mx-nav-b .ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:rgba(148,163,184,.14);color:${GRAY};flex:none;transition:inherit}
+.mx-nav-b .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mx-nav-b:hover{color:${TEXT};background:rgba(148,163,184,.1)}
+.mx-nav-b:hover .ic{color:${OR};background:rgba(255,122,26,.12)}
+.mx-nav-b.on{background:linear-gradient(180deg,#ff8a3d,#f06400);color:#fff;box-shadow:0 8px 18px -10px ${OR}}
+.mx-nav-b.on .ic{background:rgba(255,255,255,.22);color:#fff}
+.mx-nav-b small{font-size:10px;font-weight:800;letter-spacing:.02em;background:rgba(148,163,184,.2);color:${GRAY};border-radius:999px;padding:1px 7px;flex:none}
 .mx-nav-b.on small{background:rgba(255,255,255,.25);color:#fff}
-.mx-nav-b small.n{background:rgba(255,122,26,.15);color:${OR}}
+.mx-nav-b small.n{background:rgba(255,122,26,.14);color:${OR}}
+.mx-nav-b.on small.n{background:rgba(255,255,255,.25);color:#fff}
+@media (max-width:1280px){.mx-nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:700px){.mx-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mx-chips{display:flex;gap:6px;flex-wrap:wrap}
+.mx-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid ${BORDER};background:${CARD};color:${GRAY};font-weight:700;font-size:12.5px;padding:6px 12px;border-radius:999px;cursor:pointer}
+.mx-chip i{font-style:normal;font-size:10.5px;background:rgba(148,163,184,.18);border-radius:999px;padding:0 6px}
+.mx-chip:hover{border-color:${OR};color:${TEXT}}
+.mx-chip.on{background:${OR};border-color:${OR};color:#fff}.mx-chip.on i{background:rgba(255,255,255,.25)}
 
 .mx-flash{display:flex;align-items:center;gap:8px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:9px 14px;font-size:13px;margin-bottom:12px}
 .mx-flash.ok{background:#f0fdf4;border-color:#bbf7d0;color:#15803d}
@@ -62,8 +75,8 @@ const css = `
 .mx-mods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
 .mx-mod{background:${CARD};border:1px solid ${BORDER};border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
 .mx-mod:not(.soon):hover{transform:translateY(-3px);box-shadow:0 16px 30px -18px rgba(15,23,42,.45)}
-.mx-mod-img{position:relative;aspect-ratio:200/110;background:#0f172a}
-.mx-mod-art{display:block;width:100%;height:100%}
+.mx-mod-img{position:relative;aspect-ratio:200/110;background:#0b1324;overflow:hidden;margin:10px 10px 0;border-radius:12px}
+.mx-mod-art{display:block;width:100%;height:100%;overflow:visible}
 .mx-mod.soon .mx-mod-art{filter:grayscale(.6) brightness(.8)}
 .mx-soon{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:5px;background:rgba(15,23,42,.75);color:#fde68a;border:1px solid rgba(250,204,21,.4);font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 9px}
 .mx-mod-b{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
@@ -92,7 +105,7 @@ const css = `
 .mx-exp{position:relative;text-align:left;background:${CARD};border:1px solid ${BORDER};border-radius:14px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:6px;font:inherit;color:inherit;transition:border-color .15s,transform .15s}
 .mx-exp:hover{border-color:${OR};transform:translateY(-2px)}
 .mx-exp .lab{align-self:flex-start;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;border-radius:999px;padding:2px 9px}
-.mx-exp .lab.cad{background:#eff6ff;color:#1d4ed8}.mx-exp .lab.sim{background:#fff7ed;color:#c2410c}
+.mx-exp .lab.cad{background:#eff6ff;color:#1d4ed8}.mx-exp .lab.sim{background:#fff7ed;color:#c2410c}.mx-exp .lab.thermal{background:#fef2f2;color:#b91c1c}.mx-exp .lab.cnc{background:#f0fdf4;color:#15803d}
 .mx-exp .done{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#16a34a}
 .mx-exp b{font-size:13.5px;color:${TEXT}}
 .mx-exp p{margin:0;font-size:12px;color:${GRAY};line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -425,4 +438,4 @@ const css = `
   .mx-soonbox{flex-direction:column}
 }
 `
-export default function MechStyles() { return <style>{css + MX_DIALOG_CSS}</style> }
+export default function MechStyles() { return <style>{css + MX_DIALOG_CSS + PROC_CSS}</style> }

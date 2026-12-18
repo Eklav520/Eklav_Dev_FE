@@ -996,30 +996,37 @@ export const STUDENT_MENU_ITEMS: MenuItemType[] = [
     children: [
       {
         key: 'collegeLabs',
-        label: 'College Labs',
+        label: 'CSE Virtual Labs',
         icon: BsCpuFill,
         url: '/student/college-labs',
         parentKey: 'myColleges',
       },
       {
         key: 'miniProjects',
-        label: 'Mini Projects',
+        label: 'Mini Projects - CSE',
         icon: BsFolderCheck,
         url: '/student/mini-projects',
         parentKey: 'myColleges',
       },
       {
         key: 'miniProjectsEce',
-        label: 'Mini Projects ECE',
+        label: 'ECE Virtual Labs',
         icon: BsCpu,
         url: '/student/mini-projects-ece',
         parentKey: 'myColleges',
       },
       {
         key: 'miniProjectsMech',
-        label: 'Mini Projects Mech',
+        label: 'Mech Virtual Labs',
         icon: BsGearWideConnected,
         url: '/student/mini-projects-mech',
+        parentKey: 'myColleges',
+      },
+      {
+        key: 'miniProjectsEee',
+        label: 'EEE Virtual Labs',
+        icon: BsLightningCharge,
+        url: '/student/mini-projects-eee',
         parentKey: 'myColleges',
       },
       {

@@ -1,6 +1,6 @@
 /* Guided experiments for the Mechanical Engineering virtual labs. */
 
-export type MechLab = 'cad' | 'sim'
+export type MechLab = 'cad' | 'sim' | 'thermal' | 'cnc'
 export interface MechExperiment {
   id: string
   lab: MechLab
@@ -171,6 +171,182 @@ export const MECH_EXPERIMENTS: MechExperiment[] = [
       'Set Load torque = 40 N·m in the Loads section.',
       'Run the simulation; if overloaded, increase the motor power or the ratio.',
       'Record the minimum motor power that works.',
+    ],
+  },
+  /* ── Thermal & CFD Lab ── */
+  {
+    id: 'th-fins', lab: 'thermal', level: 'Beginner', minutes: 20,
+    title: 'Heat Sink — Effect of Number of Fins',
+    aim: 'Find how many fins an aluminium heat sink needs to keep a 100 W source below 65 °C with 5 m/s cooling air, and see what it costs in pressure drop.',
+    theory: [
+      'Heat flows from the source through the base into the fins and is carried away by convection: Q = h A_eff (T_b − T_air), where A_eff = A_unfinned + η_f N A_fin.',
+      'More fins add surface area, but they also narrow the channels, which raises the air velocity and the pressure drop the fan must overcome.',
+      'The air warms up as it passes through the fins (Q = ṁ c_p ΔT_air), so the downstream end of the sink runs hotter.',
+    ],
+    procedure: [
+      'Keep the starting design (9 fins, 40 mm tall, 2 mm thick, 5 m/s air) and press Run Simulation.',
+      'Increase the fin count step by step (e.g. 11, 13, 15) and run each case.',
+      'Stop when the maximum temperature falls below 65 °C.',
+      'Compare the pressure drop of the best design with the starting design in the Results tab.',
+    ],
+  },
+  {
+    id: 'th-velocity', lab: 'thermal', level: 'Intermediate', minutes: 20,
+    title: 'Forced Convection — Effect of Air Velocity',
+    aim: 'Study how the inlet air velocity changes the heat-transfer coefficient, the heat-sink temperature and the pressure drop.',
+    theory: [
+      'For laminar flow over a plate, Nu = 0.664 Re^½ Pr^⅓ with Re = V L / ν, so h grows roughly with √V.',
+      'Pressure drop grows faster — between V¹·⁵ and V² — so the fan power (Δp × flow) rises steeply.',
+      'Doubling the velocity therefore gives diminishing returns in temperature for a large increase in fan power.',
+    ],
+    procedure: [
+      'Keep the geometry and power fixed.',
+      'Run the simulation at 1 or 2 m/s, then at 5 m/s, then at 8 m/s or more.',
+      'Record h, maximum temperature and pressure drop for each run.',
+      'Plot (Results tab) and comment on the trend.',
+    ],
+  },
+  {
+    id: 'th-material', lab: 'thermal', level: 'Intermediate', minutes: 15,
+    title: 'Fin Material — Aluminium, Copper and Steel',
+    aim: 'Compare the fin efficiency and base temperature of thin, tall fins made of aluminium, copper and steel.',
+    theory: [
+      'Fin parameter m = √(2h / k t). Fin efficiency η_f = tanh(m L_c) / (m L_c), with corrected length L_c = H + t/2.',
+      'A low thermal conductivity k makes m L_c large, so the fin tip stays close to the air temperature and most of the fin does little work.',
+      'Copper (k ≈ 398 W/m·K) is the most efficient but is 3.3 × heavier than aluminium (k ≈ 167 W/m·K).',
+    ],
+    procedure: [
+      'Keep fin height, thickness, velocity and power fixed.',
+      'Run with Aluminium, then Copper, then Steel.',
+      'Compare the fin efficiency, the tip temperature and the heat-sink mass.',
+    ],
+  },
+  {
+    id: 'th-natural', lab: 'thermal', level: 'Beginner', minutes: 15,
+    title: 'Natural vs Forced Convection',
+    aim: 'Compare a fan-cooled heat sink with the same heat sink cooled by natural convection, and find the safe power without a fan.',
+    theory: [
+      'In natural convection the air is moved only by buoyancy, giving h ≈ 3–10 W/m²·K compared with 20–100 W/m²·K with a fan.',
+      'For vertical parallel fins the Elenbaas correlation applies: Nu_s = [576/El² + 2.873/√El]^−½ with El = Ra_s s / L.',
+      'Without a fan, closely spaced fins choke the flow — the optimum spacing is much wider than for forced convection.',
+    ],
+    procedure: [
+      'Run the starting design with forced convection (5 m/s).',
+      'Switch Analysis Type to Natural convection and run again at the same power.',
+      'Lower the heat-source power until the base stays below 85 °C, and run.',
+    ],
+  },
+  {
+    id: 'th-mesh', lab: 'thermal', level: 'Advanced', minutes: 15,
+    title: 'Mesh Independence Study',
+    aim: 'Solve the fin conduction equation on coarse, medium and fine meshes and show the solution converges to the exact result.',
+    theory: [
+      'The fin equation d²θ/dx² = m² θ is solved by central finite differences; the error falls as the square of the element size (second-order).',
+      'A result is mesh-independent when refining the mesh no longer changes it noticeably — the usual target is below 0.1–1 %.',
+      'The exact solution θ/θ_b = cosh m(L−x) / cosh mL lets you measure the error directly.',
+    ],
+    procedure: [
+      'Start with the Coarse mesh and run.',
+      'Repeat with Medium and Fine meshes.',
+      'Compare the fin efficiency and the error against the exact solution.',
+    ],
+  },
+
+  /* ── Manufacturing / CNC Lab ── */
+  {
+    id: 'cnc-face-turn', lab: 'cnc', level: 'Beginner', minutes: 20,
+    title: 'Facing and Plain Turning',
+    aim: 'Face 1 mm off an Ø40 aluminium bar and turn it down to Ø30 over 50 mm, choosing a spindle speed that gives the correct cutting speed.',
+    theory: [
+      'Cutting speed V_c = π D N / 1000 (m/min). Each material and tool has a recommended range; for aluminium with carbide it is about 200–600 m/min.',
+      'Machining time for one pass t = L / (f N), where f is the feed in mm/rev.',
+      'The number of roughing passes = radial stock ÷ depth of cut, rounded up.',
+    ],
+    procedure: [
+      'Select Facing (1 mm) and Plain Turning (Ø30 × 50).',
+      'Press Run Simulation and watch the warning about cutting speed.',
+      'Change the spindle speed so V_c lies in the recommended range.',
+      'Run the program to the end and record the machining time and material removed.',
+    ],
+  },
+  {
+    id: 'cnc-step', lab: 'cnc', level: 'Beginner', minutes: 20,
+    title: 'Step Turning with Chamfer',
+    aim: 'Produce a stepped shaft with Ø32 × 60 and Ø25 × 30 sections and a 1 × 45° chamfer, with a surface finish of Ra ≤ 3.2 µm.',
+    theory: [
+      'Step turning removes material in stages; each step starts from the diameter left by the previous one.',
+      'Theoretical roughness Ra ≈ f² / (32 r), where r is the tool nose radius (0.8 mm here).',
+      'A chamfer removes the sharp edge and guides the part into mating components.',
+    ],
+    procedure: [
+      'Enable Plain Turning, Step Turning and Chamfer.',
+      'Set the diameters and lengths given in the aim.',
+      'Pick a feed that gives Ra ≤ 3.2 µm.',
+      'Run the program to the end and check the tool path.',
+    ],
+  },
+  {
+    id: 'cnc-finish', lab: 'cnc', level: 'Intermediate', minutes: 25,
+    title: 'Feed vs Surface Finish and Machining Time',
+    aim: 'Achieve a fine N6 finish (Ra ≤ 0.8 µm) with a finishing pass while keeping the total machining time under 3 minutes.',
+    theory: [
+      'Roughness rises with the square of the feed, so halving the feed gives a four-times smoother surface — but doubles the time of that pass.',
+      'Practice is to rough at a high feed and finish with a light (≈ 0.3 mm) pass at a low feed.',
+      'Ra 0.8 µm (N6) is typical for bearing seats; Ra 3.2 µm (N8) for general turned surfaces.',
+    ],
+    procedure: [
+      'Enable Finishing pass.',
+      'Run the program with 3 or more different finishing feeds (e.g. 0.2, 0.14, 0.1 mm/rev).',
+      'Compare Ra and machining time for each run in the Process Sheet.',
+      'Choose the fastest set-up that meets Ra ≤ 0.8 µm.',
+    ],
+  },
+  {
+    id: 'cnc-steel', lab: 'cnc', level: 'Advanced', minutes: 25,
+    title: 'Cutting Speed, Power and Tool Life — Mild Steel',
+    aim: 'Turn a mild-steel bar within the spindle power rating and the recommended cutting speed, keeping tool wear under 25 % for the part.',
+    theory: [
+      'Cutting force F_c = k_c · a_p · f, with specific cutting force k_c = k_c1 · h^−m_c (≈ 1600 N/mm² for EN8).',
+      'Cutting power P_c = F_c · V_c / 60 000 (kW); the spindle must supply P_c / η.',
+      'Taylor tool-life equation V T^n = C: a small rise in cutting speed shortens tool life sharply (n ≈ 0.25 for carbide).',
+    ],
+    procedure: [
+      'Note the warnings for the starting set-up (speed too high, spindle overloaded).',
+      'Reduce the spindle speed so V_c is 150–250 m/min.',
+      'Reduce the depth of cut or feed until the power is within 7.5 kW.',
+      'Run the program to the end and record tool wear and power.',
+    ],
+  },
+  {
+    id: 'cnc-groove', lab: 'cnc', level: 'Intermediate', minutes: 20,
+    title: 'Grooving and Parting-Off',
+    aim: 'Cut a 4 mm wide groove down to Ø26 and part off a 55 mm long component.',
+    theory: [
+      'A groove wider than the tool is cut in several overlapping plunges.',
+      'Grooving and parting tools are weak in bending, so feeds are kept low (0.05–0.1 mm/rev) and a short dwell cleans the bottom of the groove.',
+      'Parting is done last and close to the chuck to keep the work rigid.',
+    ],
+    procedure: [
+      'Enable Grooving and Parting.',
+      'Set the groove width 4 mm, bottom Ø26, and the part length 55 mm.',
+      'Run the program and watch the tool changes (T02, T03) in the G-code.',
+      'Confirm the part drops off at the end.',
+    ],
+  },
+  {
+    id: 'cnc-thread', lab: 'cnc', level: 'Advanced', minutes: 25,
+    title: 'External Threading — M20 × 1.5',
+    aim: 'Cut an M20 × 1.5 external thread 18 mm long on the end of a mild-steel shaft using a G92 threading cycle.',
+    theory: [
+      'Metric thread depth (external) ≈ 0.6134 × pitch; for 1.5 mm pitch that is 0.92 mm per side.',
+      'The tool must advance exactly one pitch per revolution, so the feed in mm/min = rpm × pitch — threading is done at reduced speed.',
+      'The depth is taken in several passes that get shallower (degressive infeed) to keep the cutting force steady.',
+    ],
+    procedure: [
+      'Turn the end section to Ø20 × 25 and add a chamfer to start the thread.',
+      'Enable Threading with pitch 1.5 mm and length 18 mm.',
+      'Lower the spindle speed so rpm × pitch ≤ 2000 mm/min.',
+      'Run the program and read the G92 passes in the G-code.',
     ],
   },
 ]
