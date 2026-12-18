@@ -3,14 +3,13 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import ReelsModal from "./components/ReelsModal";
 import {
-  FaPlay, FaChevronRight, FaChevronDown, FaBookmark, FaSearch, FaFilter,
+  FaPlay, FaChevronRight, FaChevronDown, FaSearch, FaFilter,
   FaReact, FaJava, FaPython, FaDatabase, FaNodeJs,
   FaCode, FaShieldAlt, FaRobot, FaLayerGroup, FaDocker,
   FaGitAlt, FaTerminal, FaCss3, FaHtml5, FaAws,
   FaJsSquare, FaLeaf, FaFlask, FaTable,
 } from "react-icons/fa";
 import { BsLockFill, BsPlayCircleFill, BsTrophyFill } from "react-icons/bs";
-import { MdOutlineTimer } from "react-icons/md";
 import { VscVscode } from "react-icons/vsc";
 import axios from "axios";
 import { useAuthContext } from "@/context/useAuthContext";
@@ -69,75 +68,38 @@ function getMeta(name: string, idx: number) {
   return { ...fb[idx % fb.length], keys: [] };
 }
 
-function fmtViews(n: number) {
-  return n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n);
-}
-
-/* ══ Portrait Reel Card ══ */
+/* ══ Reel topic card ══ */
 function ReelCard({ section, idx, isLocked, onClick }: {
   section: any; idx: number; isLocked: boolean; onClick: () => void;
 }) {
   const m = getMeta(section.courseName, idx);
   const Icon = m.Icon;
-  const views = fmtViews(section.reelCount * 312 + idx * 97);
-  const dur = `0:${40 + (idx % 18)}`;
-  const clickable = !isLocked && section.reelCount > 0;
+  const soon = section.reelCount === 0;
+  const clickable = !isLocked && !soon;
 
   return (
-    <div
+    <button
+      type="button"
+      className={`rc-card${soon ? " is-soon" : ""}${isLocked ? " is-locked" : ""}`}
       onClick={clickable ? onClick : undefined}
-      style={{
-        borderRadius: 16,
-        overflow: "hidden",
-        background: m.bg,
-        cursor: clickable ? "pointer" : "default",
-        opacity: isLocked ? 0.45 : section.reelCount === 0 ? 0.5 : 1,
-        border: "1px solid rgba(255,255,255,0.06)",
-        display: "flex",
-        flexDirection: "column",
-        position: "relative",
-        aspectRatio: "3/4",
-      }}
+      disabled={!clickable}
+      style={{ background: m.bg, ["--c" as string]: m.color } as CSSProperties}
+      title={soon ? "Coming soon" : isLocked ? "Unlock Tech Bytes to watch" : `Watch ${section.courseName}`}
     >
-      {/* Top badges row */}
-      <div style={{ position: "absolute", top: 9, left: 9, right: 9, display: "flex", alignItems: "center", justifyContent: "space-between", zIndex: 2 }}>
-        <div style={{ background: m.color + "28", border: `1px solid ${m.color}55`, borderRadius: 6, padding: "3px 9px", fontSize: 10, color: m.color, fontWeight: 700 }}>
-          {section.reelCount} Reels
-        </div>
-        <div style={{ background: "rgba(0,0,0,0.55)", borderRadius: 6, padding: "3px 8px", fontSize: 10, color: "#e2e8f0", display: "flex", alignItems: "center", gap: 3 }}>
-          <MdOutlineTimer style={{ fontSize: 11 }} />{dur}
-        </div>
-      </div>
-
-      {/* Lock */}
-      {isLocked && (
-        <div style={{ position: "absolute", top: 9, right: 9, background: "rgba(0,0,0,0.55)", borderRadius: "50%", width: 26, height: 26, display: "flex", alignItems: "center", justifyContent: "center", zIndex: 2 }}>
-          <BsLockFill style={{ color: "#aaa", fontSize: 12 }} />
-        </div>
-      )}
-
-      {/* Icon area — center */}
-      <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", minHeight: 140 }}>
-        <Icon style={{ fontSize: 72, color: m.color, filter: `drop-shadow(0 0 28px ${m.color}99)` }} />
-        {section.reelCount === 0 && (
-          <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, color: "#888" }}>Coming Soon</div>
-        )}
-      </div>
-
-      {/* Bottom info */}
-      <div style={{ padding: "12px 14px 14px" }}>
-        <div style={{ fontWeight: 800, fontSize: 14, color: "#fff", marginBottom: 10, lineHeight: 1.35 }}>
-          {section.courseName}
-        </div>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "#777" }}>
-            <BsPlayCircleFill style={{ color: ORANGE, fontSize: 12 }} />
-            {views}
-          </div>
-          <FaBookmark style={{ color: "#333", fontSize: 12 }} />
-        </div>
-      </div>
-    </div>
+      <span className="rc-card-grid" />
+      <span className="rc-card-top">
+        <span className="rc-chip">{soon ? "Coming soon" : `${section.reelCount} reels`}</span>
+        {isLocked && !soon && <span className="rc-lock"><BsLockFill size={10} /></span>}
+      </span>
+      <span className="rc-card-ic"><Icon /></span>
+      <span className="rc-card-foot">
+        <span className="rc-card-name">{section.courseName}</span>
+        <span className="rc-card-cta">
+          {soon ? "New reels on the way" : isLocked ? <><BsLockFill size={9} /> Unlock to watch</> : <>Watch now <FaChevronRight size={9} /></>}
+        </span>
+      </span>
+      {clickable && <span className="rc-play"><FaPlay size={13} /></span>}
+    </button>
   );
 }
 
@@ -283,152 +245,85 @@ export default function ReelCoursesPage() {
     .filter(s => !q || String(s.courseName || "").toLowerCase().includes(q))
     .filter(s => show === "all" || (show === "available" ? s.reelCount > 0 : s.reelCount === 0));
 
-  const pillStyle = (on: boolean): CSSProperties => ({
-    padding: "6px 16px", borderRadius: 22,
-    border: on ? `1px solid ${ORANGE}` : `1px solid ${PAGE_BORDER}`,
-    background: on ? ORANGE : CARD_BG,
-    color: on ? "#fff" : PAGE_TEXT,
-    cursor: "pointer", fontSize: 12,
-    fontWeight: on ? 700 : 500,
-    whiteSpace: "nowrap", outline: "none",
-  });
-
   const openReels = (id?: string) => {
     if (!hasAccess) return;
     setSelectedReelId(id);
     setIsReelsOpen(true);
   };
 
+  const totalReels = active.reduce((n, sec) => n + (sec.reelCount || 0), 0);
+  const price6 = (moduleInfo?.plans?.["6months"] ?? 19900) / 100;
+  const price12 = (moduleInfo?.plans?.["12months"] ?? 34900) / 100;
+  const betterValue = price12 / 12 < price6 / 6;
+  const validUntil = moduleInfo?.endDate ? new Date(moduleInfo.endDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "";
+
   return (
-    <div style={{ minHeight: "100vh", background: PAGE_BG, color: PAGE_TEXT }}>
+    <div className="rc-page">
+      {buyError && <div className="rc-err">{buyError}</div>}
 
-      <div style={{ height: 20 }} />
-      {buyError && (
-        <div style={{ margin: "0 20px 12px", background: "#fef2f2", border: "1px solid #fecaca", color: "#dc2626", borderRadius: 10, padding: "10px 16px", fontSize: 12.5 }}>
-          {buyError}
-        </div>
-      )}
-
-      {/* ── Hero Banner ── */}
-      <div style={{ margin: "0 20px 22px", borderRadius: 22, overflow: "hidden", position: "relative", minHeight: 190,
-        background: "linear-gradient(120deg, #fffaf5 0%, #fff3e0 55%, #ffe0b2 100%)" }}>
-        <div style={{ position: "absolute", top: -50, right: -30, width: 220, height: 220, borderRadius: "50%", background: "rgba(255,107,0,0.07)", pointerEvents: "none" }} />
-        <div style={{ position: "absolute", bottom: -60, left: "55%", width: 160, height: 160, borderRadius: "50%", background: "rgba(255,107,0,0.05)", pointerEvents: "none" }} />
-
-        {/* Text */}
-        <div style={{ padding: "28px 28px", position: "relative", zIndex: 2, maxWidth: "52%" }}>
-          <h1 style={{ fontSize: 15, fontWeight: 900, margin: "0 0 12px", color: "#0f172a", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" as const }}>
-            <span>Tech <span style={{ color: ORANGE }}>Bytes</span></span>
-            {!hasAccess && (
-              <span title="Unlock this module, or subscribe to a full plan" style={{ fontSize: 10, fontWeight: 800, background: "#fff", color: ORANGE, padding: "3px 9px", borderRadius: 20, border: `1.5px solid ${ORANGE}`, display: "inline-flex", alignItems: "center", gap: 5 }}>
-                <BsLockFill size={9} /> PREMIUM MODULE
-              </span>
-            )}
-            {modulePurchased && (
-              <span style={{ fontSize: 10, fontWeight: 700, background: "#f0fdf4", color: "#166534", padding: "3px 9px", borderRadius: 20, border: "1.5px solid #86efac", display: "inline-flex", alignItems: "center", gap: 5, whiteSpace: "nowrap" as const }}>
-                <BsTrophyFill size={9} color="#16a34a" />
-                Unlocked{moduleInfo?.endDate ? ` — valid until ${new Date(moduleInfo.endDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}` : ""}
-              </span>
-            )}
-          </h1>
-          <div style={{ fontSize: 28, fontWeight: 900, lineHeight: 1.2, color: "#0f172a", marginBottom: 10 }}>
-            Big Concepts.<br />
-            <span style={{ color: ORANGE }}>Bite-sized</span> Learning.
+      {/* ── Hero ── */}
+      <section className="rc-hero">
+        <span className="rc-hero-bg" />
+        <div className="rc-hero-txt">
+          <div className="rc-eyebrow-row">
+            <span className="rc-eyebrow"><BsPlayCircleFill size={11} /> Tech Bytes</span>
+            {!hasAccess && <span className="rc-badge rc-badge-lock"><BsLockFill size={9} /> Premium module</span>}
+            {modulePurchased && <span className="rc-badge rc-badge-ok"><BsTrophyFill size={9} /> Unlocked{validUntil ? ` · valid until ${validUntil}` : ""}</span>}
           </div>
-          <div style={{ fontSize: 12.5, color: "#78350f", marginBottom: 22, lineHeight: 1.6 }}>
-            Quick tech insights to upgrade your skills,<br />one reel at a time.
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" as const }}>
-            <button
-              onClick={() => hasAccess && openReels(active[0]?._id)}
-              disabled={!hasAccess}
-              style={{ background: hasAccess ? ORANGE : "#cbd5e1", color: "#fff", border: "none", borderRadius: 26, padding: "11px 26px", fontSize: 13, fontWeight: 800, cursor: hasAccess ? "pointer" : "not-allowed", display: "flex", alignItems: "center", gap: 8, boxShadow: hasAccess ? `0 6px 20px ${ORANGE}55` : "none", whiteSpace: "nowrap" as const }}
-            >
-              {hasAccess ? <><FaPlay style={{ fontSize: 11 }} /> Start Watching</> : <><BsLockFill style={{ fontSize: 11 }} /> Locked — Unlock to Watch</>}
-            </button>
+          <h1>Big concepts. <em>Bite-sized</em> learning.</h1>
+          <p>Short, focused tech reels to upgrade your skills — one concept at a time.</p>
+          {!loading && (
+            <div className="rc-stats">
+              <span><b>{active.length}</b> topics</span>
+              <span><b>{totalReels}</b> reels</span>
+              {sections.length > active.length && <span><b>{sections.length - active.length}</b> coming soon</span>}
+            </div>
+          )}
 
-            {!hasAccess && (() => {
-              const price6 = (moduleInfo?.plans?.["6months"] ?? 19900) / 100;
-              const price12 = (moduleInfo?.plans?.["12months"] ?? 34900) / 100;
-              const betterValue = price12 / 12 < price6 / 6;
-              const isBusy = buyingPlan === selectedPlan;
-              return (
-                <div style={{ display: "flex", alignItems: "center", gap: 0, background: "rgba(255,255,255,0.85)", border: "1px solid rgba(255,107,0,0.3)", borderRadius: 10, padding: 4 }}>
-                  {(["6months", "12months"] as ModulePlan[]).map((plan) => {
-                    const price = plan === "6months" ? price6 : price12;
-                    const active2 = selectedPlan === plan;
-                    const highlight = plan === "12months" && betterValue;
+          <div className="rc-cta-row">
+            {hasAccess ? (
+              <button className="rc-btn" onClick={() => openReels(active[0]?._id)} disabled={!active.length}>
+                <FaPlay size={11} /> Start watching
+              </button>
+            ) : (
+              <div className="rc-buy">
+                <div className="rc-plans" role="radiogroup" aria-label="Choose a plan">
+                  {(["6months", "12months"] as ModulePlan[]).map(plan => {
+                    const on = selectedPlan === plan;
                     return (
-                      <button
-                        key={plan}
-                        onClick={() => setSelectedPlan(plan)}
-                        style={{
-                          position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 1,
-                          padding: "6px 14px", borderRadius: 7, minWidth: 78,
-                          border: active2 ? `1.5px solid ${ORANGE}` : "1.5px solid transparent", cursor: "pointer",
-                          background: active2 ? "#fff" : "transparent",
-                        }}
-                      >
-                        {highlight && (
-                          <span style={{
-                            position: "absolute", top: -8, right: -4, background: "#16a34a", color: "#fff", fontSize: 8.5,
-                            fontWeight: 700, letterSpacing: 0.2, borderRadius: 10, padding: "2px 5px", whiteSpace: "nowrap" as const,
-                          }}>
-                            BEST
-                          </span>
-                        )}
-                        <span style={{ fontSize: 10.5, fontWeight: 700, color: active2 ? ORANGE : "#999", whiteSpace: "nowrap" as const }}>
-                          {plan === "6months" ? "6 Months" : "12 Months"}
-                        </span>
-                        <span style={{ fontSize: 14, fontWeight: 800, color: "#1a1a1a" }}>₹{price}</span>
+                      <button key={plan} role="radio" aria-checked={on} className={`rc-plan${on ? " on" : ""}`} onClick={() => setSelectedPlan(plan)}>
+                        {plan === "12months" && betterValue && <span className="rc-best">Best value</span>}
+                        <small>{plan === "6months" ? "6 months" : "12 months"}</small>
+                        <b>₹{plan === "6months" ? price6 : price12}</b>
                       </button>
                     );
                   })}
-                  <button
-                    onClick={() => buyModule(selectedPlan)}
-                    disabled={!!buyingPlan || !moduleInfo}
-                    style={{
-                      display: "flex", alignItems: "center", gap: 6, background: ORANGE, border: "none", color: "#fff",
-                      borderRadius: 7, padding: "9px 18px", fontSize: 12.5, fontWeight: 700, marginLeft: 6,
-                      cursor: buyingPlan ? "not-allowed" : "pointer", opacity: buyingPlan && !isBusy ? 0.5 : 1,
-                    }}
-                  >
-                    {isBusy ? "Processing…" : "Buy Now"}
-                  </button>
                 </div>
-              );
-            })()}
+                <button className="rc-btn" onClick={() => buyModule(selectedPlan)} disabled={!!buyingPlan || !moduleInfo}>
+                  {buyingPlan ? "Processing…" : <><BsLockFill size={11} /> Unlock now</>}
+                </button>
+              </div>
+            )}
           </div>
         </div>
+        <img className="rc-hero-art" src={reelsImg} alt="" />
+      </section>
 
-        {/* Reels image on right */}
-        <img
-          src={reelsImg}
-          alt="Reels preview"
-          style={{ position: "absolute", right: 0, top: "50%", transform: "translateY(-50%)", height: "100%", width: "auto", objectFit: "contain", zIndex: 2 }}
-        />
-      </div>
-
-      {/* ── Category pills (first few, the rest in "More") + Search + Filter ── */}
+      {/* ── Toolbar: category pills (first few, rest in "More") + search + filter ── */}
       <div className="rc-toolbar">
         <div className="rc-pills">
           {pillCats.map(cat => (
-            <button key={cat} onClick={() => setActiveCategory(cat)} style={pillStyle(activeCategory === cat)}>
-              {cat}
-            </button>
+            <button key={cat} className={`rc-pill${activeCategory === cat ? " on" : ""}`} onClick={() => setActiveCategory(cat)}>{cat}</button>
           ))}
           {moreCats.length > 0 && (
             <div ref={moreRef} style={{ position: "relative" }}>
-              <button onClick={() => setOpenMenu(openMenu === "more" ? null : "more")} style={{ ...pillStyle(moreActive), display: "inline-flex", alignItems: "center", gap: 6 }}>
-                {moreActive ? activeCategory : `More (${moreCats.length})`}
-                <FaChevronDown style={{ fontSize: 9 }} />
+              <button className={`rc-pill${moreActive ? " on" : ""}`} onClick={() => setOpenMenu(openMenu === "more" ? null : "more")}>
+                {moreActive ? activeCategory : `More (${moreCats.length})`} <FaChevronDown style={{ fontSize: 9 }} />
               </button>
               {openMenu === "more" && (
                 <div className="rc-menu" style={{ left: 0 }}>
                   {moreCats.map(cat => (
-                    <button key={cat} className={activeCategory === cat ? "on" : ""} onClick={() => { setActiveCategory(cat); setOpenMenu(null); }}>
-                      {cat}
-                    </button>
+                    <button key={cat} className={activeCategory === cat ? "on" : ""} onClick={() => { setActiveCategory(cat); setOpenMenu(null); }}>{cat}</button>
                   ))}
                 </div>
               )}
@@ -446,10 +341,8 @@ export default function ReelCoursesPage() {
             </button>
             {openMenu === "filter" && (
               <div className="rc-menu" style={{ right: 0 }}>
-                {([["all", "All reels"], ["available", "Available now"], ["soon", "Coming soon"]] as const).map(([v, label]) => (
-                  <button key={v} className={show === v ? "on" : ""} onClick={() => { setShow(v); setOpenMenu(null); }}>
-                    {label}
-                  </button>
+                {([["all", "All topics"], ["available", "Available now"], ["soon", "Coming soon"]] as const).map(([v, label]) => (
+                  <button key={v} className={show === v ? "on" : ""} onClick={() => { setShow(v); setOpenMenu(null); }}>{label}</button>
                 ))}
               </div>
             )}
@@ -457,26 +350,29 @@ export default function ReelCoursesPage() {
         </div>
       </div>
 
-      {/* ── Section Title ── */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 20px 16px" }}>
-        <span style={{ fontWeight: 800, fontSize: 16, color: PAGE_TEXT }}>
-          {activeCategory === "All" ? "All Reels" : activeCategory}
-        </span>
-        <button style={{ background: CARD_BG, border: `1px solid ${PAGE_BORDER}`, borderRadius: 8, padding: "5px 12px", fontSize: 11, color: PAGE_GRAY, cursor: "pointer", display: "flex", alignItems: "center", gap: 5 }}>
-          Latest <FaChevronRight style={{ fontSize: 9, transform: "rotate(90deg)" }} />
-        </button>
+      {/* ── Section title ── */}
+      <div className="rc-head">
+        <h2>{activeCategory === "All" ? "All topics" : activeCategory}</h2>
+        {!loading && <span>{displayed.length} {displayed.length === 1 ? "topic" : "topics"}{show !== "all" ? ` · ${show === "available" ? "available now" : "coming soon"}` : ""}</span>}
       </div>
 
       {loading ? (
-        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: 260 }}>
-          <div style={{ width: 42, height: 42, border: `4px solid rgba(255,107,0,0.12)`, borderTop: `4px solid ${ORANGE}`, borderRadius: "50%", animation: "spin 1s linear infinite" }} />
+        <div className="rc-grid">
+          {Array.from({ length: 6 }, (_, i) => <div key={i} className="rc-skel" />)}
         </div>
       ) : displayed.length === 0 ? (
-        <div style={{ textAlign: "center", padding: 48, color: PAGE_GRAY, fontSize: 13 }}>No reels available</div>
+        <div className="rc-empty">
+          <FaSearch size={20} />
+          <b>No topics found</b>
+          <span>{q ? `Nothing matches “${search.trim()}”.` : "No reels in this category yet."}</span>
+          {(q || activeCategory !== "All" || show !== "all") && (
+            <button onClick={() => { setSearch(""); setActiveCategory("All"); setShow("all"); }}>Clear filters</button>
+          )}
+        </div>
       ) : (
-        <div style={{ padding: "0 20px 40px", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 18 }}>
-          {displayed.map((s, i) => (
-            <ReelCard key={s._id} section={s} idx={i} isLocked={isLocked(s)} onClick={() => openReels(s._id)} />
+        <div className="rc-grid">
+          {displayed.map((sec, i) => (
+            <ReelCard key={sec._id} section={sec} idx={i} isLocked={isLocked(sec)} onClick={() => openReels(sec._id)} />
           ))}
         </div>
       )}
@@ -484,22 +380,91 @@ export default function ReelCoursesPage() {
       <ReelsModal isOpen={isReelsOpen} onClose={() => setIsReelsOpen(false)} sectionId={selectedReelId} />
 
       <style>{`
-        @keyframes spin { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
-        ::-webkit-scrollbar { display:none }
-        .rc-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 20px 14px; flex-wrap: wrap; }
+        .rc-page { min-height: 100vh; background: ${PAGE_BG}; color: ${PAGE_TEXT}; padding: 20px 22px 40px; }
+        .rc-err { background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; border-radius: 10px; padding: 10px 16px; font-size: 12.5px; margin-bottom: 12px; }
+
+        .rc-hero { position: relative; overflow: hidden; border-radius: 20px; padding: 30px 34px; min-height: 270px; display: flex; align-items: center; margin-bottom: 22px; color: #fff;
+          background: radial-gradient(460px 280px at 82% 60%, rgba(255,107,0,.35), transparent 70%), linear-gradient(120deg, #0f172a 0%, #1e293b 60%, #3b1d0b 100%); box-shadow: 0 18px 40px -24px rgba(15,23,42,.8); }
+        .rc-hero-bg { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(90deg, transparent 25%, #000 80%); pointer-events: none; }
+        .rc-hero-txt { position: relative; z-index: 1; max-width: 600px; }
+        .rc-eyebrow-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+        .rc-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #fdba74; background: rgba(255,107,0,.14); border: 1px solid rgba(255,107,0,.35); border-radius: 999px; padding: 5px 12px; }
+        .rc-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 4px 10px; }
+        .rc-badge-lock { color: #fde68a; background: rgba(250,204,21,.12); border: 1px solid rgba(250,204,21,.35); }
+        .rc-badge-ok { color: #bbf7d0; background: rgba(34,197,94,.14); border: 1px solid rgba(34,197,94,.4); }
+        .rc-hero h1 { margin: 0 0 8px; font-size: 32px; font-weight: 900; line-height: 1.15; color: #fff; }
+        .rc-hero h1 em { font-style: normal; color: #ff8a3d; }
+        .rc-hero p { margin: 0; font-size: 14px; line-height: 1.6; color: #cbd5e1; }
+        .rc-stats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+        .rc-stats span { font-size: 12.5px; color: #cbd5e1; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 5px 12px; }
+        .rc-stats b { color: #fff; font-weight: 800; margin-right: 3px; }
+        .rc-cta-row { margin-top: 20px; }
+        .rc-btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 12px; background: ${ORANGE}; color: #fff; font-size: 13.5px; font-weight: 800; padding: 12px 24px; cursor: pointer; box-shadow: 0 10px 22px -10px ${ORANGE}; transition: transform .15s, box-shadow .15s; white-space: nowrap; }
+        .rc-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 14px 26px -10px ${ORANGE}; }
+        .rc-btn:disabled { opacity: .6; cursor: not-allowed; }
+        .rc-buy { display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 16px; padding: 6px; flex-wrap: wrap; }
+        .rc-plans { display: flex; gap: 6px; }
+        .rc-plan { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 100px; padding: 8px 14px; border-radius: 11px; border: 1.5px solid transparent; background: transparent; color: #fff; cursor: pointer; text-align: left; }
+        .rc-plan:hover { background: rgba(255,255,255,.06); }
+        .rc-plan.on { border-color: ${ORANGE}; background: rgba(255,107,0,.14); }
+        .rc-plan small { font-size: 11px; font-weight: 700; color: #94a3b8; }
+        .rc-plan.on small { color: #fdba74; }
+        .rc-plan b { font-size: 17px; font-weight: 900; color: #fff; }
+        .rc-best { position: absolute; top: -9px; right: 8px; background: #16a34a; color: #fff; font-size: 9px; font-weight: 800; letter-spacing: .03em; border-radius: 999px; padding: 2px 7px; text-transform: uppercase; }
+        .rc-hero-art { position: absolute; right: 36px; top: 50%; transform: translateY(-50%); height: 286px; max-width: 44%; object-fit: contain; object-position: right center; z-index: 1; filter: drop-shadow(0 16px 24px rgba(0,0,0,.5)); }
+
+        .rc-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
         .rc-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+        .rc-pill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; border-radius: 999px; border: 1px solid ${PAGE_BORDER}; background: ${CARD_BG}; color: ${PAGE_TEXT}; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: border-color .15s, color .15s; }
+        .rc-pill:hover { border-color: ${ORANGE}; color: ${ORANGE}; }
+        .rc-pill.on { background: ${ORANGE}; border-color: ${ORANGE}; color: #fff; font-weight: 700; box-shadow: 0 6px 14px -8px ${ORANGE}; }
         .rc-tools { display: flex; align-items: center; gap: 10px; margin-left: auto; }
         .rc-search { width: 280px; margin: 0; background: ${CARD_BG}; border-radius: 12px; border: 1px solid ${PAGE_BORDER}; display: flex; align-items: center; gap: 8px; padding: 0 14px; height: 40px; cursor: text; }
-        .rc-search:focus-within { border-color: ${ORANGE}; }
+        .rc-search:focus-within { border-color: ${ORANGE}; box-shadow: 0 0 0 3px rgba(255,107,0,.12); }
         .rc-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 13px; color: ${PAGE_TEXT}; }
         .rc-search input::placeholder { color: ${PAGE_GRAY}; }
-        .rc-filter { width: 40px; height: 40px; border-radius: 10px; background: ${CARD_BG}; border: 1px solid ${PAGE_BORDER}; color: ${PAGE_GRAY}; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .rc-filter { width: 40px; height: 40px; border-radius: 12px; background: ${CARD_BG}; border: 1px solid ${PAGE_BORDER}; color: ${PAGE_GRAY}; display: flex; align-items: center; justify-content: center; cursor: pointer; }
         .rc-filter.on { border-color: ${ORANGE}; color: ${ORANGE}; }
         .rc-menu { position: absolute; top: calc(100% + 6px); z-index: 30; min-width: 190px; max-height: 300px; overflow-y: auto; background: ${CARD_BG}; border: 1px solid ${PAGE_BORDER}; border-radius: 12px; box-shadow: 0 12px 28px rgba(15,23,42,.14); padding: 6px; }
         .rc-menu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: ${PAGE_TEXT}; font-size: 12.5px; padding: 8px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
         .rc-menu button:hover { background: rgba(255,107,0,.08); }
         .rc-menu button.on { background: rgba(255,107,0,.12); color: ${ORANGE}; font-weight: 700; }
-        @media (max-width: 767.98px) { .rc-tools { width: 100%; } .rc-search { flex: 1; width: auto; } }
+
+        .rc-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+        .rc-head h2 { margin: 0; font-size: 17px; font-weight: 800; color: ${PAGE_TEXT}; }
+        .rc-head span { font-size: 12.5px; color: ${PAGE_GRAY}; }
+
+        .rc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+        .rc-card { position: relative; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 18px; border: 1px solid rgba(255,255,255,.08); padding: 14px; display: flex; flex-direction: column; text-align: left; color: #fff; cursor: pointer; font: inherit;
+          box-shadow: 0 10px 24px -16px rgba(15,23,42,.7); transition: transform .2s ease, box-shadow .2s ease; }
+        .rc-card:disabled { cursor: default; }
+        .rc-card:not(:disabled):hover { transform: translateY(-4px); box-shadow: 0 18px 34px -16px var(--c); }
+        .rc-card-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 24px 24px; mask-image: radial-gradient(circle at 50% 42%, #000 20%, transparent 70%); pointer-events: none; }
+        .rc-card::after { content: ''; position: absolute; left: 50%; top: 42%; width: 150px; height: 150px; transform: translate(-50%,-50%); border-radius: 50%; background: var(--c); opacity: .18; filter: blur(40px); pointer-events: none; }
+        .rc-card-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; }
+        .rc-chip { font-size: 10.5px; font-weight: 800; color: var(--c); background: rgba(0,0,0,.35); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius: 999px; padding: 3px 9px; }
+        .rc-lock { width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.15); color: #e2e8f0; display: flex; align-items: center; justify-content: center; }
+        .rc-card-ic { position: relative; z-index: 1; flex: 1; display: flex; align-items: center; justify-content: center; }
+        .rc-card-ic svg { font-size: 58px; color: var(--c); filter: drop-shadow(0 0 22px color-mix(in srgb, var(--c) 60%, transparent)); transition: transform .25s ease; }
+        .rc-card:not(:disabled):hover .rc-card-ic svg { transform: scale(1.08); }
+        .rc-card-foot { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 4px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); }
+        .rc-card-name { font-size: 14.5px; font-weight: 800; line-height: 1.3; color: #fff; }
+        .rc-card-cta { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: #94a3b8; }
+        .rc-card:not(:disabled) .rc-card-cta { color: var(--c); }
+        .rc-play { position: absolute; z-index: 2; right: 14px; bottom: 14px; width: 38px; height: 38px; border-radius: 50%; background: ${ORANGE}; color: #fff; display: flex; align-items: center; justify-content: center; padding-left: 3px; box-shadow: 0 8px 18px -6px ${ORANGE}; opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s; }
+        .rc-card:hover .rc-play, .rc-card:focus-visible .rc-play { opacity: 1; transform: none; }
+        .rc-card.is-locked .rc-card-ic svg { opacity: .55; }
+        .rc-card.is-soon { filter: grayscale(.85); opacity: .7; }
+        .rc-card:focus-visible { outline: 3px solid ${ORANGE}; outline-offset: 2px; }
+
+        .rc-skel { aspect-ratio: 4 / 5; border-radius: 18px; background: linear-gradient(100deg, #e9edf3 40%, #f5f7fa 50%, #e9edf3 60%) 0 0 / 200% 100%; animation: rcShine 1.2s linear infinite; }
+        @keyframes rcShine { to { background-position: -200% 0; } }
+        .rc-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 54px 20px; border: 1px dashed ${PAGE_BORDER}; border-radius: 18px; color: ${PAGE_GRAY}; font-size: 13px; }
+        .rc-empty b { color: ${PAGE_TEXT}; font-size: 15px; }
+        .rc-empty button { margin-top: 8px; border: 1px solid ${ORANGE}; background: transparent; color: ${ORANGE}; font-weight: 700; font-size: 12.5px; border-radius: 10px; padding: 7px 16px; cursor: pointer; }
+
+        @media (max-width: 1100px) { .rc-hero-art { opacity: .35; max-width: 60%; } }
+        @media (max-width: 767.98px) { .rc-page { padding: 16px 14px 32px; } .rc-hero { padding: 24px 20px; } .rc-hero h1 { font-size: 26px; } .rc-hero-art { display: none; } .rc-tools { width: 100%; } .rc-search { flex: 1; width: auto; } .rc-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
       `}</style>
     </div>
   );

@@ -22,6 +22,7 @@ import {
   BsChevronDoubleRight,
   BsClipboardCheck,
   BsCpu,
+  BsGearWideConnected,
   BsCpuFill,
   BsCreditCard2Front,
   BsCreditCard2FrontFill,
@@ -1010,6 +1011,13 @@ export const STUDENT_MENU_ITEMS: MenuItemType[] = [
         label: 'Mini Projects ECE',
         icon: BsCpu,
         url: '/student/mini-projects-ece',
+        parentKey: 'myColleges',
+      },
+      {
+        key: 'miniProjectsMech',
+        label: 'Mini Projects Mech',
+        icon: BsGearWideConnected,
+        url: '/student/mini-projects-mech',
         parentKey: 'myColleges',
       },
       {
