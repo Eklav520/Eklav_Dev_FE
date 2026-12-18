@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from 'react'
 import { Spinner } from 'react-bootstrap'
+import Editor from '@monaco-editor/react'
 import { useAuthContext } from '@/context/useAuthContext'
 import { FaStar, FaRegStar } from 'react-icons/fa'
 import { FiCode, FiX, FiCopy, FiCheck } from 'react-icons/fi'
@@ -69,7 +70,6 @@ const IconReset     = () => <svg width="13" height="13" viewBox="0 0 24 24" fill
 const IconChevDown  = () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
 const IconChevLeft  = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
 const IconChevRight = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-const IconDots      = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 const IconSubmit    = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
 const IconCheck     = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
 const IconWrong     = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
@@ -80,7 +80,7 @@ const IconCode2     = () => <svg width="22" height="22" viewBox="0 0 24 24" fill
 const FilterSelect = ({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: string[] }) => (
   <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
     <select value={value} onChange={e => onChange(e.target.value)}
-      style={{ appearance: 'none', background: CARD_BG, border: `1px solid ${PAGE_BORDER}`, borderRadius: 8, padding: '7px 32px 7px 12px', fontSize: '0.8rem', color: PAGE_TEXT, fontWeight: 500, cursor: 'pointer', outline: 'none', minWidth: 130 }}>
+      style={{ appearance: 'none', background: CARD_BG, border: `1px solid ${PAGE_BORDER}`, borderRadius: 8, padding: '7px 32px 7px 12px', fontSize: '0.8rem', color: PAGE_TEXT, fontWeight: 500, cursor: 'pointer', outline: 'none', minWidth: 150, height: 36 }}>
       {options.map(o => <option key={o}>{o}</option>)}
     </select>
     <span style={{ position: 'absolute', right: 10, pointerEvents: 'none', color: PAGE_GRAY }}><IconChevDown /></span>
@@ -88,39 +88,134 @@ const FilterSelect = ({ value, onChange, options }: { value: string; onChange: (
 )
 
 /* ── Code Modal ── */
+const LANG_EXT: Record<string, string> = {
+  javascript: 'js', typescript: 'ts', python: 'py', java: 'java', cpp: 'cpp', c: 'c',
+  csharp: 'cs', php: 'php', ruby: 'rb', go: 'go', rust: 'rs',
+}
+
+const MONACO_LANG: Record<string, string> = {
+  javascript: 'javascript', typescript: 'typescript', python: 'python', java: 'java', cpp: 'cpp', c: 'c',
+  csharp: 'csharp', php: 'php', ruby: 'ruby', go: 'go', rust: 'rust',
+}
+
 function CodeModal({ s, onClose }: { s: Submission; onClose: () => void }) {
   const [copied, setCopied] = useState(false)
   const v = VERDICT_CFG[s.verdict] ?? VERDICT_CFG.REJECTED
+  const lines = (s.code ?? '').replace(/\n$/, '').split('\n')
+  const fileName = s.language === 'java' ? 'Main.java' : `solution.${LANG_EXT[s.language] ?? 'txt'}`
   const copy = () => { navigator.clipboard.writeText(s.code); setCopied(true); setTimeout(() => setCopied(false), 2000) }
 
+  // Esc closes; lock page scroll while open
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
+  }, [onClose])
+
   return (
-    <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 1060, background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
-      <div onClick={e => e.stopPropagation()} style={{ background: '#111', border: '1px solid #222', borderRadius: 14, width: '100%', maxWidth: 720, maxHeight: '85vh', display: 'flex', flexDirection: 'column', boxShadow: '0 24px 80px rgba(0,0,0,0.7)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 18px', borderBottom: '1px solid #1e1e1e', flexShrink: 0 }}>
-          <FiCode size={15} color="#ff7a00" />
+    <div className="cm-overlay" onClick={onClose}>
+      <div className="cm-dialog" role="dialog" aria-modal="true" aria-label={`Code for ${s.problemTitle}`} onClick={e => e.stopPropagation()}>
+
+        {/* Header */}
+        <div className="cm-head">
+          <div className="cm-head-icon"><FiCode size={16} /></div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#f3f4f6', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>#{s.problemId} — {s.problemTitle}</div>
-            <div style={{ display: 'flex', gap: 8, marginTop: 4, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '0.68rem', color: '#6b7280', textTransform: 'capitalize' }}><span style={{ width: 7, height: 7, borderRadius: '50%', background: LANG_COLOR[s.language] ?? '#888', display: 'inline-block', marginRight: 4 }} />{s.language}</span>
-              <span style={{ fontSize: '0.68rem', color: v.color, background: v.bg, borderRadius: 4, padding: '0 6px', fontWeight: 700 }}>{v.label}</span>
-              <span style={{ fontSize: '0.68rem', color: '#6b7280' }}>Attempt #{s.attemptNumber}</span>
-              {s.isBestSubmission && <span style={{ fontSize: '0.68rem', color: '#facc15', background: 'rgba(250,204,21,0.1)', borderRadius: 4, padding: '0 6px', fontWeight: 700 }}>⭐ Best</span>}
+            <div className="cm-title" title={s.problemTitle}>
+              <span className="cm-id">#{s.problemId}</span>{s.problemTitle}
+            </div>
+            <div className="cm-meta">
+              <span className="cm-chip" style={{ textTransform: 'capitalize' }}>
+                <span style={{ width: 7, height: 7, borderRadius: '50%', background: LANG_COLOR[s.language] ?? '#888' }} />{s.language}
+              </span>
+              <span className="cm-chip" style={{ color: v.color, background: `${v.color}1f`, borderColor: `${v.color}55` }}>{v.label}</span>
+              <span className="cm-chip">{s.summary.passed}/{s.summary.totalTestCases} tests passed</span>
+              <span className="cm-chip">Attempt #{s.attemptNumber}</span>
+              {s.isBestSubmission && <span className="cm-chip" style={{ color: '#facc15', background: 'rgba(250,204,21,0.1)', borderColor: 'rgba(250,204,21,0.35)' }}>★ Best</span>}
             </div>
           </div>
-          <button onClick={copy} style={{ background: copied ? 'rgba(34,197,94,0.12)' : '#1a1a1a', border: `1px solid ${copied ? 'rgba(34,197,94,0.3)' : '#2a2a2a'}`, borderRadius: 7, color: copied ? '#22c55e' : '#9ca3af', padding: '5px 12px', fontSize: '0.75rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
-            {copied ? <FiCheck size={12} /> : <FiCopy size={12} />}{copied ? 'Copied!' : 'Copy'}
-          </button>
-          <button onClick={onClose} style={{ background: '#1a1a1a', border: '1px solid #2a2a2a', borderRadius: 7, color: '#9ca3af', padding: '5px 8px', cursor: 'pointer', flexShrink: 0 }}><FiX size={15} /></button>
+          <button className="cm-icon-btn" onClick={onClose} aria-label="Close"><FiX size={16} /></button>
         </div>
-        {(known(s.timeComplexity) || known(s.spaceComplexity)) && (
-          <div style={{ display: 'flex', gap: 20, padding: '8px 18px', background: '#0d0d0d', borderBottom: '1px solid #1a1a1a', flexShrink: 0 }}>
-            {known(s.timeComplexity) && <span style={{ fontSize: '0.73rem', color: '#6b7280' }}>⏱ Time: <span style={{ color: '#d1d5db' }}>{s.timeComplexity}</span></span>}
-            {known(s.spaceComplexity) && <span style={{ fontSize: '0.73rem', color: '#6b7280' }}>💾 Space: <span style={{ color: '#d1d5db' }}>{s.spaceComplexity}</span></span>}
-          </div>
-        )}
-        <pre style={{ margin: 0, padding: '18px 20px', color: '#e2e8f0', fontSize: '0.83rem', fontFamily: '"Fira Code","Cascadia Code","Consolas",monospace', overflowY: 'auto', overflowX: 'auto', lineHeight: 1.65, flex: 1, background: '#0a0a0a' }}>{s.code}</pre>
-        <div style={{ padding: '10px 18px', borderTop: '1px solid #1a1a1a', fontSize: '0.68rem', color: '#444', flexShrink: 0 }}>Submitted {fmtDate(s.createdAt)}</div>
+
+        {/* Editor tab bar (VS Code style) */}
+        <div className="cm-filebar">
+          <span className="cm-file">
+            <span className="cm-file-icon" style={{ color: LANG_COLOR[s.language] ?? '#888' }}>{(LANG_EXT[s.language] ?? 'txt').toUpperCase().slice(0, 2)}</span>
+            {fileName}
+          </span>
+          <span style={{ flex: 1 }} />
+          <button className={`cm-copy${copied ? ' done' : ''}`} onClick={copy}>
+            {copied ? <FiCheck size={12} /> : <FiCopy size={12} />}{copied ? 'Copied' : 'Copy code'}
+          </button>
+        </div>
+
+        {/* Code — Monaco (the VS Code editor), read-only */}
+        <div className="cm-code">
+          <Editor
+            height="100%"
+            theme="vs-dark"
+            language={MONACO_LANG[s.language] ?? 'plaintext'}
+            value={s.code ?? ''}
+            loading={<Spinner animation="border" size="sm" style={{ color: '#ff7a00' }} />}
+            options={{
+              readOnly: true,
+              domReadOnly: true,
+              minimap: { enabled: lines.length > 40 },
+              fontSize: 13.5,
+              fontFamily: '"Cascadia Code","Fira Code",Consolas,"Courier New",monospace',
+              fontLigatures: true,
+              lineHeight: 22,
+              scrollBeyondLastLine: false,
+              renderLineHighlight: 'line',
+              smoothScrolling: true,
+              padding: { top: 12, bottom: 12 },
+              automaticLayout: true,
+              contextmenu: false,
+              folding: true,
+              guides: { indentation: true, bracketPairs: true },
+              bracketPairColorization: { enabled: true },
+              scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10 },
+            }}
+          />
+        </div>
+
+        {/* Status bar (VS Code style) */}
+        <div className="cm-status">
+          <span className="cm-status-item"><FiCheck size={12} /> {v.label} · {s.summary.passed}/{s.summary.totalTestCases} tests</span>
+          {known(s.timeComplexity) && <span className="cm-status-item">Time {s.timeComplexity}</span>}
+          {known(s.spaceComplexity) && <span className="cm-status-item">Space {s.spaceComplexity}</span>}
+          <span style={{ flex: 1 }} />
+          <span className="cm-status-item">Submitted {fmtDate(s.createdAt)}</span>
+          <span className="cm-status-item">{lines.length} lines</span>
+          <span className="cm-status-item">UTF-8</span>
+          <span className="cm-status-item" style={{ textTransform: 'capitalize' }}>{s.language}</span>
+        </div>
       </div>
+
+      <style>{`
+        .cm-overlay { position: fixed; inset: 0; z-index: 1060; background: rgba(2,6,23,0.72); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+        .cm-dialog { width: 100%; max-width: 980px; height: min(86vh, 780px); display: flex; flex-direction: column; background: #1e1e1e; border: 1px solid #3c3c3c; border-radius: 12px; box-shadow: 0 24px 80px rgba(0,0,0,0.6); overflow: hidden; }
+        .cm-head { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px 12px; background: #252526; border-bottom: 1px solid #1e1e1e; }
+        .cm-head-icon { width: 34px; height: 34px; flex-shrink: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #ff7a00; background: rgba(255,122,0,0.12); }
+        .cm-title { font-weight: 700; font-size: 0.92rem; line-height: 1.4; color: #e7e7e7; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .cm-id { font-family: "Cascadia Code","Fira Code",Consolas,monospace; font-size: 0.75rem; color: #9d9d9d; background: #1e1e1e; border: 1px solid #3c3c3c; border-radius: 5px; padding: 1px 6px; margin-right: 8px; vertical-align: 1px; }
+        .cm-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .cm-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 0.68rem; font-weight: 600; color: #a6a6a6; background: #2d2d2d; border: 1px solid #3c3c3c; border-radius: 999px; padding: 2px 9px; }
+        .cm-icon-btn { flex-shrink: 0; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 6px; border: 0; background: transparent; color: #a6a6a6; cursor: pointer; }
+        .cm-icon-btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+        .cm-filebar { display: flex; align-items: stretch; background: #252526; border-bottom: 1px solid #1e1e1e; padding-right: 10px; flex-shrink: 0; }
+        .cm-file { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #ffffff; padding: 8px 18px 8px 14px; background: #1e1e1e; border-top: 2px solid #ff7a00; border-right: 1px solid #252526; }
+        .cm-file-icon { font-family: "Cascadia Code",Consolas,monospace; font-size: 0.62rem; font-weight: 800; }
+        .cm-copy { align-self: center; display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 500; color: #cccccc; background: transparent; border: 1px solid #3c3c3c; border-radius: 5px; padding: 4px 10px; cursor: pointer; }
+        .cm-copy:hover { background: rgba(255,255,255,0.06); color: #fff; }
+        .cm-copy.done { color: #89d185; border-color: rgba(137,209,133,0.45); }
+        .cm-code { flex: 1; min-height: 0; background: #1e1e1e; }
+        .cm-code > section { padding: 0 !important; }   /* @monaco-editor/react wrapper is a <section>; the theme pads sections */
+        .cm-status { display: flex; align-items: center; gap: 2px; height: 26px; padding: 0 8px; background: #007acc; color: #ffffff; font-size: 0.7rem; flex-shrink: 0; white-space: nowrap; overflow: hidden; }
+        .cm-status-item { display: inline-flex; align-items: center; gap: 5px; padding: 0 8px; height: 100%; }
+        .cm-status-item:hover { background: rgba(255,255,255,0.12); }
+      `}</style>
     </div>
   )
 }
@@ -224,7 +319,7 @@ const SubmissionsTab = () => {
           <div style={{ position: 'relative' }}>
             <span style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: PAGE_GRAY }}><IconSearch /></span>
             <input value={search} onChange={e => { setSearch(e.target.value); setPage(1) }} placeholder="Search by problem title..."
-              style={{ border: `1px solid ${PAGE_BORDER}`, borderRadius: 8, padding: '7px 12px 7px 32px', fontSize: '0.8rem', color: PAGE_TEXT, outline: 'none', background: CARD_BG, width: 200 }} />
+              style={{ border: `1px solid ${PAGE_BORDER}`, borderRadius: 8, padding: '7px 12px 7px 32px', fontSize: '0.8rem', color: PAGE_TEXT, outline: 'none', background: CARD_BG, width: 280, height: 36, boxSizing: 'border-box' }} />
           </div>
 
           <FilterSelect value={filterLang}   onChange={v => { setFilterLang(v);   setPage(1) }} options={langOptions} />
@@ -248,11 +343,20 @@ const SubmissionsTab = () => {
           </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
+            <table className="sub-table">
+              <colgroup>
+                <col />
+                <col style={{ width: 120 }} />
+                <col style={{ width: 150 }} />
+                <col style={{ width: 130 }} />
+                <col style={{ width: 160 }} />
+                <col style={{ width: 170 }} />
+                <col style={{ width: 120 }} />
+              </colgroup>
               <thead>
-                <tr style={{ borderBottom: `1px solid ${PAGE_BORDER}` }}>
-                  {['Problem', 'Language', 'Status', 'Pass Rate', 'Time Complexity', 'Space', 'Submitted On', 'Action'].map(h => (
-                    <th key={h} style={{ padding: '11px 16px', textAlign: 'left', fontWeight: 600, color: PAGE_TEXT, fontSize: '0.78rem', whiteSpace: 'nowrap', background: CARD_BG }}>{h}</th>
+                <tr>
+                  {['Problem', 'Language', 'Status', 'Pass Rate', 'Complexity', 'Submitted On', 'Action'].map(h => (
+                    <th key={h} style={{ textAlign: h === 'Action' ? 'center' : 'left' }}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -262,86 +366,102 @@ const SubmissionsTab = () => {
                   const lColor = LANG_COLOR[s.language] ?? '#888'
                   const tags   = getTags(s.problemId)
                   const starCount = stars(s.summary.passPercentage)
+                  const hasTime  = known(s.timeComplexity)
+                  const hasSpace = known(s.spaceComplexity)
 
                   return (
-                    <tr key={s._id} style={{ borderBottom: `1px solid ${PAGE_BORDER}` }}
-                      onMouseEnter={e => (e.currentTarget.style.background = PAGE_BG)}
-                      onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
+                    <tr key={s._id}>
 
                       {/* Problem */}
-                      <td style={{ padding: '12px 16px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 3 }}>
-                          <span style={{ fontSize: '0.65rem', color: PAGE_GRAY, fontWeight: 600 }}>#{s.problemId}</span>
-                          <span style={{ fontWeight: 600, color: PAGE_TEXT }}>{s.problemTitle}</span>
-                          {s.isBestSubmission && (
-                            <span style={{ fontSize: '0.58rem', fontWeight: 700, color: '#facc15', background: 'rgba(250,204,21,0.1)', border: '1px solid rgba(250,204,21,0.3)', borderRadius: 4, padding: '1px 5px' }}>BEST</span>
-                          )}
+                      <td>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                          <span className="sub-id">#{s.problemId}</span>
+                          <span className="sub-title" title={s.problemTitle}>{s.problemTitle}</span>
                         </div>
-                        <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap' }}>
-                          {tags.map(t => (
-                            <span key={t} style={{ fontSize: '0.6rem', background: PAGE_BG, color: PAGE_GRAY, borderRadius: 4, padding: '1px 7px', fontWeight: 500 }}>{t}</span>
-                          ))}
-                          <div style={{ display: 'flex', gap: 2, marginLeft: 4 }}>
+                        <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginTop: 6 }}>
+                          {tags.map(t => <span key={t} className="sub-tag">{t}</span>)}
+                          <span style={{ display: 'inline-flex', gap: 2, marginLeft: 2 }}>
                             {Array.from({ length: 5 }).map((_, i) =>
-                              i < starCount ? <FaStar key={i} size={9} color="#facc15" /> : <FaRegStar key={i} size={9} color={PAGE_BORDER} />
+                              i < starCount ? <FaStar key={i} size={10} color="#facc15" /> : <FaRegStar key={i} size={10} color="#cbd5e1" />
                             )}
-                          </div>
+                          </span>
+                          {s.isBestSubmission && <span className="sub-best">BEST</span>}
                         </div>
                       </td>
 
                       {/* Language */}
-                      <td style={{ padding: '12px 16px', whiteSpace: 'nowrap' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                          <span style={{ width: 10, height: 10, borderRadius: '50%', background: lColor, display: 'inline-block', flexShrink: 0 }} />
-                          <span style={{ color: PAGE_TEXT, fontWeight: 500, textTransform: 'capitalize' }}>{s.language}</span>
+                      <td>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <span style={{ width: 9, height: 9, borderRadius: '50%', background: lColor, flexShrink: 0 }} />
+                          <span style={{ color: PAGE_TEXT, fontWeight: 600, textTransform: 'capitalize' }}>{s.language}</span>
                         </div>
                       </td>
 
                       {/* Status */}
-                      <td style={{ padding: '12px 16px', whiteSpace: 'nowrap' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: '0.72rem', fontWeight: 600, color: v.color, background: v.bg, borderRadius: 6, padding: '3px 10px' }}>
+                      <td>
+                        <span className="sub-status" style={{ color: v.color, background: v.bg, borderColor: `${v.color}33` }}>
                           <span style={{ width: 6, height: 6, borderRadius: '50%', background: v.color }} />
                           {v.label}
                         </span>
                       </td>
 
                       {/* Pass Rate */}
-                      <td style={{ padding: '12px 16px', whiteSpace: 'nowrap' }}>
-                        <div style={{ fontSize: '0.78rem', fontWeight: 600, color: v.color }}>{s.summary.passPercentage}%</div>
-                        <div style={{ fontSize: '0.65rem', color: PAGE_GRAY, marginTop: 2 }}>{s.summary.passed}/{s.summary.totalTestCases} tests</div>
+                      <td>
+                        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 6 }}>
+                          <span style={{ fontWeight: 700, color: v.color }}>{s.summary.passPercentage}%</span>
+                          <span style={{ fontSize: '0.7rem', color: PAGE_GRAY }}>{s.summary.passed}/{s.summary.totalTestCases}</span>
+                        </div>
+                        <div className="sub-bar"><span style={{ width: `${Math.min(100, s.summary.passPercentage)}%`, background: v.color }} /></div>
                       </td>
 
-                      {/* Time Complexity */}
-                      <td style={{ padding: '12px 16px', color: known(s.timeComplexity) ? PAGE_TEXT : PAGE_GRAY, whiteSpace: 'nowrap', fontSize: '0.78rem' }}>
-                        {known(s.timeComplexity) ? s.timeComplexity : '—'}
-                      </td>
-
-                      {/* Space */}
-                      <td style={{ padding: '12px 16px', color: known(s.spaceComplexity) ? PAGE_TEXT : PAGE_GRAY, whiteSpace: 'nowrap', fontSize: '0.78rem' }}>
-                        {known(s.spaceComplexity) ? s.spaceComplexity : '—'}
+                      {/* Complexity */}
+                      <td>
+                        {hasTime || hasSpace ? (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: '0.74rem' }}>
+                            <span><span className="sub-cx-label">Time</span><span className="sub-cx">{hasTime ? s.timeComplexity : '—'}</span></span>
+                            <span><span className="sub-cx-label">Space</span><span className="sub-cx">{hasSpace ? s.spaceComplexity : '—'}</span></span>
+                          </div>
+                        ) : (
+                          <span style={{ fontSize: '0.75rem', color: PAGE_GRAY }}>Not analysed</span>
+                        )}
                       </td>
 
                       {/* Submitted On */}
-                      <td style={{ padding: '12px 16px', color: PAGE_GRAY, whiteSpace: 'nowrap', fontSize: '0.73rem' }}>
-                        <div>Attempt #{s.attemptNumber}</div>
-                        <div style={{ marginTop: 2 }}>{fmtDate(s.createdAt)}</div>
+                      <td>
+                        <div style={{ color: PAGE_TEXT, fontWeight: 500, fontSize: '0.78rem' }}>{fmtDate(s.createdAt)}</div>
+                        <div style={{ color: PAGE_GRAY, fontSize: '0.7rem', marginTop: 3 }}>Attempt #{s.attemptNumber}</div>
                       </td>
 
                       {/* Action */}
-                      <td style={{ padding: '12px 16px', whiteSpace: 'nowrap' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <button onClick={() => setCodeModal(s)}
-                            style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: '0.73rem', fontWeight: 600, color: '#3b82f6', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
-                            <FiCode size={12} /> View Code
-                          </button>
-                          <button style={{ background: 'none', border: 'none', cursor: 'pointer', color: PAGE_GRAY, padding: 2 }}><IconDots /></button>
-                        </div>
+                      <td style={{ textAlign: 'center' }}>
+                        <button className="sub-view" onClick={() => setCodeModal(s)}>
+                          <FiCode size={13} /> View Code
+                        </button>
                       </td>
                     </tr>
                   )
                 })}
               </tbody>
             </table>
+            <style>{`
+              .sub-table { width: 100%; min-width: 980px; border-collapse: collapse; table-layout: fixed; font-size: 0.82rem; }
+              .sub-table thead th { padding: 11px 16px; font-size: 0.68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: ${PAGE_GRAY}; background: ${PAGE_BG}; border-bottom: 1px solid ${PAGE_BORDER}; white-space: nowrap; }
+              .sub-table tbody td { padding: 14px 16px; vertical-align: middle; border-bottom: 1px solid ${PAGE_BORDER}; overflow: hidden; }
+              .sub-table tbody tr { transition: background .15s; }
+              .sub-table tbody tr:hover { background: ${PAGE_BG}; }
+              .sub-table tbody tr:last-child td { border-bottom: 0; }
+              .sub-id { flex-shrink: 0; font-family: "Fira Code","Consolas",monospace; font-size: 0.68rem; font-weight: 600; color: ${PAGE_GRAY}; background: ${PAGE_BG}; border: 1px solid ${PAGE_BORDER}; border-radius: 5px; padding: 1px 6px; }
+              .sub-title { min-width: 0; font-weight: 600; color: ${PAGE_TEXT}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+              .sub-tag { font-size: 0.65rem; font-weight: 500; color: ${PAGE_GRAY}; background: ${PAGE_BG}; border: 1px solid ${PAGE_BORDER}; border-radius: 5px; padding: 1px 7px; }
+              .sub-best { font-size: 0.6rem; font-weight: 800; letter-spacing: .05em; color: #b45309; background: #fef3c7; border: 1px solid #fde68a; border-radius: 5px; padding: 1px 6px; }
+              .sub-status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 600; border: 1px solid; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+              .sub-bar { height: 5px; border-radius: 999px; background: ${PAGE_BORDER}; margin-top: 6px; overflow: hidden; }
+              .sub-bar span { display: block; height: 100%; border-radius: 999px; }
+              .sub-cx-label { display: inline-block; width: 40px; color: ${PAGE_GRAY}; font-size: 0.68rem; }
+              .sub-cx { font-family: "Fira Code","Consolas",monospace; color: ${PAGE_TEXT}; }
+              .sub-view { display: inline-flex; align-items: center; gap: 6px; font-size: 0.74rem; font-weight: 600; color: #ff7a00; background: transparent; border: 1px solid rgba(255,122,0,.45); border-radius: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
+              .sub-view:hover { background: #ff7a00; color: #fff; }
+            `}</style>
           </div>
         )}
 

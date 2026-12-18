@@ -965,27 +965,29 @@ export const STUDENT_MENU_ITEMS: MenuItemType[] = [
     ],
   },
 
-  {
-    key: 'freelancing',
-    label: 'Internship Tasks',
-    icon: FaBriefcase,
-    children: [
-      {
-        key: 'freelancingAvailableTasks',
-        label: 'Available Tasks',
-        icon: BsBriefcase,
-        url: '/student/freelancing/available-tasks',
-        parentKey: 'freelancing',
-      },
-      /* {
-        key: 'freelancingMyTasks',
-        label: 'My Tasks',
-        icon: BsFolderCheck,
-        url: '/student/freelancing/my-tasks',
-        parentKey: 'freelancing',
-      }, */
-    ],
-  },
+  // Internship Tasks section — disabled for now, will be enabled later.
+  // To re-enable: uncomment this block (routes in routes/index.tsx are still in place).
+  // {
+  //   key: 'freelancing',
+  //   label: 'Internship Tasks',
+  //   icon: FaBriefcase,
+  //   children: [
+  //     {
+  //       key: 'freelancingAvailableTasks',
+  //       label: 'Available Tasks',
+  //       icon: BsBriefcase,
+  //       url: '/student/freelancing/available-tasks',
+  //       parentKey: 'freelancing',
+  //     },
+  //     /* {
+  //       key: 'freelancingMyTasks',
+  //       label: 'My Tasks',
+  //       icon: BsFolderCheck,
+  //       url: '/student/freelancing/my-tasks',
+  //       parentKey: 'freelancing',
+  //     }, */
+  //   ],
+  // },
 
   {
     key: 'myColleges',
