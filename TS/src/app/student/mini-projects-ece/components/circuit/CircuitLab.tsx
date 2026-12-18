@@ -4,7 +4,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   MousePointer2, Spline, Trash2, Undo2, Redo2, RotateCw, FlipHorizontal2, Type, Search, ChevronDown, ChevronRight,
-  Play, Square, RotateCcw, Maximize2, Minimize2, ZoomIn, ZoomOut, Scan, AlertTriangle, Activity, X, Copy,
+  Play, Square, RotateCcw, Maximize2, Minimize2, ZoomIn, ZoomOut, Scan, AlertTriangle, Activity, X, Copy, Zap, Pause, SkipForward, ArrowRight,
 } from 'lucide-react'
 import {
   GRID, buildNets, distToWire, fmtEng, nextName, parseEng, route, snap, tidy, toWorld, uid,
@@ -12,6 +12,7 @@ import {
 } from './model'
 import { groupsFor, partDef, partsFor, pinsOf, PROBE_COLORS, type Live, type PartDef } from './parts'
 import { AnalogSim } from './analog'
+import { flowGraph, reverseTrace, solveFlows, traceAt, traceLoop, type FlowGraph, type Trace } from './flow'
 import { LogicSim } from './digital'
 import { BodePlot, Lanes, Measurements, Scope, Timing, TruthTable, nice, stats, type Bode, type MeterRow, type Samples, type TimingData } from './Results'
 
@@ -199,6 +200,25 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
   }, [running, timebase]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* ── current flow: moving dots along wires and through parts, speed ∝ current ── */
+  const flowG = useMemo(() => (kit === 'analog' ? flowGraph(doc) : null), [doc, kit])
+  const [flowOn, setFlowOn] = useState(true)
+  const [flowMode, setFlowMode] = useState<'conv' | 'elec'>('conv')
+  const [flowView, setFlowView] = useState<'dots' | 'trace'>('dots')
+  const [flowSpeed, setFlowSpeed] = useState(1)
+  const [tracePlay, setTracePlay] = useState(true)
+  const traceRef = useRef<{ g: FlowGraph | null; t: Trace | null; mode: string; d: number }>({ g: null, t: null, mode: '', d: 0 })
+  const flowAcc = useRef<{ g: FlowGraph | null; w: Float64Array; p: Map<string, number>; t: number; peak: number }>({ g: null, w: new Float64Array(0), p: new Map(), t: 0, peak: 0 })
+  const hasSim = !!simRef.current
+  // keep the dots moving while the simulation is stopped (the circuit state is held)
+  useEffect(() => {
+    if (running || !flowOn || kit !== 'analog' || !hasSim) return
+    let raf = 0, n = 0
+    const loop = () => { if (++n % 2 === 0) setTick(x => x + 1); raf = requestAnimationFrame(loop) }
+    raf = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(raf)
+  }, [running, flowOn, kit, hasSim])
 
   const recordTiming = (s: LogicSim) => {
     const tb = tbuf.current
@@ -545,6 +565,122 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
   const q = query.trim().toLowerCase()
   const drawPreview: [number, number][] | null = drawing ? [...drawing.pts, ...route(drawing.pts[drawing.pts.length - 1], pinAt(cursor[0], cursor[1]) || cursor, drawing.vert).slice(1)] : null
 
+  const flow = (() => {
+    if (!flowOn || !flowG || !(s instanceof AnalogSim) || s.error) return null
+    const A = flowAcc.current
+    const now = performance.now() / 1000
+    if (A.g !== flowG) { A.g = flowG; A.w = new Float64Array(flowG.edges.length); A.p = new Map(); A.t = now; A.peak = 0 }
+    const dt = Math.min(0.1, Math.max(0, now - A.t))
+    A.t = now
+    const res = solveFlows(flowG, (id, type) => (type === 'ground' ? [null] : type === 'probe' ? [0] : s.pinCurrents(id)))
+    const wf = res.flow
+    const through = doc.parts.flatMap(p => {
+      if (pinsOf(p.type).length !== 2 || partDef(p.type).kit !== 'analog' || p.type === 'ground' || p.type === 'probe') return []
+      const c = s.pinCurrents(p.id)
+      return c ? [{ p, i: c[0] }] : []
+    })
+    let mx = 0
+    wf.forEach(v => { mx = Math.max(mx, Math.abs(v)) })
+    through.forEach(t => { mx = Math.max(mx, Math.abs(t.i)) })
+    A.peak = Math.max(mx, A.peak * Math.exp(-dt / 1.5))
+    if (A.peak < 1e-9) return { els: [] as ReactNode[], peak: 0, trace: null as Trace | null, d: 0 }
+    const sign = flowMode === 'elec' ? -1 : 1
+    const els: ReactNode[] = []
+
+    if (flowView === 'trace') {
+      // one pulse travelling Start → each part → End, at the chosen speed
+      const R = traceRef.current
+      const key = `${flowMode}`
+      const rebuild = () => { const t = traceLoop(flowG, res); R.t = t && flowMode === 'elec' ? reverseTrace(t) : t; R.g = flowG; R.mode = key; R.d = 0 }
+      if (R.g !== flowG || R.mode !== key || !R.t) rebuild()
+      else if (R.d > R.t.len + 50) rebuild()           // short hold at the end, then the next lap
+      const t = R.t
+      if (!t) return { els, peak: A.peak, trace: null, d: 0 }
+      if (tracePlay) R.d += 70 * flowSpeed * dt
+      const d = Math.min(R.d, t.len)
+      t.pts.slice(1).forEach((q, k) => {
+        const [x1, y1] = t.pts[k]
+        els.push(<line key={`r${k}`} x1={x1} y1={y1} x2={q[0]} y2={q[1]} className={`cl-trace-route ${flowMode}${t.jumps.has(k) ? ' is-jump' : ''}`} />)
+      })
+      const { at, done } = traceAt(t, d)
+      els.push(<polyline key="done" points={done.map(q => q.join(',')).join(' ')} className={`cl-trace-done ${flowMode}`} />)
+      const step = [...t.steps].reverse().find(st => st.d0 <= d + 0.01)
+      if (step && step.kind === 'pass' && d <= step.d1) {
+        const part = doc.parts.find(p => p.id === step.part)
+        if (part) { const [x0, y0, x1, y1] = worldBox(part); els.push(<rect key="hl" x={x0 - 7} y={y0 - 7} width={x1 - x0 + 14} height={y1 - y0 + 14} rx={8} className={`cl-trace-hl ${flowMode}`} />) }
+      }
+      for (let k = 4; k >= 1; k--) { const p = traceAt(t, d - k * 7).at; els.push(<circle key={`tr${k}`} cx={p[0]} cy={p[1]} r={6 - k} className={`cl-trace-tail ${flowMode}`} opacity={0.5 - k * 0.1} />) }
+      els.push(<circle key="pulse" cx={at[0]} cy={at[1]} r={7} className={`cl-trace-pulse ${flowMode}`} />)
+      return { els, peak: A.peak, trace: t, d }
+    }
+
+    const min = Math.max(1e-9, A.peak * 2e-3)
+    const speed = (i: number) => (28 + 150 * Math.min(1, Math.abs(i) / A.peak)) * Math.sign(i) * flowSpeed
+    const SP = 26
+    const tubes: ReactNode[] = [], arrows: ReactNode[] = [], tags: ReactNode[] = []
+    // chevrons along a straight run from (x1,y1) to (x2,y2), moving forward when acc grows
+    const chevrons = (key: string, x1: number, y1: number, x2: number, y2: number, acc: number, part: boolean) => {
+      const L = Math.hypot(x2 - x1, y2 - y1)
+      if (L < 4) return
+      const ang = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI
+      const ph = ((acc % SP) + SP) % SP
+      for (let s0 = ph, k = 0; s0 < L - 2; s0 += SP, k++) {
+        if (s0 < 3) continue
+        const f = s0 / L
+        arrows.push(<path key={`${key}-${k}`} d="M-3.5,-4.5 L2.5,0 L-3.5,4.5" className={`cl-chev ${flowMode}${part ? ' is-part' : ''}`}
+          transform={`translate(${x1 + (x2 - x1) * f} ${y1 + (y2 - y1) * f}) rotate(${ang})`} />)
+      }
+    }
+    // label one wire run per distinct current in each net (the longest one)
+    const best = new Map<string, { k: number; len: number }>()
+    flowG.edges.forEach((e, k) => {
+      const i = wf[k] * sign
+      if (Math.abs(i) < min) return
+      A.w[k] = (A.w[k] + speed(i) * dt) % 18000
+      const [x1, y1] = flowG.pts[e.a], [x2, y2] = flowG.pts[e.b]
+      const w = 5 + 7 * Math.min(1, Math.abs(i) / A.peak)
+      tubes.push(<line key={`t${k}`} x1={x1} y1={y1} x2={x2} y2={y2} className={`cl-tube ${flowMode}`} strokeWidth={w} />)
+      // draw the run in the direction the current moves so the chevrons point that way
+      if (i >= 0) chevrons(`w${k}`, x1, y1, x2, y2, A.w[k], false)
+      else chevrons(`w${k}`, x2, y2, x1, y1, -A.w[k], false)
+      if (e.len >= 80) {
+        const id = `${Math.round(Math.log10(Math.abs(i)) * 60)}`
+        const cur = best.get(id)
+        if (!cur || e.len > cur.len) best.set(id, { k, len: e.len })
+      }
+    })
+    best.forEach(({ k }) => {
+      const e = flowG.edges[k], i = wf[k] * sign
+      const [ax, ay] = flowG.pts[e.a], [bx, by] = flowG.pts[e.b]
+      const [x1, y1, x2, y2] = i >= 0 ? [ax, ay, bx, by] : [bx, by, ax, ay]
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, hor = Math.abs(y2 - y1) < Math.abs(x2 - x1)
+      const arrow = hor ? (x2 > x1 ? '→' : '←') : (y2 > y1 ? '↓' : '↑')
+      const txt = `${fmtEng(Math.abs(wf[k]), 'A', 3)} ${arrow}`
+      const tw = txt.length * 6.4 + 12
+      const tx = hor ? mx : mx + 12 + tw / 2, ty = hor ? my - 15 : my
+      tags.push(<g key={`g${k}`} className={`cl-ftag ${flowMode}`}><rect x={tx - tw / 2} y={ty - 9} width={tw} height={18} rx={9} /><text x={tx} y={ty + 4} textAnchor="middle">{txt}</text></g>)
+    })
+    for (const { p, i: i0 } of through) {
+      const i = i0 * sign
+      if (Math.abs(i) < min) continue
+      const acc = ((A.p.get(p.id) || 0) + speed(i) * dt) % 18000
+      A.p.set(p.id, acc)
+      const [a, b] = pinsOf(p.type).map(o => toWorld(p, o.x, o.y))
+      if (i >= 0) chevrons(`p${p.id}`, a[0], a[1], b[0], b[1], acc, true)
+      else chevrons(`p${p.id}`, b[0], b[1], a[0], a[1], -acc, true)
+    }
+    els.push(<g key="tubes">{tubes}</g>, <g key="arrows">{arrows}</g>, <g key="tags">{tags}</g>)
+    return { els, peak: A.peak, trace: null, d: 0 }
+  })()
+  const traceNext = () => {
+    const R = traceRef.current, t = R.t
+    if (!t) return
+    const nx = t.steps.find(st => st.d0 > R.d + 1)
+    if (nx) R.d = nx.d0 + 0.5
+    else { R.t = null }
+  }
+  const traceRestart = () => { traceRef.current.t = null; setTracePlay(true) }
+
   const scope = kit === 'analog' ? scopeData() : null
   const tbWin = s instanceof AnalogSim ? windowOf(s) : null
   const timingSpan = s instanceof LogicSim ? Math.max(2, Math.min(30, s.fastestClock ? 12 / s.fastestClock : 10)) : 10
@@ -654,6 +790,7 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
                   </g>
                 )
               })}
+              {flow && <g className="cl-flow-layer" aria-hidden>{flow.els}</g>}
               {(doc.notes || []).map(n => <text key={n.id} x={n.x} y={n.y} className={`cl-note ${sel?.kind === 'note' && sel.id === n.id ? 'is-sel' : ''}`}>{n.text}</text>)}
               {drawPreview && <polyline points={drawPreview.map(p => p.join(',')).join(' ')} className="cl-wire is-draft" />}
               {placing && (
@@ -668,6 +805,69 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
                 <span>Drag components from the left (or click one, then click here). Draw wires from pin to pin. Press <kbd>R</kbd> to rotate, <kbd>Del</kbd> to delete, scroll to zoom.</span>
               </div>
             )}
+            {kit === 'analog' && s instanceof AnalogSim && !s.error && (
+              <div className="cl-flowbar" onPointerDown={e => e.stopPropagation()}>
+                <button className={`cl-flow-t ${flowOn ? 'is-on' : ''}`} onClick={() => setFlowOn(o => !o)} title="Show how the current moves through the circuit">
+                  <Zap size={13} /> Current flow <i>{flowOn ? 'ON' : 'OFF'}</i>
+                </button>
+                {flowOn && (
+                  <>
+                    <div className="cl-flow-seg" role="group" aria-label="View">
+                      <button className={flowView === 'dots' ? 'is-on' : ''} onClick={() => setFlowView('dots')} title="Dots flow along every wire and branch at once">Moving dots</button>
+                      <button className={flowView === 'trace' ? 'is-on' : ''} onClick={() => { setFlowView('trace'); traceRestart() }} title="Follow one pulse from the start of the circuit, through each part, to the end">Trace path</button>
+                    </div>
+                    <label className="cl-flow-speed" title="Slow motion">Speed
+                      <select value={flowSpeed} onChange={e => setFlowSpeed(Number(e.target.value))}>
+                        {[0.1, 0.25, 0.5, 1, 2, 4].map(v => <option key={v} value={v}>{v}×</option>)}
+                      </select>
+                    </label>
+                    <div className="cl-flow-seg" role="group" aria-label="Flow direction">
+                      <button className={flowMode === 'conv' ? 'is-on' : ''} onClick={() => setFlowMode('conv')} title="Conventional current: from + through the circuit to −">Conventional</button>
+                      <button className={flowMode === 'elec' ? 'is-on' : ''} onClick={() => setFlowMode('elec')} title="Electron flow: from − through the circuit to +">Electron</button>
+                    </div>
+                    <span className="cl-flow-hint">
+                      <b className={flowMode} />{flowMode === 'conv' ? '+ → −' : '− → +'} · {flowView === 'trace' ? 'lower the speed for slow motion' : 'faster dots = more current'}{flow && flow.peak > 0 ? <> · max <em>{fmtEng(flow.peak, 'A', 3)}</em></> : <> · no current flowing</>}
+                    </span>
+                  </>
+                )}
+              </div>
+            )}
+            {flow?.trace && flowView === 'trace' && (() => {
+              const t = flow.trace, d = flow.d
+              const active = t.steps.find(st => (st.kind === 'start' ? d < 2 : st.kind === 'end' ? d >= t.len - 0.5 : d >= st.d0 && d <= st.d1))
+              const nameOf = (id: string) => doc.parts.find(p => p.id === id)
+              return (
+                <div className="cl-trace" onPointerDown={e => e.stopPropagation()}>
+                  <div className="cl-trace-h">
+                    <b><Zap size={13} /> Current path{flowMode === 'elec' ? ' (electrons)' : ''}</b>
+                    <span>{t.closed ? 'Follows the branch carrying the most current at each junction' : 'The path does not close back to the source'}</span>
+                    <div className="cl-trace-ctl">
+                      <button onClick={traceRestart} title="Start again"><RotateCcw size={13} /></button>
+                      <button onClick={() => setTracePlay(p => !p)} title={tracePlay ? 'Pause' : 'Play'}>{tracePlay ? <Pause size={13} /> : <Play size={13} />}</button>
+                      <button onClick={traceNext} title="Jump to the next part"><SkipForward size={13} /></button>
+                    </div>
+                  </div>
+                  <ol className="cl-trace-steps">
+                    {t.steps.map((st, k) => {
+                      const p = nameOf(st.part)
+                      const state = st === active ? 'is-now' : st.d1 < d ? 'is-done' : ''
+                      const pinSign = st.kind === 'start' ? (flowMode === 'conv' ? '+' : '−') : st.kind === 'end' ? (flowMode === 'conv' ? '−' : '+') : ''
+                      const val = p ? partDef(p.type).value?.(p.props) : ''
+                      return (
+                        <li key={k} className={`${state} k-${st.kind}`}>
+                          {k > 0 && <ArrowRight size={12} className="cl-trace-arr" />}
+                          <span className="cl-trace-chip">
+                            <small>{st.kind === 'start' ? 'Start' : st.kind === 'end' ? 'End' : st.kind === 'ground' ? 'Via ground' : 'Passes'}</small>
+                            <b>{p?.name || '?'}{pinSign && ` (${pinSign})`}</b>
+                            <em>{st.kind === 'pass' && val ? `${val} · ` : ''}{fmtEng(Math.abs(st.i), 'A', 3)}</em>
+                          </span>
+                        </li>
+                      )
+                    })}
+                  </ol>
+                </div>
+              )
+            })()}
             {(placing || drawing) && <div className="cl-mode">{placing ? <>Placing <b>{partDef(placing.type).label}</b> · click to place · <kbd>R</kbd> rotate · hold <kbd>Shift</kbd> to place several · <kbd>Esc</kbd> cancel</> : <>Drawing a wire · click to bend · click a pin or wire to finish · double-click to end · <kbd>Esc</kbd> cancel</>}</div>}
 
             {/* ── inspector ── */}

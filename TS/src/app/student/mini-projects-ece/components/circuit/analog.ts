@@ -41,6 +41,8 @@ type Dev = {
   ac?: (c: AcCtx) => void
   /** current through the part, entering pin 0 */
   current?: (c: Ctx) => number
+  /** current flowing INTO the device at each pin (sums to ~0 for parts that do not draw from hidden rails) */
+  pins?: (c: Ctx) => number[]
   live?: (c: Ctx) => Live | undefined
   /** branch offset assigned when the matrix is built */
   b0?: number
@@ -179,6 +181,7 @@ const makeDevice = (part: Part, nodes: number[]): Dev | Dev[] | null => {
         stamp: c => { c.G(p1, w, g1()); c.G(w, p2, g2()) },
         ac: c => { c.Y(p1, w, g1(), 0); c.Y(w, p2, g2(), 0) },
         current: c => (c.v(p1) - c.v(w)) * g1(),
+        pins: c => { const i1 = (c.v(p1) - c.v(w)) * g1(), i2 = (c.v(p2) - c.v(w)) * g2(); return [i1, i2, -(i1 + i2)] },
       }
     }
     case 'capacitor': {
@@ -236,6 +239,8 @@ const makeDevice = (part: Part, nodes: number[]): Dev | Dev[] | null => {
         },
         ac: c => { const k = c.br(0); c.A(rowOf(a), k, 1); c.A(rowOf(b), k, -1); c.A(k, rowOf(a), 1); c.A(k, rowOf(b), -1); c.B(k, d.input ? 1 : 0) },
         current: c => (part.type === 'ammeter' ? c.x[c.br(0)] : -c.x[c.br(0)]),
+        // the branch current leaves node a into the source
+        pins: c => [c.x[c.br(0)], -c.x[c.br(0)]],
       }
       if (part.type === 'ammeter') d.live = c => ({ text: fmtEng(c.x[c.br(0)], 'A') })
       return d
@@ -244,6 +249,7 @@ const makeDevice = (part: Part, nodes: number[]): Dev | Dev[] | null => {
       part, nodes, branches: 0,
       stamp: c => c.I(b, a, n('I', 0) * c.scale),
       current: () => -n('I', 0),
+      pins: c => [-n('I', 0) * c.scale, n('I', 0) * c.scale],
     }
     case 'diode': case 'led': case 'zener': {
       const m = part.type === 'led' ? LEDS[String(P.color)] || LEDS.red : part.type === 'zener' ? { Is: 1e-14, n: 1 } : DIODES[String(P.model)] || DIODES['1N4007']
@@ -317,6 +323,7 @@ const makeDevice = (part: Part, nodes: number[]): Dev | Dev[] | null => {
           for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) c.A(rowOf(T[k]), rowOf(T[j]), J[k][j])
         },
         current: () => I0[1],
+        pins: () => [...I0],
       }
       d.live = () => ({ text: `Ic ${fmtEng(I0[1] * pol, 'A')}` })
       ;(d as any).reset = () => { vbe = 0; vbc = 0 }
@@ -341,6 +348,8 @@ const makeDevice = (part: Part, nodes: number[]): Dev | Dev[] | null => {
         },
         ac: c => { const k = c.br(0); c.A(rowOf(out), k, 1); c.A(k, rowOf(out), 1); c.A(k, rowOf(inp), -fp); c.A(k, rowOf(inn), fp) },
         current: c => -c.x[c.br(0)],
+        // the inputs draw no current; the output current comes from the (hidden) supply rails
+        pins: c => [0, 0, c.x[c.br(0)]],
       }
       return d
     }
@@ -363,6 +372,15 @@ const makeDevice = (part: Part, nodes: number[]): Dev | Dev[] | null => {
         },
         ac: c => { c.Y(vcc, ctrl, 1 / 5e3, 0); c.Y(ctrl, gnd, 1 / 1e4, 0); c.Y(vcc, gnd, 1 / 1e4, 0); c.Y(out, gnd, 0.1, 0); c.Y(dis, gnd, q ? 1e-10 : 0.1, 0) },
         live: () => ({ text: q ? 'OUT HIGH' : 'OUT LOW' }),
+        pins: c => {
+          const T = [dis, thr, trig, out, ctrl, vcc, rst, gnd], cur: number[] = new Array(8).fill(0)
+          const at = (k: number) => c.v(T[k])
+          const g = (pk: number, qk: number, gg: number) => { const i = gg * (at(pk) - at(qk)); cur[pk] += i; cur[qk] -= i }
+          g(5, 4, 1 / 5e3); g(4, 7, 1 / 1e4); g(5, 7, 1 / 1e4); g(6, 5, 1 / 1e5); g(3, 7, 1 / 10); g(0, 7, q ? 1e-10 : 1 / 10)
+          // internal output driver: current q·vh/10 enters at GND and leaves at OUT
+          cur[7] += (q * vh) / 10; cur[3] -= (q * vh) / 10
+          return cur
+        },
       }
       ;(d as any).reset = () => { q = 0; vh = 0 }
       return d
@@ -539,6 +557,16 @@ export class AnalogSim {
     const i = d?.current ? d.current(this.devCtx(d)) : null
     const pins = def.pins.map((p, k) => `${p.name}: ${fmtEng(this.v(nodes[k]), 'V')}`).join(' · ')
     return { name: part.name, label: def.label, v, i, p: v != null && i != null && nodes.length === 2 ? v * i : null, extra: nodes.length > 2 ? pins : undefined }
+  }
+
+  /** Current flowing into each pin of a part (null when the part has no simulated device). */
+  pinCurrents(partId: string): number[] | null {
+    const d = this.devs.find(x => x.part.id === partId)
+    if (!d) return null
+    const c = this.devCtx(d)
+    if (d.pins) return d.pins(c)
+    if (d.current && d.nodes.length === 2) { const i = d.current(c); return [i, -i] }
+    return null
   }
 
   netVoltage(net: number) { return this.v(this.nodeOfNet[net] ?? 0) }
