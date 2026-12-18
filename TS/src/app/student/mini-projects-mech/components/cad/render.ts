@@ -3,8 +3,8 @@
 import { type Mesh, type V3, add, cross, dot, faceNormal, norm, scl, sub } from './geom'
 
 export interface Camera { yaw: number; pitch: number; dist: number; target: V3; zoom: number; ortho?: boolean }
-export interface DrawItem { id: string; mesh: Mesh; color: string; selected?: boolean; ghost?: boolean }
-export interface DrawOpts { grid?: boolean; triad?: boolean; mode?: 'shaded' | 'line'; bg?: 'dark' | 'light' | 'none'; gridSize?: number }
+export interface DrawItem { id: string; mesh: Mesh; color: string; shine?: number; selected?: boolean; hover?: boolean; ghost?: boolean }
+export interface DrawOpts { grid?: boolean; triad?: boolean; mode?: 'shaded' | 'line'; bg?: 'dark' | 'light' | 'none'; gridSize?: number; shadows?: boolean; viewCube?: boolean }
 export interface Pick { id: string; pts: [number, number][] }
 
 /* Feature edges are cached per mesh (the mesh objects are memoised by the workspace). */
@@ -30,6 +30,27 @@ function featureEdges(m: Mesh) {
   edgeCache.set(m, res)
   return res
 }
+
+/* Ground footprint (2-D convex hull of x, y) for the soft contact shadow; cached per mesh. */
+const hullCache = new WeakMap<Mesh, [number, number][]>()
+function footprint(m: Mesh) {
+  const hit = hullCache.get(m)
+  if (hit) return hit
+  const pts = m.v.map(p => [p[0], p[1]] as [number, number]).sort((a, b) => a[0] - b[0] || a[1] - b[1])
+  const crs = (o: number[], a: number[], b: number[]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+  const lo: [number, number][] = [], hi: [number, number][] = []
+  for (const p of pts) { while (lo.length >= 2 && crs(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p) }
+  for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (hi.length >= 2 && crs(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p) }
+  const h = lo.slice(0, -1).concat(hi.slice(0, -1))
+  hullCache.set(m, h)
+  return h
+}
+
+const CUBE_FACES: { n: V3; label: string; view: string }[] = [
+  { n: [0, 0, 1], label: 'TOP', view: 'Top' }, { n: [0, 0, -1], label: 'BOTTOM', view: 'Bottom' },
+  { n: [0, -1, 0], label: 'FRONT', view: 'Front' }, { n: [0, 1, 0], label: 'BACK', view: 'Back' },
+  { n: [1, 0, 0], label: 'RIGHT', view: 'Right' }, { n: [-1, 0, 0], label: 'LEFT', view: 'Left' },
+]
 
 const hex = (c: string) => { const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255] }
 
@@ -74,13 +95,33 @@ export function draw(ctx: CanvasRenderingContext2D, W: number, H: number, items:
     }
   }
 
-  // lights are fixed relative to the camera so the model is always readable
+  // soft contact shadows on the ground under each part
+  if (opts.shadows && opts.mode !== 'line') {
+    const gz = Math.min(0, ...items.map(it => it.mesh.v.reduce((m, p) => Math.min(m, p[2]), Infinity)).filter(Number.isFinite))
+    ctx.save()
+    ctx.filter = 'blur(9px)'
+    ctx.fillStyle = opts.bg === 'dark' ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.18)'
+    for (const it of items) {
+      if (it.ghost) continue
+      const hull = footprint(it.mesh)
+      if (hull.length < 3) continue
+      ctx.beginPath()
+      hull.forEach(([x, y], i) => { const q = proj([x, y, gz]); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]) })
+      ctx.closePath(); ctx.fill()
+    }
+    ctx.restore()
+  }
+
+  // key light from upper-left of the viewer, a cool fill light from the right, sky/ground ambient
   const L = norm(add(add(e, scl(r, -0.45)), scl(u, 0.75)))
+  const L2 = norm(add(add(e, scl(r, 0.9)), scl(u, -0.1)))
   const Hh = norm(add(L, e))
   type F = { z: number; pts: [number, number][]; fill: string; edges: boolean[]; ec: string; ew: number; id: string; alpha: number }
   const faces: F[] = []
   for (const it of items) {
     const m = it.mesh, fe = featureEdges(m), base = hex(it.color)
+    const shine = it.shine ?? 0.5
+    const sel = it.selected ? [255, 122, 26] : null
     const P = m.v.map(proj)
     m.f.forEach((f, fi) => {
       const w = f.map(i => m.v[i])
@@ -92,15 +133,20 @@ export function draw(ctx: CanvasRenderingContext2D, W: number, H: number, items:
       let fill: string
       if (opts.mode === 'line') fill = '#ffffff'
       else {
-        const diff = Math.max(0, dot(n, L)), top = Math.max(0, n[2]), spec = Math.pow(Math.max(0, dot(n, Hh)), 28) * 0.45
-        const k = 0.3 + 0.6 * diff + 0.12 * top
-        const ch = base.map(v => Math.min(255, Math.round(v * k + 255 * spec)))
-        fill = `rgb(${ch[0]},${ch[1]},${ch[2]})`
+        const d1 = Math.max(0, dot(n, L)), d2 = Math.max(0, dot(n, L2))
+        const amb = 0.24 + 0.1 * n[2]
+        const spec = Math.pow(Math.max(0, dot(n, Hh)), 12 + 40 * shine) * (0.15 + 0.6 * shine)
+        const rim = Math.pow(1 - Math.max(0, dot(n, e)), 3) * 0.12
+        let k = amb + 0.62 * d1 + 0.2 * d2 + rim
+        if (it.hover) k *= 1.12
+        let ch = base.map(v => v * k + 255 * spec)
+        if (sel) ch = ch.map((v, i) => v * 0.78 + sel[i] * 0.22 * Math.max(0.6, k))
+        fill = `rgb(${ch.map(v => Math.max(0, Math.min(255, Math.round(v)))).join(',')})`
       }
       faces.push({
         z: z / f.length, pts, fill, edges: fe[fi], id: it.id, alpha: it.ghost ? 0.25 : 1,
-        ec: opts.mode === 'line' ? '#0f172a' : it.selected ? '#ff7a1a' : 'rgba(10,15,28,0.55)',
-        ew: opts.mode === 'line' ? 0.9 : it.selected ? 1.4 : 0.7,
+        ec: opts.mode === 'line' ? '#0f172a' : it.selected ? '#ff7a1a' : 'rgba(8,12,22,0.6)',
+        ew: opts.mode === 'line' ? 0.9 : it.selected ? 1.5 : 0.75,
       })
     })
   }
@@ -131,7 +177,32 @@ export function draw(ctx: CanvasRenderingContext2D, W: number, H: number, items:
       ctx.fillStyle = col; ctx.fillText(lab, ox + dot(v, r) * (s + 10), oy - dot(v, u) * (s + 10))
     }
   }
-  return faces.map(f => ({ id: f.id, pts: f.pts }))
+  const picks: Pick[] = faces.map(f => ({ id: f.id, pts: f.pts }))
+
+  // navigation cube (top-right): click a face to look at the model from that side
+  if (opts.viewCube) {
+    const cx = W - 58, cy = 58, s = 24
+    const pr = (v: V3): [number, number] => [cx + dot(v, r) * s, cy - dot(v, u) * s]
+    const vis = CUBE_FACES.filter(f => dot(f.n, e) > 0.02).sort((a, b) => dot(a.n, e) - dot(b.n, e))
+    ctx.save()
+    for (const f of vis) {
+      const [a1, a2] = Math.abs(f.n[2]) > 0.5 ? [[1, 0, 0] as V3, [0, 1, 0] as V3] : Math.abs(f.n[1]) > 0.5 ? [[1, 0, 0] as V3, [0, 0, 1] as V3] : [[0, 1, 0] as V3, [0, 0, 1] as V3]
+      const corner = (i: number, j: number) => pr(add(f.n, add(scl(a1, i), scl(a2, j))))
+      const pts = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)]
+      const lit = 0.55 + 0.45 * dot(f.n, e)
+      ctx.beginPath(); pts.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.closePath()
+      ctx.fillStyle = `rgba(${Math.round(30 + 40 * lit)},${Math.round(41 + 50 * lit)},${Math.round(59 + 70 * lit)},0.92)`; ctx.fill()
+      ctx.strokeStyle = 'rgba(148,163,184,0.55)'; ctx.lineWidth = 1; ctx.stroke()
+      if (dot(f.n, e) > 0.3) {
+        const c = pr(f.n)
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '800 8px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+        ctx.fillText(f.label, c[0], c[1])
+      }
+      picks.push({ id: `__view:${f.view}`, pts })
+    }
+    ctx.restore()
+  }
+  return picks
 }
 
 export function pick(picks: Pick[], x: number, y: number): string | null {

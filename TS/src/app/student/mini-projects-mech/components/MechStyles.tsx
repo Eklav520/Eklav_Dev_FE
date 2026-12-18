@@ -243,6 +243,27 @@ const css = `
 .mx-mate span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mx-mate button{border:1px solid ${BORDER};background:${CARD};color:${TEXT};font-size:11px;font-weight:700;border-radius:7px;padding:3px 8px;cursor:pointer}
 .mx-mate button:hover{border-color:${OR};color:${OR}}
+.mx-steps{border:1px solid ${BORDER};border-radius:12px;padding:10px 11px;margin-bottom:8px;background:linear-gradient(180deg,rgba(255,122,26,.06),transparent 60%)}
+.mx-steps-h{display:flex;align-items:center;gap:6px;color:${OR}}
+.mx-steps-h b{color:${TEXT};font-size:13px;font-weight:800}
+.mx-steps-h em{margin-left:auto;font-style:normal;font-weight:800;font-size:12px;color:${OR}}
+.mx-steps-bar{height:6px;border-radius:99px;background:rgba(148,163,184,.2);margin:8px 0 10px;overflow:hidden}
+.mx-steps-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22c55e,#16a34a);transition:width .4s}
+.mx-step-now{border:1px solid rgba(255,122,26,.45);background:rgba(255,122,26,.07);border-radius:10px;padding:9px 10px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px}
+.mx-step-now small{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:${OR}}
+.mx-step-now b{font-size:13.5px;color:${TEXT}}
+.mx-step-now p{margin:0;font-size:12px;line-height:1.45;color:${TEXT}}
+.mx-step-now p.why{color:${GRAY};font-size:11.5px;display:flex;gap:5px;align-items:flex-start}.mx-step-now p.why svg{flex:none;margin-top:2px;color:#ca8a04}
+.mx-step-now .mx-btn{align-self:flex-start;margin-top:4px}
+.mx-step-done{display:flex;gap:7px;align-items:flex-start;font-size:12px;color:${TEXT};background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.4);border-radius:10px;padding:8px 10px;margin-bottom:8px}.mx-step-done svg{color:#16a34a;flex:none;margin-top:1px}
+.mx-steps-list{list-style:none;margin:0 0 4px;padding:0;display:flex;flex-direction:column;gap:3px}
+.mx-steps-list li{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:${GRAY};line-height:1.35}
+.mx-steps-list li i{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid ${BORDER};display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:800;color:${GRAY}}
+.mx-steps-list li.ok{color:${TEXT}}.mx-steps-list li.ok i{background:#22c55e;border-color:#22c55e;color:#fff}
+.mx-steps-list li.now{color:${TEXT};font-weight:700}.mx-steps-list li.now i{border-color:${OR};color:${OR}}
+.glow{position:relative;border-color:${OR} !important;color:${OR} !important;animation:mxGlow 1.5s ease-in-out infinite}
+@keyframes mxGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,122,26,0)}50%{box-shadow:0 0 0 4px rgba(255,122,26,.35)}}
+@media (prefers-reduced-motion:reduce){.glow{animation:none;box-shadow:0 0 0 3px rgba(255,122,26,.35)}}
 .mx-chk{margin-top:auto;border-top:1px solid ${BORDER};padding-top:10px}
 .mx-chk>div:not(.mx-sub):not(.mx-chk-acts){display:flex;align-items:flex-start;gap:8px;font-size:12px;color:${GRAY};padding:3px 0;line-height:1.4}
 .mx-chk>div i{width:16px;height:16px;border-radius:5px;border:1.5px solid ${BORDER};flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:900;color:#fff;margin-top:1px}

@@ -262,6 +262,8 @@ export interface Part {
   id: string; kind: Kind; name: string; material: string
   params: Record<string, number>; sketch?: Sketch
   pos: V3; rot: V3; hidden?: boolean
+  /** surface finish: natural metal colour or a paint colour */
+  finish?: string
 }
 
 export const shapeToPoly = (s: Shape): V2[] =>
@@ -382,17 +384,35 @@ export function buildPart(p: Part): Mesh | null {
 }
 
 /* ─────────────── materials ─────────────── */
-export const MATERIALS: { name: string; density: number; color: string }[] = [
-  { name: 'Steel (AISI 1045)', density: 7850, color: '#9aa5b4' },
-  { name: 'Alloy steel (EN24)', density: 7840, color: '#8d97a6' },
-  { name: 'Cast iron (FG 260)', density: 7200, color: '#6b7280' },
-  { name: 'Stainless steel (SS 304)', density: 8000, color: '#b6bfcb' },
-  { name: 'Aluminium (6061-T6)', density: 2700, color: '#c7d0db' },
-  { name: 'Brass (CuZn37)', density: 8440, color: '#c9a64a' },
-  { name: 'Nylon (PA6)', density: 1140, color: '#e7e2d4' },
-  { name: 'Titanium (Ti-6Al-4V)', density: 4430, color: '#a3a8b8' },
+/* color = natural surface colour; shine = specular strength (0 matt … 1 polished) */
+export const MATERIALS: { name: string; density: number; color: string; shine: number }[] = [
+  { name: 'Steel (AISI 1045)', density: 7850, color: '#a7b1bf', shine: 0.75 },
+  { name: 'Alloy steel (EN24)', density: 7840, color: '#8f9cb0', shine: 0.7 },
+  { name: 'Cast iron (FG 260)', density: 7200, color: '#646c78', shine: 0.25 },
+  { name: 'Stainless steel (SS 304)', density: 8000, color: '#c4ccd6', shine: 0.9 },
+  { name: 'Aluminium (6061-T6)', density: 2700, color: '#d0d7e0', shine: 0.6 },
+  { name: 'Brass (CuZn37)', density: 8440, color: '#d2a645', shine: 0.85 },
+  { name: 'Nylon (PA6)', density: 1140, color: '#ece6d6', shine: 0.15 },
+  { name: 'Titanium (Ti-6Al-4V)', density: 4430, color: '#9fa6ba', shine: 0.6 },
 ]
 export const material = (name: string) => MATERIALS.find(m => m.name === name) || MATERIALS[0]
+
+/** Paint / coating options. 'natural' shows the bare material. */
+export const FINISHES: { key: string; label: string; color?: string; shine: number }[] = [
+  { key: 'natural', label: 'Natural (bare metal)', shine: 0 },
+  { key: 'blue', label: 'Painted — machine blue', color: '#2f62a8', shine: 0.35 },
+  { key: 'grey', label: 'Painted — dark grey', color: '#4a525e', shine: 0.3 },
+  { key: 'green', label: 'Painted — green', color: '#2f7d5b', shine: 0.35 },
+  { key: 'orange', label: 'Painted — safety orange', color: '#e0691c', shine: 0.35 },
+  { key: 'black', label: 'Black oxide', color: '#2a2e35', shine: 0.45 },
+]
+/** Colour and shine a part is drawn with. */
+export const partLook = (p: Pick<Part, 'material' | 'finish'>) => {
+  const f = FINISHES.find(x => x.key === p.finish)
+  if (f?.color) return { color: f.color, shine: f.shine }
+  const m = material(p.material)
+  return { color: m.color, shine: m.shine }
+}
 
 /* ─────────────── STL export ─────────────── */
 export function toSTL(name: string, meshes: Mesh[]) {

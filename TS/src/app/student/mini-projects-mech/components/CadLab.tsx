@@ -4,14 +4,15 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRe
 import {
   Box, ChevronDown, ChevronRight, Circle as CircleIcon, Cog, Copy, Download, Eye, EyeOff, FlipHorizontal2, Grid3x3,
   Home, Maximize2, Minus, MousePointer2, RotateCw, Ruler, Square, Trash2, ZoomIn, ZoomOut, Undo2, Pencil, Printer,
-  BookOpen } from 'lucide-react'
+  BookOpen, CheckCircle2, Lightbulb, Target } from 'lucide-react'
 import {
   type Kind, type Mesh, type Part, type Shape, type Sketch, type V2, type V3,
-  DEFAULTS, KIND_LABEL, MATERIALS, PARAMS, buildPart, bounds, centroid, gearGeometry, material, mulM, rotMatrix,
+  DEFAULTS, FINISHES, KIND_LABEL, MATERIALS, PARAMS, buildPart, partLook, bounds, centroid, gearGeometry, material, mulM, rotMatrix,
   shapeToPoly, signedVolume, sketchProfile, toSTL, transform, area2,
 } from './cad/geom'
 import { type Camera, type Pick, draw, fit, pick } from './cad/render'
 import type { MechExperiment } from './experiments'
+import { CAD_STEPS, type StepTarget } from './cad/steps'
 import { mxAlert, mxConfirm } from './MxDialog'
 
 export interface CadDoc { parts: Part[] }
@@ -33,19 +34,28 @@ const supportSketch = (holeR: number): Sketch => ({ shapes: [{ t: 'rect', x: -35
 function bevelFrame(withSolution: boolean): Part[] {
   const H = 12 + 72, axis: V3 = [0, 90, 0]
   const ps = [
-    part('plate', 'Base plate', { L: 240, W: 130, T: 12 }, [0, 0, 0], [0, 0, 0], { material: 'Cast iron (FG 260)' }),
-    part('extrude', 'Support (left)', { depth: 14 }, [-95, 0, 12], [90, 0, 90], { sketch: supportSketch(23.5), material: 'Cast iron (FG 260)' }),
-    part('extrude', 'Support (right)', { depth: 14 }, [25, 0, 12], [90, 0, 90], { sketch: supportSketch(23.5), material: 'Cast iron (FG 260)' }),
-    part('shaft', 'Shaft', { d: 20, L: 230 }, [-120, 0, H], axis),
+    part('plate', 'Base plate', { L: 240, W: 130, T: 12 }, [0, 0, 0], [0, 0, 0], { material: 'Cast iron (FG 260)', finish: 'grey' }),
+    part('extrude', 'Support (left)', { depth: 14 }, [-95, 0, 12], [90, 0, 90], { sketch: supportSketch(23.5), material: 'Cast iron (FG 260)', finish: 'blue' }),
+    part('extrude', 'Support (right)', { depth: 14 }, [25, 0, 12], [90, 0, 90], { sketch: supportSketch(23.5), material: 'Cast iron (FG 260)', finish: 'blue' }),
+    part('shaft', 'Shaft', { d: 20, L: 230 }, [-120, 0, H], axis, { material: 'Steel (AISI 1045)' }),
   ]
-  if (withSolution) ps.push(
-    part('bearing', 'Bearing 6204 (left)', { d: 20, D: 47, B: 14 }, [-95, 0, H], axis),
-    part('bearing', 'Bearing 6204 (right)', { d: 20, D: 47, B: 14 }, [25, 0, H], axis),
-    part('bevel', 'Bevel_Gear', { m: 2, z: 24, b: 14, cone: 45, bore: 20 }, [80, 0, H], axis),
-  )
+  if (withSolution) {
+    // gear on the horizontal shaft (axis +X) and a mating pinion on a vertical shaft; for a
+    // 1 : 1 pair with 45° cones both pitch cones meet at one apex, rp beyond each gear's face
+    const gear = { m: 2, z: 24, b: 14, cone: 45, bore: 20 }
+    const rp = (gear.m * gear.z) / 2, h = gear.b * Math.cos(Math.PI / 4)
+    const gx = 80, apex: V3 = [gx + rp, 0, H]
+    ps.push(
+      part('bearing', 'Bearing 6204 (left)', { d: 20, D: 47, B: 14 }, [-95, 0, H], axis, { material: 'Alloy steel (EN24)' }),
+      part('bearing', 'Bearing 6204 (right)', { d: 20, D: 47, B: 14 }, [25, 0, H], axis, { material: 'Alloy steel (EN24)' }),
+      part('bevel', 'Bevel_Gear', gear, [gx, 0, H], axis, { material: 'Alloy steel (EN24)' }),
+      part('bevel', 'Bevel_Pinion (mating)', gear, [apex[0], 0, H + rp], [180, 0, 180 / gear.z], { material: 'Brass (CuZn37)' }),
+      part('shaft', 'Pinion shaft', { d: 20, L: 80 }, [apex[0], 0, H + rp - h], [0, 0, 0], { material: 'Steel (AISI 1045)' }),
+    )
+  }
   return ps
 }
-function starter(expId: string, solution = false): Part[] {
+export function starter(expId: string, solution = false): Part[] {
   switch (expId) {
     case 'cad-bevel': return bevelFrame(solution)
     case 'cad-spur': return solution ? [part('gear', 'Spur_Gear', { m: 2, z: 24, b: 20, bore: 20 })] : []
@@ -56,11 +66,19 @@ function starter(expId: string, solution = false): Part[] {
     case 'cad-shaft': return solution ? [part('revolve', 'Stepped_Shaft', { angle: 360 }, [0, 0, 0], [0, 0, 0], {
       sketch: { shapes: [{ t: 'poly', pts: [[0, 0], [10, 0], [10, 40], [15, 40], [15, 110], [12.5, 110], [12.5, 150], [0, 150]] }] },
     })] : []
-    case 'cad-fasteners': return solution ? [
-      part('bolt', 'Hex bolt M10', { d: 10, L: 40 }),
-      part('washer', 'Washer M10', { d: 10.5, D: 20, t: 2 }, [0, 0, 26.5]),
-      part('nut', 'Hex nut M10', { d: 10 }, [0, 0, 28.5]),
-    ] : []
+    case 'cad-fasteners': {
+      // two 10 mm plates with Ø11 clearance holes, clamped between the bolt head (6.5 mm) and the washer
+      const plate = (name: string, z: number, finish: string) => part('extrude', name, { depth: 10 }, [0, 0, z], [0, 0, 0], {
+        sketch: { shapes: [{ t: 'rect', x: -35, y: -22, w: 70, h: 44 }, { t: 'circle', cx: 0, cy: 0, r: 5.5 }] }, material: 'Steel (AISI 1045)', finish,
+      })
+      const plates = [plate('Plate 1 (lower)', 6.5, 'grey'), plate('Plate 2 (upper)', 16.5, 'blue')]
+      return solution ? [
+        ...plates,
+        part('bolt', 'Hex bolt M10', { d: 10, L: 40 }, [0, 0, 0], [0, 0, 0], { material: 'Alloy steel (EN24)' }),
+        part('washer', 'Washer M10', { d: 10.5, D: 20, t: 2 }, [0, 0, 26.5], [0, 0, 0], { material: 'Stainless steel (SS 304)' }),
+        part('nut', 'Hex nut M10', { d: 10 }, [0, 0, 28.5], [0, 0, 0], { finish: 'black' }),
+      ] : plates
+    }
     default: return []
   }
 }
@@ -191,6 +209,7 @@ const LIB_LABEL: Partial<Record<Kind, string>> = { gear: 'Gear', bevel: 'Bevel',
 /* ─────────── views ─────────── */
 const VIEWS: Record<string, { yaw: number; pitch: number; ortho?: boolean }> = {
   Iso: { yaw: -50, pitch: 28 }, Front: { yaw: -90, pitch: 0, ortho: true }, Top: { yaw: -90, pitch: 89.9, ortho: true }, Right: { yaw: 0, pitch: 0, ortho: true },
+  Back: { yaw: 90, pitch: 0, ortho: true }, Left: { yaw: 180, pitch: 0, ortho: true }, Bottom: { yaw: -90, pitch: -89, ortho: true },
 }
 
 /* ═══════════════════════════ component ═══════════════════════════ */
@@ -198,6 +217,7 @@ const CadLab = forwardRef<CadHandle, Props>(({ exp, initial, studentName, onDirt
   const [parts, setPartsRaw] = useState<Part[]>(() => initial?.parts?.length ? initial.parts : starter(exp.id))
   const [history, setHistory] = useState<Part[][]>([])
   const [selId, setSelId] = useState<string | null>(null)
+  const [hoverId, setHoverId] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('design')
   const [grid, setGrid] = useState(true)
   const [sk, setSk] = useState<null | { tool: SkTool; shapes: Shape[]; editing?: string; op: 'extrude' | 'revolve'; value: number }>(null)
@@ -216,6 +236,10 @@ const CadLab = forwardRef<CadHandle, Props>(({ exp, initial, studentName, onDirt
   const totalMass = sol.reduce((n, s) => n + s.mass, 0)
   const checks = useMemo(() => cadChecks(exp.id, parts), [exp.id, parts])
   const done = checks.filter(c => c.ok).length
+  const steps = CAD_STEPS[exp.id] || []
+  const curStep = checks.findIndex(c => !c.ok)
+  const glowSet = new Set<StepTarget>(curStep >= 0 ? steps[curStep]?.target || [] : [])
+  const glow = (t: StepTarget) => (glowSet.has(t) ? ' glow' : '')
 
   /* ── viewport ── */
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -237,8 +261,8 @@ const CadLab = forwardRef<CadHandle, Props>(({ exp, initial, studentName, onDirt
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     const b = sceneBounds()
     const gridSize = Math.max(120, Math.max(b.hi[0] - b.lo[0], b.hi[1] - b.lo[1]) * 0.9)
-    picksRef.current = draw(ctx, w, h, visible.map(s => ({ id: s.p.id, mesh: s.mesh, color: material(s.p.material).color, selected: s.p.id === selId })), camRef.current, { grid, triad: true, bg: 'dark', gridSize })
-  }, [visible, selId, grid, sceneBounds])
+    picksRef.current = draw(ctx, w, h, visible.map(s => ({ id: s.p.id, mesh: s.mesh, ...partLook(s.p), selected: s.p.id === selId, hover: s.p.id === hoverId && s.p.id !== selId })), camRef.current, { grid, triad: true, bg: 'dark', gridSize, shadows: true, viewCube: true })
+  }, [visible, selId, hoverId, grid, sceneBounds])
 
   const fitView = useCallback(() => {
     const b = sceneBounds()
@@ -269,7 +293,15 @@ const CadLab = forwardRef<CadHandle, Props>(({ exp, initial, studentName, onDirt
     drag.current = { x: e.clientX, y: e.clientY, moved: false, pan: e.button === 2 || e.shiftKey || e.button === 1 }
   }
   const onMove = (e: React.PointerEvent) => {
-    const d = drag.current; if (!d) return
+    const d = drag.current
+    if (!d) {
+      const r = canvasRef.current!.getBoundingClientRect()
+      const h = pick(picksRef.current, e.clientX - r.left, e.clientY - r.top)
+      canvasRef.current!.style.cursor = h ? 'pointer' : ''
+      const id = h && !h.startsWith('__view:') ? h : null
+      if (id !== hoverId) setHoverId(id)
+      return
+    }
     const dx = e.clientX - d.x, dy = e.clientY - d.y
     if (Math.abs(dx) + Math.abs(dy) > 2) d.moved = true
     d.x = e.clientX; d.y = e.clientY
@@ -288,7 +320,9 @@ const CadLab = forwardRef<CadHandle, Props>(({ exp, initial, studentName, onDirt
     const d = drag.current; drag.current = null
     if (d && !d.moved) {
       const r = canvasRef.current!.getBoundingClientRect()
-      setSelId(pick(picksRef.current, e.clientX - r.left, e.clientY - r.top))
+      const hit = pick(picksRef.current, e.clientX - r.left, e.clientY - r.top)
+      if (hit?.startsWith('__view:')) setView(hit.slice(7))
+      else setSelId(hit)
     }
   }
   const onWheel = (e: React.WheelEvent) => { camRef.current = { ...camRef.current, zoom: camRef.current.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12) }; redraw() }
@@ -359,7 +393,7 @@ const CadLab = forwardRef<CadHandle, Props>(({ exp, initial, studentName, onDirt
   return (
     <div className="mx-ws">
       <div className="mx-ws-top">
-        <div className="mx-tabs">{TABS.map(([k, l]) => <button key={k} className={`mx-tab${tab === k ? ' on' : ''}`} onClick={() => { setTab(k); setSk(null) }}>{l}</button>)}</div>
+        <div className="mx-tabs">{TABS.map(([k, l]) => <button key={k} className={`mx-tab${tab === k ? ' on' : ''}${k === 'assembly' && tab !== 'assembly' ? glow('tab:assembly') : ''}`} onClick={() => { setTab(k); setSk(null) }}>{l}</button>)}</div>
         <div className="mx-acts">
           <button className="mx-btn ghost" onClick={undo} disabled={!history.length} title="Undo"><Undo2 size={14} /> Undo</button>
           <button className="mx-btn ghost" onClick={loadReference} title="Load the reference model for this experiment"><Eye size={14} /> Reference</button>
@@ -375,16 +409,16 @@ const CadLab = forwardRef<CadHandle, Props>(({ exp, initial, studentName, onDirt
             <div className="mx-ph">Modeling Tools</div>
             <Group title="Sketch">
               <div className="mx-tools">
-                <button className={`mx-tool${sk?.tool === 'line' ? ' on' : ''}`} onClick={() => startSketch('line')} title="Line / polyline"><Minus size={17} style={{ transform: 'rotate(-45deg)' }} /><span>Line</span></button>
-                <button className={`mx-tool${sk?.tool === 'rect' ? ' on' : ''}`} onClick={() => startSketch('rect')} title="Rectangle"><Square size={16} /><span>Rect</span></button>
-                <button className={`mx-tool${sk?.tool === 'circle' ? ' on' : ''}`} onClick={() => startSketch('circle')} title="Circle"><CircleIcon size={16} /><span>Circle</span></button>
+                <button className={`mx-tool${sk?.tool === 'line' ? ' on' : ''}${glow('sk:line')}`} onClick={() => startSketch('line')} title="Line / polyline"><Minus size={17} style={{ transform: 'rotate(-45deg)' }} /><span>Line</span></button>
+                <button className={`mx-tool${sk?.tool === 'rect' ? ' on' : ''}${glow('sk:rect')}`} onClick={() => startSketch('rect')} title="Rectangle"><Square size={16} /><span>Rect</span></button>
+                <button className={`mx-tool${sk?.tool === 'circle' ? ' on' : ''}${glow('sk:circle')}`} onClick={() => startSketch('circle')} title="Circle"><CircleIcon size={16} /><span>Circle</span></button>
                 <button className={`mx-tool${sk?.tool === 'select' ? ' on' : ''}`} onClick={() => startSketch('select')} title="Select / delete sketch shapes"><MousePointer2 size={16} /><span>Select</span></button>
               </div>
             </Group>
             <Group title="Create">
               <div className="mx-tools">
-                <button className={`mx-tool${sk?.op === 'extrude' ? ' on' : ''}`} onClick={() => sk ? setSk({ ...sk, op: 'extrude', value: sk.op === 'extrude' ? sk.value : 20 }) : startSketch('rect', 'extrude')} title="Extrude a sketch"><Box size={16} /><span>Extrude</span></button>
-                <button className={`mx-tool${sk?.op === 'revolve' ? ' on' : ''}`} onClick={() => sk ? setSk({ ...sk, op: 'revolve', value: sk.op === 'revolve' ? sk.value : 360 }) : startSketch('line', 'revolve')} title="Revolve a sketch about the Y axis"><RotateCw size={16} /><span>Revolve</span></button>
+                <button className={`mx-tool${sk?.op === 'extrude' ? ' on' : ''}${glow('cr:extrude')}`} onClick={() => sk ? setSk({ ...sk, op: 'extrude', value: sk.op === 'extrude' ? sk.value : 20 }) : startSketch('rect', 'extrude')} title="Extrude a sketch"><Box size={16} /><span>Extrude</span></button>
+                <button className={`mx-tool${sk?.op === 'revolve' ? ' on' : ''}${glow('cr:revolve')}`} onClick={() => sk ? setSk({ ...sk, op: 'revolve', value: sk.op === 'revolve' ? sk.value : 360 }) : startSketch('line', 'revolve')} title="Revolve a sketch about the Y axis"><RotateCw size={16} /><span>Revolve</span></button>
               </div>
             </Group>
             <Group title="Modify">
@@ -397,7 +431,7 @@ const CadLab = forwardRef<CadHandle, Props>(({ exp, initial, studentName, onDirt
             </Group>
             <Group title="Components Library">
               <div className="mx-lib">
-                {LIB.map(k => <button key={k} className="mx-libi" onClick={() => addPart(k)} title={`Add ${KIND_LABEL[k]}`}><LibIcon kind={k} /><span>{LIB_LABEL[k]}</span></button>)}
+                {LIB.map(k => <button key={k} className={`mx-libi${glow(`lib:${k}` as StepTarget)}`} onClick={() => addPart(k)} title={`Add ${KIND_LABEL[k]}`}><LibIcon kind={k} /><span>{LIB_LABEL[k]}</span></button>)}
               </div>
             </Group>
           </aside>
@@ -433,6 +467,29 @@ const CadLab = forwardRef<CadHandle, Props>(({ exp, initial, studentName, onDirt
 
           {/* ── right: properties / assembly ── */}
           <aside className="mx-panel mx-right">
+            {checks.length > 0 && (
+              <div className="mx-steps">
+                <div className="mx-steps-h"><Target size={14} /><b>Experiment steps</b><em>{done}/{checks.length}</em></div>
+                <div className="mx-steps-bar"><i style={{ width: `${(done / checks.length) * 100}%` }} /></div>
+                {curStep >= 0 && steps[curStep] ? (
+                  <div className="mx-step-now">
+                    <small>Step {curStep + 1} of {checks.length}</small>
+                    <b>{steps[curStep].title}</b>
+                    <p>{steps[curStep].how}</p>
+                    <p className="why"><Lightbulb size={12} /> {steps[curStep].why}</p>
+                    {steps[curStep].target?.includes('tab:assembly') && tab !== 'assembly' && <button className="mx-btn sm" onClick={() => { setTab('assembly'); setSk(null) }}>Open the Assembly tab</button>}
+                  </div>
+                ) : curStep < 0 ? (
+                  <div className="mx-step-done"><CheckCircle2 size={16} /> <span><b>All steps complete.</b> Check the Drawing and Analysis tabs, then Save and Submit.</span></div>
+                ) : null}
+                <ol className="mx-steps-list">
+                  {checks.map((c, i) => (
+                    <li key={c.label} className={c.ok ? 'ok' : i === curStep ? 'now' : ''}><i>{c.ok ? '✓' : i + 1}</i><span>{steps[i]?.title || c.label}</span></li>
+                  ))}
+                </ol>
+                <button className="mx-link" onClick={resetModel}>Start over</button>
+              </div>
+            )}
             {tab === 'design' ? (
               <>
                 <div className="mx-ph">Model Properties</div>
@@ -449,9 +506,13 @@ const CadLab = forwardRef<CadHandle, Props>(({ exp, initial, studentName, onDirt
                     <label className="mx-row"><span>Material</span>
                       <select className="mx-in" value={sel.material} onChange={e => update(sel.id, p => ({ ...p, material: e.target.value }))}>{MATERIALS.map(m => <option key={m.name}>{m.name}</option>)}</select>
                     </label>
+                    <label className="mx-row"><span>Finish</span>
+                      <select className="mx-in" value={sel.finish || 'natural'} onChange={e => update(sel.id, p => ({ ...p, finish: e.target.value }))}>{FINISHES.map(f => <option key={f.key} value={f.key}>{f.label}</option>)}</select>
+                    </label>
                     <div className="mx-row"><span>Density</span><b className="mx-val">{material(sel.material).density} kg/m³</b></div>
                     <div className="mx-row"><span>Volume</span><b className="mx-val">{selSolid ? (selSolid.vol / 1000).toFixed(2) + ' cm³' : '—'}</b></div>
                     <div className="mx-row"><span>Mass</span><b className="mx-val strong">{selSolid ? selSolid.mass.toFixed(3) + ' kg' : '—'}</b></div>
+                    <div className="mx-row"><span>Size (X × Y × Z)</span><b className="mx-val">{selSolid ? (() => { const b = bounds(selSolid.mesh.v); return [0, 1, 2].map(k => fmt(b.hi[k] - b.lo[k], 0)).join(' × ') + ' mm' })() : '—'}</b></div>
 
                     <div className="mx-sub">Dimensions</div>
                     {PARAMS[sel.kind].map(d => (
@@ -498,13 +559,6 @@ const CadLab = forwardRef<CadHandle, Props>(({ exp, initial, studentName, onDirt
                 <div className="mx-total">Total mass <b>{totalMass.toFixed(3)} kg</b></div>
               </>
             )}
-            <div className="mx-chk">
-              <div className="mx-sub">Experiment checklist <em>{done}/{checks.length}</em></div>
-              {checks.map(c => <div key={c.label} className={c.ok ? 'ok' : ''}><i>{c.ok ? '✓' : ''}</i>{c.label}</div>)}
-              <div className="mx-chk-acts">
-                <button className="mx-link" onClick={resetModel}>Start over</button>
-              </div>
-            </div>
           </aside>
         </div>
       )}
@@ -527,7 +581,7 @@ function PartList({ parts, sol, selId, onSel, onToggle }: { parts: Part[]; sol: 
         const s = sol.find(x => x.p.id === p.id)
         return (
           <div key={p.id} className={`mx-pl${p.id === selId ? ' on' : ''}${p.hidden ? ' off' : ''}`} onClick={() => onSel(p.id)}>
-            <span className="sw" style={{ background: material(p.material).color }} />
+            <span className="sw" style={{ background: partLook(p).color }} />
             <span className="nm">{p.name}<small>{KIND_LABEL[p.kind]}</small></span>
             <span className="ms">{s ? s.mass.toFixed(2) + ' kg' : '—'}</span>
             <button onClick={e => { e.stopPropagation(); onToggle(p.id) }} title={p.hidden ? 'Show' : 'Hide'}>{p.hidden ? <EyeOff size={13} /> : <Eye size={13} />}</button>
@@ -733,6 +787,20 @@ function Analysis({ sol }: { sol: Solid[] }) {
           <tbody>{sol.map(s => <tr key={s.p.id}><td>{s.p.name}</td><td>{s.p.material}</td><td>{material(s.p.material).density}</td><td>{(s.vol / 1000).toFixed(2)}</td><td>{s.mass.toFixed(3)}</td><td>{M ? ((s.mass / M) * 100).toFixed(1) : 0}%</td></tr>)}</tbody></table>
         <p className="mx-muted">Volumes are computed exactly from the solid model (divergence theorem); curved surfaces are faceted, so values are within about 1–2 % of the true value.</p>
       </div>
+      {(() => {
+        const bev = sol.filter(s => s.p.kind === 'bevel')
+        if (bev.length < 2) return null
+        const [a, b] = bev, z1 = a.p.params.z, z2 = b.p.params.z
+        const d1 = (Math.atan(z1 / z2) * 180) / Math.PI, d2 = 90 - d1
+        const ok = Math.abs((a.p.params.cone ?? 45) - d1) < 0.6 && Math.abs((b.p.params.cone ?? 45) - d2) < 0.6 && a.p.params.m === b.p.params.m
+        return (
+          <div className="mx-card">
+            <div className="mx-sub">Bevel gear pair (shafts at 90°)</div>
+            <table><thead><tr><th>Pair</th><th>Ratio Z₂/Z₁</th><th>Required cone angles δ₁ / δ₂</th><th>Modelled</th><th>Check</th></tr></thead>
+              <tbody><tr><td>{a.p.name} + {b.p.name}</td><td>{fmt(z2 / z1, 3)}</td><td>{fmt(d1, 2)}° / {fmt(d2, 2)}°</td><td>{a.p.params.cone ?? 45}° / {b.p.params.cone ?? 45}°</td><td style={{ color: ok ? '#16a34a' : '#dc2626', fontWeight: 700 }}>{ok ? 'Cones match — gears mesh' : 'Adjust: tan δ₁ = Z₁/Z₂, same module'}</td></tr></tbody></table>
+          </div>
+        )
+      })()}
       {gears.length > 0 && (
         <div className="mx-card">
           <div className="mx-sub">Gear geometry (pressure angle 20°)</div>
