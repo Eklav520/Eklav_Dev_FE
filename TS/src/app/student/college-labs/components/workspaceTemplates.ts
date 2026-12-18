@@ -1,10 +1,12 @@
 import type { ProjectFile } from './workspaceShared'
+import { emptyCircuit, type Circuit, type Kit } from '@/app/student/mini-projects-ece/components/circuit/model'
+import { netlistText } from '@/app/student/mini-projects-ece/components/circuit/netlist'
 
 /* Runtimes the mini-project workspace offers, and a small multi-file starter project for each of the
    common ones. Console runtimes run on Judge0 (server: utils/judge0Project.js); "web" is
    HTML/CSS/JS shown live in the Preview panel and never leaves the browser. */
 
-export type WsRuntime = 'java' | 'python' | 'c' | 'cpp' | 'javascript' | 'web' | 'react' | 'angular' | 'reactnative' | 'go' | 'rust' | 'typescript' | 'php' | 'ruby' | 'sqlite'
+export type WsRuntime = 'java' | 'python' | 'c' | 'cpp' | 'javascript' | 'web' | 'react' | 'angular' | 'reactnative' | 'go' | 'rust' | 'typescript' | 'php' | 'ruby' | 'sqlite' | 'circuit' | 'logic'
 
 export const WS_RUNTIMES: { id: WsRuntime; label: string; command: (entry: string, mainClass: string) => string }[] = [
   { id: 'java', label: 'Java', command: (_e, main) => `javac -d build $(find . -name "*.java") && java -cp build ${main}` },
@@ -22,7 +24,11 @@ export const WS_RUNTIMES: { id: WsRuntime; label: string; command: (entry: strin
   { id: 'php', label: 'PHP', command: e => `php ${e}` },
   { id: 'ruby', label: 'Ruby', command: e => `ruby ${e}` },
   { id: 'sqlite', label: 'SQL (SQLite)', command: () => 'sqlite3 *.sql   (every .sql file, in name order)' },
+  { id: 'circuit', label: 'ECE Circuit Lab', command: () => 'circuit simulator (in the browser)' },
+  { id: 'logic', label: 'Digital Logic (VLSI)', command: () => 'logic simulator (in the browser)' },
 ]
+/** ECE projects designed in the circuit / logic simulator instead of written as code. */
+export const isCircuitRuntime = (id: string | null | undefined) => id === 'circuit' || id === 'logic'
 /** Runtimes that run in the Preview iframe instead of on Judge0. */
 export const isBrowserRuntime = (id: string) => id === 'web' || id === 'react' || id === 'angular' || id === 'reactnative'
 export const runtimeLabel = (id: string) => WS_RUNTIMES.find(r => r.id === id)?.label || id
@@ -1334,4 +1340,31 @@ export const recommendedTemplate = (technology = ''): WsTemplate | undefined => 
     : /(^|[^a-z])c([^a-z#+]|$)/.test(t) ? 'c'
     : ''
   return WS_TEMPLATES.find(x => x.id === id)
+}
+
+/* ── ECE projects: a schematic (circuit.json) designed in the ECE Virtual Labs simulator, plus its netlist ── */
+const eceStarter = (kit: Kit, title: string): ProjectFile[] => {
+  const c: Circuit = emptyCircuit(kit)
+  if (kit === 'analog') c.parts.push({ id: 'gnd', type: 'ground', name: 'GND1', x: 0, y: 160, rot: 0, props: {} })
+  c.notes.push({ id: 'title', x: -200, y: -140, text: codeTitle(title).slice(0, 60) })
+  return [
+    { path: 'circuit.json', content: JSON.stringify(c) },
+    { path: 'netlist.cir', content: netlistText(c, codeTitle(title)) },
+    { path: 'README.md', content: readme(title, kit === 'analog'
+      ? 'Design the circuit in the ECE Circuit Lab on the Source Code step: place components, wire them, add Scope Probes and press Run. circuit.json is the schematic; netlist.cir (the component list with its nodes) and results.txt (your latest measurements) are updated automatically when you save.'
+      : 'Design the logic circuit in the Digital Logic workspace on the Source Code step: inputs, gates, flip-flops and output LEDs. circuit.json is the schematic; netlist.cir and results.txt (truth table) are updated automatically.') },
+  ]
+}
+export const ECE_TEMPLATES: WsTemplate[] = [
+  { id: 'circuit', label: 'ECE Circuit Lab', runtime: 'circuit', entry: 'netlist.cir', stdin: '', blurb: 'Analog / electronic circuit in the simulator: R, L, C, diodes, transistors, op-amps, 555, sensors, oscilloscope', files: t => eceStarter('analog', t) },
+  { id: 'logic', label: 'Digital Logic (VLSI)', runtime: 'logic', entry: 'netlist.cir', stdin: '', blurb: 'Digital circuit in the logic simulator: gates, flip-flops, counters, truth tables and timing diagrams', files: t => eceStarter('digital', t) },
+]
+/** Every choice on a project's Language step: code runtimes and the ECE simulators. */
+export const LANGUAGE_TEMPLATES: WsTemplate[] = [...WS_TEMPLATES, ...ECE_TEMPLATES]
+/** The recommended choice for a project's technology, including ECE circuit / logic projects. */
+export const recommendedLanguage = (technology = ''): WsTemplate | undefined => {
+  const t = technology.toLowerCase()
+  if (/vlsi|verilog|vhdl|digital (logic|electronics|circuit|design)|logic gate|flip.?flop|\bfpga\b/.test(t)) return ECE_TEMPLATES[1]
+  if (/\bece\b|electronic|circuit|analog|amplifier|rectifier|op.?amp|transistor|\b555\b|power supply|oscillator|\beee\b/.test(t)) return ECE_TEMPLATES[0]
+  return recommendedTemplate(technology)
 }

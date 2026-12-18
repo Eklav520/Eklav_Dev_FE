@@ -37,7 +37,7 @@ const EXT_LANG: Record<string, string> = {
 const langOf = (path: string) => { const ext = (path.includes('.') ? path.split('.').pop() || '' : '').toLowerCase(); return EXT_LANG[ext] || ext || 'text' }
 const RUNTIME_NAMES: Record<string, string> = {
   java: 'Java', python: 'Python', c: 'C', cpp: 'C++', node: 'Node.js', javascript: 'Node.js', web: 'HTML / CSS / JS', react: 'React', angular: 'Angular',
-  reactnative: 'Android (React Native)', typescript: 'TypeScript', go: 'Go', rust: 'Rust', php: 'PHP', ruby: 'Ruby', sqlite: 'SQL (SQLite)',
+  reactnative: 'Android (React Native)', typescript: 'TypeScript', go: 'Go', rust: 'Rust', php: 'PHP', ruby: 'Ruby', sqlite: 'SQL (SQLite)', circuit: 'ECE Circuit Lab', logic: 'Digital Logic (VLSI)',
 }
 const fmtSize = (b: number) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`)
 const num = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1))

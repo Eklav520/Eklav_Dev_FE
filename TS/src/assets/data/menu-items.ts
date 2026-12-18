@@ -1006,6 +1006,13 @@ export const STUDENT_MENU_ITEMS: MenuItemType[] = [
         parentKey: 'myColleges',
       },
       {
+        key: 'miniProjectsEce',
+        label: 'Mini Projects ECE',
+        icon: BsCpu,
+        url: '/student/mini-projects-ece',
+        parentKey: 'myColleges',
+      },
+      {
         key: 'placementBoard',
         label: 'Placement Details',
         icon: FaUserTie,

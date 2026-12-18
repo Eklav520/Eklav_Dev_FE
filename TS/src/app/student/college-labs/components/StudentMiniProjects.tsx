@@ -4,7 +4,7 @@ import { Spinner } from 'react-bootstrap'
 import {
   ArrowRight, ChevronLeft, ChevronRight, Calendar, CheckCircle2, Check, Eye, FileText, FileCode2, Network, MonitorPlay, Bookmark,
   Trash2, Upload, Send, Target, ListChecks, Layers, Workflow, MessageSquare, Award, Clock, FolderKanban, AlertCircle,
-  X, FileDown, Download, Printer, BadgeCheck, Loader2, Lightbulb, Code2, Play, ShoppingCart, Landmark, BookOpen, HeartPulse, Hotel, GraduationCap, MessageCircle, Bus, Utensils, Users, Package, Gamepad2, Sparkles, Maximize2, Minimize2,
+  X, FileDown, Download, Printer, BadgeCheck, Loader2, Lightbulb, Code2, Play, ShoppingCart, Landmark, BookOpen, HeartPulse, Hotel, GraduationCap, MessageCircle, Bus, Utensils, Users, Package, Gamepad2, Sparkles, Maximize2, Minimize2, Cpu, Microchip,
 } from 'lucide-react'
 import DOMPurify from 'dompurify'
 import { builtInTemplate, downloadTemplateDocx, type DeliverableTemplate } from './miniProjectTemplates'
@@ -14,7 +14,8 @@ import MiniProjectCertificate from './MiniProjectCertificate'
 import { useAuthContext } from '@/context/useAuthContext'
 import { useProfile } from '@/app/student/dashboard/components/hooks/useProfile'
 import MiniProjectWorkspace, { TemplateIcon, type WorkspaceHandle } from './MiniProjectWorkspace'
-import { WS_TEMPLATES, recommendedTemplate, runtimeLabel, type WsRuntime, type WsTemplate } from './workspaceTemplates'
+import { LANGUAGE_TEMPLATES, recommendedLanguage, runtimeLabel, isCircuitRuntime, type WsRuntime, type WsTemplate } from './workspaceTemplates'
+import EceProjectWorkspace from '@/app/student/mini-projects-ece/components/EceProjectWorkspace'
 import MiniProjectPractice, { AiReviewCard, gateFrom, loadReviewGate, reviewMissing, vivaMissing, type ReviewGate } from './MiniProjectPractice'
 
 /* Mini Projects (student): the projects assigned to the student's batch, the deliverables
@@ -828,22 +829,35 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
       {/* ── workspace (kept mounted after the first visit so open files and undo history survive tab switches) ── */}
       {wsOpened && lang.runtime && (
         <div style={{ display: cur === codeStep ? 'block' : 'none' }}>
-          <MiniProjectWorkspace
-            key={lang.runtime}
-            ref={wsRef}
-            projectId={id}
-            title={project.title}
-            technology={project.technology}
-            editable={editable}
-            api={api}
-            onAttachSource={async () => { await attachSource() }}
-          />
+          {isCircuitRuntime(lang.runtime) ? (
+            <EceProjectWorkspace
+              key={lang.runtime}
+              ref={wsRef}
+              projectId={id}
+              title={project.title}
+              runtime={lang.runtime as 'circuit' | 'logic'}
+              editable={editable}
+              api={api}
+              onAttachSource={async () => { await attachSource() }}
+            />
+          ) : (
+            <MiniProjectWorkspace
+              key={lang.runtime}
+              ref={wsRef}
+              projectId={id}
+              title={project.title}
+              technology={project.technology}
+              editable={editable}
+              api={api}
+              onAttachSource={async () => { await attachSource() }}
+            />
+          )}
         </div>
       )}
 
       {/* ── Language step: the student picks the project's language once ── */}
       {cur === 'lang' && (() => {
-        const rec = recommendedTemplate(project.technology)
+        const rec = recommendedLanguage(project.technology)
         const chosen = lang.runtime
         const pick = langPick
         return (
@@ -863,7 +877,7 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
               {chosen && <span className="mp-lang-locked"><CheckCircle2 size={15} /> {runtimeLabel(chosen)}</span>}
             </div>
             <div className="mp-lang-grid">
-              {WS_TEMPLATES.map(t => {
+              {LANGUAGE_TEMPLATES.map(t => {
                 const isChosen = chosen === t.runtime
                 const off = !!chosen && !isChosen
                 return (
@@ -872,7 +886,7 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
                     disabled={off || !!chosen || !editable} aria-pressed={isChosen || pick?.id === t.id}
                     onClick={() => setLangPick(t)}>
                     {!chosen && (lang.existing ? lang.existing === t.runtime && <span className="mp-lang-rec is-yours">Your code</span> : rec?.id === t.id && <span className="mp-lang-rec">Recommended</span>)}
-                    <span className="mp-lang-ico"><TemplateIcon id={t.id} size={22} /></span>
+                    <span className="mp-lang-ico">{isCircuitRuntime(t.runtime) ? (t.runtime === 'logic' ? <Microchip size={22} style={{ color: '#db2777' }} /> : <Cpu size={22} style={{ color: '#ea580c' }} />) : <TemplateIcon id={t.id} size={22} />}</span>
                     <b>{t.label}</b>
                     <small>{t.blurb}</small>
                     {(isChosen || pick?.id === t.id) && <span className="mp-lang-tick"><Check size={12} strokeWidth={3} /></span>}

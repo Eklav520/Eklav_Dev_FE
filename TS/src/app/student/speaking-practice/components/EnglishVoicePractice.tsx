@@ -1661,6 +1661,8 @@ const EnglishVoicePractice: React.FC = () => {
             .evp-select { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 10px 0 11px; border: 1px solid #e2e8f0; border-radius: 10px; background: ${PAGE_BG}; color: ${PAGE_TEXT}; font-size: 12.5px; font-weight: 600; cursor: pointer; margin: 0; }
             .evp-select.is-on { color: ${ORANGE}; border-color: ${ORANGE}55; background: #fff7ed; }
             .evp-select select { border: 0; background: transparent; color: inherit; font: inherit; outline: none; cursor: pointer; padding-right: 2px; }
+            .evp-select select option { background: ${CARD_BG}; color: ${PAGE_TEXT}; font-weight: 500; }
+            .evp-select select option:checked { background: #fff7ed; color: ${ORANGE}; font-weight: 700; }
             .evp-timer { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: ${PAGE_BG}; color: ${PAGE_TEXT}; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
             .evp-timer.is-low { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
             .evp-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 1px solid #e2e8f0; border-radius: 10px; background: ${CARD_BG}; color: ${PAGE_TEXT}; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: filter .15s; }
