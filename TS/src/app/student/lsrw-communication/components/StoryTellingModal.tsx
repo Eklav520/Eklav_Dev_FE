@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   FaBookOpen, FaImage, FaArrowLeft, FaArrowRight, FaPaperPlane, FaCheckCircle, FaTimes,
   FaShieldAlt, FaExclamationTriangle, FaVideoSlash, FaGraduationCap, FaMicrophone, FaFont,
-  FaTimesCircle, FaLightbulb,
+  FaTimesCircle, FaLightbulb, FaVolumeUp, FaStop, FaCommentDots, FaUserEdit,
 } from 'react-icons/fa'
 import { useGazeDetection } from '@/app/student/self-interview/components/useGazeDetection'
 import GazeScanOverlay from '@/app/student/self-interview/components/GazeScanOverlay'
@@ -52,6 +52,10 @@ const buildQuestions = (items: StoryDbItem[]) => {
   })
 }
 
+type StoryBreakdown = { grammar: number; structure: number; creativity: number; completeness: number }
+type StoryFeedback = { feedback: string; mistakes: string[]; sampleAnswer: string; score: number | null; breakdown: StoryBreakdown | null }
+const scoreTone = (n: number) => (n >= 75 ? { c: '#15803d', bg: '#f0fdf4', label: 'Excellent' } : n >= 50 ? { c: '#b45309', bg: '#fffbeb', label: 'Good effort' } : { c: '#b91c1c', bg: '#fef2f2', label: 'Needs practice' })
+
 const fmtTime = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
 
 type Props = {
@@ -69,7 +73,31 @@ const StoryTellingModal = ({ show, onClose, onSubmitted, practiceMode, setNo }: 
   const [current, setCurrent] = useState(1)
   const [showResults, setShowResults] = useState(false)
   const [loadingFeedback, setLoadingFeedback] = useState(false)
-  const [feedback, setFeedback] = useState<Record<number, { feedback: string; mistakes: string[]; sampleAnswer: string }>>({})
+  const [feedback, setFeedback] = useState<Record<number, StoryFeedback>>({})
+
+  // Read-aloud for the feedback report — browser speech synthesis, same
+  // approach as the LSRW results screen. One clip plays at a time; the key
+  // says which button is "playing" so it can switch to Stop.
+  const [speakingKey, setSpeakingKey] = useState<string | null>(null)
+  const stopSpeaking = () => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel()
+    setSpeakingKey(null)
+  }
+  const speak = (key: string, text: string) => {
+    if (!('speechSynthesis' in window) || !text.trim()) return
+    window.speechSynthesis.cancel()
+    if (speakingKey === key) { setSpeakingKey(null); return }
+    const utter = new SpeechSynthesisUtterance(text)
+    utter.lang = 'en-IN'
+    utter.rate = 0.95
+    const voice = window.speechSynthesis.getVoices().find(v => v.lang === 'en-IN') || window.speechSynthesis.getVoices().find(v => v.lang.startsWith('en'))
+    if (voice) utter.voice = voice
+    utter.onend = () => setSpeakingKey(k => (k === key ? null : k))
+    utter.onerror = () => setSpeakingKey(k => (k === key ? null : k))
+    setSpeakingKey(key)
+    window.speechSynthesis.speak(utter)
+  }
+  useEffect(() => () => { if ('speechSynthesis' in window) window.speechSynthesis.cancel() }, [])
 
   // The student tells the story out loud rather than typing it — same
   // record-and-transcribe pattern as the Speaking section. One recording
@@ -244,12 +272,14 @@ const StoryTellingModal = ({ show, onClose, onSubmitted, practiceMode, setNo }: 
           feedback: data.success ? data.feedback : "Couldn't load feedback for this story.",
           mistakes: data.success && Array.isArray(data.mistakes) ? data.mistakes : [],
           sampleAnswer: data.success ? (data.sampleAnswer || '') : '',
+          score: data.success && typeof data.score === 'number' ? data.score : null,
+          breakdown: data.success && data.breakdown ? data.breakdown as StoryBreakdown : null,
         }
       } catch {
-        return { number: question.number, feedback: "Couldn't load feedback for this story.", mistakes: [], sampleAnswer: '' }
+        return { number: question.number, feedback: "Couldn't load feedback for this story.", mistakes: [], sampleAnswer: '', score: null, breakdown: null }
       }
     }))
-    setFeedback(Object.fromEntries(results.map((r) => [r.number, { feedback: r.feedback, mistakes: r.mistakes, sampleAnswer: r.sampleAnswer }])))
+    setFeedback(Object.fromEntries(results.map((r) => [r.number, { feedback: r.feedback, mistakes: r.mistakes, sampleAnswer: r.sampleAnswer, score: r.score, breakdown: r.breakdown }])))
     setLoadingFeedback(false)
   }
 
@@ -318,72 +348,248 @@ const StoryTellingModal = ({ show, onClose, onSubmitted, practiceMode, setNo }: 
   if (!show || !q) return null
 
   if (showResults) {
+    const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
+    const wordsOf = (t?: string) => (t?.trim() ? t.trim().split(/\s+/).length : 0)
+    const told = QUESTIONS.filter(qq => transcripts[qq.number]?.trim()).length
+    const totalMistakes = QUESTIONS.reduce((n, qq) => n + (feedback[qq.number]?.mistakes.length || 0), 0)
+    const scored = QUESTIONS.map(qq => feedback[qq.number]?.score).filter((n): n is number => typeof n === 'number')
+    const avgScore = scored.length ? Math.round(scored.reduce((a, b) => a + b, 0) / scored.length) : null
+    const closeAll = () => { stopSpeaking(); onClose() }
+
+    const ListenBtn = ({ id, text, label = 'Listen', tone }: { id: string; text: string; label?: string; tone: string }) => {
+      if (!canSpeak || !text.trim()) return null
+      const on = speakingKey === id
+      return (
+        <button type="button" className={`stf-listen${on ? ' is-on' : ''}`} style={{ '--tone': tone } as CSSProperties} onClick={() => speak(id, text)} aria-label={on ? 'Stop reading' : label}>
+          {on ? <FaStop size={10} /> : <FaVolumeUp size={12} />}
+          <span>{on ? 'Stop' : label}</span>
+          {on && <i className="stf-eq"><b /><b /><b /></i>}
+        </button>
+      )
+    }
+
     return (
       <div style={{ position: 'fixed', inset: 0, zIndex: 999999, background: PAGE_BG, overflowY: 'auto' }}>
-        <div style={{ minHeight: '100vh', padding: '40px 24px', maxWidth: 820, margin: '0 auto', fontFamily: '"Segoe UI", system-ui, sans-serif' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <FaGraduationCap size={20} color={ORANGE} />
-              <span style={{ fontSize: 19, fontWeight: 800, color: PAGE_TEXT }}>Practice Feedback — Story Telling</span>
+        <style>{`
+          .stf{min-height:100vh;padding:24px 32px 36px;font-family:"Segoe UI",system-ui,sans-serif;color:${PAGE_TEXT}}
+          .stf-head{display:flex;align-items:center;gap:20px;margin-bottom:20px;flex-wrap:wrap}
+          .stf-head .stf-x{margin-left:auto}
+          .stf-sum+.stf-x{margin-left:0}
+          .stf-title{display:flex;align-items:center;gap:12px}
+          .stf-title-ic{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#ff9a3d,${ORANGE});color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px -10px ${ORANGE}}
+          .stf-title h2{margin:0;font-size:20px;font-weight:800;color:${PAGE_TEXT}}
+          .stf-title p{margin:2px 0 0;font-size:12.5px;color:${PAGE_GRAY}}
+          .stf-x{width:34px;height:34px;border-radius:9px;border:1px solid ${PAGE_BORDER};background:${CARD_BG};display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+          .stf-x:disabled{cursor:not-allowed;opacity:.6}
+          .stf-sum{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap}
+          .stf-sum>div{background:${CARD_BG};border:1px solid ${PAGE_BORDER};border-radius:12px;padding:8px 16px;min-width:130px}
+          .stf-sum small{display:block;font-size:11.5px;color:${PAGE_GRAY};font-weight:600}
+          .stf-sum b{font-size:20px;font-weight:800;color:${PAGE_TEXT}}
+          .stf-sum em{font-style:normal;font-size:12px;color:${PAGE_GRAY};margin-left:4px}
+          .stf-card{background:${CARD_BG};border:1px solid ${PAGE_BORDER};border-radius:16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.03);overflow:hidden}
+          .stf-card-h{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid ${PAGE_BORDER}}
+          .stf-num{width:34px;height:34px;border-radius:10px;background:#fff7ed;color:${ORANGE};font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+          .stf-thumb{width:64px;height:48px;border-radius:9px;object-fit:cover;flex-shrink:0;background:#fff7ed;display:flex;align-items:center;justify-content:center;color:${ORANGE}}
+          .stf-card-h h3{margin:0;font-size:14.5px;font-weight:800;color:${PAGE_TEXT}}
+          .stf-card-h p{margin:2px 0 0;font-size:12px;color:${PAGE_GRAY};overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+          .stf-card-h .stf-tag{margin-left:auto;flex-shrink:0;font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 11px}
+          .stf-body{padding:16px 18px;display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+          .stf-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+          .stf-col>*{flex:0 0 auto}
+          .stf-col>*:last-child{flex:1 1 auto}
+          .stf-prompt{border:1px solid ${PAGE_BORDER};border-radius:12px;overflow:hidden;background:${PAGE_BG};display:flex;flex-direction:column}
+          .stf-pts{flex:1}
+          .stf-col:first-child>.stf-prompt{flex:0 0 auto}
+          .stf-col:first-child>:last-child{flex:1 1 auto}
+          .stf-prompt img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+          .stf-prompt-txt{padding:14px;font-size:13.5px;line-height:1.55;color:${PAGE_TEXT};white-space:pre-wrap}
+          .stf-pts{padding:10px 14px 12px;border-top:1px solid ${PAGE_BORDER}}
+          .stf-pts small{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:${PAGE_GRAY};margin-bottom:6px}
+          .stf-pts ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+          .stf-pts li{display:flex;gap:7px;font-size:12.5px;line-height:1.45;color:${PAGE_TEXT}}
+          .stf-pts li svg{color:${ORANGE};flex-shrink:0;margin-top:3px}
+          .stf-score{display:flex;align-items:center;gap:10px;padding-left:14px;border-left:1px solid ${PAGE_BORDER};flex-shrink:0}
+          .stf-ring{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+          .stf-ring span{width:36px;height:36px;border-radius:50%;background:${CARD_BG};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--sc)}
+          .stf-score b{display:block;font-size:13px;font-weight:800}
+          .stf-score small{display:block;font-size:11px;color:${PAGE_GRAY}}
+          .stf-avg b{font-size:22px}
+          .stf-bd{border:1px solid ${PAGE_BORDER};border-radius:12px;padding:12px 14px;background:${CARD_BG};flex:0 0 auto!important;display:grid;grid-template-columns:1fr 1fr;gap:9px 18px}
+          .stf-bd>small{grid-column:1/-1}
+          .stf-bd>small{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:${PAGE_GRAY}}
+          .stf-bd-row{display:grid;grid-template-columns:1fr auto;row-gap:4px;font-size:12.5px;color:${PAGE_TEXT}}
+          .stf-bd-row b{font-size:12.5px;font-weight:800}
+          .stf-bd-row em{font-style:normal;font-weight:600;color:${PAGE_GRAY};font-size:11px}
+          .stf-bd-row i{grid-column:1/-1;height:6px;border-radius:999px;background:#eef2f7;overflow:hidden}
+          .stf-bd-row u{display:block;height:100%;border-radius:999px}
+          .stf-empty{border:1px dashed ${PAGE_BORDER};border-radius:12px;padding:18px;text-align:center;font-size:12.5px;color:${PAGE_GRAY};display:flex;align-items:center;justify-content:center}
+          .stf-sec{border-radius:12px;padding:12px 14px;border:1px solid;border-left-width:4px}
+          .stf-sec-h{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+          .stf-sec-h .stf-listen{margin-left:auto}
+          .stf-sec-t{font-size:13.5px;line-height:1.6;white-space:pre-wrap}
+          .stf-story{background:${PAGE_BG};border-color:${PAGE_BORDER};border-left-color:#94a3b8}
+          .stf-story .stf-sec-h{color:${PAGE_GRAY}}
+          .stf-story .stf-sec-t{color:${PAGE_TEXT}}
+          .stf-fb{background:#fff7ed;border-color:#fed7aa;border-left-color:${ORANGE}}
+          .stf-fb .stf-sec-h{color:#c2410c}.stf-fb .stf-sec-t{color:#7c2d12}
+          .stf-mis{background:#fef2f2;border-color:#fecaca;border-left-color:#dc2626}
+          .stf-mis .stf-sec-h{color:#b91c1c}
+          .stf-mis ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+          .stf-mis li{display:flex;gap:8px;font-size:13px;line-height:1.5;color:#7f1d1d}
+          .stf-ok{background:#f0fdf4;border-color:#bbf7d0;border-left-color:#16a34a}
+          .stf-ok .stf-sec-h{color:#15803d}.stf-ok .stf-sec-t{color:#14532d}
+          .stf-listen{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--tone) 35%,transparent);background:#fff;color:var(--tone);font-size:11.5px;font-weight:700;cursor:pointer;text-transform:none;letter-spacing:0;transition:background .15s}
+          .stf-listen:hover{background:color-mix(in srgb,var(--tone) 10%,#fff)}
+          .stf-listen.is-on{background:var(--tone);color:#fff;border-color:var(--tone)}
+          .stf-eq{display:inline-flex;align-items:flex-end;gap:2px;height:10px}
+          .stf-eq b{width:2px;background:currentColor;border-radius:1px;animation:stfEq .8s ease-in-out infinite}
+          .stf-eq b:nth-child(2){animation-delay:.15s}.stf-eq b:nth-child(3){animation-delay:.3s}
+          @keyframes stfEq{0%,100%{height:3px}50%{height:10px}}
+          .stf-load{background:${CARD_BG};border:1px solid ${PAGE_BORDER};border-radius:16px;padding:40px 20px;text-align:center;color:${PAGE_GRAY};font-size:13.5px}
+          .stf-spin{width:34px;height:34px;border-radius:50%;border:3px solid #fed7aa;border-top-color:${ORANGE};margin:0 auto 12px;animation:stfSpin .8s linear infinite}
+          @keyframes stfSpin{to{transform:rotate(360deg)}}
+          .stf-foot{display:flex;justify-content:center;margin-top:22px}
+          .stf-done{background:${ORANGE};border:none;border-radius:10px;padding:12px 34px;font-size:14px;font-weight:700;color:#fff;cursor:pointer;box-shadow:0 8px 18px -10px ${ORANGE}}
+          .stf-done:disabled{opacity:.6;cursor:not-allowed}
+          @media(max-width:1280px){.stf-body{grid-template-columns:minmax(220px,300px) minmax(0,1fr)}.stf-body>.stf-col:first-child{grid-row:span 2}.stf-body>.stf-col:last-child{grid-column:2}}
+          @media(max-width:1500px){.stf-sum{order:3;flex-basis:100%;margin-left:0}.stf-sum+.stf-x{margin-left:auto}.stf-sum>div{flex:1}}
+          @media(max-width:820px){.stf{padding:18px}.stf-body{grid-template-columns:1fr}.stf-body>.stf-col:last-child{grid-column:auto}.stf-sum{margin-left:0}}
+        `}</style>
+        <div className="stf">
+          <div className="stf-head">
+            <div className="stf-title">
+              <span className="stf-title-ic"><FaGraduationCap size={20} /></span>
+              <div>
+                <h2>Practice Feedback — Story Telling</h2>
+                <p>This was a practice attempt — nothing was saved or scored towards your real record.</p>
+              </div>
             </div>
-            <button
-              onClick={onClose}
-              disabled={loadingFeedback}
-              style={{ width: 32, height: 32, borderRadius: 8, border: `1px solid ${PAGE_BORDER}`, background: CARD_BG, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: loadingFeedback ? 'not-allowed' : 'pointer' }}
-            >
+            {!loadingFeedback && (
+              <div className="stf-sum">
+                <div><small>Stories told</small><b>{told}</b><em>of {QUESTIONS.length}</em></div>
+                {avgScore !== null && (
+                  <div className="stf-avg" style={{ borderColor: scoreTone(avgScore).c + '55', background: scoreTone(avgScore).bg }}>
+                    <small>Average score</small><b style={{ color: scoreTone(avgScore).c }}>{avgScore}</b><em>/ 100</em>
+                  </div>
+                )}
+                <div><small>Points to improve</small><b>{totalMistakes}</b></div>
+                <div><small>Words spoken</small><b>{QUESTIONS.reduce((n, qq) => n + wordsOf(transcripts[qq.number]), 0)}</b></div>
+              </div>
+            )}
+            <button className="stf-x" style={loadingFeedback ? { marginLeft: 'auto' } : undefined} onClick={closeAll} disabled={loadingFeedback} aria-label="Close">
               <FaTimes size={13} color={PAGE_GRAY} />
             </button>
           </div>
-          <p style={{ color: PAGE_GRAY, fontSize: 13, margin: '0 0 20px' }}>
-            This was a practice attempt — nothing was saved or scored towards your real record.
-          </p>
+
           {loadingFeedback ? (
-            <div style={{ textAlign: 'center' as const, color: PAGE_GRAY, fontSize: 13, padding: '30px 0' }}>Generating feedback…</div>
+            <div className="stf-load"><div className="stf-spin" />Reviewing your stories and preparing feedback…</div>
           ) : (
-            QUESTIONS.map((question, idx) => {
-              const fb = feedback[question.number]
-              return (
-              <div key={question.number} style={{ background: CARD_BG, border: `1px solid ${PAGE_BORDER}`, borderRadius: 14, padding: '16px 20px', marginBottom: 14, boxShadow: '0 1px 4px rgba(0,0,0,0.03)' }}>
-                <div style={{ fontWeight: 700, fontSize: 13, color: PAGE_TEXT, marginBottom: 8 }}>Question {idx + 1}</div>
-                <div style={{ fontSize: 12.5, color: PAGE_GRAY, marginBottom: 10, whiteSpace: 'pre-wrap' as const }}>
-                  {transcripts[question.number]?.trim() ? transcripts[question.number] : <em>(no story recorded)</em>}
-                </div>
-                <div style={{ background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 10, padding: '10px 12px', marginBottom: fb?.mistakes.length || fb?.sampleAnswer ? 8 : 0 }}>
-                  <div style={{ fontSize: 11.5, fontWeight: 700, color: ORANGE, marginBottom: 4 }}>AI Feedback</div>
-                  <div style={{ fontSize: 12, color: '#7c2d12' }}>{fb?.feedback}</div>
-                </div>
-                {fb && fb.mistakes.length > 0 && (
-                  <div style={{ background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: 10, padding: '10px 12px', marginBottom: fb.sampleAnswer ? 8 : 0 }}>
-                    <div style={{ fontSize: 11.5, fontWeight: 700, color: '#dc2626', marginBottom: 6 }}>Mistakes to Improve</div>
-                    <div style={{ display: 'flex', flexDirection: 'column' as const, gap: 5 }}>
-                      {fb.mistakes.map((m, mi) => (
-                        <div key={mi} style={{ display: 'flex', alignItems: 'flex-start', gap: 6, fontSize: 12, color: '#7f1d1d' }}>
-                          <FaTimesCircle size={11} color="#dc2626" style={{ marginTop: 2, flexShrink: 0 }} />
-                          {m}
+            <>
+              {QUESTIONS.map((question, idx) => {
+                const fb = feedback[question.number]
+                const story = transcripts[question.number]?.trim() || ''
+                const words = wordsOf(story)
+                const k = `q${question.number}`
+                return (
+                  <div key={question.number} className="stf-card">
+                    <div className="stf-card-h">
+                      <span className="stf-num">{idx + 1}</span>
+                      <div style={{ minWidth: 0 }}>
+                        <h3>Story {idx + 1}</h3>
+                        <p>{canSpeak ? 'Tap Listen on any section to hear it read aloud' : 'Your story, feedback and a sample answer'}</p>
+                      </div>
+                      <span className="stf-tag" style={story ? { background: '#f0fdf4', color: '#15803d' } : { background: '#f1f5f9', color: '#64748b' }}>
+                        {story ? `${words} words` : 'Not recorded'}
+                      </span>
+                      {typeof fb?.score === 'number' && (() => {
+                        const t = scoreTone(fb.score)
+                        return (
+                          <div className="stf-score" style={{ ['--sc' as string]: t.c } as CSSProperties}>
+                            <div className="stf-ring" style={{ background: `conic-gradient(${t.c} ${fb.score * 3.6}deg, #e2e8f0 0)` }}><span>{fb.score}</span></div>
+                            <div><b style={{ color: t.c }}>{t.label}</b><small>Score out of 100</small></div>
+                          </div>
+                        )
+                      })()}
+                    </div>
+
+                    <div className="stf-body">
+                      <div className="stf-col">
+                        <div className="stf-prompt">
+                          {question.imageUrl
+                            ? <img src={question.imageUrl} alt={`Prompt for story ${idx + 1}`} />
+                            : <div className="stf-prompt-txt">{question.promptText || 'Story prompt'}</div>}
+                          {question.points.length > 0 && (
+                            <div className="stf-pts">
+                              <small>Points to include</small>
+                              <ul>{question.points.map((pt, pi) => <li key={pi}><FaCheckCircle size={11} />{pt}</li>)}</ul>
+                            </div>
+                          )}
                         </div>
-                      ))}
+                      </div>
+
+                      <div className="stf-col">
+                      <div className="stf-sec stf-story">
+                        <div className="stf-sec-h"><FaUserEdit size={12} /> Your story
+                          <ListenBtn id={`${k}-story`} text={story} tone="#475569" />
+                        </div>
+                        <div className="stf-sec-t">{story || <em style={{ color: PAGE_GRAY }}>No story was recorded for this prompt.</em>}</div>
+                      </div>
+
+                      <div className="stf-sec stf-fb">
+                        <div className="stf-sec-h"><FaCommentDots size={12} /> AI Feedback
+                          <ListenBtn id={`${k}-fb`} text={fb?.feedback || ''} tone="#ea580c" />
+                        </div>
+                        <div className="stf-sec-t">{fb?.feedback}</div>
+                      </div>
+                      </div>
+
+                      <div className="stf-col">
+                      {fb?.breakdown && (
+                        <div className="stf-bd">
+                          <small>Score breakdown</small>
+                          {([['Grammar', fb.breakdown.grammar], ['Sentence structure', fb.breakdown.structure], ['Creativity & points', fb.breakdown.creativity], ['Completeness', fb.breakdown.completeness]] as [string, number][]).map(([lbl, v]) => (
+                            <div key={lbl} className="stf-bd-row">
+                              <span>{lbl}</span><b>{v}<em>/25</em></b>
+                              <i><u style={{ width: `${(v / 25) * 100}%`, background: scoreTone(v * 4).c }} /></i>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {fb && fb.mistakes.length > 0 && (
+                        <div className="stf-sec stf-mis">
+                          <div className="stf-sec-h"><FaExclamationTriangle size={11} /> Mistakes to improve
+                            <ListenBtn id={`${k}-mis`} text={fb.mistakes.map((m, i) => `${i + 1}. ${m}`).join(' ')} tone="#dc2626" />
+                          </div>
+                          <ul>
+                            {fb.mistakes.map((m, mi) => (
+                              <li key={mi}><FaTimesCircle size={12} color="#dc2626" style={{ marginTop: 3, flexShrink: 0 }} />{m}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {fb?.sampleAnswer && (
+                        <div className="stf-sec stf-ok">
+                          <div className="stf-sec-h"><FaLightbulb size={12} /> Sample answer
+                            <ListenBtn id={`${k}-ans`} text={fb.sampleAnswer} tone="#16a34a" />
+                          </div>
+                          <div className="stf-sec-t">{fb.sampleAnswer}</div>
+                        </div>
+                      )}
+                      {!fb?.sampleAnswer && !(fb && fb.mistakes.length > 0) && (
+                        <div className="stf-empty">No mistakes or sample answer for this story.</div>
+                      )}
+                      </div>
                     </div>
                   </div>
-                )}
-                {fb?.sampleAnswer && (
-                  <div style={{ background: '#f0fdf4', border: '1px solid #86efac', borderRadius: 10, padding: '10px 12px', display: 'flex', gap: 8 }}>
-                    <FaLightbulb size={13} color="#16a34a" style={{ flexShrink: 0, marginTop: 1 }} />
-                    <div>
-                      <div style={{ fontSize: 11.5, fontWeight: 700, color: '#16a34a', marginBottom: 4 }}>Sample Answer</div>
-                      <div style={{ fontSize: 12, color: '#14532d' }}>{fb.sampleAnswer}</div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )})
+                )
+              })}
+            </>
           )}
-          <button
-            onClick={onClose}
-            disabled={loadingFeedback}
-            style={{ display: 'block', margin: '20px auto 0', background: ORANGE, border: 'none', borderRadius: 10, padding: '12px 30px', fontSize: 14, fontWeight: 700, color: '#fff', cursor: loadingFeedback ? 'not-allowed' : 'pointer', opacity: loadingFeedback ? 0.6 : 1 }}
-          >
-            Done
-          </button>
+          <div className="stf-foot">
+            <button className="stf-done" onClick={closeAll} disabled={loadingFeedback}>Done</button>
+          </div>
         </div>
       </div>
     )
@@ -625,7 +831,7 @@ const StoryTellingModal = ({ show, onClose, onSubmitted, practiceMode, setNo }: 
 
           {/* ── Sidebar ────────────────────────────────── */}
           <div style={{ display: 'flex', flexDirection: 'column' as const, gap: 16 }}>
-            <div style={{ background: CARD_BG, border: `1px solid ${PAGE_BORDER}`, borderRadius: 14, padding: '16px 18px', boxShadow: '0 1px 4px rgba(0,0,0,0.03)' }}>
+            <div style={{ position: 'sticky', top: 56, zIndex: 2, background: CARD_BG, border: `1px solid ${PAGE_BORDER}`, borderRadius: 14, padding: '16px 18px', boxShadow: '0 1px 4px rgba(0,0,0,0.03)' }}>
               <div style={{ fontWeight: 700, fontSize: 13.5, color: PAGE_TEXT, marginBottom: 14 }}>Question Navigator</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 8, marginBottom: 14 }}>
                 {QUESTIONS.map((qq) => {
