@@ -1,0 +1,84 @@
+{
+  "branches": [
+    {
+      "id": "ece",
+      "short": "ECE",
+      "name": "Electronics & Communication Engineering",
+      "library": "ECE Core Library",
+      "books": [
+        { "id": "ece-edc", "title": "Electronic Devices and Circuits", "author": "Boylestad", "category": "Electronics" },
+        { "id": "ece-electronic-circuits", "title": "Electronic Circuits", "author": "Sedra & Smith", "category": "Analog Electronics" },
+        { "id": "ece-digital-electronics", "title": "Digital Electronics", "author": "Morris Mano", "category": "Digital Systems" },
+        { "id": "ece-signals-systems", "title": "Signals and Systems", "author": "Oppenheim", "category": "Signal Processing" },
+        { "id": "ece-communication-systems", "title": "Communication Systems", "author": "Simon Haykin", "category": "Communication" },
+        { "id": "ece-mpmc", "title": "Microprocessors and Microcontrollers", "author": "Ramesh Gaonkar", "category": "Embedded Systems" },
+        { "id": "control-systems", "title": "Control Systems Engineering", "author": "Nagrath & Gopal", "category": "Control Systems" },
+        { "id": "ece-emwa", "title": "Electromagnetic Waves and Antennas", "author": "Balanis", "category": "Antennas" },
+        { "id": "ece-vlsi", "title": "VLSI Design", "author": "Douglas A. Pucknell", "category": "VLSI" },
+        { "id": "ece-dsp", "title": "Digital Signal Processing", "author": "Proakis & Manolakis", "category": "DSP" },
+        { "id": "ece-computer-networks", "title": "Computer Networks", "author": "Andrew S. Tanenbaum", "category": "Networking" },
+        { "id": "ece-wireless", "title": "Wireless Communications", "author": "Andrea Goldsmith", "category": "Wireless Systems" }
+      ]
+    },
+    {
+      "id": "eee",
+      "short": "EEE",
+      "name": "Electrical & Electronics Engineering",
+      "library": "EEE Core Library",
+      "books": [
+        { "id": "eee-machines", "title": "Electrical Machines", "author": "P.S. Bimbhra", "category": "Electrical Machines" },
+        { "id": "eee-technology", "title": "Electrical Technology", "author": "B.L. Theraja", "category": "Fundamentals" },
+        { "id": "eee-power-systems", "title": "Power Systems Engineering", "author": "D.P. Kothari", "category": "Power Systems" },
+        { "id": "eee-power-electronics", "title": "Power Electronics", "author": "P.S. Bimbhra", "category": "Power Electronics" },
+        { "id": "control-systems", "title": "Control Systems Engineering", "author": "I.J. Nagrath", "category": "Control Systems" },
+        { "id": "eee-circuit-analysis", "title": "Electrical Circuit Analysis", "author": "William H. Hayt", "category": "Circuit Theory" },
+        { "id": "eee-measurements", "title": "Electrical Measurements and Measuring Instruments", "author": "A.K. Sawhney", "category": "Measurements" },
+        { "id": "eee-drives", "title": "Electric Drives", "author": "G.K. Dubey", "category": "Electric Drives" },
+        { "id": "eee-renewable", "title": "Renewable Energy Sources", "author": "G.D. Rai", "category": "Renewable Energy" },
+        { "id": "eee-switchgear", "title": "Switchgear and Protection", "author": "Sunil S. Rao", "category": "Protection" },
+        { "id": "eee-machine-design", "title": "Electrical Machine Design", "author": "A.K. Sawhney", "category": "Machine Design" },
+        { "id": "eee-ps-protection", "title": "Power System Protection", "author": "P.M. Anderson", "category": "Protection" }
+      ]
+    },
+    {
+      "id": "mech",
+      "short": "Mechanical",
+      "name": "Mechanical Engineering",
+      "library": "Mechanical Core Library",
+      "books": [
+        { "id": "mech-engineering-mechanics", "title": "Engineering Mechanics", "author": "R.S. Khurmi", "category": "Mechanics" },
+        { "id": "strength-of-materials", "title": "Strength of Materials", "author": "R.K. Bansal", "category": "Mechanics" },
+        { "id": "mech-tom", "title": "Theory of Machines", "author": "S.S. Rattan", "category": "Machine Design" },
+        { "id": "mech-dme", "title": "Design of Machine Elements", "author": "V.B. Bhandari", "category": "Machine Design" },
+        { "id": "mech-thermodynamics", "title": "Thermodynamics", "author": "P.K. Nag", "category": "Thermal Engineering" },
+        { "id": "mech-hmt", "title": "Heat and Mass Transfer", "author": "R.K. Rajput", "category": "Thermal Engineering" },
+        { "id": "fluid-mechanics", "title": "Fluid Mechanics", "author": "R.K. Bansal", "category": "Fluid Mechanics" },
+        { "id": "mech-manufacturing", "title": "Manufacturing Technology", "author": "P.N. Rao", "category": "Manufacturing" },
+        { "id": "mech-rac", "title": "Refrigeration and Air Conditioning", "author": "C.P. Arora", "category": "HVAC" },
+        { "id": "mech-ic-engines", "title": "Internal Combustion Engines", "author": "V. Ganesan", "category": "Automobile" },
+        { "id": "mech-materials", "title": "Engineering Materials", "author": "S.P. Nayak", "category": "Materials" },
+        { "id": "mech-cad-cam", "title": "CAD/CAM", "author": "P.N. Rao", "category": "Computer-Aided Design" }
+      ]
+    },
+    {
+      "id": "civil",
+      "short": "Civil",
+      "name": "Civil Engineering",
+      "library": "Civil Core Library",
+      "books": [
+        { "id": "civil-building-materials", "title": "Building Materials and Construction", "author": "S.C. Rangwala", "category": "Construction" },
+        { "id": "strength-of-materials", "title": "Strength of Materials", "author": "R.K. Bansal", "category": "Structural Engineering" },
+        { "id": "civil-rcc", "title": "Reinforced Concrete Design", "author": "S.U. Pillai & D. Menon", "category": "Structural Design" },
+        { "id": "civil-structural-analysis", "title": "Structural Analysis", "author": "C.S. Reddy", "category": "Structural Engineering" },
+        { "id": "civil-surveying", "title": "Surveying", "author": "B.C. Punmia", "category": "Surveying" },
+        { "id": "fluid-mechanics", "title": "Fluid Mechanics", "author": "R.K. Bansal", "category": "Fluid Mechanics" },
+        { "id": "civil-geotechnical", "title": "Geotechnical Engineering", "author": "B.C. Punmia", "category": "Soil Mechanics" },
+        { "id": "civil-transportation", "title": "Transportation Engineering", "author": "S.K. Khanna & C.E.G. Justo", "category": "Transportation" },
+        { "id": "civil-environmental", "title": "Environmental Engineering", "author": "S.K. Garg", "category": "Environmental" },
+        { "id": "civil-irrigation", "title": "Irrigation Engineering", "author": "B.C. Punmia", "category": "Water Resources" },
+        { "id": "civil-steel", "title": "Design of Steel Structures", "author": "S.K. Duggal", "category": "Structural Design" },
+        { "id": "civil-estimating", "title": "Estimating and Costing", "author": "B.N. Dutta", "category": "Construction Management" }
+      ]
+    }
+  ]
+}

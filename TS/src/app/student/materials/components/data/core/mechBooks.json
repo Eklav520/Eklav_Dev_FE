@@ -1,0 +1,1730 @@
+{
+  "mech-engineering-mechanics": {
+    "subtitle": "Statics, Friction and Dynamics",
+    "chapters": [
+      {
+        "title": "Force Systems and Equilibrium",
+        "description": "Resultants, free-body diagrams and conditions of equilibrium",
+        "pages": [
+          {
+            "title": "Force Systems and Resultants",
+            "content": "A force is a vector with magnitude, direction and point of application. Forces acting on a body form a force system: coplanar or non-coplanar, concurrent or non-concurrent, and parallel or non-parallel.\nResultant:\nThe resultant is the single force that has the same effect as the whole system. It is found using the parallelogram law, triangle law or by resolving forces into components: R = √(ΣFx² + ΣFy²), at an angle θ = tan⁻¹(ΣFy/ΣFx).\nVarignon's theorem states that the moment of the resultant about any point equals the sum of the moments of the components.",
+            "keyPoints": [
+              "Force is a vector quantity",
+              "R = √(ΣFx² + ΣFy²)",
+              "Moment = Force × perpendicular distance",
+              "A couple produces pure rotation"
+            ],
+            "exampleCode": "Two forces at a point: 30 N along x, 40 N along y\nR = √(30² + 40²) = 50 N\nθ = tan⁻¹(40/30) ≈ 53.1° from x-axis",
+            "quiz": [
+              {
+                "question": "Varignon's theorem relates to:",
+                "options": ["Friction", "Moments of forces", "Kinetic energy", "Centroid"],
+                "correctAnswer": 1,
+                "explanation": "It states that the moment of the resultant equals the sum of moments of the components."
+              }
+            ]
+          },
+          {
+            "title": "Equilibrium and Free-Body Diagrams",
+            "content": "A body is in equilibrium when the resultant force and resultant moment on it are both zero. For a coplanar system: ΣFx = 0, ΣFy = 0 and ΣM = 0.\nFree-body diagram:\nIsolate the body, show all external forces including weights and support reactions, and then apply the equilibrium equations.\nLami's theorem:\nIf three concurrent forces are in equilibrium, each force is proportional to the sine of the angle between the other two: P/sin α = Q/sin β = R/sin γ.",
+            "keyPoints": [
+              "ΣFx = 0, ΣFy = 0, ΣM = 0",
+              "Lami's theorem: exactly three concurrent forces",
+              "Roller support: one reaction; hinge: two",
+              "Fixed support: two reactions + a moment"
+            ],
+            "exampleCode": "Simply supported beam, span 6 m, point load 12 kN at 2 m from A\nΣMA = 0: RB × 6 = 12 × 2 → RB = 4 kN\nΣFy = 0: RA = 12 − 4 = 8 kN",
+            "quiz": [
+              {
+                "question": "Lami's theorem applies to:",
+                "options": ["Any number of forces", "Three concurrent forces in equilibrium", "Parallel forces only", "Moving bodies"],
+                "correctAnswer": 1,
+                "explanation": "Lami's theorem is valid for exactly three coplanar concurrent forces in equilibrium."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Friction, Centroid and Moment of Inertia",
+        "description": "Laws of friction and section properties",
+        "pages": [
+          {
+            "title": "Friction",
+            "content": "Friction is the resisting force acting along the contact surface when one body tends to slide over another. Static friction adjusts up to a limiting value F = µ N, where µ is the coefficient of friction and N the normal reaction.\nLaws of dry friction:\nLimiting friction is proportional to the normal reaction, independent of contact area, and depends on the nature of the surfaces. Kinetic friction is slightly less than limiting static friction.\nThe angle of friction φ satisfies tan φ = µ, and the angle of repose equals the angle of friction.",
+            "keyPoints": [
+              "F = µ N (limiting friction)",
+              "tan φ = µ",
+              "Angle of repose = angle of friction",
+              "Kinetic friction < static friction"
+            ],
+            "exampleCode": "Block of 100 N on a horizontal floor, µ = 0.3\nForce needed to start sliding = 0.3 × 100 = 30 N\nOn an incline, block just slides when tan θ = 0.3 → θ ≈ 16.7°",
+            "quiz": [
+              {
+                "question": "The angle of repose is equal to the:",
+                "options": ["Angle of friction", "Angle of incline at 45°", "Normal reaction", "Coefficient of friction"],
+                "correctAnswer": 0,
+                "explanation": "At the angle of repose, tan θ = µ = tan φ."
+              }
+            ]
+          },
+          {
+            "title": "Centroid and Moment of Inertia",
+            "content": "The centroid is the geometric centre of an area; for a body of uniform density it coincides with the centre of gravity. For composite areas: x̄ = ΣAx/ΣA and ȳ = ΣAy/ΣA.\nMoment of inertia (second moment of area) measures how an area is distributed about an axis and governs bending stiffness: I = ∫ y² dA.\nParallel axis theorem: I = Ic + A d². Perpendicular axis theorem: Iz = Ix + Iy (for plane areas).",
+            "keyPoints": [
+              "Rectangle about centroidal axis: I = b d³/12",
+              "Circle: I = π d⁴/64",
+              "Parallel axis: I = Ic + A d²",
+              "Radius of gyration k = √(I/A)"
+            ],
+            "exampleCode": "Rectangle 100 mm wide × 200 mm deep\nIxx = 100 × 200³ / 12 = 6.67 × 10^7 mm⁴\nAbout the base: I = 6.67×10^7 + (100×200)×100² = 2.67 × 10^8 mm⁴",
+            "quiz": [
+              {
+                "question": "The moment of inertia of a rectangle about its centroidal axis parallel to its width b is:",
+                "options": ["b d²/12", "b d³/12", "b³ d/12", "b d³/3"],
+                "correctAnswer": 1,
+                "explanation": "I = b d³ / 12 about the horizontal centroidal axis."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Dynamics",
+        "description": "Kinematics and kinetics of particles",
+        "pages": [
+          {
+            "title": "Kinematics of Particles",
+            "content": "Kinematics describes motion without considering forces. For uniformly accelerated rectilinear motion:\nv = u + a t\ns = u t + ½ a t²\nv² = u² + 2 a s\nProjectile motion:\nA projectile moves with constant horizontal velocity and constant downward acceleration g. Time of flight T = 2u sin θ/g, maximum height H = u² sin²θ/(2g) and range R = u² sin 2θ/g, which is maximum at θ = 45°.",
+            "keyPoints": [
+              "v = u + at, s = ut + ½at², v² = u² + 2as",
+              "Range is maximum at 45°",
+              "Horizontal velocity is constant in projectile motion",
+              "Angular: ω = ω0 + αt"
+            ],
+            "exampleCode": "Projectile: u = 20 m/s, θ = 30°, g = 9.81 m/s²\nT = 2 × 20 × 0.5 / 9.81 ≈ 2.04 s\nR = 400 × sin 60° / 9.81 ≈ 35.3 m",
+            "quiz": [
+              {
+                "question": "The range of a projectile is maximum when the angle of projection is:",
+                "options": ["30°", "45°", "60°", "90°"],
+                "correctAnswer": 1,
+                "explanation": "R = u² sin 2θ / g is maximum when sin 2θ = 1, i.e. θ = 45°."
+              }
+            ]
+          },
+          {
+            "title": "Kinetics: Newton's Laws, Work-Energy and Impulse",
+            "content": "Newton's second law: F = m a. D'Alembert's principle rewrites this as F − m a = 0, turning a dynamics problem into an equilibrium problem with an inertia force.\nWork-energy principle:\nWork done by all forces equals the change in kinetic energy: W = ½ m (v² − u²).\nImpulse-momentum:\nImpulse F·t equals the change in momentum. In a collision, total momentum is conserved; the coefficient of restitution e describes how elastic the impact is (e = 1 perfectly elastic, e = 0 perfectly plastic).",
+            "keyPoints": [
+              "F = m a",
+              "Work = change in kinetic energy",
+              "Impulse = change in momentum",
+              "e = relative velocity of separation / approach"
+            ],
+            "exampleCode": "Car of 1000 kg braking from 20 m/s to rest in 40 m\nWork by brakes = ½ × 1000 × 20² = 200 kJ\nBraking force = 200,000 / 40 = 5 kN",
+            "quiz": [
+              {
+                "question": "For a perfectly elastic collision, the coefficient of restitution is:",
+                "options": ["0", "0.5", "1", "∞"],
+                "correctAnswer": 2,
+                "explanation": "In a perfectly elastic collision, kinetic energy is conserved and e = 1."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between centroid and centre of gravity?", "answer": "The centroid is the geometric centre of an area or volume; the centre of gravity is where the resultant weight acts. They coincide for a uniform body in a uniform gravitational field.", "difficulty": "beginner" },
+      { "question": "What is a couple?", "answer": "Two equal, opposite, parallel forces separated by a distance. It produces pure rotation with moment = force × arm, the same about any point.", "difficulty": "beginner" },
+      { "question": "State D'Alembert's principle.", "answer": "A moving body can be treated as in equilibrium if an inertia force −ma is added; then ΣF − ma = 0.", "difficulty": "intermediate" },
+      { "question": "Why is friction independent of contact area?", "answer": "Real contact occurs only at microscopic asperities; increasing apparent area reduces pressure proportionally, so the real contact area and friction depend only on load.", "difficulty": "intermediate" }
+    ]
+  },
+
+  "strength-of-materials": {
+    "subtitle": "Stress, Strain, Bending and Torsion",
+    "chapters": [
+      {
+        "title": "Simple Stresses and Strains",
+        "description": "Stress, strain, elastic constants and the stress-strain curve",
+        "pages": [
+          {
+            "title": "Stress, Strain and Hooke's Law",
+            "content": "Stress is the internal resisting force per unit area: σ = P/A. Strain is the deformation per unit length: ε = δL/L.\nHooke's law:\nWithin the elastic limit, stress is proportional to strain: σ = E ε, where E is Young's modulus. The elongation of a bar is δL = P L / (A E).\nOther elastic constants are the shear modulus G (τ = G γ), bulk modulus K and Poisson's ratio µ = lateral strain/longitudinal strain. They are related by E = 2G(1 + µ) = 3K(1 − 2µ).",
+            "keyPoints": [
+              "σ = P / A, ε = δL / L",
+              "δL = P L / (A E)",
+              "E = 2G(1 + µ) = 3K(1 − 2µ)",
+              "Steel: E ≈ 200 GPa, µ ≈ 0.3"
+            ],
+            "exampleCode": "Steel rod: d = 20 mm, L = 2 m, P = 50 kN, E = 200 GPa\nA = π × 20²/4 = 314.2 mm²\nσ = 50,000/314.2 ≈ 159 MPa\nδL = 50,000 × 2000 / (314.2 × 200,000) ≈ 1.59 mm",
+            "quiz": [
+              {
+                "question": "The relation between E, G and Poisson's ratio µ is:",
+                "options": ["E = G(1 + µ)", "E = 2G(1 + µ)", "E = 3G(1 − 2µ)", "E = G/(1 + µ)"],
+                "correctAnswer": 1,
+                "explanation": "E = 2G(1 + µ) links Young's and shear moduli."
+              }
+            ]
+          },
+          {
+            "title": "Stress-Strain Diagram and Thermal Stress",
+            "content": "A tensile test of mild steel shows: the proportional limit, elastic limit, upper and lower yield points, strain hardening up to the ultimate stress, then necking and fracture. Brittle materials such as cast iron fracture with little plastic deformation.\nFactor of safety = ultimate (or yield) stress / working stress.\nThermal stress:\nIf a bar is heated but prevented from expanding, a stress σ = E α ΔT develops, where α is the coefficient of thermal expansion.",
+            "keyPoints": [
+              "Ductile materials show yielding and necking",
+              "Factor of safety = failure stress / allowable stress",
+              "Thermal stress σ = E α ΔT",
+              "Steel α ≈ 12 × 10⁻⁶ /°C"
+            ],
+            "exampleCode": "Steel rail fixed at both ends, temperature rise 40 °C\nσ = E α ΔT = 200,000 × 12×10⁻⁶ × 40 = 96 MPa (compressive)",
+            "quiz": [
+              {
+                "question": "Thermal stress in a fully restrained bar depends on:",
+                "options": ["Length of bar", "E, α and ΔT", "Cross-sectional area", "Applied load"],
+                "correctAnswer": 1,
+                "explanation": "σ = E α ΔT, independent of length and area."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Bending of Beams",
+        "description": "Shear force, bending moment and bending stresses",
+        "pages": [
+          {
+            "title": "Shear Force and Bending Moment Diagrams",
+            "content": "Transverse loads on a beam produce shear force (V) and bending moment (M) at every section. SFD and BMD show how these vary along the beam.\nRelations:\ndM/dx = V and dV/dx = −w. Bending moment is maximum where shear force is zero or changes sign. A point of contraflexure is where the bending moment changes sign.\nStandard results: a simply supported beam with central point load W has Mmax = WL/4; with uniformly distributed load w, Mmax = wL²/8. A cantilever with UDL has Mmax = wL²/2 at the fixed end.",
+            "keyPoints": [
+              "Mmax where SF = 0",
+              "SS beam, central load: Mmax = WL/4",
+              "SS beam, UDL: Mmax = wL²/8",
+              "Cantilever, UDL: Mmax = wL²/2"
+            ],
+            "exampleCode": "Simply supported beam, span 6 m, UDL 10 kN/m\nReactions = 10 × 6 / 2 = 30 kN each\nMmax at mid-span = 10 × 6² / 8 = 45 kN·m",
+            "quiz": [
+              {
+                "question": "In a beam, the bending moment is maximum where:",
+                "options": ["Shear force is maximum", "Shear force is zero or changes sign", "Load is zero", "Deflection is zero"],
+                "correctAnswer": 1,
+                "explanation": "Since dM/dx = V, M is extreme where V = 0."
+              }
+            ]
+          },
+          {
+            "title": "Bending and Shear Stresses",
+            "content": "The flexure formula relates bending moment to stress: M/I = σ/y = E/R. Bending stress varies linearly from zero at the neutral axis to maximum at the extreme fibres: σmax = M ymax / I = M/Z, where Z = I/ymax is the section modulus.\nShear stress:\nShear stress across a section is τ = V A ȳ / (I b). For a rectangular section, it is maximum at the neutral axis and equals 1.5 times the average shear stress.",
+            "keyPoints": [
+              "M/I = σ/y = E/R",
+              "Section modulus Z = I / ymax",
+              "Rectangle: Z = b d²/6",
+              "Rectangle: τmax = 1.5 τavg"
+            ],
+            "exampleCode": "Rectangular beam 150 mm × 300 mm, M = 45 kN·m\nZ = 150 × 300² / 6 = 2.25 × 10^6 mm³\nσmax = 45 × 10^6 / 2.25 × 10^6 = 20 MPa",
+            "quiz": [
+              {
+                "question": "For a rectangular beam section, maximum shear stress is:",
+                "options": ["Equal to average", "1.5 × average", "2 × average", "4/3 × average"],
+                "correctAnswer": 1,
+                "explanation": "τmax = 1.5 V/(bd) at the neutral axis of a rectangle."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Torsion and Columns",
+        "description": "Torsion of shafts and buckling of columns",
+        "pages": [
+          {
+            "title": "Torsion of Circular Shafts",
+            "content": "A shaft transmitting torque develops shear stress that varies linearly from zero at the centre to maximum at the surface. The torsion equation is T/J = τ/r = Gθ/L, where J is the polar moment of inertia.\nPower transmitted:\nP = 2πNT/60 (N in rpm). Hollow shafts are stronger and stiffer per unit weight than solid shafts because material near the centre carries little stress.",
+            "keyPoints": [
+              "T/J = τ/r = Gθ/L",
+              "Solid shaft: J = π d⁴ / 32",
+              "Hollow shaft: J = π (D⁴ − d⁴) / 32",
+              "P = 2π N T / 60"
+            ],
+            "exampleCode": "Solid shaft transmits 30 kW at 300 rpm, τallow = 60 MPa\nT = 30,000 × 60 / (2π × 300) ≈ 955 N·m\nτ = 16T/(πd³) → d = ∛(16 × 955,000 / (π × 60)) ≈ 43.3 mm → use 45 mm",
+            "quiz": [
+              {
+                "question": "Shear stress in a solid shaft under torsion is maximum at:",
+                "options": ["The centre", "The outer surface", "Mid-radius", "Uniform everywhere"],
+                "correctAnswer": 1,
+                "explanation": "τ = T r / J increases linearly with radius."
+              }
+            ]
+          },
+          {
+            "title": "Columns and Buckling",
+            "content": "Long slender columns fail by buckling at loads far below the crushing load. Euler's formula gives the critical load: Pcr = π² E I / Le², where Le is the effective length that depends on end conditions.\nEffective lengths:\nBoth ends hinged: Le = L. One end fixed, other free: Le = 2L. Both ends fixed: Le = L/2. One fixed, one hinged: Le = L/√2.\nThe slenderness ratio Le/k decides whether a column is short (crushing) or long (buckling). Rankine's formula covers the intermediate range.",
+            "keyPoints": [
+              "Pcr = π² E I / Le²",
+              "Fixed-free: Le = 2L (weakest)",
+              "Fixed-fixed: Le = L/2 (strongest)",
+              "Slenderness ratio = Le / k"
+            ],
+            "exampleCode": "Hinged-hinged steel column, L = 3 m, I = 8 × 10^6 mm⁴, E = 200 GPa\nPcr = π² × 200,000 × 8×10^6 / 3000² ≈ 1755 kN",
+            "quiz": [
+              {
+                "question": "For a column fixed at one end and free at the other, the effective length is:",
+                "options": ["L/2", "L", "L/√2", "2L"],
+                "correctAnswer": 3,
+                "explanation": "A cantilever column buckles like half of a pin-ended column of length 2L."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between elastic limit and yield point?", "answer": "The elastic limit is the maximum stress up to which the material fully recovers on unloading; the yield point is where plastic deformation begins without much increase in load.", "difficulty": "beginner" },
+      { "question": "Why are I-sections used for beams?", "answer": "Most material is placed in the flanges, far from the neutral axis, giving a high moment of inertia and section modulus per unit weight.", "difficulty": "beginner" },
+      { "question": "Why is a hollow shaft preferred over a solid shaft?", "answer": "For the same weight it has a higher polar moment of inertia, so it transmits more torque with greater stiffness.", "difficulty": "intermediate" },
+      { "question": "What is a point of contraflexure?", "answer": "A point in a beam where the bending moment changes sign (passes through zero), typical of overhanging and continuous beams.", "difficulty": "intermediate" }
+    ]
+  },
+
+  "mech-tom": {
+    "subtitle": "Mechanisms, Gears, Flywheels and Vibrations",
+    "chapters": [
+      {
+        "title": "Mechanisms",
+        "description": "Links, pairs, kinematic chains and inversions",
+        "pages": [
+          {
+            "title": "Kinematic Links, Pairs and Chains",
+            "content": "A link is a rigid body that transmits motion. Two links in contact form a kinematic pair: lower pairs have surface contact (turning, sliding, screw), and higher pairs have point or line contact (cam and follower, gears).\nA kinematic chain becomes a mechanism when one link is fixed, and a machine when it transmits useful work.\nDegrees of freedom:\nGrübler's criterion for planar mechanisms gives mobility F = 3(n − 1) − 2j − h, where n is the number of links, j the number of lower pairs and h the number of higher pairs.",
+            "keyPoints": [
+              "Lower pair: surface contact; higher pair: point/line",
+              "F = 3(n − 1) − 2j − h",
+              "F = 1 → constrained mechanism",
+              "F = 0 → structure"
+            ],
+            "exampleCode": "Four-bar chain: n = 4, j = 4, h = 0\nF = 3(4 − 1) − 2 × 4 = 1 → constrained motion",
+            "quiz": [
+              {
+                "question": "A cam and follower form a:",
+                "options": ["Lower pair", "Higher pair", "Turning pair", "Screw pair"],
+                "correctAnswer": 1,
+                "explanation": "The cam touches the follower along a line or point, making it a higher pair."
+              }
+            ]
+          },
+          {
+            "title": "Four-Bar and Slider-Crank Mechanisms",
+            "content": "The four-bar chain is the simplest constrained linkage. Grashof's law states that if s + l ≤ p + q (shortest + longest ≤ sum of the other two), at least one link can make a full rotation.\nInversions:\nFixing different links gives inversions. Four-bar inversions include crank-rocker, double-crank and double-rocker mechanisms.\nThe single slider-crank chain is used in IC engines and reciprocating compressors. Its inversions include the Whitworth quick-return and crank-and-slotted-lever mechanisms used in shapers.",
+            "keyPoints": [
+              "Grashof: s + l ≤ p + q",
+              "Slider-crank converts rotary ↔ reciprocating motion",
+              "Quick return ratio = cutting time / return time",
+              "Inversions are obtained by fixing different links"
+            ],
+            "exampleCode": "Four-bar links: 40, 60, 70, 80 mm\ns + l = 40 + 80 = 120 ≤ p + q = 60 + 70 = 130 ✓\n→ Grashof linkage; fixing the link adjacent to the 40 mm link gives crank-rocker",
+            "quiz": [
+              {
+                "question": "The mechanism used in IC engines is based on:",
+                "options": ["Double slider chain", "Single slider-crank chain", "Four-bar double rocker", "Cam mechanism"],
+                "correctAnswer": 1,
+                "explanation": "Piston, connecting rod and crank form a single slider-crank chain."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Power Transmission",
+        "description": "Gears, gear trains and belt drives",
+        "pages": [
+          {
+            "title": "Gears and Gear Trains",
+            "content": "Gears transmit motion positively, without slip. The law of gearing requires the common normal at the contact point to pass through the pitch point, giving a constant velocity ratio. Involute tooth profiles satisfy this law and allow slight changes in centre distance.\nGear trains:\nSimple train: ratio depends only on first and last gears. Compound train: several gears on the same shaft give large ratios. Epicyclic trains have gears whose axes move, giving very large ratios in compact space (automatic gearboxes, differentials).",
+            "keyPoints": [
+              "Module m = d / T",
+              "Velocity ratio = N1/N2 = T2/T1",
+              "Standard pressure angle = 20°",
+              "Epicyclic trains give high ratios compactly"
+            ],
+            "exampleCode": "Compound train: T1 = 20 drives T2 = 60; T3 = 15 (same shaft as T2) drives T4 = 45\nSpeed ratio = (60/20) × (45/15) = 9\nInput 1800 rpm → output 200 rpm",
+            "quiz": [
+              {
+                "question": "Which tooth profile is most commonly used in gears?",
+                "options": ["Cycloidal", "Involute", "Straight", "Elliptical"],
+                "correctAnswer": 1,
+                "explanation": "Involute profiles are easy to manufacture and tolerate centre-distance variation."
+              }
+            ]
+          },
+          {
+            "title": "Belt Drives",
+            "content": "Belts transmit power between distant shafts by friction. Flat belts, V-belts and timing belts are common.\nTension ratio:\nFor a flat belt, T1/T2 = e^(µθ), where θ is the angle of lap. For a V-belt, the ratio becomes e^(µθ/sin β) because of the wedging action, so V-belts transmit more power.\nPower transmitted P = (T1 − T2) v. Centrifugal tension Tc = m v² reduces the effective tension; maximum power occurs when T = 3Tc.",
+            "keyPoints": [
+              "T1/T2 = e^(µθ)",
+              "P = (T1 − T2) v",
+              "Centrifugal tension Tc = m v²",
+              "Max power when Tc = Tmax / 3"
+            ],
+            "exampleCode": "Flat belt: µ = 0.3, θ = 160° (2.79 rad), T1 = 1500 N, v = 15 m/s\nT1/T2 = e^(0.3 × 2.79) ≈ 2.31 → T2 ≈ 649 N\nP = (1500 − 649) × 15 ≈ 12.8 kW",
+            "quiz": [
+              {
+                "question": "V-belts transmit more power than flat belts mainly because of:",
+                "options": ["Lower weight", "Wedging action in the groove", "Higher speed", "Lower friction"],
+                "correctAnswer": 1,
+                "explanation": "The groove's wedge action increases the effective friction coefficient."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Flywheels, Governors and Vibrations",
+        "description": "Speed fluctuation control and mechanical vibrations",
+        "pages": [
+          {
+            "title": "Flywheels and Governors",
+            "content": "A flywheel stores energy when supply exceeds demand and releases it when demand exceeds supply, reducing speed fluctuation within a cycle. The maximum fluctuation of energy is ΔE = I ω² Cs, where Cs is the coefficient of fluctuation of speed.\nGovernors:\nA governor controls the mean speed over many cycles by adjusting the fuel or steam supply as load changes. Centrifugal governors (Watt, Porter, Proell, Hartnell) use rotating masses. Terms include sensitiveness, stability, isochronism and hunting.",
+            "keyPoints": [
+              "Flywheel: controls fluctuation within a cycle",
+              "Governor: controls mean speed with load",
+              "ΔE = I ω² Cs",
+              "Hunting = excessive oscillation of governor"
+            ],
+            "exampleCode": "Engine: ΔE = 3000 J, mean speed 300 rpm (ω = 31.4 rad/s), Cs = 0.02\nI = ΔE / (ω² Cs) = 3000 / (986 × 0.02) ≈ 152 kg·m²",
+            "quiz": [
+              {
+                "question": "A flywheel controls:",
+                "options": ["Mean speed with load changes", "Speed fluctuation within a cycle", "Fuel supply", "Gear ratio"],
+                "correctAnswer": 1,
+                "explanation": "The flywheel smooths cyclic fluctuations; the governor controls mean speed."
+              }
+            ]
+          },
+          {
+            "title": "Mechanical Vibrations",
+            "content": "Vibration is oscillatory motion about an equilibrium position. A single-degree-of-freedom spring-mass system has natural frequency ωn = √(k/m).\nDamping:\nThe damping ratio ζ = c/(2√(km)) determines whether free vibration is underdamped (oscillatory decay), critically damped or overdamped.\nForced vibration and resonance:\nWhen the forcing frequency equals the natural frequency, amplitude becomes very large (resonance). Vibration isolation is achieved when the frequency ratio ω/ωn > √2.",
+            "keyPoints": [
+              "ωn = √(k/m), fn = ωn/2π",
+              "Static deflection: fn = 0.4985/√δ (δ in m)",
+              "Resonance when ω = ωn",
+              "Isolation requires ω/ωn > √2"
+            ],
+            "exampleCode": "Machine 200 kg on springs of total stiffness 80 kN/m\nωn = √(80,000/200) = 20 rad/s → fn ≈ 3.18 Hz\nCritical operating speed ≈ 191 rpm",
+            "quiz": [
+              {
+                "question": "Vibration isolation is effective when the frequency ratio is greater than:",
+                "options": ["0.5", "1", "√2", "2√2"],
+                "correctAnswer": 2,
+                "explanation": "Transmissibility is less than 1 only when ω/ωn > √2."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between a mechanism and a machine?", "answer": "A mechanism transmits or modifies motion; a machine is a mechanism (or combination) that also transmits useful force or work.", "difficulty": "beginner" },
+      { "question": "Why is the involute profile preferred for gears?", "answer": "It maintains a constant velocity ratio even with small centre-distance errors, has constant pressure angle and is easy to generate.", "difficulty": "intermediate" },
+      { "question": "What is the difference between a flywheel and a governor?", "answer": "A flywheel limits speed fluctuation within each cycle by storing energy; a governor adjusts the energy supply to keep mean speed constant as load varies.", "difficulty": "beginner" },
+      { "question": "What is resonance and why is it dangerous?", "answer": "When excitation frequency matches the natural frequency, amplitudes grow very large, causing noise, fatigue and failure.", "difficulty": "beginner" }
+    ]
+  },
+
+  "mech-dme": {
+    "subtitle": "Design of Shafts, Joints, Springs and Bearings",
+    "chapters": [
+      {
+        "title": "Design Fundamentals",
+        "description": "Design process, materials and theories of failure",
+        "pages": [
+          {
+            "title": "Design Process and Factor of Safety",
+            "content": "Machine design creates a component or system that performs a function safely and economically. Steps include identifying the need, defining specifications, selecting materials, calculating forces and stresses, choosing dimensions, and checking for strength, stiffness and manufacturability.\nFactor of safety:\nFor ductile materials, allowable stress = yield strength / FoS. For brittle materials, allowable stress = ultimate strength / FoS. Preferred numbers and standard sizes simplify manufacture.",
+            "keyPoints": [
+              "Ductile: design on yield strength",
+              "Brittle: design on ultimate strength",
+              "Typical FoS: 1.5–3 (static), higher for shock",
+              "Use standard sizes (R10, R20 series)"
+            ],
+            "exampleCode": "Steel with Syt = 380 MPa, FoS = 2\nσallow = 380 / 2 = 190 MPa\nRod in tension, P = 30 kN → A = 30,000/190 ≈ 158 mm² → d ≈ 14.2 mm → use 16 mm",
+            "quiz": [
+              {
+                "question": "For brittle materials, allowable stress is based on:",
+                "options": ["Yield strength", "Ultimate strength", "Endurance limit", "Hardness"],
+                "correctAnswer": 1,
+                "explanation": "Brittle materials do not yield clearly, so ultimate strength is used."
+              }
+            ]
+          },
+          {
+            "title": "Theories of Failure and Fatigue",
+            "content": "Theories of failure predict failure under combined stresses using simple tension test data.\nMaximum principal stress theory (Rankine) suits brittle materials. Maximum shear stress theory (Tresca/Guest) and distortion energy theory (von Mises) suit ductile materials, with von Mises being most accurate.\nFatigue:\nUnder fluctuating loads, parts fail below the yield strength. The endurance limit (about 0.5 × Sut for steel) is reduced by surface finish, size and stress concentration. Soderberg and Goodman lines are used for design with mean and alternating stresses.",
+            "keyPoints": [
+              "Brittle: maximum principal stress theory",
+              "Ductile: Tresca or von Mises",
+              "Endurance limit Se' ≈ 0.5 Sut (steel)",
+              "Goodman: σa/Se + σm/Sut = 1/FoS"
+            ],
+            "exampleCode": "von Mises equivalent stress (plane stress)\nσ1 = 120 MPa, σ2 = 40 MPa\nσe = √(σ1² − σ1σ2 + σ2²) = √(14400 − 4800 + 1600) ≈ 105.8 MPa",
+            "quiz": [
+              {
+                "question": "Which theory of failure is most suitable for ductile materials?",
+                "options": ["Maximum principal stress", "Maximum principal strain", "Distortion energy (von Mises)", "Total strain energy"],
+                "correctAnswer": 2,
+                "explanation": "Distortion energy theory agrees best with experiments on ductile materials."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Shafts, Keys and Couplings",
+        "description": "Design of power transmission elements",
+        "pages": [
+          {
+            "title": "Shaft Design",
+            "content": "Shafts transmit torque and often carry bending loads from gears and pulleys. Under combined bending M and torsion T, the ASME/maximum shear stress approach uses an equivalent torque Te = √(M² + T²) and equivalent moment Me = ½(M + √(M² + T²)).\nShaft diameter:\nFrom shear: d³ = 16 Te / (π τ). From bending: d³ = 32 Me / (π σb). The larger value is chosen. Shafts are also checked for deflection and critical speed.",
+            "keyPoints": [
+              "Te = √(M² + T²)",
+              "Me = ½ [M + √(M² + T²)]",
+              "Shock factors Km, Kt increase M and T",
+              "Check torsional rigidity and critical speed"
+            ],
+            "exampleCode": "M = 600 N·m, T = 800 N·m, τallow = 50 MPa\nTe = √(600² + 800²) = 1000 N·m\nd = ∛(16 × 1,000,000 / (π × 50)) ≈ 46.7 mm → use 50 mm",
+            "quiz": [
+              {
+                "question": "Equivalent twisting moment Te for combined bending and torsion is:",
+                "options": ["M + T", "√(M² + T²)", "(M + T)/2", "M × T"],
+                "correctAnswer": 1,
+                "explanation": "Te = √(M² + T²) by the maximum shear stress theory."
+              }
+            ]
+          },
+          {
+            "title": "Keys and Couplings",
+            "content": "Keys fix gears and pulleys to shafts and transmit torque. A rectangular sunk key is checked for shear (τ = 2T/(d b l)) and crushing (σc = 4T/(d h l)).\nCouplings:\nRigid couplings (sleeve, flange) join perfectly aligned shafts. Flexible couplings (bushed-pin, Oldham, universal joint) accommodate misalignment and absorb shock. In a flange coupling, the bolts are designed for shear, and the hub and flange for torsion.",
+            "keyPoints": [
+              "Key shear: τ = 2T / (d b l)",
+              "Key crushing: σc = 4T / (d h l)",
+              "Rigid coupling: no misalignment allowed",
+              "Oldham coupling: parallel offset shafts"
+            ],
+            "exampleCode": "T = 500 N·m, d = 50 mm, key b = 14 mm, h = 9 mm, τ = 50 MPa\nLength from shear: l = 2T/(d b τ) = 2 × 500,000/(50 × 14 × 50) ≈ 28.6 mm\nCheck crushing with σc = 100 MPa: l = 4T/(d h σc) ≈ 44.4 mm → use 45 mm",
+            "quiz": [
+              {
+                "question": "Which coupling connects two parallel shafts with a small lateral offset?",
+                "options": ["Sleeve coupling", "Oldham coupling", "Flange coupling", "Muff coupling"],
+                "correctAnswer": 1,
+                "explanation": "The Oldham coupling's sliding middle disc accommodates parallel offset."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Springs and Bearings",
+        "description": "Helical springs and rolling contact bearings",
+        "pages": [
+          {
+            "title": "Helical Springs",
+            "content": "Helical compression springs store energy and absorb shock. The spring index C = D/d (mean coil diameter / wire diameter) is usually between 4 and 12.\nStress and deflection:\nShear stress τ = K × 8 P D / (π d³), where the Wahl factor K = (4C − 1)/(4C − 4) + 0.615/C accounts for curvature and direct shear. Deflection δ = 8 P D³ N / (G d⁴), and stiffness k = P/δ.",
+            "keyPoints": [
+              "Spring index C = D / d",
+              "Wahl factor corrects for curvature",
+              "δ = 8 P D³ N / (G d⁴)",
+              "Springs in series: 1/k = 1/k1 + 1/k2"
+            ],
+            "exampleCode": "P = 500 N, D = 40 mm, d = 5 mm, N = 10, G = 80 GPa\nC = 8 → K = 31/28 + 0.615/8 ≈ 1.184\nτ = 1.184 × 8 × 500 × 40 / (π × 125) ≈ 482 MPa\nδ = 8 × 500 × 64,000 × 10 / (80,000 × 625) = 51.2 mm",
+            "quiz": [
+              {
+                "question": "The Wahl factor accounts for:",
+                "options": ["Spring weight", "Curvature and direct shear", "Temperature", "Number of coils"],
+                "correctAnswer": 1,
+                "explanation": "It corrects the basic torsion formula for wire curvature and direct shear stress."
+              }
+            ]
+          },
+          {
+            "title": "Rolling Contact Bearings",
+            "content": "Rolling bearings (ball and roller) have low starting friction and are standardised for easy replacement. Ball bearings suit lighter loads and higher speeds; roller bearings carry heavier loads.\nBearing life:\nRated life L10 (in millions of revolutions) = (C/P)^k, where C is the dynamic load capacity, P the equivalent load, k = 3 for ball and 10/3 for roller bearings. Equivalent load P = X Fr + Y Fa combines radial and axial loads.",
+            "keyPoints": [
+              "L10 = (C/P)^3 for ball bearings",
+              "L10 = (C/P)^(10/3) for roller bearings",
+              "P = X Fr + Y Fa",
+              "Life in hours = L10 × 10^6 / (60 N)"
+            ],
+            "exampleCode": "Ball bearing: C = 25 kN, P = 5 kN, N = 1000 rpm\nL10 = (25/5)³ = 125 million rev\nLife = 125 × 10^6 / (60 × 1000) ≈ 2083 h",
+            "quiz": [
+              {
+                "question": "If the load on a ball bearing is doubled, its life becomes:",
+                "options": ["Half", "One quarter", "One eighth", "Double"],
+                "correctAnswer": 2,
+                "explanation": "Life ∝ (1/P)³, so doubling P reduces life to 1/8."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is stress concentration?", "answer": "A local rise in stress near discontinuities such as holes, notches and fillets. It is quantified by the factor Kt = σmax/σnominal.", "difficulty": "beginner" },
+      { "question": "Why is the endurance limit important?", "answer": "It is the stress below which a material (like steel) can withstand infinite cycles, so parts under fluctuating loads are designed using it.", "difficulty": "intermediate" },
+      { "question": "Why is a hollow shaft lighter for the same strength?", "answer": "Material near the centre carries little torsional stress; removing it reduces weight with little loss in strength.", "difficulty": "beginner" },
+      { "question": "Difference between sliding and rolling contact bearings?", "answer": "Sliding bearings use a lubricant film and suit heavy loads and high speeds quietly; rolling bearings have low starting friction, are standardised and need less lubrication.", "difficulty": "intermediate" }
+    ]
+  },
+
+  "mech-thermodynamics": {
+    "subtitle": "Laws, Properties and Power Cycles",
+    "chapters": [
+      {
+        "title": "Basic Concepts and the First Law",
+        "description": "Systems, properties, work, heat and energy conservation",
+        "pages": [
+          {
+            "title": "Systems, Properties and Processes",
+            "content": "A thermodynamic system is a quantity of matter or a region in space chosen for study. A closed system exchanges energy but not mass; an open system (control volume) exchanges both; an isolated system exchanges neither.\nProperties:\nIntensive properties (pressure, temperature) do not depend on mass; extensive properties (volume, energy) do. A process is the path between states; a cycle returns to the initial state.\nThe zeroth law states that two bodies in thermal equilibrium with a third are in equilibrium with each other, which is the basis of temperature measurement.",
+            "keyPoints": [
+              "Closed, open and isolated systems",
+              "Intensive vs extensive properties",
+              "Zeroth law defines temperature",
+              "Quasi-static process: infinitely slow, reversible"
+            ],
+            "exampleCode": "Ideal gas: pV = mRT\nAir (R = 0.287 kJ/kg·K), p = 100 kPa, T = 300 K\nv = RT/p = 0.287 × 300 / 100 = 0.861 m³/kg",
+            "quiz": [
+              {
+                "question": "Which of the following is an intensive property?",
+                "options": ["Volume", "Mass", "Temperature", "Total energy"],
+                "correctAnswer": 2,
+                "explanation": "Temperature does not depend on the amount of matter."
+              }
+            ]
+          },
+          {
+            "title": "First Law of Thermodynamics",
+            "content": "The first law is the law of conservation of energy. For a closed system: Q − W = ΔU. For a cycle, the net heat transfer equals the net work done.\nSteady flow energy equation (SFEE):\nFor open systems in steady state: q − w = Δh + ΔV²/2 + gΔz (per unit mass). It is applied to turbines, compressors, nozzles, boilers and heat exchangers.\nWork in common processes: isobaric W = pΔV; isothermal W = p1V1 ln(V2/V1); polytropic W = (p1V1 − p2V2)/(n − 1).",
+            "keyPoints": [
+              "Q − W = ΔU (closed system)",
+              "Enthalpy h = u + pv",
+              "SFEE for turbines, nozzles, compressors",
+              "PMM1 is impossible"
+            ],
+            "exampleCode": "Turbine: h1 = 3200 kJ/kg, h2 = 2500 kJ/kg, ṁ = 10 kg/s (adiabatic, ΔKE, ΔPE ≈ 0)\nPower = ṁ (h1 − h2) = 10 × 700 = 7000 kW = 7 MW",
+            "quiz": [
+              {
+                "question": "For a closed system, the first law is written as:",
+                "options": ["Q = W", "Q − W = ΔU", "Q + W = ΔH", "ΔS = Q/T"],
+                "correctAnswer": 1,
+                "explanation": "Net heat added minus work done by the system equals change in internal energy."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Second Law and Entropy",
+        "description": "Heat engines, Carnot cycle and entropy",
+        "pages": [
+          {
+            "title": "Second Law and the Carnot Cycle",
+            "content": "The second law sets the direction of processes and the limits of energy conversion.\nKelvin-Planck statement:\nNo heat engine operating in a cycle can convert all heat received into work.\nClausius statement:\nHeat cannot flow from a colder to a hotter body without external work.\nThe Carnot cycle (two isothermal and two adiabatic reversible processes) has the maximum possible efficiency between two temperatures: ηCarnot = 1 − TL/TH.",
+            "keyPoints": [
+              "η = W/QH = 1 − QL/QH",
+              "ηCarnot = 1 − TL/TH (in Kelvin)",
+              "COP refrigerator = QL / W",
+              "PMM2 violates the second law"
+            ],
+            "exampleCode": "Engine between 800 K and 300 K\nηmax = 1 − 300/800 = 62.5%\nCarnot refrigerator between 263 K and 303 K: COP = 263/40 ≈ 6.58",
+            "quiz": [
+              {
+                "question": "A Carnot engine works between 600 K and 300 K. Its efficiency is:",
+                "options": ["25%", "50%", "75%", "100%"],
+                "correctAnswer": 1,
+                "explanation": "η = 1 − 300/600 = 0.5 = 50%."
+              }
+            ]
+          },
+          {
+            "title": "Entropy",
+            "content": "Entropy is a property that measures disorder and the unavailability of energy for work. For a reversible process, dS = δQ/T.\nClausius inequality:\n∮ δQ/T ≤ 0, with equality for reversible cycles. The entropy of an isolated system never decreases: ΔS ≥ 0 (principle of increase of entropy).\nIrreversibilities such as friction, unrestrained expansion and heat transfer through a finite temperature difference generate entropy and reduce available work.",
+            "keyPoints": [
+              "dS = δQrev / T",
+              "Isolated system: ΔS ≥ 0",
+              "Reversible adiabatic = isentropic",
+              "Ideal gas: Δs = cp ln(T2/T1) − R ln(p2/p1)"
+            ],
+            "exampleCode": "1 kg water heated from 300 K to 350 K (c = 4.18 kJ/kg·K)\nΔS = c ln(T2/T1) = 4.18 × ln(350/300) ≈ 0.644 kJ/K",
+            "quiz": [
+              {
+                "question": "A reversible adiabatic process is also called:",
+                "options": ["Isothermal", "Isentropic", "Isobaric", "Isochoric"],
+                "correctAnswer": 1,
+                "explanation": "With no heat transfer and no irreversibility, entropy remains constant."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Power and Air-Standard Cycles",
+        "description": "Rankine, Otto and Diesel cycles",
+        "pages": [
+          {
+            "title": "Rankine Cycle",
+            "content": "The Rankine cycle is the ideal cycle for steam power plants. Its four processes are: 1-2 isentropic pumping, 2-3 constant-pressure heat addition in the boiler, 3-4 isentropic expansion in the turbine and 4-1 constant-pressure heat rejection in the condenser.\nImproving efficiency:\nIncrease boiler pressure, superheat the steam, lower condenser pressure, and use reheating and regeneration (feed-water heaters).",
+            "keyPoints": [
+              "η = (WT − WP) / Qin",
+              "Pump work is small compared to turbine work",
+              "Superheating reduces moisture at turbine exit",
+              "Reheat and regeneration raise efficiency"
+            ],
+            "exampleCode": "h1 = 192 kJ/kg (pump in), h2 = 200, h3 = 3400 (turbine in), h4 = 2300\nWT = 3400 − 2300 = 1100, WP = 8\nQin = 3400 − 200 = 3200\nη = (1100 − 8)/3200 ≈ 34.1%",
+            "quiz": [
+              {
+                "question": "Which change increases Rankine cycle efficiency?",
+                "options": ["Raising condenser pressure", "Lowering boiler pressure", "Superheating the steam", "Removing the pump"],
+                "correctAnswer": 2,
+                "explanation": "Superheating raises the mean temperature of heat addition."
+              }
+            ]
+          },
+          {
+            "title": "Otto and Diesel Cycles",
+            "content": "Air-standard cycles model internal combustion engines.\nOtto cycle (petrol engines):\nHeat is added at constant volume. Efficiency η = 1 − 1/r^(γ−1), depending only on compression ratio r.\nDiesel cycle (diesel engines):\nHeat is added at constant pressure. Efficiency η = 1 − (1/r^(γ−1)) × (ρ^γ − 1)/(γ(ρ − 1)), where ρ is the cut-off ratio.\nFor the same compression ratio Otto is more efficient, but diesel engines operate at much higher compression ratios, so they are more efficient in practice.",
+            "keyPoints": [
+              "Otto: constant-volume heat addition",
+              "Diesel: constant-pressure heat addition",
+              "ηOtto = 1 − 1/r^(γ−1)",
+              "Same r: ηOtto > ηDiesel"
+            ],
+            "exampleCode": "Otto cycle: r = 8, γ = 1.4\nη = 1 − 1/8^0.4 = 1 − 1/2.297 ≈ 56.5%",
+            "quiz": [
+              {
+                "question": "The efficiency of the Otto cycle depends only on:",
+                "options": ["Cut-off ratio", "Compression ratio (and γ)", "Heat supplied", "Engine speed"],
+                "correctAnswer": 1,
+                "explanation": "ηOtto = 1 − 1/r^(γ−1)."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between heat and work?", "answer": "Both are energy in transit. Heat transfers due to temperature difference; work is energy transfer by other means, such as a force acting through a distance.", "difficulty": "beginner" },
+      { "question": "Why can no engine be 100% efficient?", "answer": "The second law (Kelvin-Planck) requires some heat to be rejected to a low-temperature sink in any cyclic heat engine.", "difficulty": "beginner" },
+      { "question": "What is entropy physically?", "answer": "A measure of molecular disorder and of the energy unavailable for useful work; it increases in all real processes in isolated systems.", "difficulty": "intermediate" },
+      { "question": "Why are diesel engines more efficient than petrol engines?", "answer": "They operate at much higher compression ratios (15–22 vs 8–12), which more than compensates for the lower efficiency of constant-pressure heat addition.", "difficulty": "intermediate" }
+    ]
+  },
+
+  "mech-hmt": {
+    "subtitle": "Conduction, Convection, Radiation and Heat Exchangers",
+    "chapters": [
+      {
+        "title": "Conduction",
+        "description": "Fourier's law, thermal resistance and fins",
+        "pages": [
+          {
+            "title": "Fourier's Law and Thermal Resistance",
+            "content": "Conduction is heat transfer through a medium due to molecular interaction. Fourier's law states q = −k A dT/dx, where k is the thermal conductivity.\nThermal resistance:\nFor a plane wall, R = L/(kA). Heat flow Q = ΔT / ΣR, just like current in an electrical circuit. Composite walls are treated as resistances in series or parallel. For a cylinder, R = ln(r2/r1)/(2πkL).",
+            "keyPoints": [
+              "Q = −k A dT/dx",
+              "Plane wall: R = L / (kA)",
+              "Cylinder: R = ln(r2/r1) / (2πkL)",
+              "Metals: high k; insulators: low k"
+            ],
+            "exampleCode": "Brick wall: L = 0.2 m, k = 0.7 W/m·K, A = 10 m², ΔT = 25 °C\nR = 0.2/(0.7 × 10) ≈ 0.0286 K/W\nQ = 25/0.0286 ≈ 875 W",
+            "quiz": [
+              {
+                "question": "Thermal resistance of a plane wall is:",
+                "options": ["kA/L", "L/(kA)", "kL/A", "A/(kL)"],
+                "correctAnswer": 1,
+                "explanation": "R = L/(kA) by analogy with electrical resistance."
+              }
+            ]
+          },
+          {
+            "title": "Critical Radius and Fins",
+            "content": "Critical radius of insulation:\nAdding insulation to a small pipe or wire can increase heat loss, because the outer surface area grows. Heat loss is maximum at the critical radius rc = k/h for cylinders. Electrical wires use this effect to dissipate heat.\nFins:\nFins (extended surfaces) increase area to enhance heat transfer, as in motorcycle engines and heat sinks. Fin effectiveness is the ratio of heat transfer with the fin to that without it. Fin efficiency compares actual heat transfer with that of an ideal fin at base temperature.",
+            "keyPoints": [
+              "Cylinder: rc = k/h; sphere: rc = 2k/h",
+              "Fins are useful when h is low",
+              "Fin parameter m = √(hP/(kA))",
+              "Thin, closely spaced fins of high-k material work best"
+            ],
+            "exampleCode": "Insulation k = 0.1 W/m·K, h = 10 W/m²·K\nrc = k/h = 0.1/10 = 0.01 m = 10 mm\nA pipe of radius < 10 mm loses MORE heat when lightly insulated",
+            "quiz": [
+              {
+                "question": "The critical radius of insulation for a cylinder is:",
+                "options": ["h/k", "k/h", "2k/h", "k/2h"],
+                "correctAnswer": 1,
+                "explanation": "For cylinders, rc = k/h."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Convection and Radiation",
+        "description": "Newton's law of cooling, dimensionless numbers and radiation",
+        "pages": [
+          {
+            "title": "Convection",
+            "content": "Convection is heat transfer between a surface and a moving fluid. Newton's law of cooling gives Q = h A (Ts − T∞), where h is the convection coefficient.\nForced convection uses a pump or fan; natural (free) convection is driven by buoyancy.\nDimensionless numbers:\nReynolds number Re (flow regime), Prandtl number Pr (momentum vs thermal diffusivity), Nusselt number Nu = hL/k (convective vs conductive heat transfer) and Grashof number Gr (buoyancy, natural convection). Correlations like Nu = 0.023 Re^0.8 Pr^0.4 (Dittus-Boelter) give h.",
+            "keyPoints": [
+              "Q = h A (Ts − T∞)",
+              "Nu = h L / k",
+              "Forced: Nu = f(Re, Pr); natural: Nu = f(Gr, Pr)",
+              "Turbulent flow increases h"
+            ],
+            "exampleCode": "Turbulent water flow in a tube: Re = 50,000, Pr = 5, D = 0.025 m, k = 0.6 W/m·K\nNu = 0.023 × 50,000^0.8 × 5^0.4 ≈ 0.023 × 5,743 × 1.904 ≈ 251\nh = Nu k / D = 251 × 0.6 / 0.025 ≈ 6,030 W/m²·K",
+            "quiz": [
+              {
+                "question": "Natural convection is characterised mainly by the:",
+                "options": ["Reynolds number", "Grashof number", "Mach number", "Euler number"],
+                "correctAnswer": 1,
+                "explanation": "The Grashof number represents buoyancy-driven flow."
+              }
+            ]
+          },
+          {
+            "title": "Radiation",
+            "content": "Radiation is heat transfer by electromagnetic waves and needs no medium. A black body absorbs all incident radiation and emits the maximum possible: Eb = σ T⁴ (Stefan-Boltzmann law), σ = 5.67 × 10⁻⁸ W/m²·K⁴.\nReal surfaces emit εσT⁴, where ε is emissivity. Kirchhoff's law says emissivity equals absorptivity at equilibrium. Wien's displacement law: λmax T = 2898 µm·K.\nRadiation exchange between surfaces depends on view factors.",
+            "keyPoints": [
+              "E = ε σ T⁴",
+              "Black body: ε = 1",
+              "α + ρ + τ = 1",
+              "Wien: λmax T = 2898 µm·K"
+            ],
+            "exampleCode": "Small body (ε = 0.8, A = 0.5 m²) at 500 K in large room at 300 K\nQ = εσA(T1⁴ − T2⁴) = 0.8 × 5.67e-8 × 0.5 × (6.25e10 − 8.1e9)\n  ≈ 1,234 W",
+            "quiz": [
+              {
+                "question": "According to the Stefan-Boltzmann law, black body emission is proportional to:",
+                "options": ["T", "T²", "T³", "T⁴"],
+                "correctAnswer": 3,
+                "explanation": "Eb = σ T⁴ (absolute temperature)."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Heat Exchangers",
+        "description": "Types, LMTD and NTU methods",
+        "pages": [
+          {
+            "title": "Types of Heat Exchangers and LMTD",
+            "content": "Heat exchangers transfer heat between two fluids. Types include double-pipe (parallel or counter flow), shell-and-tube, cross-flow and plate exchangers.\nLMTD method:\nQ = U A ΔTlm, where ΔTlm = (ΔT1 − ΔT2)/ln(ΔT1/ΔT2). For the same inlet and outlet temperatures, counter flow has a larger LMTD than parallel flow, so it needs less area.\nFouling deposits over time add thermal resistance and reduce U.",
+            "keyPoints": [
+              "Q = U A ΔTlm",
+              "Counter flow is more effective than parallel flow",
+              "1/U = 1/hi + Rwall + 1/ho + Rfouling",
+              "Shell-and-tube is the most common industrial type"
+            ],
+            "exampleCode": "Counter flow: hot 150 → 90 °C, cold 30 → 70 °C\nΔT1 = 150 − 70 = 80, ΔT2 = 90 − 30 = 60\nLMTD = (80 − 60)/ln(80/60) ≈ 69.5 °C",
+            "quiz": [
+              {
+                "question": "For the same temperatures, which arrangement requires less area?",
+                "options": ["Parallel flow", "Counter flow", "Both the same", "Cross flow always"],
+                "correctAnswer": 1,
+                "explanation": "Counter flow gives a higher LMTD, so less area is needed."
+              }
+            ]
+          },
+          {
+            "title": "Effectiveness-NTU Method",
+            "content": "When outlet temperatures are unknown, the effectiveness-NTU method is easier. Effectiveness ε = Q / Qmax, where Qmax = Cmin (Th,in − Tc,in).\nNumber of transfer units: NTU = U A / Cmin. The capacity ratio C = Cmin/Cmax. Charts or formulas give ε as a function of NTU and C for each configuration.\nIn evaporators and condensers, one fluid changes phase (C = 0), and ε = 1 − e^(−NTU) for all flow arrangements.",
+            "keyPoints": [
+              "ε = Q / Qmax",
+              "NTU = U A / Cmin",
+              "C = Cmin / Cmax",
+              "Phase change: ε = 1 − e^(−NTU)"
+            ],
+            "exampleCode": "Condenser: NTU = 2 (C = 0)\nε = 1 − e^(−2) ≈ 0.865\nCmin = 4 kW/K, ΔTmax = 50 °C → Q = 0.865 × 4 × 50 ≈ 173 kW",
+            "quiz": [
+              {
+                "question": "The NTU of a heat exchanger is defined as:",
+                "options": ["Q/Qmax", "UA/Cmin", "Cmin/Cmax", "UA/Cmax"],
+                "correctAnswer": 1,
+                "explanation": "NTU = U A / Cmin indicates the size of the exchanger."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between thermal conductivity and thermal diffusivity?", "answer": "Conductivity k measures ability to conduct heat; diffusivity α = k/(ρc) measures how fast temperature changes propagate through a material.", "difficulty": "intermediate" },
+      { "question": "Why are fins used?", "answer": "To increase surface area and enhance heat transfer when the convection coefficient is low, such as on air-cooled engines and electronics.", "difficulty": "beginner" },
+      { "question": "What does the Nusselt number represent?", "answer": "The ratio of convective to conductive heat transfer across the fluid layer; Nu = hL/k.", "difficulty": "beginner" },
+      { "question": "Why is counter flow better than parallel flow?", "answer": "It maintains a more uniform temperature difference along the exchanger, giving a higher LMTD and allowing the cold outlet to exceed the hot outlet temperature.", "difficulty": "intermediate" }
+    ]
+  },
+
+  "fluid-mechanics": {
+    "subtitle": "Fluid Statics, Kinematics, Dynamics and Pipe Flow",
+    "chapters": [
+      {
+        "title": "Fluid Properties and Statics",
+        "description": "Properties of fluids, pressure and its measurement",
+        "pages": [
+          {
+            "title": "Properties of Fluids",
+            "content": "A fluid deforms continuously under shear stress. Important properties are density ρ, specific weight w = ρg, specific gravity, viscosity, surface tension, capillarity and compressibility.\nViscosity:\nNewton's law of viscosity: τ = µ du/dy, where µ is the dynamic viscosity. Kinematic viscosity ν = µ/ρ. Fluids that obey this linear law are Newtonian (water, air); others such as paints and blood are non-Newtonian.\nViscosity of liquids decreases with temperature, while that of gases increases.",
+            "keyPoints": [
+              "τ = µ du/dy",
+              "ν = µ / ρ (m²/s)",
+              "Water: ρ = 1000 kg/m³",
+              "Capillary rise h = 4σ cos θ / (ρ g d)"
+            ],
+            "exampleCode": "Plate moving at 0.5 m/s over oil film 1 mm thick, µ = 0.2 Pa·s\nτ = µ du/dy = 0.2 × 0.5 / 0.001 = 100 Pa",
+            "quiz": [
+              {
+                "question": "As temperature increases, the viscosity of a liquid:",
+                "options": ["Increases", "Decreases", "Remains constant", "Becomes zero"],
+                "correctAnswer": 1,
+                "explanation": "Cohesive forces weaken with temperature, reducing liquid viscosity."
+              }
+            ]
+          },
+          {
+            "title": "Pressure and Hydrostatic Forces",
+            "content": "Pressure in a static fluid increases with depth: p = ρ g h. Pascal's law states that pressure at a point acts equally in all directions.\nAbsolute pressure = atmospheric pressure + gauge pressure. Pressure is measured with piezometers, U-tube manometers, differential manometers and Bourdon gauges.\nHydrostatic force:\nOn a plane submerged surface F = ρ g A h̄, acting at the centre of pressure h* = h̄ + IG/(A h̄), which is always below the centroid.\nBuoyancy (Archimedes): upthrust equals the weight of fluid displaced.",
+            "keyPoints": [
+              "p = ρ g h",
+              "pabs = patm + pgauge",
+              "F = ρ g A h̄",
+              "Centre of pressure lies below the centroid"
+            ],
+            "exampleCode": "Vertical gate 2 m wide × 3 m high, top edge at water surface\nh̄ = 1.5 m, A = 6 m²\nF = 1000 × 9.81 × 6 × 1.5 ≈ 88.3 kN\nh* = 1.5 + (2 × 3³/12)/(6 × 1.5) = 1.5 + 0.5 = 2.0 m",
+            "quiz": [
+              {
+                "question": "The pressure at 10 m depth in water (gauge) is about:",
+                "options": ["9.81 kPa", "98.1 kPa", "981 kPa", "1 MPa"],
+                "correctAnswer": 1,
+                "explanation": "p = 1000 × 9.81 × 10 = 98,100 Pa ≈ 98.1 kPa."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Fluid Kinematics and Dynamics",
+        "description": "Continuity, Bernoulli's equation and flow measurement",
+        "pages": [
+          {
+            "title": "Types of Flow and Continuity",
+            "content": "Flow can be steady or unsteady, uniform or non-uniform, laminar or turbulent, compressible or incompressible, and rotational or irrotational.\nContinuity equation:\nFor steady incompressible flow, mass conservation gives A1 V1 = A2 V2 = Q (discharge). When a pipe narrows, velocity increases.\nStreamlines are lines tangent to the velocity everywhere; in steady flow they coincide with pathlines and streaklines.",
+            "keyPoints": [
+              "Q = A V (m³/s)",
+              "A1 V1 = A2 V2",
+              "Laminar: smooth layers; turbulent: random mixing",
+              "Steady flow: streamline = pathline = streakline"
+            ],
+            "exampleCode": "Pipe reduces from 200 mm to 100 mm diameter, V1 = 2 m/s\nA1/A2 = (200/100)² = 4\nV2 = 4 × 2 = 8 m/s\nQ = π × 0.2²/4 × 2 ≈ 0.0628 m³/s",
+            "quiz": [
+              {
+                "question": "If a pipe's diameter is halved, the velocity becomes:",
+                "options": ["Half", "Double", "Four times", "Same"],
+                "correctAnswer": 2,
+                "explanation": "Area falls to one quarter, so velocity rises four times."
+              }
+            ]
+          },
+          {
+            "title": "Bernoulli's Equation and Flow Measurement",
+            "content": "Bernoulli's equation states that for steady, ideal, incompressible flow along a streamline, total head is constant: p/(ρg) + V²/(2g) + z = constant (pressure head + velocity head + datum head).\nApplications:\nThe venturimeter and orifice meter measure discharge in pipes from the pressure difference between two sections: Q = Cd A1 A2 √(2gh) / √(A1² − A2²). The Pitot tube measures local velocity: V = √(2gh).",
+            "keyPoints": [
+              "p/ρg + V²/2g + z = constant",
+              "Venturi Cd ≈ 0.96–0.99",
+              "Orifice meter Cd ≈ 0.6–0.65",
+              "Pitot tube: V = Cv √(2gh)"
+            ],
+            "exampleCode": "Pitot tube shows a head difference of 0.2 m of water\nV = √(2 × 9.81 × 0.2) ≈ 1.98 m/s",
+            "quiz": [
+              {
+                "question": "Bernoulli's equation is based on conservation of:",
+                "options": ["Mass", "Momentum", "Energy", "Volume"],
+                "correctAnswer": 2,
+                "explanation": "It is the energy equation per unit weight along a streamline."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Flow Through Pipes",
+        "description": "Losses in pipes and laminar/turbulent flow",
+        "pages": [
+          {
+            "title": "Reynolds Number and Laminar Flow",
+            "content": "The Reynolds number Re = ρVD/µ = VD/ν compares inertial forces to viscous forces. In pipes, flow is laminar for Re < 2000, transitional between 2000 and 4000, and turbulent above 4000.\nLaminar pipe flow (Hagen-Poiseuille):\nThe velocity profile is parabolic, with maximum velocity twice the average. The pressure drop is Δp = 32 µ V L / D², and the friction factor f = 64/Re.",
+            "keyPoints": [
+              "Re = V D / ν",
+              "Laminar: Re < 2000",
+              "Laminar f = 64 / Re",
+              "Vmax = 2 Vavg (laminar)"
+            ],
+            "exampleCode": "Oil: ν = 1 × 10⁻⁴ m²/s, D = 0.05 m, V = 2 m/s\nRe = 2 × 0.05 / 10⁻⁴ = 1000 → laminar\nf = 64/1000 = 0.064",
+            "quiz": [
+              {
+                "question": "In laminar pipe flow, the friction factor is:",
+                "options": ["0.316/Re^0.25", "64/Re", "16/Re", "Constant"],
+                "correctAnswer": 1,
+                "explanation": "From Hagen-Poiseuille, f = 64/Re (Darcy friction factor)."
+              }
+            ]
+          },
+          {
+            "title": "Major and Minor Losses",
+            "content": "Major loss:\nFriction along a pipe causes head loss given by the Darcy-Weisbach equation: hf = f L V² / (2 g D). For turbulent flow, f depends on Re and relative roughness and is read from the Moody chart.\nMinor losses:\nLosses at bends, valves, entrances, exits, sudden expansions and contractions: hm = K V²/(2g). Sudden expansion loss = (V1 − V2)²/(2g).\nPipes in series add head losses; pipes in parallel share the same head loss.",
+            "keyPoints": [
+              "hf = f L V² / (2 g D)",
+              "Minor loss hm = K V² / 2g",
+              "Exit loss = V²/2g",
+              "Parallel pipes: equal head loss"
+            ],
+            "exampleCode": "Pipe: L = 500 m, D = 0.2 m, V = 1.5 m/s, f = 0.02\nhf = 0.02 × 500 × 1.5² / (2 × 9.81 × 0.2) ≈ 5.73 m",
+            "quiz": [
+              {
+                "question": "For pipes connected in parallel, which quantity is the same in each pipe?",
+                "options": ["Discharge", "Velocity", "Head loss", "Diameter"],
+                "correctAnswer": 2,
+                "explanation": "All parallel pipes connect the same two junctions, so head loss is equal."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between Newtonian and non-Newtonian fluids?", "answer": "Newtonian fluids have constant viscosity (shear stress proportional to shear rate); non-Newtonian fluids have viscosity that changes with shear rate.", "difficulty": "beginner" },
+      { "question": "State the assumptions of Bernoulli's equation.", "answer": "Steady, incompressible, inviscid flow along a streamline with no shaft work or heat transfer.", "difficulty": "beginner" },
+      { "question": "What is the significance of Reynolds number?", "answer": "It is the ratio of inertial to viscous forces and predicts whether flow is laminar or turbulent.", "difficulty": "beginner" },
+      { "question": "Why is the centre of pressure below the centroid?", "answer": "Pressure increases with depth, so the resultant force acts nearer the deeper part of the surface.", "difficulty": "intermediate" }
+    ]
+  },
+
+  "mech-manufacturing": {
+    "subtitle": "Casting, Forming, Welding and Machining",
+    "chapters": [
+      {
+        "title": "Casting and Metal Forming",
+        "description": "Primary shaping processes",
+        "pages": [
+          {
+            "title": "Metal Casting",
+            "content": "Casting produces parts by pouring molten metal into a mould cavity and letting it solidify. Sand casting is the most versatile and widely used process.\nSand casting elements:\nPattern (with allowances for shrinkage, machining, draft and distortion), moulding sand, cores for internal cavities, and the gating system (pouring basin, sprue, runner, gates) with risers to feed shrinkage.\nOther processes include die casting, investment casting, centrifugal casting and shell moulding.",
+            "keyPoints": [
+              "Pattern allowances: shrinkage, draft, machining",
+              "Risers compensate for solidification shrinkage",
+              "Chvorinov's rule: t = C (V/A)²",
+              "Defects: blow holes, shrinkage cavity, cold shut, misrun"
+            ],
+            "exampleCode": "Chvorinov's rule: t = C (V/A)²\nCube 100 mm side: V/A = 100³/(6 × 100²) = 16.7 mm\nRiser must have V/A larger than casting so it solidifies last",
+            "quiz": [
+              {
+                "question": "The function of a riser in casting is to:",
+                "options": ["Hold the core", "Feed molten metal to compensate shrinkage", "Cool the mould", "Remove sand"],
+                "correctAnswer": 1,
+                "explanation": "The riser solidifies last and supplies metal to shrinking sections."
+              }
+            ]
+          },
+          {
+            "title": "Metal Forming",
+            "content": "Metal forming changes the shape of a workpiece by plastic deformation without removing material.\nBulk forming:\nRolling (plates, sheets), forging (shafts, connecting rods), extrusion (rods, tubes, sections) and wire drawing.\nSheet metal forming:\nShearing, blanking, punching, bending and deep drawing.\nHot working is done above the recrystallisation temperature and needs lower forces; cold working gives better finish, accuracy and strength through strain hardening.",
+            "keyPoints": [
+              "Hot working: above recrystallisation temperature",
+              "Cold working: strain hardening, better finish",
+              "Forging improves grain flow and strength",
+              "Blanking: piece is product; punching: hole is product"
+            ],
+            "exampleCode": "Rolling: reduce strip from 25 mm to 20 mm thick\nDraft = 25 − 20 = 5 mm\nReduction = 5/25 = 20%",
+            "quiz": [
+              {
+                "question": "Hot working is performed:",
+                "options": ["Below room temperature", "Above the recrystallisation temperature", "At melting point", "Only on non-ferrous metals"],
+                "correctAnswer": 1,
+                "explanation": "Above recrystallisation, new grains form and strain hardening is avoided."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Joining Processes",
+        "description": "Welding, brazing and soldering",
+        "pages": [
+          {
+            "title": "Arc Welding Processes",
+            "content": "Welding joins metals by melting and fusing them, with or without filler metal.\nArc welding processes:\nShielded Metal Arc Welding (SMAW, stick welding) uses a flux-coated electrode. Gas Metal Arc Welding (MIG/MAG) uses a continuously fed wire and shielding gas. Gas Tungsten Arc Welding (TIG) uses a non-consumable tungsten electrode for high-quality welds on thin and non-ferrous metals. Submerged Arc Welding (SAW) is used for thick plates with high deposition rates.",
+            "keyPoints": [
+              "Heat input = V I η / travel speed",
+              "TIG: non-consumable tungsten electrode",
+              "MIG: consumable wire + inert gas",
+              "Flux protects weld pool from oxidation"
+            ],
+            "exampleCode": "Arc: V = 25 V, I = 200 A, η = 0.8, travel speed = 5 mm/s\nHeat input = 25 × 200 × 0.8 / 5 = 800 J/mm",
+            "quiz": [
+              {
+                "question": "Which welding process uses a non-consumable electrode?",
+                "options": ["MIG", "TIG", "SMAW", "SAW"],
+                "correctAnswer": 1,
+                "explanation": "TIG uses a tungsten electrode that does not melt."
+              }
+            ]
+          },
+          {
+            "title": "Other Joining Methods and Weld Defects",
+            "content": "Gas welding (oxy-acetylene) uses a flame at about 3200 °C. Resistance welding (spot, seam) uses heat from electrical resistance at the joint and is used widely in car bodies. Solid-state processes such as friction welding and friction stir welding join without melting.\nBrazing and soldering join parts using a filler that melts below the base metal: above 450 °C for brazing, below 450 °C for soldering.\nCommon weld defects include porosity, cracks, lack of fusion, undercut and slag inclusion.",
+            "keyPoints": [
+              "Spot welding: automotive body panels",
+              "Brazing > 450 °C; soldering < 450 °C",
+              "Friction stir welding: solid-state",
+              "NDT: X-ray, ultrasonic, dye penetrant"
+            ],
+            "exampleCode": "Resistance welding heat: H = I² R t\nI = 10,000 A, R = 100 µΩ, t = 0.1 s\nH = 10^8 × 10^-4 × 0.1 = 1000 J",
+            "quiz": [
+              {
+                "question": "Brazing differs from welding because:",
+                "options": ["It uses no heat", "The base metal does not melt", "It needs an electrode", "It is only for plastics"],
+                "correctAnswer": 1,
+                "explanation": "In brazing only the filler melts and flows into the joint by capillary action."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Machining",
+        "description": "Metal cutting and machine tools",
+        "pages": [
+          {
+            "title": "Mechanics of Metal Cutting",
+            "content": "Machining removes material as chips using a cutting tool. In orthogonal cutting the cutting edge is perpendicular to the cutting velocity; in oblique cutting it is inclined.\nChips:\nContinuous chips form with ductile materials, discontinuous chips with brittle materials, and continuous chips with a built-up edge at low speeds.\nTool life:\nTaylor's tool-life equation: V T^n = C, where V is the cutting speed, T the tool life and n depends on tool material (≈0.1 HSS, 0.25 carbide).",
+            "keyPoints": [
+              "Taylor: V T^n = C",
+              "Chip thickness ratio r = t / tc",
+              "Merchant's circle analyses cutting forces",
+              "Tool materials: HSS, carbide, ceramic, CBN, diamond"
+            ],
+            "exampleCode": "Carbide tool, n = 0.25, C = 300 (V in m/min, T in min)\nAt V = 150 m/min: T = (300/150)^(1/0.25) = 2⁴ = 16 min",
+            "quiz": [
+              {
+                "question": "Taylor's tool-life equation is:",
+                "options": ["V T = C", "V T^n = C", "V^n T = C", "V/T = C"],
+                "correctAnswer": 1,
+                "explanation": "V T^n = C relates cutting speed and tool life."
+              }
+            ]
+          },
+          {
+            "title": "Machine Tools and Non-Traditional Machining",
+            "content": "Common machine tools are the lathe (turning, facing, threading), milling machine (flat and contoured surfaces, slots, gears), drilling machine, shaper, and grinding machine (fine finish).\nMachining time for turning: t = L / (f N), where f is feed per revolution and N is spindle speed.\nNon-traditional machining:\nUsed for hard materials and complex shapes: EDM (electrical discharge), ECM (electrochemical), LBM (laser), USM (ultrasonic) and AJM/WJM (abrasive and water jet).",
+            "keyPoints": [
+              "N = 1000 V / (π D)",
+              "Turning time = L / (f N)",
+              "EDM works only on conductive materials",
+              "CNC machines automate tool paths"
+            ],
+            "exampleCode": "Turn a 50 mm bar, 200 mm long, V = 30 m/min, f = 0.2 mm/rev\nN = 1000 × 30 / (π × 50) ≈ 191 rpm\nt = 200 / (0.2 × 191) ≈ 5.2 min",
+            "quiz": [
+              {
+                "question": "EDM can machine:",
+                "options": ["Only plastics", "Electrically conductive materials", "Only wood", "Glass"],
+                "correctAnswer": 1,
+                "explanation": "EDM removes material by sparks, so the workpiece must conduct electricity."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between casting and forging?", "answer": "Casting shapes metal by pouring it molten into a mould; forging shapes solid metal by compressive force. Forging gives better grain structure and strength.", "difficulty": "beginner" },
+      { "question": "What is a built-up edge?", "answer": "Work material welded onto the tool tip at low cutting speeds, which changes tool geometry and spoils surface finish.", "difficulty": "intermediate" },
+      { "question": "Why is draft given on patterns?", "answer": "A slight taper on vertical faces allows the pattern to be withdrawn from the mould without damaging it.", "difficulty": "beginner" },
+      { "question": "What is the difference between MIG and TIG welding?", "answer": "MIG uses a consumable wire electrode and is faster; TIG uses a non-consumable tungsten electrode with separate filler and gives higher quality welds.", "difficulty": "beginner" }
+    ]
+  },
+
+  "mech-rac": {
+    "subtitle": "Refrigeration Cycles, Psychrometry and AC Systems",
+    "chapters": [
+      {
+        "title": "Refrigeration Fundamentals",
+        "description": "Units, COP and the reversed Carnot cycle",
+        "pages": [
+          {
+            "title": "Refrigeration Basics",
+            "content": "Refrigeration removes heat from a low-temperature space and rejects it to a higher-temperature surroundings, which requires work input.\nUnit:\nOne ton of refrigeration (TR) is the cooling rate needed to freeze one ton of water at 0 °C in 24 hours, equal to 3.517 kW (211 kJ/min).\nCoefficient of performance:\nCOP = refrigerating effect / work input. The reversed Carnot cycle gives the maximum COP = TL/(TH − TL).",
+            "keyPoints": [
+              "1 TR = 3.517 kW = 211 kJ/min",
+              "COP = RE / W",
+              "COPCarnot = TL / (TH − TL)",
+              "Heat pump COP = COPref + 1"
+            ],
+            "exampleCode": "AC removes 7 kW of heat using 2 kW of power\nCOP = 7/2 = 3.5\nCapacity = 7 / 3.517 ≈ 2 TR",
+            "quiz": [
+              {
+                "question": "One ton of refrigeration equals about:",
+                "options": ["1 kW", "3.517 kW", "10 kW", "211 kW"],
+                "correctAnswer": 1,
+                "explanation": "1 TR = 3.517 kW = 211 kJ/min."
+              }
+            ]
+          },
+          {
+            "title": "Refrigerants",
+            "content": "A refrigerant absorbs heat by evaporating at low pressure and releases it by condensing at high pressure.\nDesirable properties:\nLow boiling point, high latent heat, moderate pressures, non-toxic, non-flammable, chemically stable, low cost, and environmentally safe.\nEnvironment:\nCFCs (R-12) damage the ozone layer (high ODP) and were phased out. HFCs (R-134a, R-410A) have zero ODP but high global warming potential. Natural refrigerants (ammonia R-717, CO₂ R-744, hydrocarbons R-290, R-600a) and low-GWP HFOs (R-1234yf) are now preferred.",
+            "keyPoints": [
+              "ODP: ozone depletion potential",
+              "GWP: global warming potential",
+              "Ammonia: excellent properties, but toxic",
+              "R-600a (isobutane) in domestic refrigerators"
+            ],
+            "exampleCode": "Refrigerant numbering (methane/ethane series): R-(m−1)(n+1)(p)\nR-134a → m−1 = 1, n+1 = 3, p = 4 → C2H2F4\n(C = 2, H = 2, F = 4)",
+            "quiz": [
+              {
+                "question": "Which refrigerant was phased out because it depletes ozone?",
+                "options": ["R-12", "R-134a", "R-744", "R-290"],
+                "correctAnswer": 0,
+                "explanation": "R-12 is a CFC with high ozone depletion potential."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Vapour Compression and Absorption Systems",
+        "description": "VCR cycle analysis and VAR systems",
+        "pages": [
+          {
+            "title": "Vapour Compression Refrigeration Cycle",
+            "content": "The simple VCR cycle has four components:\n1. Compressor: compresses low-pressure vapour to high pressure (isentropic ideally).\n2. Condenser: rejects heat; vapour condenses to liquid.\n3. Expansion valve: throttles liquid to low pressure (isenthalpic).\n4. Evaporator: liquid absorbs heat from the space and evaporates.\nThe cycle is analysed on a p-h chart. Subcooling the liquid and moderate superheating improve performance.",
+            "keyPoints": [
+              "RE = h1 − h4",
+              "Compressor work W = h2 − h1",
+              "Throttling: h3 = h4",
+              "COP = (h1 − h4) / (h2 − h1)"
+            ],
+            "exampleCode": "h1 = 395, h2 = 425, h3 = h4 = 255 kJ/kg\nRE = 395 − 255 = 140 kJ/kg, W = 30 kJ/kg\nCOP = 140/30 ≈ 4.67\nFor 5 TR (17.6 kW): ṁ = 17.6/140 ≈ 0.126 kg/s",
+            "quiz": [
+              {
+                "question": "The throttling process in the expansion valve is:",
+                "options": ["Isentropic", "Isothermal", "Isenthalpic", "Isochoric"],
+                "correctAnswer": 2,
+                "explanation": "Throttling occurs at constant enthalpy."
+              }
+            ]
+          },
+          {
+            "title": "Vapour Absorption Refrigeration",
+            "content": "A vapour absorption system replaces the compressor with an absorber, pump and generator. The refrigerant vapour is absorbed by a liquid, pumped to high pressure (needing very little work), then driven out of solution by heat in the generator.\nCommon pairs:\nAmmonia-water (ammonia is the refrigerant) for low temperatures, and water-lithium bromide (water is the refrigerant) for air-conditioning chillers.\nVAR systems can use waste heat or solar heat, but their COP is lower than VCR systems.",
+            "keyPoints": [
+              "Uses heat energy instead of mechanical work",
+              "NH₃–H₂O and H₂O–LiBr pairs",
+              "LiBr systems cannot go below 0 °C",
+              "Ideal COP = (TL/(TC − TL)) × ((TG − TC)/TG)"
+            ],
+            "exampleCode": "Ideal absorption COP: TG = 400 K, TC = 300 K, TL = 270 K\nCOP = (270/30) × (100/400) = 9 × 0.25 = 2.25",
+            "quiz": [
+              {
+                "question": "In a water–lithium bromide system, the refrigerant is:",
+                "options": ["Lithium bromide", "Water", "Ammonia", "Air"],
+                "correctAnswer": 1,
+                "explanation": "Water evaporates as the refrigerant; LiBr is the absorbent."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Psychrometry and Air Conditioning",
+        "description": "Moist air properties and AC processes",
+        "pages": [
+          {
+            "title": "Psychrometric Properties",
+            "content": "Psychrometry studies moist air. Key properties are:\nDry-bulb temperature (DBT), wet-bulb temperature (WBT), dew point temperature (DPT), specific humidity ω (kg water/kg dry air), relative humidity φ and enthalpy.\nThe psychrometric chart plots these properties and is used to analyse AC processes. At saturation (φ = 100%), DBT = WBT = DPT.",
+            "keyPoints": [
+              "ω = 0.622 pv / (p − pv)",
+              "φ = pv / ps",
+              "Saturated air: DBT = WBT = DPT",
+              "Human comfort: ~24 °C DBT, 50% RH"
+            ],
+            "exampleCode": "p = 101.325 kPa, pv = 2.0 kPa, ps(at DBT) = 4.24 kPa\nφ = 2.0/4.24 ≈ 47%\nω = 0.622 × 2.0/(101.325 − 2.0) ≈ 0.0125 kg/kg",
+            "quiz": [
+              {
+                "question": "When air is saturated, the wet-bulb temperature equals:",
+                "options": ["Zero", "Dry-bulb temperature", "Twice the dew point", "Ambient pressure"],
+                "correctAnswer": 1,
+                "explanation": "No evaporation occurs from the wet bulb at saturation, so DBT = WBT = DPT."
+              }
+            ]
+          },
+          {
+            "title": "Air-Conditioning Processes and Systems",
+            "content": "Basic AC processes include sensible heating and cooling (ω constant), cooling and dehumidification (cooling below dew point), heating and humidification, evaporative cooling (constant WBT) and adiabatic mixing of two air streams.\nSensible heat factor SHF = sensible heat / total heat determines the slope of the room process line.\nSystems:\nWindow and split ACs for rooms, packaged units for medium spaces, and central chilled-water systems with AHUs for large buildings. Cooling load estimation accounts for walls, glass, people, lights, equipment and ventilation.",
+            "keyPoints": [
+              "Sensible cooling: ω constant",
+              "Dehumidification: cool below dew point",
+              "Evaporative cooling: constant WBT",
+              "SHF = SH / (SH + LH)"
+            ],
+            "exampleCode": "Room: sensible load 15 kW, latent load 5 kW\nSHF = 15/20 = 0.75\nTotal load = 20/3.517 ≈ 5.7 TR",
+            "quiz": [
+              {
+                "question": "Evaporative (desert) cooling occurs at nearly constant:",
+                "options": ["Dry-bulb temperature", "Wet-bulb temperature", "Specific humidity", "Dew point"],
+                "correctAnswer": 1,
+                "explanation": "Adiabatic saturation follows a line of constant wet-bulb temperature."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "Why is the COP of a heat pump higher than that of a refrigerator?", "answer": "A heat pump's useful output is the heat rejected, which equals refrigerating effect plus work, so COPHP = COPR + 1.", "difficulty": "beginner" },
+      { "question": "Why is an expansion valve used instead of a turbine?", "answer": "The work recoverable from expanding a liquid is small and a turbine would be costly and complex; a throttle valve is simple and also controls flow.", "difficulty": "intermediate" },
+      { "question": "What is dew point temperature?", "answer": "The temperature at which moisture in air begins to condense when cooled at constant pressure and specific humidity.", "difficulty": "beginner" },
+      { "question": "What is the advantage of a vapour absorption system?", "answer": "It can run on low-grade heat (waste heat, solar, steam) with very little electrical power and has few moving parts.", "difficulty": "intermediate" }
+    ]
+  },
+
+  "mech-ic-engines": {
+    "subtitle": "Engine Cycles, Combustion and Performance",
+    "chapters": [
+      {
+        "title": "Engine Basics",
+        "description": "Classification, working cycles and terminology",
+        "pages": [
+          {
+            "title": "Engine Terminology and Classification",
+            "content": "An internal combustion engine burns fuel inside the cylinder and converts the energy into mechanical work through a piston and crank.\nTerms:\nBore (cylinder diameter), stroke (piston travel between TDC and BDC), swept volume Vs = (π/4) D² L, clearance volume Vc and compression ratio r = (Vs + Vc)/Vc.\nClassification:\nBy ignition: spark ignition (SI, petrol) and compression ignition (CI, diesel). By cycle: four-stroke and two-stroke. Also by fuel, cooling, cylinder arrangement and number of cylinders.",
+            "keyPoints": [
+              "Swept volume Vs = (π/4) D² L",
+              "r = (Vs + Vc) / Vc",
+              "SI: petrol, r ≈ 8–12",
+              "CI: diesel, r ≈ 15–22"
+            ],
+            "exampleCode": "Bore = 80 mm, stroke = 90 mm, Vc = 50 cc\nVs = π/4 × 8² × 9 ≈ 452.4 cc\nr = (452.4 + 50)/50 ≈ 10.05",
+            "quiz": [
+              {
+                "question": "Compression ratio is defined as:",
+                "options": ["Vs / Vc", "(Vs + Vc) / Vc", "Vc / Vs", "(Vs + Vc) / Vs"],
+                "correctAnswer": 1,
+                "explanation": "r = total cylinder volume / clearance volume."
+              }
+            ]
+          },
+          {
+            "title": "Four-Stroke and Two-Stroke Engines",
+            "content": "A four-stroke engine completes one power cycle in two crankshaft revolutions: suction, compression, power (expansion) and exhaust. Valves control gas flow.\nA two-stroke engine completes the cycle in one revolution, using ports in the cylinder wall and crankcase compression. It is simpler and lighter with a higher power-to-weight ratio, but has poorer fuel economy and higher emissions due to scavenging losses.\nValve timing diagrams show when valves open and close relative to TDC and BDC, including valve overlap.",
+            "keyPoints": [
+              "4-stroke: 1 power stroke per 2 revolutions",
+              "2-stroke: 1 power stroke per revolution",
+              "Scavenging replaces exhaust with fresh charge",
+              "Valve overlap: both valves open near TDC"
+            ],
+            "exampleCode": "Power strokes per minute at 3000 rpm\nFour-stroke: 3000/2 = 1500 per cylinder\nTwo-stroke: 3000 per cylinder",
+            "quiz": [
+              {
+                "question": "A four-stroke engine produces one power stroke every:",
+                "options": ["Half revolution", "One revolution", "Two revolutions", "Four revolutions"],
+                "correctAnswer": 2,
+                "explanation": "Four strokes need two crankshaft revolutions."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Fuel Systems and Combustion",
+        "description": "Carburation, fuel injection and combustion in SI and CI engines",
+        "pages": [
+          {
+            "title": "Combustion in SI Engines",
+            "content": "In SI engines, a spark ignites a premixed air-fuel mixture and a flame front travels across the chamber. The stoichiometric air-fuel ratio for petrol is about 14.7:1.\nKnocking:\nIf the end gas auto-ignites before the flame reaches it, pressure waves cause knocking, which damages the engine. Knock is reduced by using higher-octane fuel, retarding the spark, lowering compression ratio and improving cooling.\nModern engines use multi-point or gasoline direct injection (MPFI, GDI) controlled by an ECU.",
+            "keyPoints": [
+              "Stoichiometric AFR (petrol) ≈ 14.7:1",
+              "Octane number measures knock resistance",
+              "Knock limits SI compression ratio",
+              "MPFI/GDI replaced carburettors"
+            ],
+            "exampleCode": "Fuel flow = 5 kg/h, AFR = 14.7\nAir required = 5 × 14.7 = 73.5 kg/h\nLambda (λ) = actual AFR / stoichiometric AFR",
+            "quiz": [
+              {
+                "question": "The knock resistance of petrol is indicated by its:",
+                "options": ["Cetane number", "Octane number", "Flash point", "Viscosity"],
+                "correctAnswer": 1,
+                "explanation": "Higher octane fuels resist auto-ignition (knock) in SI engines."
+              }
+            ]
+          },
+          {
+            "title": "Combustion in CI Engines",
+            "content": "In CI engines, air alone is compressed to a high temperature, and fuel is injected near TDC. The fuel atomises, evaporates, mixes and auto-ignites.\nStages of combustion:\n1. Ignition delay.\n2. Rapid (uncontrolled) combustion.\n3. Controlled combustion.\n4. After-burning.\nA long ignition delay causes diesel knock. Fuels with high cetane number have short delay. Common-rail direct injection (CRDI) gives high injection pressure, fine atomisation and precise multiple injections.",
+            "keyPoints": [
+              "Cetane number measures ignition quality",
+              "Long ignition delay → diesel knock",
+              "CRDI: injection pressures above 1500 bar",
+              "Diesel engines run lean (excess air)"
+            ],
+            "exampleCode": "SI vs CI knock\nSI knock: caused by early auto-ignition of END gas → use high octane\nCI knock: caused by LATE ignition (long delay) → use high cetane",
+            "quiz": [
+              {
+                "question": "Diesel knock is reduced by using fuel with high:",
+                "options": ["Octane number", "Cetane number", "Viscosity", "Density"],
+                "correctAnswer": 1,
+                "explanation": "High cetane fuels ignite quickly, shortening the ignition delay."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Engine Performance and Emissions",
+        "description": "Power, efficiency and pollution control",
+        "pages": [
+          {
+            "title": "Engine Performance Parameters",
+            "content": "Indicated power (IP) is developed inside the cylinder; brake power (BP) is available at the crankshaft. The difference is friction power (FP = IP − BP).\nFormulas:\nIP = pm L A N k / 60 (N = rpm/2 for four-stroke). BP = 2πNT/60.\nEfficiencies:\nMechanical η = BP/IP. Brake thermal η = BP/(ṁf × CV). Volumetric efficiency compares the actual air inducted with the swept volume. Specific fuel consumption (bsfc) is fuel used per kWh.",
+            "keyPoints": [
+              "BP = 2πNT / 60",
+              "ηmech = BP / IP",
+              "ηbth = BP / (ṁf × CV)",
+              "bsfc = ṁf / BP (kg/kWh)"
+            ],
+            "exampleCode": "Engine: torque 150 N·m at 3000 rpm; fuel 10 kg/h; CV = 42,000 kJ/kg\nBP = 2π × 3000 × 150/60 ≈ 47.1 kW\nFuel power = (10/3600) × 42,000 ≈ 116.7 kW\nηbth ≈ 40.4%, bsfc = 10/47.1 ≈ 0.212 kg/kWh",
+            "quiz": [
+              {
+                "question": "Mechanical efficiency of an engine is:",
+                "options": ["IP / BP", "BP / IP", "FP / IP", "BP / fuel power"],
+                "correctAnswer": 1,
+                "explanation": "It is the fraction of indicated power available as brake power."
+              }
+            ]
+          },
+          {
+            "title": "Emissions and Control",
+            "content": "Main pollutants are carbon monoxide (CO), unburnt hydrocarbons (HC), oxides of nitrogen (NOx) and particulate matter (PM, mainly from diesels).\nControl technologies:\nThree-way catalytic converters (for SI engines at stoichiometric mixture) oxidise CO and HC and reduce NOx. Exhaust gas recirculation (EGR) lowers combustion temperature and NOx. Diesel engines use a DOC, diesel particulate filter (DPF) and selective catalytic reduction (SCR) with urea (AdBlue).\nIndia follows Bharat Stage VI (BS-VI) norms, equivalent to Euro VI.",
+            "keyPoints": [
+              "Pollutants: CO, HC, NOx, PM",
+              "Three-way catalyst needs λ ≈ 1",
+              "EGR reduces NOx",
+              "DPF traps soot; SCR reduces NOx with urea"
+            ],
+            "exampleCode": "Three-way catalytic converter reactions\n2CO + O₂ → 2CO₂\nHC + O₂ → CO₂ + H₂O\n2NO + 2CO → N₂ + 2CO₂",
+            "quiz": [
+              {
+                "question": "EGR is mainly used to reduce:",
+                "options": ["CO", "HC", "NOx", "CO₂"],
+                "correctAnswer": 2,
+                "explanation": "Recirculated exhaust dilutes the charge and lowers peak temperature, cutting NOx."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "Why do diesel engines not need a spark plug?", "answer": "Air is compressed to a temperature above the fuel's self-ignition temperature, so injected fuel ignites on its own.", "difficulty": "beginner" },
+      { "question": "Why is the compression ratio of SI engines limited?", "answer": "High compression raises end-gas temperature and pressure, causing knock with petrol.", "difficulty": "intermediate" },
+      { "question": "What is the function of a turbocharger?", "answer": "It uses exhaust energy to drive a compressor that forces more air into the cylinders, increasing power and efficiency.", "difficulty": "beginner" },
+      { "question": "What is volumetric efficiency?", "answer": "The ratio of the actual mass of air inducted to the mass that would fill the swept volume at intake conditions.", "difficulty": "intermediate" }
+    ]
+  },
+
+  "mech-materials": {
+    "subtitle": "Structure, Properties and Heat Treatment",
+    "chapters": [
+      {
+        "title": "Structure of Materials",
+        "description": "Crystal structures and imperfections",
+        "pages": [
+          {
+            "title": "Crystal Structures",
+            "content": "Metals are crystalline: atoms are arranged in a repeating 3D lattice. The three most common structures are:\nBody-Centred Cubic (BCC): α-iron, chromium, tungsten; 2 atoms per cell, APF 0.68.\nFace-Centred Cubic (FCC): aluminium, copper, γ-iron, nickel; 4 atoms per cell, APF 0.74.\nHexagonal Close-Packed (HCP): zinc, magnesium, titanium; 6 atoms per cell, APF 0.74.\nFCC metals are usually ductile because they have many slip systems.",
+            "keyPoints": [
+              "BCC: 2 atoms/cell, APF = 0.68",
+              "FCC: 4 atoms/cell, APF = 0.74",
+              "HCP: 6 atoms/cell, APF = 0.74",
+              "Miller indices describe planes and directions"
+            ],
+            "exampleCode": "FCC lattice parameter: a = 2√2 r\nCopper r = 0.128 nm → a = 2 × 1.414 × 0.128 ≈ 0.362 nm",
+            "quiz": [
+              {
+                "question": "Which crystal structure has an atomic packing factor of 0.68?",
+                "options": ["FCC", "BCC", "HCP", "Simple cubic"],
+                "correctAnswer": 1,
+                "explanation": "BCC has APF = 0.68; FCC and HCP have 0.74."
+              }
+            ]
+          },
+          {
+            "title": "Imperfections and Plastic Deformation",
+            "content": "Real crystals contain defects that strongly affect properties.\nPoint defects: vacancies, interstitials and substitutional atoms.\nLine defects: edge and screw dislocations.\nSurface defects: grain boundaries and twin boundaries.\nPlastic deformation occurs by the movement of dislocations. Anything that obstructs dislocation movement strengthens a metal: grain refinement (Hall-Petch), solid-solution strengthening, strain hardening (cold work) and precipitation hardening.",
+            "keyPoints": [
+              "Dislocations enable plastic deformation",
+              "Hall-Petch: σy = σ0 + k d^(−1/2)",
+              "Smaller grains → stronger and tougher",
+              "Annealing removes strain hardening"
+            ],
+            "exampleCode": "Hall-Petch: σ0 = 70 MPa, k = 0.74 MPa·m^½\nd = 25 µm → d^(−½) = 200 m^(−½)\nσy = 70 + 0.74 × 200 = 218 MPa",
+            "quiz": [
+              {
+                "question": "Plastic deformation in metals mainly occurs by:",
+                "options": ["Vacancy creation", "Dislocation movement", "Melting", "Grain growth"],
+                "correctAnswer": 1,
+                "explanation": "Slip of dislocations on crystal planes produces permanent deformation."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Phase Diagrams and Heat Treatment",
+        "description": "Iron-carbon diagram and heat treatment processes",
+        "pages": [
+          {
+            "title": "Iron-Carbon Equilibrium Diagram",
+            "content": "The Fe-Fe₃C diagram shows the phases of steels and cast irons at different temperatures and carbon contents.\nPhases:\nFerrite (α, BCC, soft), austenite (γ, FCC, stable at high temperature), cementite (Fe₃C, hard and brittle) and pearlite (lamellar ferrite + cementite).\nKey points:\nEutectoid at 0.8% C and 727 °C (austenite → pearlite). Eutectic at 4.3% C and 1147 °C (liquid → ledeburite). Steels have up to about 2.1% C; cast irons have more.",
+            "keyPoints": [
+              "Eutectoid: 0.8% C, 727 °C",
+              "Eutectic: 4.3% C, 1147 °C",
+              "Steel ≤ 2.1% C; cast iron > 2.1% C",
+              "Pearlite = ferrite + cementite"
+            ],
+            "exampleCode": "Lever rule: 0.4% C steel just below 727 °C\nPearlite fraction = (0.4 − 0.02)/(0.8 − 0.02) ≈ 0.49\nProeutectoid ferrite ≈ 0.51",
+            "quiz": [
+              {
+                "question": "The eutectoid composition of steel is about:",
+                "options": ["0.02% C", "0.8% C", "2.1% C", "4.3% C"],
+                "correctAnswer": 1,
+                "explanation": "At 0.8% C, austenite transforms entirely to pearlite at 727 °C."
+              }
+            ]
+          },
+          {
+            "title": "Heat Treatment of Steels",
+            "content": "Heat treatment changes microstructure and properties by controlled heating and cooling.\nProcesses:\nAnnealing (slow furnace cooling) softens steel and relieves stresses. Normalising (air cooling) refines grains. Hardening (quenching from austenite) forms hard, brittle martensite. Tempering (reheating below 727 °C) reduces brittleness and improves toughness.\nSurface hardening:\nCarburising, nitriding, induction and flame hardening give a hard wear-resistant case with a tough core.\nTTT diagrams show transformation products for different cooling rates.",
+            "keyPoints": [
+              "Annealing: softest, slow cooling",
+              "Normalising: finer grains, air cooling",
+              "Quenching forms martensite",
+              "Tempering always follows hardening"
+            ],
+            "exampleCode": "Heat treatment order of cooling rate (slowest → fastest)\nAnnealing (furnace) → Normalising (air) → Oil quench → Water quench\nHardness increases in the same order",
+            "quiz": [
+              {
+                "question": "Which heat treatment produces martensite?",
+                "options": ["Annealing", "Normalising", "Hardening (quenching)", "Tempering"],
+                "correctAnswer": 2,
+                "explanation": "Rapid quenching from the austenite region traps carbon, forming martensite."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Engineering Materials and Testing",
+        "description": "Ferrous and non-ferrous alloys, polymers, composites and testing",
+        "pages": [
+          {
+            "title": "Classes of Engineering Materials",
+            "content": "Ferrous materials:\nPlain carbon steels (low, medium, high carbon), alloy steels, stainless steels (≥ 10.5% Cr, corrosion resistant), tool steels and cast irons (grey, white, malleable, ductile).\nNon-ferrous:\nAluminium alloys (light, used in aircraft), copper alloys (brass = Cu-Zn, bronze = Cu-Sn), titanium alloys and nickel superalloys.\nNon-metals:\nPolymers (thermoplastics, thermosets, elastomers), ceramics (hard, brittle, heat resistant) and composites (fibre-reinforced plastics, combining high strength with low weight).",
+            "keyPoints": [
+              "Stainless steel: ≥ 10.5% chromium",
+              "Brass: Cu + Zn; Bronze: Cu + Sn",
+              "Thermoplastics can be remelted; thermosets cannot",
+              "Composites: matrix + reinforcement"
+            ],
+            "exampleCode": "Steel designation examples (IS / common)\nC45 / EN8 → medium carbon steel, ~0.45% C\nSS304 → 18% Cr, 8% Ni austenitic stainless\nGrey cast iron FG 260 → tensile strength 260 MPa",
+            "quiz": [
+              {
+                "question": "Brass is an alloy of:",
+                "options": ["Copper and tin", "Copper and zinc", "Iron and carbon", "Aluminium and copper"],
+                "correctAnswer": 1,
+                "explanation": "Brass is copper-zinc; bronze is copper-tin."
+              }
+            ]
+          },
+          {
+            "title": "Mechanical Testing",
+            "content": "Mechanical tests measure material properties for design and quality control.\nTensile test: gives yield strength, ultimate strength, ductility (% elongation) and Young's modulus.\nHardness tests: Brinell (ball indenter), Rockwell (direct reading) and Vickers (diamond pyramid, all hardness ranges).\nImpact tests: Charpy and Izod measure toughness (energy absorbed in fracture), important for low-temperature service.\nFatigue and creep tests evaluate behaviour under cyclic loading and long-term high-temperature loading.",
+            "keyPoints": [
+              "Tensile test → strength and ductility",
+              "Hardness: Brinell, Rockwell, Vickers",
+              "Charpy/Izod → impact toughness",
+              "Creep: slow deformation at high temperature"
+            ],
+            "exampleCode": "Brinell hardness: BHN = 2P / (πD(D − √(D² − d²)))\nP = 3000 kgf, D = 10 mm, d = 4 mm\nBHN = 6000 / (31.42 × (10 − 9.165)) ≈ 229",
+            "quiz": [
+              {
+                "question": "Which test measures toughness under sudden loading?",
+                "options": ["Brinell", "Tensile", "Charpy impact", "Creep"],
+                "correctAnswer": 2,
+                "explanation": "Charpy and Izod tests measure energy absorbed in a sudden fracture."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "Why is tempering done after hardening?", "answer": "Quenched martensite is very hard but brittle; tempering relieves stresses and improves toughness with some loss of hardness.", "difficulty": "beginner" },
+      { "question": "Why is stainless steel corrosion resistant?", "answer": "Chromium (≥ 10.5%) forms a thin, self-healing chromium oxide passive layer on the surface.", "difficulty": "beginner" },
+      { "question": "What is the difference between strength and toughness?", "answer": "Strength is the stress a material can withstand; toughness is the energy it can absorb before fracture, combining strength and ductility.", "difficulty": "intermediate" },
+      { "question": "Why are FCC metals generally more ductile than BCC metals?", "answer": "FCC has close-packed planes and many easy slip systems, allowing dislocations to move readily, even at low temperatures.", "difficulty": "advanced" }
+    ]
+  },
+
+  "mech-cad-cam": {
+    "subtitle": "Computer Graphics, Modelling, CNC and Automation",
+    "exampleLabel": "G-CODE",
+    "chapters": [
+      {
+        "title": "CAD Fundamentals",
+        "description": "Design process, transformations and geometric modelling",
+        "pages": [
+          {
+            "title": "CAD and the Design Process",
+            "content": "Computer-Aided Design uses computers to create, modify, analyse and document designs. It supports the design process: recognition of need, conceptualisation, modelling, analysis (FEA), optimisation, evaluation and documentation.\nBenefits:\nHigher productivity, better accuracy, easy modification, standardisation, 3D visualisation and direct links to analysis and manufacturing (CAM). Common software includes SolidWorks, CATIA, Creo, NX, Fusion 360 and AutoCAD.",
+            "keyPoints": [
+              "CAD → CAE (analysis) → CAM (manufacture)",
+              "Parametric, feature-based modelling",
+              "Neutral formats: STEP, IGES, STL",
+              "PLM manages data across the product life"
+            ],
+            "exampleCode": "Typical product development chain\nSketch → 3D part model → Assembly → FEA check\n→ 2D drawings (GD&T) → CAM toolpaths → CNC machining",
+            "quiz": [
+              {
+                "question": "Which file format is commonly used for 3D printing?",
+                "options": ["DWG", "STL", "PDF", "DOC"],
+                "correctAnswer": 1,
+                "explanation": "STL represents surfaces as triangles and is the standard for additive manufacturing."
+              }
+            ]
+          },
+          {
+            "title": "Geometric Transformations and Modelling",
+            "content": "Transformations reposition and resize geometry: translation, rotation, scaling, reflection and shear. Using homogeneous coordinates, all of them become 3×3 (2D) or 4×4 (3D) matrix multiplications that can be combined into one matrix.\nModelling approaches:\nWireframe (edges only), surface modelling (Bezier, B-spline, NURBS surfaces) and solid modelling. Solids are represented by Constructive Solid Geometry (CSG: Boolean union, difference, intersection of primitives) or Boundary Representation (B-rep: faces, edges, vertices).",
+            "keyPoints": [
+              "Homogeneous coordinates unify transformations",
+              "Rotation: x' = x cosθ − y sinθ, y' = x sinθ + y cosθ",
+              "CSG uses Boolean operations",
+              "NURBS represent free-form surfaces exactly"
+            ],
+            "exampleCode": "Rotate point (4, 0) by 90° about origin\nx' = 4 cos90° − 0 sin90° = 0\ny' = 4 sin90° + 0 cos90° = 4\n→ (0, 4)",
+            "quiz": [
+              {
+                "question": "In CSG modelling, solids are built using:",
+                "options": ["Triangular meshes", "Boolean operations on primitives", "Only extrusions", "Point clouds"],
+                "correctAnswer": 1,
+                "explanation": "CSG combines primitives like blocks and cylinders with union, difference and intersection."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "CNC Machining and Part Programming",
+        "description": "NC/CNC machines and G-code programming",
+        "pages": [
+          {
+            "title": "NC, CNC and DNC",
+            "content": "Numerical Control (NC) machines follow coded instructions. CNC machines have a built-in computer to store and edit programs, and DNC links many machines to a central computer.\nCNC elements:\nMachine control unit, servo drives, ball screws, feedback devices (encoders, linear scales) and automatic tool changers.\nControl systems can be point-to-point (drilling) or continuous path (contouring). Closed-loop systems use feedback for accuracy. Axes follow the right-hand rule, with Z along the spindle.",
+            "keyPoints": [
+              "Z-axis is along the spindle",
+              "Closed loop uses position feedback",
+              "Ball screws reduce backlash",
+              "ATC: automatic tool changer"
+            ],
+            "exampleCode": "BLU (basic length unit) of a CNC axis\nBall screw pitch 5 mm, encoder 1000 pulses/rev\nBLU = 5 / 1000 = 0.005 mm per pulse",
+            "quiz": [
+              {
+                "question": "In CNC machines, the Z-axis is:",
+                "options": ["Always vertical", "Along the spindle axis", "The longest travel axis", "Perpendicular to the table"],
+                "correctAnswer": 1,
+                "explanation": "By convention the Z-axis is parallel to the main spindle."
+              }
+            ]
+          },
+          {
+            "title": "CNC Part Programming",
+            "content": "CNC programs use G-codes (preparatory functions) and M-codes (miscellaneous functions).\nCommon G-codes:\nG00 rapid move, G01 linear interpolation, G02/G03 circular interpolation (CW/CCW), G17 XY plane, G20/G21 inch/mm, G90 absolute, G91 incremental, G41/G42 cutter radius compensation.\nCommon M-codes:\nM03 spindle on CW, M05 spindle stop, M06 tool change, M08 coolant on, M30 program end.",
+            "keyPoints": [
+              "G00 rapid, G01 linear feed",
+              "G02 CW arc, G03 CCW arc",
+              "G90 absolute, G91 incremental",
+              "M03 spindle CW, M30 end of program"
+            ],
+            "exampleCode": "O1001 (MILL A 40 x 20 POCKET OUTLINE)\nG21 G90 G17\nT01 M06\nS1200 M03\nG00 X0 Y0 Z5\nG01 Z-2 F100\nG01 X40 F200\nG01 Y20\nG01 X0\nG01 Y0\nG00 Z5\nM05\nM30",
+            "quiz": [
+              {
+                "question": "Which code is used for circular interpolation in the clockwise direction?",
+                "options": ["G01", "G02", "G03", "G00"],
+                "correctAnswer": 1,
+                "explanation": "G02 = clockwise arc; G03 = counter-clockwise."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Automation and Integrated Manufacturing",
+        "description": "FMS, CIM, robotics and additive manufacturing",
+        "pages": [
+          {
+            "title": "FMS, CIM and Group Technology",
+            "content": "Group Technology groups similar parts into families based on design or manufacturing attributes, often using coding systems (Opitz). Cellular manufacturing arranges machines into cells for each family.\nFlexible Manufacturing System (FMS):\nA set of CNC machines linked by automated material handling (AGVs, conveyors) and controlled by a central computer, able to produce a variety of parts in medium volumes.\nComputer-Integrated Manufacturing (CIM) integrates design, planning, production, quality and business functions through shared data.",
+            "keyPoints": [
+              "GT: part families, coding (Opitz)",
+              "FMS: CNC + AMHS + central control",
+              "CAPP: computer-aided process planning",
+              "CIM integrates the whole enterprise"
+            ],
+            "exampleCode": "Opitz code structure\nDigits 1–5: form code (shape, rotational/non-rotational)\nDigits 6–9: supplementary code (size, material, original form, accuracy)",
+            "quiz": [
+              {
+                "question": "An FMS is best suited for:",
+                "options": ["Very high volume, single product", "Medium volume, medium variety", "One-off prototypes only", "Manual assembly"],
+                "correctAnswer": 1,
+                "explanation": "FMS balances flexibility and productivity for mid-volume, mid-variety production."
+              }
+            ]
+          },
+          {
+            "title": "Industrial Robotics and Additive Manufacturing",
+            "content": "Industrial robots are programmable manipulators used for welding, painting, assembly and material handling. Configurations include Cartesian, cylindrical, spherical, SCARA and articulated (most common). Key specifications are degrees of freedom, payload, reach, repeatability and accuracy.\nAdditive manufacturing (3D printing):\nParts are built layer by layer directly from CAD data. Processes include FDM (extruded plastic), SLA (UV-cured resin), SLS (laser-sintered powder) and DMLS/SLM for metals. It enables complex geometries, rapid prototyping and customised parts.",
+            "keyPoints": [
+              "Articulated robots: 6 DOF typical",
+              "SCARA: fast pick-and-place",
+              "FDM, SLA, SLS, DMLS processes",
+              "AM workflow: CAD → STL → slicing → build"
+            ],
+            "exampleCode": "FDM build estimate\nPart height 50 mm, layer thickness 0.2 mm\nNumber of layers = 50 / 0.2 = 250",
+            "quiz": [
+              {
+                "question": "Which 3D printing process uses a UV laser to cure liquid resin?",
+                "options": ["FDM", "SLA", "SLS", "DMLS"],
+                "correctAnswer": 1,
+                "explanation": "Stereolithography (SLA) cures photopolymer resin layer by layer."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between absolute and incremental programming?", "answer": "In absolute (G90) all coordinates are from a fixed origin; in incremental (G91) each coordinate is relative to the previous position.", "difficulty": "beginner" },
+      { "question": "What is cutter radius compensation?", "answer": "G41/G42 offsets the tool path by the cutter radius so the programmer can program the part contour directly.", "difficulty": "intermediate" },
+      { "question": "What is the difference between CSG and B-rep?", "answer": "CSG stores a solid as a tree of Boolean operations on primitives; B-rep stores the explicit boundary faces, edges and vertices.", "difficulty": "intermediate" },
+      { "question": "What are the advantages of additive manufacturing?", "answer": "Complex geometries without tooling, rapid prototyping, customisation, lightweight lattice structures and less material waste.", "difficulty": "beginner" }
+    ]
+  }
+}

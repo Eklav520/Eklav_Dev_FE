@@ -3,13 +3,14 @@ import { Modal } from "react-bootstrap";
 import BookLibrary from "./components/BookLibrary";
 import BookReaderFlip from "./components/BookReaderFlip";
 import { booksMap } from "./components/data/booksMap";
+import { coreBooksMap } from "./components/data/core/coreBooks";
 import "./components/Materials.css"
 
 const Materials = () => {
   const [selectedBookId, setSelectedBookId] = useState<string | null>(null);
 
   const selectedBook = selectedBookId
-    ? booksMap[selectedBookId]
+    ? booksMap[selectedBookId] ?? coreBooksMap[selectedBookId] ?? null
     : null;
 
   const handleClose = () => {

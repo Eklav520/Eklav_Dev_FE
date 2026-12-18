@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react"
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { booksList } from "./data/booksList"
+import { coreBranches, coreBookKey } from "./data/core/coreBooks"
 import {
   FaSearch, FaFilter, FaBook, FaStar, FaClock, FaBrain, FaChevronDown,
+  FaLaptopCode, FaMicrochip, FaBolt, FaCogs, FaHardHat,
 } from "react-icons/fa"
+import type { IconType } from "react-icons"
 import { BsBookHalf } from "react-icons/bs"
 import bookAloneImg from "@/assets/images/Bookalone.png"
 
@@ -40,10 +43,79 @@ const BOOK_META: Record<string, { category: string; author: string; catColor: st
   express:     { category: "Web Development",author: "Azat Mardanov",       catColor: "#06b6d4", catBg: "#ecfeff" },
 }
 
-const CATEGORIES = ["All", "Programming", "Web Development", "Data Science", "Computer Science", "AI / ML", "Database"]
+const CSE_CATEGORIES = ["Programming", "Web Development", "Data Science", "Computer Science", "AI / ML", "Database"]
+
+/* ── branches: Computers (booksList above) + core branches from coreLibrary.json ── */
+const BRANCH_ICONS: Record<string, IconType> = {
+  cse: FaLaptopCode, ece: FaMicrochip, eee: FaBolt, mech: FaCogs, civil: FaHardHat,
+}
+// Accent colour per branch (icon chip + generated covers share the family)
+const BRANCH_ACCENT: Record<string, string> = {
+  cse: "#7c3aed", ece: "#2563eb", eee: "#d97706", mech: "#475569", civil: "#15803d",
+}
+
+const BRANCH_TABS = [
+  { id: "cse", short: "Computers", name: "Computer Science & Engineering", count: booksList.length },
+  ...coreBranches.map(b => ({ id: b.id, short: b.short, name: b.name, count: b.books.length })),
+]
+
+// Category badge colours for core-branch books, picked by a stable hash of the name
+const CAT_PALETTE = [
+  { catColor: "#3b82f6", catBg: "#eff6ff" },
+  { catColor: "#8b5cf6", catBg: "#f5f3ff" },
+  { catColor: "#10b981", catBg: "#f0fdf4" },
+  { catColor: "#f59e0b", catBg: "#fffbeb" },
+  { catColor: "#ec4899", catBg: "#fdf2f8" },
+  { catColor: "#06b6d4", catBg: "#ecfeff" },
+  { catColor: "#ef4444", catBg: "#fef2f2" },
+  { catColor: "#6366f1", catBg: "#eef2ff" },
+]
+const catColors = (category: string) => {
+  let h = 0
+  for (const ch of category) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return CAT_PALETTE[h % CAT_PALETTE.length]
+}
+
+// Generated-cover gradients for branches that have no cover images
+const BRANCH_COVER: Record<string, string> = {
+  ece:   "linear-gradient(150deg, #1e3a8a 0%, #2563eb 55%, #38bdf8 100%)",
+  eee:   "linear-gradient(150deg, #78350f 0%, #d97706 55%, #fbbf24 100%)",
+  mech:  "linear-gradient(150deg, #1f2937 0%, #475569 55%, #94a3b8 100%)",
+  civil: "linear-gradient(150deg, #14532d 0%, #15803d 55%, #4ade80 100%)",
+}
+
+interface LibraryItem {
+  key: string
+  title: string
+  author: string
+  category: string
+  image?: string
+  catColor: string
+  catBg: string
+}
+
+const itemsForBranch = (branchId: string): LibraryItem[] => {
+  if (branchId === "cse") {
+    return booksList.map(book => {
+      const meta = BOOK_META[book.id] ?? { category: "General", author: "Author", catColor: "#64748b", catBg: "#f8fafc" }
+      return { key: book.id, title: book.title, image: book.image, ...meta }
+    })
+  }
+  const branch = coreBranches.find(b => b.id === branchId)
+  return (branch?.books ?? []).map(b => ({
+    key: coreBookKey(branchId, b.id),
+    title: b.title,
+    author: b.author,
+    category: b.category,
+    ...catColors(b.category),
+  }))
+}
+
+const categoriesForBranch = (branchId: string, items: LibraryItem[]) =>
+  ["All", ...(branchId === "cse" ? CSE_CATEGORIES : Array.from(new Set(items.map(i => i.category))))]
+
 // Only the first few categories show as pills; the rest go in a "More" dropdown
-const PILL_CATS = CATEGORIES.slice(0, 5)
-const MORE_CATS = CATEGORIES.slice(5)
+const PILL_COUNT = 5
 
 const pillStyle = (on: boolean): CSSProperties => ({
   padding: "6px 18px", borderRadius: 22,
@@ -56,13 +128,25 @@ const pillStyle = (on: boolean): CSSProperties => ({
 })
 
 const BookLibrary = ({ onSelectBook }: Props) => {
+  const [branch, setBranch] = useState("cse")
   const [activeCategory, setActiveCategory] = useState("All")
   const [search, setSearch] = useState("")
   const [sort, setSort] = useState<"default" | "az" | "za">("default")
   const [openMenu, setOpenMenu] = useState<"more" | "filter" | null>(null)
   const moreRef = useRef<HTMLDivElement>(null)
   const filterRef = useRef<HTMLDivElement>(null)
+
+  const items = useMemo(() => itemsForBranch(branch), [branch])
+  const categories = useMemo(() => categoriesForBranch(branch, items), [branch, items])
+  const PILL_CATS = categories.slice(0, PILL_COUNT)
+  const MORE_CATS = categories.slice(PILL_COUNT)
   const moreActive = MORE_CATS.includes(activeCategory)
+
+  const switchBranch = (id: string) => {
+    setBranch(id)
+    setActiveCategory("All")
+    setOpenMenu(null)
+  }
 
   // Close the More / Filter menus on an outside click
   useEffect(() => {
@@ -76,10 +160,9 @@ const BookLibrary = ({ onSelectBook }: Props) => {
   }, [openMenu])
 
   const q = search.trim().toLowerCase()
-  const filtered = booksList.filter(book => {
-    const meta = BOOK_META[book.id]
-    const matchCat = activeCategory === "All" || meta?.category === activeCategory
-    const matchSearch = !q || book.title.toLowerCase().includes(q) || (meta?.author || "").toLowerCase().includes(q)
+  const filtered = items.filter(item => {
+    const matchCat = activeCategory === "All" || item.category === activeCategory
+    const matchSearch = !q || item.title.toLowerCase().includes(q) || item.author.toLowerCase().includes(q)
     return matchCat && matchSearch
   })
   if (sort !== "default") filtered.sort((a, b) => (sort === "az" ? 1 : -1) * a.title.localeCompare(b.title))
@@ -150,6 +233,35 @@ const BookLibrary = ({ onSelectBook }: Props) => {
         />
       </div>
 
+      {/* ── Branch Selector ── */}
+      <div className="bl-branch-head">
+        <div className="bl-branch-label">Select your branch</div>
+        <div className="bl-branch-current">{BRANCH_TABS.find(t => t.id === branch)?.name}</div>
+      </div>
+      <div className="bl-branches" role="tablist" aria-label="Branch">
+        {BRANCH_TABS.map(t => {
+          const Icon = BRANCH_ICONS[t.id] ?? FaBook
+          const on = branch === t.id
+          return (
+            <button
+              key={t.id}
+              role="tab"
+              aria-selected={on}
+              title={t.name}
+              className={`bl-branch${on ? " on" : ""}`}
+              style={{ "--accent": BRANCH_ACCENT[t.id] ?? ORANGE } as CSSProperties}
+              onClick={() => switchBranch(t.id)}
+            >
+              <span className="bl-branch-icon"><Icon /></span>
+              <span className="bl-branch-text">
+                <span className="bl-branch-name">{t.short}</span>
+                <span className="bl-branch-count">{t.count} books</span>
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
       {/* ── Category Pills + Search/Filter ── */}
       <div className="bl-toolbar">
         <div className="bl-pills">
@@ -210,11 +322,10 @@ const BookLibrary = ({ onSelectBook }: Props) => {
         </div>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20 }}>
-          {filtered.map((book: any) => {
-            const meta = BOOK_META[book.id] ?? { category: "General", author: "Author", catColor: "#64748b", catBg: "#f8fafc" }
+          {filtered.map(book => {
             return (
               <div
-                key={book.id}
+                key={book.key}
                 style={{
                   background: CARD_BG,
                   borderRadius: 16,
@@ -236,11 +347,21 @@ const BookLibrary = ({ onSelectBook }: Props) => {
               >
                 {/* Book cover */}
                 <div style={{ height: 280, overflow: "hidden", background: PAGE_BG, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <img
-                    src={book.image}
-                    alt={book.title}
-                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                  />
+                  {book.image ? (
+                    <img
+                      src={book.image}
+                      alt={book.title}
+                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                    />
+                  ) : (
+                    <div className="bl-gen-cover" style={{ background: BRANCH_COVER[branch] ?? BRANCH_COVER.mech }}>
+                      <span className="bl-gen-branch">{BRANCH_TABS.find(t => t.id === branch)?.short}</span>
+                      <BsBookHalf className="bl-gen-icon" />
+                      <div className="bl-gen-title">{book.title}</div>
+                      <div className="bl-gen-author">{book.author}</div>
+                      <div className="bl-gen-cat">{book.category}</div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Info */}
@@ -248,16 +369,16 @@ const BookLibrary = ({ onSelectBook }: Props) => {
                   <div style={{ fontWeight: 800, fontSize: 16, color: PAGE_TEXT, marginBottom: 4, lineHeight: 1.35 }}>
                     {book.title}
                   </div>
-                  <div style={{ fontSize: 11, color: PAGE_GRAY, marginBottom: 10 }}>{meta.author}</div>
+                  <div style={{ fontSize: 11, color: PAGE_GRAY, marginBottom: 10 }}>{book.author}</div>
 
                   <div style={{ marginBottom: 12 }}>
-                    <span style={{ fontSize: 10, fontWeight: 700, color: meta.catColor, background: meta.catBg, borderRadius: 20, padding: "3px 10px" }}>
-                      {meta.category}
+                    <span style={{ fontSize: 10, fontWeight: 700, color: book.catColor, background: book.catBg, borderRadius: 20, padding: "3px 10px" }}>
+                      {book.category}
                     </span>
                   </div>
 
                   <button
-                    onClick={() => onSelectBook(book.id)}
+                    onClick={() => onSelectBook(book.key)}
                     style={{
                       marginTop: "auto",
                       width: "100%",
@@ -293,6 +414,31 @@ const BookLibrary = ({ onSelectBook }: Props) => {
       )}
 
       <style>{`
+        .bl-branch-head { display: flex; align-items: baseline; gap: 12px; padding: 0 18px; margin-bottom: 10px; flex-wrap: wrap; }
+        .bl-branch-label { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: ${PAGE_GRAY}; }
+        .bl-branch-current { font-size: 13px; font-weight: 600; color: ${PAGE_TEXT}; }
+        .bl-branches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; padding: 0 18px; margin-bottom: 22px; }
+        .bl-branch { display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-width: 0; text-align: left; background: ${CARD_BG}; border: 1.5px solid ${PAGE_BORDER}; border-radius: 14px; cursor: pointer; outline: none; transition: border-color .2s, box-shadow .2s, transform .2s, background .2s; }
+        .bl-branch:hover { border-color: var(--accent); box-shadow: 0 6px 18px rgba(15,23,42,.08); transform: translateY(-2px); }
+        .bl-branch:focus-visible { box-shadow: 0 0 0 3px rgba(255,107,0,.35); }
+        .bl-branch-icon { width: 40px; height: 40px; flex-shrink: 0; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); transition: background .2s, color .2s; }
+        .bl-branch-text { display: flex; flex-direction: column; min-width: 0; }
+        .bl-branch-name { font-size: 14.5px; font-weight: 800; color: ${PAGE_TEXT}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .bl-branch-count { font-size: 11.5px; font-weight: 500; color: ${PAGE_GRAY}; }
+        .bl-branch.on { background: linear-gradient(135deg, ${ORANGE} 0%, #ff8f3d 100%); border-color: ${ORANGE}; box-shadow: 0 8px 22px rgba(255,107,0,.30); }
+        .bl-branch.on .bl-branch-icon { background: rgba(255,255,255,.22); color: #fff; }
+        .bl-branch.on .bl-branch-name { color: #fff; }
+        .bl-branch.on .bl-branch-count { color: rgba(255,255,255,.88); }
+        @media (max-width: 1100px) { .bl-branches { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 600px) { .bl-branches { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .bl-gen-cover { width: 100%; height: 100%; position: relative; display: flex; flex-direction: column; justify-content: center; padding: 22px 20px; color: #fff; text-align: left; overflow: hidden; }
+        .bl-gen-cover::before { content: ""; position: absolute; left: 14px; top: 0; bottom: 0; width: 3px; background: rgba(255,255,255,.35); }
+        .bl-gen-cover::after { content: ""; position: absolute; right: -60px; top: -60px; width: 180px; height: 180px; border-radius: 50%; background: rgba(255,255,255,.10); }
+        .bl-gen-branch { position: absolute; top: 14px; right: 14px; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: rgba(255,255,255,.2); border-radius: 20px; padding: 3px 10px; z-index: 1; }
+        .bl-gen-icon { font-size: 28px; opacity: .85; margin: 0 0 14px 8px; }
+        .bl-gen-title { font-size: 20px; font-weight: 900; line-height: 1.2; margin-left: 8px; text-shadow: 0 2px 8px rgba(0,0,0,.2); }
+        .bl-gen-author { font-size: 12px; opacity: .9; margin: 10px 0 0 8px; }
+        .bl-gen-cat { position: absolute; bottom: 16px; left: 28px; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
         .bl-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 18px 16px; flex-wrap: wrap; }
         .bl-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
         .bl-tools { display: flex; align-items: center; gap: 10px; margin-left: auto; }

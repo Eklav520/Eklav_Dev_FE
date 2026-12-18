@@ -1,0 +1,1586 @@
+{
+  "ece-edc": {
+    "subtitle": "Diodes, Transistors and Basic Circuits",
+    "chapters": [
+      {
+        "title": "Semiconductor Fundamentals",
+        "description": "Intrinsic and extrinsic semiconductors, carriers and the PN junction",
+        "pages": [
+          {
+            "title": "Intrinsic and Extrinsic Semiconductors",
+            "content": "A semiconductor such as silicon has conductivity between that of a conductor and an insulator. In a pure (intrinsic) crystal, thermal energy breaks covalent bonds and creates equal numbers of free electrons and holes.\nDoping:\nAdding a pentavalent impurity (phosphorus, arsenic) donates extra electrons and creates an n-type material. Adding a trivalent impurity (boron, gallium) creates holes and gives a p-type material. Doping increases conductivity by several orders of magnitude.",
+            "keyPoints": [
+              "Silicon band gap ≈ 1.1 eV, germanium ≈ 0.67 eV",
+              "n-type: electrons are majority carriers",
+              "p-type: holes are majority carriers",
+              "Mass action law: n · p = ni²"
+            ],
+            "exampleCode": "Mass action law\nni (Si, 300 K) = 1.5 × 10^10 /cm³\nDonor doping ND = 10^16 /cm³  →  n ≈ 10^16 /cm³\np = ni² / n = (2.25 × 10^20) / 10^16 = 2.25 × 10^4 /cm³",
+            "quiz": [
+              {
+                "question": "Which impurity produces an n-type semiconductor?",
+                "options": ["Boron", "Phosphorus", "Gallium", "Indium"],
+                "correctAnswer": 1,
+                "explanation": "Phosphorus is pentavalent and donates a free electron to the crystal."
+              }
+            ]
+          },
+          {
+            "title": "The PN Junction Diode",
+            "content": "When p-type and n-type regions are joined, carriers diffuse across the junction and leave behind a depletion region of fixed ions. This creates a barrier potential of about 0.7 V for silicon.\nBiasing:\nIn forward bias the barrier is reduced and current rises exponentially. In reverse bias the depletion region widens and only a tiny saturation current flows until breakdown.\nThe diode current follows the Shockley equation I = Is (e^(V/ηVT) − 1).",
+            "keyPoints": [
+              "Cut-in voltage: ~0.7 V (Si), ~0.3 V (Ge)",
+              "Thermal voltage VT ≈ 26 mV at room temperature",
+              "Reverse saturation current roughly doubles every 10 °C",
+              "Breakdown can be Zener or avalanche"
+            ],
+            "exampleCode": "Diode circuit (constant-drop model)\nVs = 5 V, R = 1 kΩ, VD = 0.7 V\nI = (Vs − VD) / R = (5 − 0.7) / 1000 = 4.3 mA",
+            "quiz": [
+              {
+                "question": "In reverse bias, the depletion region of a PN junction:",
+                "options": ["Narrows", "Widens", "Disappears", "Stays the same"],
+                "correctAnswer": 1,
+                "explanation": "Reverse bias pulls carriers away from the junction, widening the depletion region."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Diode Applications",
+        "description": "Rectifiers, filters and Zener regulators",
+        "pages": [
+          {
+            "title": "Rectifiers",
+            "content": "A rectifier converts AC into pulsating DC. A half-wave rectifier uses one diode and conducts only during one half-cycle. A full-wave rectifier (centre-tapped or bridge) conducts in both half-cycles and gives a smoother output.\nPerformance measures:\nRipple factor, efficiency and peak inverse voltage (PIV) are used to compare rectifiers. A capacitor filter across the load greatly reduces ripple.",
+            "keyPoints": [
+              "Half-wave: Vdc = Vm/π, ripple factor 1.21, efficiency 40.6%",
+              "Full-wave: Vdc = 2Vm/π, ripple factor 0.48, efficiency 81.2%",
+              "Bridge rectifier PIV = Vm; centre-tapped PIV = 2Vm",
+              "Capacitor filter: ripple ∝ 1/(f·C·R)"
+            ],
+            "exampleCode": "Full-wave bridge, Vm = 20 V (ideal diodes)\nVdc = 2Vm/π = 2 × 20 / 3.1416 ≈ 12.73 V\nIdc with RL = 1 kΩ  →  12.73 mA",
+            "quiz": [
+              {
+                "question": "Ripple factor of a full-wave rectifier (no filter) is about:",
+                "options": ["1.21", "0.48", "0.1", "2.0"],
+                "correctAnswer": 1,
+                "explanation": "Full-wave rectification gives a ripple factor of 0.482."
+              }
+            ]
+          },
+          {
+            "title": "Zener Diode Voltage Regulator",
+            "content": "A Zener diode is designed to operate in reverse breakdown, where the voltage across it stays almost constant over a wide range of current. Placed in parallel with the load through a series resistor, it holds the load voltage steady against changes in supply or load current.\nDesign rule:\nThe series resistor must keep the Zener current above its minimum (knee) value at maximum load and below its power limit at no load.",
+            "keyPoints": [
+              "Operates in reverse breakdown region",
+              "Series resistor Rs = (Vin − Vz) / (Iz + IL)",
+              "Line and load regulation measure performance",
+              "Power rating Pz = Vz × Iz(max)"
+            ],
+            "exampleCode": "Vin = 12 V, Vz = 5.1 V, IL = 20 mA, Iz(min) = 5 mA\nRs = (12 − 5.1) / (0.020 + 0.005) = 276 Ω  →  choose 270 Ω",
+            "quiz": [
+              {
+                "question": "A Zener regulator holds voltage constant by operating in:",
+                "options": ["Forward bias", "Reverse breakdown", "Cut-off", "Saturation"],
+                "correctAnswer": 1,
+                "explanation": "In breakdown the Zener voltage stays nearly constant as current varies."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Bipolar Junction Transistors",
+        "description": "BJT operation, configurations and biasing",
+        "pages": [
+          {
+            "title": "BJT Operation and Configurations",
+            "content": "A BJT has three regions: emitter, base and collector. In the active region the base-emitter junction is forward biased and the collector-base junction is reverse biased, so a small base current controls a much larger collector current.\nConfigurations:\nCommon Emitter (CE) gives voltage and current gain with 180° phase shift. Common Base (CB) has low input impedance and unity current gain. Common Collector (CC, emitter follower) has unity voltage gain and is used as a buffer.",
+            "keyPoints": [
+              "IE = IB + IC",
+              "β = IC / IB, α = IC / IE, β = α / (1 − α)",
+              "Regions: cut-off, active, saturation",
+              "CE is the most widely used amplifier configuration"
+            ],
+            "exampleCode": "Given α = 0.98\nβ = α / (1 − α) = 0.98 / 0.02 = 49\nIf IB = 40 µA  →  IC = 49 × 40 µA = 1.96 mA",
+            "quiz": [
+              {
+                "question": "Which configuration is known as an emitter follower?",
+                "options": ["Common Base", "Common Emitter", "Common Collector", "Cascode"],
+                "correctAnswer": 2,
+                "explanation": "In common collector the emitter voltage follows the base voltage (gain ≈ 1)."
+              }
+            ]
+          },
+          {
+            "title": "Transistor Biasing",
+            "content": "Biasing sets a stable DC operating point (Q-point) so that the transistor stays in the active region for the whole input signal swing. The Q-point should not drift with temperature or with changes in β.\nBias circuits:\nFixed bias is simple but unstable. Collector-to-base bias adds some feedback. Voltage-divider bias with an emitter resistor is the most stable and is used in most practical amplifiers.",
+            "keyPoints": [
+              "Q-point = (ICQ, VCEQ) on the DC load line",
+              "Stability factor S = ∂IC / ∂ICO",
+              "Emitter resistor provides negative feedback",
+              "Voltage-divider bias is nearly independent of β"
+            ],
+            "exampleCode": "Voltage-divider bias: VCC = 12 V, R1 = 10 kΩ, R2 = 2.2 kΩ, RE = 1 kΩ\nVB = 12 × 2.2 / 12.2 ≈ 2.16 V\nVE = 2.16 − 0.7 = 1.46 V  →  IE ≈ 1.46 mA",
+            "quiz": [
+              {
+                "question": "Which biasing method gives the best Q-point stability?",
+                "options": ["Fixed bias", "Collector-to-base bias", "Voltage-divider bias", "No bias"],
+                "correctAnswer": 2,
+                "explanation": "Voltage-divider bias with an emitter resistor makes IC almost independent of β."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "Why is silicon preferred over germanium?", "answer": "Silicon has a larger band gap, so it has much lower leakage current, works at higher temperatures and is abundant and cheap to process.", "difficulty": "beginner" },
+      { "question": "What is the difference between Zener and avalanche breakdown?", "answer": "Zener breakdown occurs in heavily doped junctions at low voltage due to a strong electric field pulling electrons from bonds. Avalanche breakdown occurs in lightly doped junctions at higher voltage due to impact ionisation.", "difficulty": "intermediate" },
+      { "question": "Why is the CE configuration most popular?", "answer": "It provides both voltage and current gain, hence the highest power gain, with moderate input and output impedances.", "difficulty": "beginner" },
+      { "question": "What is thermal runaway?", "answer": "A rise in temperature increases collector leakage current, which increases power dissipation and temperature further. Without stabilisation this cycle can destroy the transistor.", "difficulty": "intermediate" }
+    ]
+  },
+
+  "ece-electronic-circuits": {
+    "subtitle": "Amplifiers, Feedback and Op-Amps",
+    "chapters": [
+      {
+        "title": "Small-Signal Amplifiers",
+        "description": "Small-signal models and single-stage amplifier analysis",
+        "pages": [
+          {
+            "title": "Small-Signal Models",
+            "content": "Once a transistor is biased, small AC signals around the Q-point can be analysed with a linear model. For a BJT the hybrid-π model uses the transconductance gm and the input resistance rπ. For a MOSFET the model uses gm and the output resistance ro.\nProcedure:\nFind the DC operating point, compute the small-signal parameters, replace DC sources with their AC equivalents (DC voltage sources become shorts) and analyse the linear circuit.",
+            "keyPoints": [
+              "BJT: gm = IC / VT",
+              "BJT: rπ = β / gm",
+              "MOSFET: gm = 2 ID / VOV",
+              "Output resistance ro = VA / IC (Early effect)"
+            ],
+            "exampleCode": "BJT biased at IC = 1 mA, β = 100\ngm = 1 mA / 25 mV = 40 mA/V\nrπ = 100 / 0.04 = 2.5 kΩ",
+            "quiz": [
+              {
+                "question": "The transconductance of a BJT at IC = 2 mA (VT = 25 mV) is:",
+                "options": ["40 mA/V", "80 mA/V", "20 mA/V", "50 mA/V"],
+                "correctAnswer": 1,
+                "explanation": "gm = IC / VT = 2 mA / 25 mV = 80 mA/V."
+              }
+            ]
+          },
+          {
+            "title": "Common-Emitter and Common-Source Amplifiers",
+            "content": "The CE (BJT) and CS (MOSFET) stages are the basic gain stages. The input is applied to the base or gate, and the output is taken from the collector or drain.\nGain:\nThe voltage gain is approximately −gm (RC ∥ ro) for CE and −gm (RD ∥ ro) for CS. Adding an un-bypassed emitter or source resistor reduces gain but improves linearity and makes the gain less dependent on transistor parameters.",
+            "keyPoints": [
+              "Inverting amplifier: 180° phase shift",
+              "Av ≈ −gm RC when ro is large",
+              "Emitter degeneration: Av ≈ −RC / RE",
+              "Coupling and bypass capacitors set the low-frequency cut-off"
+            ],
+            "exampleCode": "CE amplifier: gm = 40 mA/V, RC = 5 kΩ, ro ≫ RC\nAv ≈ −gm RC = −0.04 × 5000 = −200 (≈ 46 dB)",
+            "quiz": [
+              {
+                "question": "Adding emitter degeneration to a CE amplifier:",
+                "options": ["Increases gain", "Reduces gain and improves linearity", "Removes the phase shift", "Reduces input resistance"],
+                "correctAnswer": 1,
+                "explanation": "Degeneration is negative feedback: lower gain but better linearity and stability."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Feedback Amplifiers",
+        "description": "Negative feedback, its topologies and benefits",
+        "pages": [
+          {
+            "title": "Negative Feedback Basics",
+            "content": "In a feedback amplifier a fraction β of the output is subtracted from the input. The closed-loop gain becomes Af = A / (1 + Aβ), where A is the open-loop gain and Aβ is the loop gain.\nBenefits:\nNegative feedback desensitises gain to component variations, extends bandwidth, reduces distortion and noise, and lets the designer control input and output impedances. The price is a reduction in gain by the factor (1 + Aβ).",
+            "keyPoints": [
+              "Af = A / (1 + Aβ)",
+              "If Aβ ≫ 1, Af ≈ 1/β",
+              "Gain-bandwidth product stays constant",
+              "Four topologies: series-shunt, shunt-series, series-series, shunt-shunt"
+            ],
+            "exampleCode": "A = 10,000, β = 0.01\nAf = 10,000 / (1 + 100) ≈ 99\nIf A drops 50% to 5,000: Af = 5,000 / 51 ≈ 98 (only ~1% change)",
+            "quiz": [
+              {
+                "question": "With very large loop gain, closed-loop gain approaches:",
+                "options": ["A", "1/β", "Aβ", "Zero"],
+                "correctAnswer": 1,
+                "explanation": "When Aβ ≫ 1, Af = A/(1+Aβ) ≈ 1/β."
+              }
+            ]
+          },
+          {
+            "title": "Oscillators",
+            "content": "An oscillator is an amplifier with positive feedback that produces a sustained output without any input. Oscillation starts and is maintained when the Barkhausen criterion is met.\nBarkhausen criterion:\nThe loop gain magnitude |Aβ| must equal 1 and the total phase shift around the loop must be 0° or 360°.\nCommon types are RC phase-shift and Wien-bridge oscillators for audio frequencies, and Colpitts, Hartley and crystal oscillators for RF.",
+            "keyPoints": [
+              "|Aβ| = 1 and ∠Aβ = 0° for steady oscillation",
+              "RC phase shift: three RC sections give 180°",
+              "Wien bridge: f = 1 / (2πRC)",
+              "Crystal oscillators give very high frequency stability"
+            ],
+            "exampleCode": "Wien-bridge oscillator, R = 10 kΩ, C = 10 nF\nf = 1 / (2π × 10^4 × 10^-8) ≈ 1.59 kHz\nRequired amplifier gain = 3",
+            "quiz": [
+              {
+                "question": "The Barkhausen criterion requires a loop gain of:",
+                "options": ["Less than 1", "Exactly 1 with 0° phase", "Greater than 10", "Zero"],
+                "correctAnswer": 1,
+                "explanation": "Sustained oscillation needs |Aβ| = 1 with a total phase shift of 0°/360°."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Operational Amplifiers",
+        "description": "Ideal op-amp and basic linear circuits",
+        "pages": [
+          {
+            "title": "The Ideal Op-Amp",
+            "content": "An operational amplifier is a high-gain differential amplifier. The ideal op-amp has infinite open-loop gain, infinite input impedance, zero output impedance and infinite bandwidth.\nGolden rules (with negative feedback):\n1. No current flows into the input terminals.\n2. The voltage difference between the inputs is zero (virtual short).\nThese two rules are enough to analyse most linear op-amp circuits.",
+            "keyPoints": [
+              "Virtual short: V+ ≈ V−",
+              "Input current ≈ 0",
+              "Real limits: slew rate, offset, finite GBW",
+              "CMRR measures rejection of common-mode signals"
+            ],
+            "exampleCode": "Slew-rate limit\nSR = 0.5 V/µs, output peak Vp = 10 V\nfmax = SR / (2π Vp) = 0.5×10^6 / 62.83 ≈ 7.96 kHz",
+            "quiz": [
+              {
+                "question": "The 'virtual short' in an op-amp circuit means:",
+                "options": ["Inputs are physically shorted", "Input voltages are equal", "Output is zero", "Input current is infinite"],
+                "correctAnswer": 1,
+                "explanation": "With negative feedback and very high gain, the two input voltages become almost equal."
+              }
+            ]
+          },
+          {
+            "title": "Inverting, Non-Inverting and Summing Amplifiers",
+            "content": "Inverting amplifier:\nInput through R1 to the inverting terminal, feedback resistor Rf. Gain = −Rf / R1.\nNon-inverting amplifier:\nInput to the non-inverting terminal. Gain = 1 + Rf / R1, with very high input impedance.\nOther circuits:\nThe summing amplifier adds several inputs, the voltage follower has unity gain for buffering, and integrator and differentiator circuits use a capacitor in the feedback or input path.",
+            "keyPoints": [
+              "Inverting gain = −Rf/R1",
+              "Non-inverting gain = 1 + Rf/R1",
+              "Voltage follower gain = 1",
+              "Integrator: Vo = −(1/RC) ∫ Vin dt"
+            ],
+            "exampleCode": "Non-inverting amp, R1 = 1 kΩ, Rf = 9 kΩ\nGain = 1 + 9/1 = 10\nVin = 0.2 V  →  Vout = 2 V",
+            "quiz": [
+              {
+                "question": "An inverting amplifier has R1 = 2 kΩ and Rf = 20 kΩ. Its gain is:",
+                "options": ["10", "−10", "11", "−11"],
+                "correctAnswer": 1,
+                "explanation": "Gain = −Rf / R1 = −20k / 2k = −10."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "Why is negative feedback used in amplifiers?", "answer": "It stabilises gain, increases bandwidth, reduces distortion and noise and allows control of input/output impedance, at the cost of lower gain.", "difficulty": "beginner" },
+      { "question": "What is CMRR?", "answer": "Common Mode Rejection Ratio is the ratio of differential gain to common-mode gain. A high CMRR means the amplifier rejects noise common to both inputs.", "difficulty": "intermediate" },
+      { "question": "What is slew rate?", "answer": "The maximum rate of change of an op-amp's output voltage, in V/µs. It limits the large-signal bandwidth.", "difficulty": "intermediate" },
+      { "question": "Why does a cascode amplifier have a wide bandwidth?", "answer": "The common-base/common-gate stage presents a low impedance to the first stage's collector/drain, which minimises the Miller multiplication of its feedback capacitance.", "difficulty": "advanced" }
+    ]
+  },
+
+  "ece-digital-electronics": {
+    "subtitle": "Logic Design from Gates to Sequential Circuits",
+    "chapters": [
+      {
+        "title": "Number Systems and Boolean Algebra",
+        "description": "Binary arithmetic, codes and Boolean simplification",
+        "pages": [
+          {
+            "title": "Number Systems and Codes",
+            "content": "Digital systems use the binary number system (base 2). Octal (base 8) and hexadecimal (base 16) are compact ways to write binary numbers.\nSigned numbers:\nNegative numbers are usually represented in 2's complement, found by inverting all bits and adding 1. This lets the same adder handle both addition and subtraction.\nCodes:\nBCD encodes each decimal digit in 4 bits, and Gray code changes only one bit between successive values, which is useful for encoders.",
+            "keyPoints": [
+              "1 hex digit = 4 bits, 1 octal digit = 3 bits",
+              "2's complement = 1's complement + 1",
+              "n-bit 2's complement range: −2^(n−1) to 2^(n−1) − 1",
+              "Gray code: only one bit changes at a time"
+            ],
+            "exampleCode": "Convert (45)10 to binary and hex\n45 = 32 + 8 + 4 + 1 = 101101₂ = 2D₁₆\n−45 in 8-bit 2's complement:\n00101101 → 11010010 + 1 = 11010011",
+            "quiz": [
+              {
+                "question": "The 2's complement of 0101 (4-bit) is:",
+                "options": ["1010", "1011", "0110", "1101"],
+                "correctAnswer": 1,
+                "explanation": "Invert 0101 to 1010, then add 1 to get 1011."
+              }
+            ]
+          },
+          {
+            "title": "Boolean Algebra and K-Maps",
+            "content": "Boolean algebra describes logic using AND, OR and NOT. Laws such as commutative, associative, distributive and De Morgan's theorems are used to simplify expressions.\nKarnaugh maps:\nA K-map arranges minterms so that adjacent cells differ in one variable. Grouping adjacent 1s in powers of two (1, 2, 4, 8) gives the minimal Sum-of-Products expression. Don't-care conditions can be used to make larger groups.",
+            "keyPoints": [
+              "De Morgan: (A·B)' = A' + B', (A + B)' = A'·B'",
+              "NAND and NOR are universal gates",
+              "SOP uses minterms, POS uses maxterms",
+              "K-maps are practical up to 4–5 variables"
+            ],
+            "exampleCode": "Simplify F(A,B,C) = Σm(1,3,5,7)\nAll minterms have C = 1  →  F = C",
+            "quiz": [
+              {
+                "question": "Which gates are called universal gates?",
+                "options": ["AND and OR", "NAND and NOR", "XOR and XNOR", "NOT and AND"],
+                "correctAnswer": 1,
+                "explanation": "Any logic function can be built using only NAND gates or only NOR gates."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Combinational Circuits",
+        "description": "Adders, multiplexers, decoders and encoders",
+        "pages": [
+          {
+            "title": "Adders and Subtractors",
+            "content": "A half adder adds two bits and produces a sum (A ⊕ B) and a carry (A·B). A full adder adds three bits, including a carry-in.\nMulti-bit addition:\nA ripple-carry adder chains full adders, but the carry must propagate through every stage, which makes it slow. A carry-look-ahead adder computes carries in parallel using generate (G = A·B) and propagate (P = A ⊕ B) signals.",
+            "keyPoints": [
+              "Half adder: S = A ⊕ B, C = AB",
+              "Full adder: S = A ⊕ B ⊕ Cin",
+              "Full adder carry: Cout = AB + Cin(A ⊕ B)",
+              "Subtraction = addition of 2's complement"
+            ],
+            "exampleCode": "Full adder, A = 1, B = 1, Cin = 1\nS = 1 ⊕ 1 ⊕ 1 = 1\nCout = 1·1 + 1·(1 ⊕ 1) = 1\nResult = 11₂ = 3",
+            "quiz": [
+              {
+                "question": "The sum output of a half adder is:",
+                "options": ["A·B", "A + B", "A ⊕ B", "(A·B)'"],
+                "correctAnswer": 2,
+                "explanation": "Sum is 1 when exactly one input is 1, which is XOR."
+              }
+            ]
+          },
+          {
+            "title": "Multiplexers and Decoders",
+            "content": "A multiplexer (MUX) selects one of 2^n inputs and sends it to a single output using n select lines. It can implement any Boolean function of n+1 variables.\nA decoder converts an n-bit binary input into one of 2^n outputs and is used for address decoding and for generating minterms. An encoder does the reverse; a priority encoder gives the code of the highest-priority active input.",
+            "keyPoints": [
+              "2^n : 1 MUX needs n select lines",
+              "DEMUX routes one input to one of many outputs",
+              "n-to-2^n decoder generates all minterms",
+              "Priority encoder resolves multiple active inputs"
+            ],
+            "exampleCode": "4:1 MUX output\nY = S1'S0'·I0 + S1'S0·I1 + S1S0'·I2 + S1S0·I3\nS1S0 = 10  →  Y = I2",
+            "quiz": [
+              {
+                "question": "How many select lines does a 16:1 MUX need?",
+                "options": ["2", "3", "4", "16"],
+                "correctAnswer": 2,
+                "explanation": "2^4 = 16, so 4 select lines are needed."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Sequential Circuits",
+        "description": "Flip-flops, registers and counters",
+        "pages": [
+          {
+            "title": "Latches and Flip-Flops",
+            "content": "Sequential circuits have memory: their output depends on the present input and past state. A latch is level-sensitive, while a flip-flop is edge-triggered and changes state only at a clock edge.\nTypes:\nSR flip-flop (S = R = 1 is invalid), D flip-flop (Q follows D), JK flip-flop (J = K = 1 toggles) and T flip-flop (toggles when T = 1). Setup and hold times must be met for reliable operation.",
+            "keyPoints": [
+              "D: Q(next) = D",
+              "JK: Q(next) = JQ' + K'Q",
+              "T: Q(next) = T ⊕ Q",
+              "Master-slave JK avoids the race-around condition"
+            ],
+            "exampleCode": "JK flip-flop truth table\nJ K | Q(next)\n0 0 | Q (no change)\n0 1 | 0 (reset)\n1 0 | 1 (set)\n1 1 | Q' (toggle)",
+            "quiz": [
+              {
+                "question": "A JK flip-flop with J = K = 1 will:",
+                "options": ["Set", "Reset", "Toggle", "Hold"],
+                "correctAnswer": 2,
+                "explanation": "With J = K = 1 the output toggles on every active clock edge."
+              }
+            ]
+          },
+          {
+            "title": "Registers and Counters",
+            "content": "A register is a group of flip-flops that stores a multi-bit word. Shift registers move data serially and come as SISO, SIPO, PISO and PIPO types.\nCounters:\nAn asynchronous (ripple) counter clocks each flip-flop from the previous output, so delays add up. A synchronous counter clocks all flip-flops together and is faster. Ring and Johnson counters are shift-register based counters.",
+            "keyPoints": [
+              "n flip-flops give a mod-2^n counter",
+              "Ring counter with n flip-flops: n states",
+              "Johnson counter with n flip-flops: 2n states",
+              "Synchronous counters avoid ripple delay"
+            ],
+            "exampleCode": "Design a mod-10 (decade) counter\nNeed n with 2^n ≥ 10  →  n = 4 flip-flops\nReset the counter when it reaches 1010₂ (state 10)",
+            "quiz": [
+              {
+                "question": "A 4-bit Johnson counter has how many states?",
+                "options": ["4", "8", "16", "15"],
+                "correctAnswer": 1,
+                "explanation": "A Johnson counter with n flip-flops has 2n states: 2 × 4 = 8."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between a latch and a flip-flop?", "answer": "A latch is level-triggered and transparent while enabled; a flip-flop is edge-triggered and samples its input only at a clock edge.", "difficulty": "beginner" },
+      { "question": "Why are NAND and NOR called universal gates?", "answer": "Because AND, OR and NOT can each be built using only NAND gates or only NOR gates, so any logic function can be implemented with them.", "difficulty": "beginner" },
+      { "question": "What is the race-around condition?", "answer": "In a level-triggered JK flip-flop with J = K = 1, the output toggles repeatedly while the clock is high. It is avoided with edge triggering or a master-slave design.", "difficulty": "intermediate" },
+      { "question": "What are setup and hold times?", "answer": "Setup time is the minimum time data must be stable before the clock edge; hold time is the minimum time it must stay stable after the edge.", "difficulty": "intermediate" }
+    ]
+  },
+
+  "ece-signals-systems": {
+    "subtitle": "Continuous and Discrete-Time Signals and Systems",
+    "chapters": [
+      {
+        "title": "Signals and Their Classification",
+        "description": "Types of signals and basic operations",
+        "pages": [
+          {
+            "title": "Classification of Signals",
+            "content": "A signal is a function that carries information, such as voltage versus time. Signals are classified as continuous-time or discrete-time, periodic or aperiodic, even or odd, deterministic or random, and energy or power signals.\nEnergy and power:\nAn energy signal has finite total energy and zero average power (for example, a decaying pulse). A power signal has finite non-zero average power and infinite energy (for example, a sinusoid).",
+            "keyPoints": [
+              "Periodic: x(t) = x(t + T) for all t",
+              "Even: x(−t) = x(t); Odd: x(−t) = −x(t)",
+              "Every signal = even part + odd part",
+              "Energy E = ∫ |x(t)|² dt"
+            ],
+            "exampleCode": "Is x(t) = 5cos(100πt) an energy or power signal?\nIt is periodic, so energy is infinite.\nAverage power P = A²/2 = 25/2 = 12.5 W  →  power signal",
+            "quiz": [
+              {
+                "question": "A sinusoid of infinite duration is:",
+                "options": ["An energy signal", "A power signal", "Both", "Neither"],
+                "correctAnswer": 1,
+                "explanation": "It has finite average power but infinite total energy."
+              }
+            ]
+          },
+          {
+            "title": "System Properties and LTI Systems",
+            "content": "A system transforms an input signal into an output signal. Important properties are linearity, time invariance, causality, stability (BIBO) and memory.\nLTI systems:\nA Linear Time-Invariant system is completely described by its impulse response h(t). The output for any input is the convolution y(t) = x(t) * h(t). An LTI system is BIBO stable if its impulse response is absolutely integrable.",
+            "keyPoints": [
+              "Linear = additivity + homogeneity",
+              "Causal: output depends only on present and past inputs",
+              "y(t) = ∫ x(τ) h(t − τ) dτ",
+              "BIBO stable if ∫ |h(t)| dt < ∞"
+            ],
+            "exampleCode": "Discrete convolution\nx[n] = {1, 2}, h[n] = {1, 1, 1}\ny[n] = {1, 3, 3, 2}",
+            "quiz": [
+              {
+                "question": "An LTI system is fully characterised by its:",
+                "options": ["Step input", "Impulse response", "DC gain", "Output power"],
+                "correctAnswer": 1,
+                "explanation": "The output for any input is the convolution of the input with h(t)."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Fourier Analysis",
+        "description": "Fourier series and Fourier transform",
+        "pages": [
+          {
+            "title": "Fourier Series",
+            "content": "Any periodic signal that satisfies the Dirichlet conditions can be written as a sum of harmonically related sinusoids. The trigonometric Fourier series has a DC term a0 and coefficients an and bn for cosine and sine terms.\nThe exponential form uses complex coefficients cn and is convenient for spectrum plots. Parseval's theorem states that the average power equals the sum of the squared magnitudes of the coefficients.",
+            "keyPoints": [
+              "Fundamental frequency ω0 = 2π / T",
+              "Even signals have only cosine terms",
+              "Odd signals have only sine terms",
+              "Half-wave symmetry: only odd harmonics"
+            ],
+            "exampleCode": "Square wave (±1, odd symmetry)\nx(t) = (4/π)[sin ω0t + (1/3) sin 3ω0t + (1/5) sin 5ω0t + ...]\nOnly odd harmonics are present",
+            "quiz": [
+              {
+                "question": "The Fourier series of an even periodic signal contains:",
+                "options": ["Only sine terms", "Only cosine terms (and DC)", "Only odd harmonics", "No DC term"],
+                "correctAnswer": 1,
+                "explanation": "Even symmetry removes the sine (odd) components."
+              }
+            ]
+          },
+          {
+            "title": "Fourier Transform",
+            "content": "The Fourier transform extends frequency analysis to aperiodic signals: X(ω) = ∫ x(t) e^(−jωt) dt. It gives a continuous spectrum.\nKey properties:\nLinearity, time shifting (multiplies by e^(−jωt0)), frequency shifting (modulation), time scaling, and the convolution property: convolution in time becomes multiplication in frequency. This makes filtering easy to analyse with Y(ω) = X(ω)H(ω).",
+            "keyPoints": [
+              "Convolution in time ↔ multiplication in frequency",
+              "Rectangular pulse ↔ sinc function",
+              "Impulse δ(t) ↔ 1 (flat spectrum)",
+              "Narrow in time ↔ wide in frequency"
+            ],
+            "exampleCode": "Rectangular pulse of width τ and height 1\nX(ω) = τ · sinc(ωτ/2) = τ · sin(ωτ/2) / (ωτ/2)\nFirst zero at ω = 2π/τ",
+            "quiz": [
+              {
+                "question": "The Fourier transform of an impulse δ(t) is:",
+                "options": ["0", "1", "δ(ω)", "sinc(ω)"],
+                "correctAnswer": 1,
+                "explanation": "An impulse contains all frequencies equally, so X(ω) = 1."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Laplace, Z-Transform and Sampling",
+        "description": "Transform-domain analysis and the sampling theorem",
+        "pages": [
+          {
+            "title": "Laplace and Z-Transforms",
+            "content": "The Laplace transform X(s) = ∫ x(t) e^(−st) dt generalises the Fourier transform with s = σ + jω and is used to solve differential equations and analyse stability of continuous-time systems.\nThe Z-transform X(z) = Σ x[n] z^(−n) plays the same role for discrete-time systems. The region of convergence (ROC) must always be stated with the transform.\nStability:\nA causal continuous system is stable if all poles lie in the left half of the s-plane; a causal discrete system is stable if all poles lie inside the unit circle.",
+            "keyPoints": [
+              "L{e^(−at) u(t)} = 1/(s + a)",
+              "Z{a^n u[n]} = z/(z − a), |z| > |a|",
+              "Transfer function H(s) = Y(s)/X(s)",
+              "Poles determine stability"
+            ],
+            "exampleCode": "H(z) = z / (z − 0.5)\nPole at z = 0.5, inside the unit circle\n→ causal system is stable; h[n] = (0.5)^n u[n]",
+            "quiz": [
+              {
+                "question": "A causal discrete-time system is stable if its poles are:",
+                "options": ["Outside the unit circle", "Inside the unit circle", "On the imaginary axis", "In the right-half plane"],
+                "correctAnswer": 1,
+                "explanation": "For discrete-time causal systems, all poles must lie inside |z| = 1."
+              }
+            ]
+          },
+          {
+            "title": "Sampling Theorem",
+            "content": "To convert a continuous signal to discrete form without losing information, it must be sampled fast enough. The Nyquist–Shannon theorem states that a band-limited signal with maximum frequency fm can be perfectly reconstructed if fs ≥ 2fm.\nAliasing:\nIf the sampling rate is too low, high frequencies fold back and appear as lower frequencies. An anti-aliasing low-pass filter is placed before the sampler to prevent this.",
+            "keyPoints": [
+              "Nyquist rate = 2 fm",
+              "Sampling creates spectral copies at multiples of fs",
+              "Aliasing occurs if fs < 2 fm",
+              "Reconstruction uses an ideal low-pass filter"
+            ],
+            "exampleCode": "x(t) = cos(2π·3000t) + cos(2π·5000t)\nfm = 5 kHz  →  Nyquist rate = 10 kHz\nSampled at 8 kHz: the 5 kHz tone aliases to 8 − 5 = 3 kHz",
+            "quiz": [
+              {
+                "question": "The Nyquist rate for a signal band-limited to 4 kHz is:",
+                "options": ["4 kHz", "2 kHz", "8 kHz", "16 kHz"],
+                "correctAnswer": 2,
+                "explanation": "Nyquist rate = 2 × fm = 8 kHz."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is convolution and why is it important?", "answer": "Convolution computes the output of an LTI system from its input and impulse response. It is the basis of filtering and system analysis.", "difficulty": "beginner" },
+      { "question": "What is the difference between Fourier and Laplace transforms?", "answer": "The Fourier transform evaluates frequency content along s = jω only; the Laplace transform uses the whole s-plane, so it handles growing signals and is suited to stability and transient analysis.", "difficulty": "intermediate" },
+      { "question": "What is aliasing and how is it prevented?", "answer": "Aliasing is the folding of high frequencies into lower ones when sampling below the Nyquist rate. It is prevented by sampling fast enough and using an anti-aliasing filter.", "difficulty": "beginner" },
+      { "question": "Why is the ROC important in the Z-transform?", "answer": "Different signals can have the same algebraic Z-transform; the ROC identifies which signal (causal, anti-causal) it is and determines stability.", "difficulty": "advanced" }
+    ]
+  },
+
+  "ece-communication-systems": {
+    "subtitle": "Analog and Digital Modulation Fundamentals",
+    "chapters": [
+      {
+        "title": "Amplitude Modulation",
+        "description": "AM, DSB-SC and SSB techniques",
+        "pages": [
+          {
+            "title": "Amplitude Modulation (AM)",
+            "content": "Modulation shifts a baseband message to a high carrier frequency for efficient transmission with practical antenna sizes. In AM the carrier amplitude varies with the message: s(t) = Ac[1 + μ m(t)] cos(2πfct).\nModulation index:\nμ must be ≤ 1 to avoid over-modulation and envelope distortion. AM can be demodulated with a simple envelope detector, but most transmitted power is in the carrier, which carries no information.",
+            "keyPoints": [
+              "Bandwidth of AM = 2 fm",
+              "Total power Pt = Pc (1 + μ²/2)",
+              "Max efficiency (μ = 1) = 33.3%",
+              "Envelope detector is a diode + RC filter"
+            ],
+            "exampleCode": "Carrier power Pc = 100 W, μ = 0.8\nPt = 100 (1 + 0.64/2) = 132 W\nSideband power = 32 W  →  efficiency = 24.2%",
+            "quiz": [
+              {
+                "question": "The bandwidth of an AM signal with a 5 kHz message is:",
+                "options": ["5 kHz", "10 kHz", "2.5 kHz", "20 kHz"],
+                "correctAnswer": 1,
+                "explanation": "AM bandwidth = 2 × fm = 10 kHz."
+              }
+            ]
+          },
+          {
+            "title": "DSB-SC and SSB",
+            "content": "DSB-SC (Double Sideband Suppressed Carrier) removes the carrier to save power; it needs coherent (synchronous) detection at the receiver.\nSSB (Single Sideband) transmits only one sideband, halving bandwidth to fm. It is generated by filtering or by the phase-shift (Hilbert transform) method.\nVSB (Vestigial Sideband) passes one sideband plus a small part of the other and was used for analog TV video.",
+            "keyPoints": [
+              "DSB-SC bandwidth = 2 fm, no carrier power",
+              "SSB bandwidth = fm",
+              "Balanced modulator generates DSB-SC",
+              "Coherent detection needs a phase-locked carrier"
+            ],
+            "exampleCode": "Power saving of SSB over AM (μ = 1)\nAM total power = 1.5 Pc\nOne sideband = 0.25 Pc\nSaving = (1.5 − 0.25)/1.5 ≈ 83.3%",
+            "quiz": [
+              {
+                "question": "Which AM variant needs the least bandwidth?",
+                "options": ["Standard AM", "DSB-SC", "SSB", "VSB"],
+                "correctAnswer": 2,
+                "explanation": "SSB transmits one sideband only, so its bandwidth equals fm."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Angle Modulation",
+        "description": "Frequency and phase modulation",
+        "pages": [
+          {
+            "title": "Frequency Modulation (FM)",
+            "content": "In FM the instantaneous frequency of the carrier varies linearly with the message signal. The peak frequency deviation is Δf = kf · Am.\nThe modulation index β = Δf / fm. Narrowband FM (β < 1) has bandwidth similar to AM, while wideband FM spreads over many Bessel-function sidebands. FM offers better noise immunity than AM at the cost of wider bandwidth.",
+            "keyPoints": [
+              "β = Δf / fm",
+              "Carson's rule: BW ≈ 2(Δf + fm)",
+              "Amplitude stays constant in FM",
+              "Pre-emphasis and de-emphasis improve SNR"
+            ],
+            "exampleCode": "Commercial FM: Δf = 75 kHz, fm = 15 kHz\nβ = 75/15 = 5\nCarson BW = 2(75 + 15) = 180 kHz",
+            "quiz": [
+              {
+                "question": "Carson's rule bandwidth for Δf = 50 kHz, fm = 10 kHz is:",
+                "options": ["60 kHz", "100 kHz", "120 kHz", "20 kHz"],
+                "correctAnswer": 2,
+                "explanation": "BW = 2(50 + 10) = 120 kHz."
+              }
+            ]
+          },
+          {
+            "title": "Superheterodyne Receiver",
+            "content": "Most radio receivers use the superheterodyne principle. The incoming RF signal is mixed with a local oscillator to produce a fixed intermediate frequency (IF), where most amplification and filtering happen.\nAdvantages:\nA fixed IF gives consistent selectivity and gain across the tuning range. A drawback is the image frequency, which lies 2·IF away from the wanted signal and must be rejected by the RF stage.",
+            "keyPoints": [
+              "AM broadcast IF = 455 kHz; FM IF = 10.7 MHz",
+              "fLO = fRF + fIF (high-side injection)",
+              "Image frequency = fRF + 2 fIF",
+              "Selectivity, sensitivity and fidelity are key figures"
+            ],
+            "exampleCode": "AM receiver tuned to 1000 kHz, IF = 455 kHz\nfLO = 1000 + 455 = 1455 kHz\nImage = 1000 + 2 × 455 = 1910 kHz",
+            "quiz": [
+              {
+                "question": "The standard IF for AM broadcast receivers is:",
+                "options": ["10.7 MHz", "455 kHz", "45 MHz", "1 MHz"],
+                "correctAnswer": 1,
+                "explanation": "AM broadcast receivers commonly use an IF of 455 kHz."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Digital Communication",
+        "description": "Pulse modulation and digital modulation schemes",
+        "pages": [
+          {
+            "title": "Pulse Code Modulation (PCM)",
+            "content": "PCM converts an analog signal into a digital bit stream in three steps: sampling, quantisation and encoding. Each sample is rounded to one of L = 2^n levels and coded as n bits.\nQuantisation noise:\nThe rounding error causes quantisation noise. Each extra bit improves the signal-to-quantisation-noise ratio by about 6 dB. Companding (µ-law or A-law) improves performance for small signals such as speech.",
+            "keyPoints": [
+              "Bit rate = n × fs",
+              "SQNR ≈ 1.76 + 6.02 n dB",
+              "Telephony: 8 kHz × 8 bits = 64 kbps",
+              "Companding: µ-law (USA), A-law (India/Europe)"
+            ],
+            "exampleCode": "Voice: fm = 3.4 kHz, fs = 8 kHz, n = 8 bits\nBit rate = 8000 × 8 = 64 kbps\nSQNR ≈ 1.76 + 6.02 × 8 ≈ 49.9 dB",
+            "quiz": [
+              {
+                "question": "Adding one bit per sample improves SQNR by about:",
+                "options": ["3 dB", "6 dB", "10 dB", "20 dB"],
+                "correctAnswer": 1,
+                "explanation": "Each extra bit doubles the number of levels, giving ≈ 6 dB improvement."
+              }
+            ]
+          },
+          {
+            "title": "Digital Modulation: ASK, FSK, PSK and QAM",
+            "content": "Digital modulation maps bits onto a carrier. ASK changes amplitude, FSK changes frequency and PSK changes phase. BPSK uses two phases (0° and 180°) and QPSK uses four, sending 2 bits per symbol.\nQAM changes both amplitude and phase; 16-QAM sends 4 bits per symbol. Higher-order schemes are more bandwidth efficient but need a higher SNR for the same bit error rate.",
+            "keyPoints": [
+              "Bits per symbol = log2(M)",
+              "BPSK has the best BER among these for a given Eb/N0",
+              "QPSK has twice the spectral efficiency of BPSK",
+              "QAM is used in Wi-Fi, LTE and cable modems"
+            ],
+            "exampleCode": "Symbol rate 1 Msymbol/s\nBPSK  → 1 bit/symbol → 1 Mbps\nQPSK  → 2 bits/symbol → 2 Mbps\n64-QAM → 6 bits/symbol → 6 Mbps",
+            "quiz": [
+              {
+                "question": "How many bits per symbol does 16-QAM carry?",
+                "options": ["2", "4", "8", "16"],
+                "correctAnswer": 1,
+                "explanation": "log2(16) = 4 bits per symbol."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "Why is modulation necessary?", "answer": "It allows practical antenna sizes, enables multiplexing of many signals in different frequency bands, and reduces noise and interference.", "difficulty": "beginner" },
+      { "question": "Why does FM have better noise performance than AM?", "answer": "Noise mainly affects amplitude; FM carries information in frequency, and the limiter in the receiver removes amplitude variations. Wider bandwidth also trades for SNR improvement.", "difficulty": "intermediate" },
+      { "question": "What is the image frequency?", "answer": "In a superheterodyne receiver, the unwanted frequency fRF + 2fIF that also mixes down to the IF. It must be rejected by RF filtering.", "difficulty": "intermediate" },
+      { "question": "State Shannon's channel capacity theorem.", "answer": "C = B log2(1 + S/N). It gives the maximum error-free data rate for a channel of bandwidth B and signal-to-noise ratio S/N.", "difficulty": "advanced" }
+    ]
+  },
+
+  "ece-mpmc": {
+    "subtitle": "8085, 8086 and the 8051 Microcontroller",
+    "exampleLabel": "ASM",
+    "chapters": [
+      {
+        "title": "The 8085 Microprocessor",
+        "description": "Architecture, registers and instruction set",
+        "pages": [
+          {
+            "title": "8085 Architecture",
+            "content": "The Intel 8085 is an 8-bit microprocessor with a 16-bit address bus (64 KB memory) and an 8-bit data bus. The lower address byte is multiplexed with data on AD0–AD7, separated using the ALE signal and a latch.\nRegisters:\nIt has an accumulator (A), six general-purpose registers (B, C, D, E, H, L) that can pair as BC, DE and HL, a 16-bit stack pointer, a program counter and a flag register with S, Z, AC, P and CY flags.",
+            "keyPoints": [
+              "8-bit data bus, 16-bit address bus",
+              "ALE demultiplexes AD0–AD7",
+              "Five flags: Sign, Zero, Aux carry, Parity, Carry",
+              "Five hardware interrupts: TRAP, RST 7.5, 6.5, 5.5, INTR"
+            ],
+            "exampleCode": "; Add two numbers stored at 2050H and 2051H\nLDA 2050H    ; A ← [2050H]\nMOV B, A\nLDA 2051H\nADD B        ; A ← A + B\nSTA 2052H    ; store result\nHLT",
+            "quiz": [
+              {
+                "question": "How much memory can the 8085 address directly?",
+                "options": ["16 KB", "32 KB", "64 KB", "1 MB"],
+                "correctAnswer": 2,
+                "explanation": "A 16-bit address bus gives 2^16 = 65,536 bytes = 64 KB."
+              }
+            ]
+          },
+          {
+            "title": "Instruction Set and Addressing Modes",
+            "content": "8085 instructions are grouped into data transfer (MOV, MVI, LDA), arithmetic (ADD, SUB, INR), logical (ANA, ORA, CMA), branching (JMP, JZ, CALL, RET) and machine control (HLT, NOP, EI, DI).\nAddressing modes:\nImmediate (MVI A, 32H), register (MOV A, B), direct (LDA 2000H), register indirect (MOV A, M using HL) and implied (CMA).",
+            "keyPoints": [
+              "Instructions are 1, 2 or 3 bytes long",
+              "M refers to memory pointed to by HL",
+              "CALL pushes the return address on the stack",
+              "Conditional jumps test flags (JZ, JNC, JP...)"
+            ],
+            "exampleCode": "; Find the larger of two numbers in B and C\nMOV A, B\nCMP C        ; compare A with C\nJNC DONE     ; if A ≥ C, A already holds larger\nMOV A, C\nDONE: STA 2100H\nHLT",
+            "quiz": [
+              {
+                "question": "Which addressing mode is used in MVI A, 25H?",
+                "options": ["Direct", "Register", "Immediate", "Indirect"],
+                "correctAnswer": 2,
+                "explanation": "The data 25H is part of the instruction itself, so it is immediate addressing."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "The 8086 Microprocessor",
+        "description": "16-bit architecture and memory segmentation",
+        "pages": [
+          {
+            "title": "8086 Architecture",
+            "content": "The 8086 is a 16-bit processor with a 20-bit address bus that can access 1 MB of memory. It is divided into two units: the Bus Interface Unit (BIU), which fetches instructions into a 6-byte queue, and the Execution Unit (EU), which decodes and executes them. This overlap is an early form of pipelining.\nRegisters:\nGeneral purpose AX, BX, CX, DX; pointer and index SP, BP, SI, DI; segment CS, DS, SS, ES; and the instruction pointer IP.",
+            "keyPoints": [
+              "20-bit address bus → 1 MB memory",
+              "BIU + EU work in parallel (pipelining)",
+              "6-byte instruction queue",
+              "9 flags: 6 status + 3 control (TF, IF, DF)"
+            ],
+            "exampleCode": "; Add two 16-bit numbers\nMOV AX, 1234H\nMOV BX, 1111H\nADD AX, BX     ; AX = 2345H",
+            "quiz": [
+              {
+                "question": "The 8086 instruction queue is how many bytes long?",
+                "options": ["4", "6", "8", "16"],
+                "correctAnswer": 1,
+                "explanation": "The BIU pre-fetches up to 6 bytes of instructions."
+              }
+            ]
+          },
+          {
+            "title": "Memory Segmentation",
+            "content": "The 8086 divides memory into segments of up to 64 KB. A physical address is formed from a 16-bit segment value and a 16-bit offset: Physical address = Segment × 16 + Offset.\nAdvantages:\nSegmentation allows 1 MB to be addressed with 16-bit registers, separates code, data and stack, and makes programs relocatable.",
+            "keyPoints": [
+              "Physical address = Segment × 10H + Offset",
+              "CS:IP gives the next instruction",
+              "SS:SP gives the top of the stack",
+              "Each segment is at most 64 KB"
+            ],
+            "exampleCode": "CS = 2000H, IP = 1234H\nPhysical address = 2000H × 10H + 1234H\n                 = 20000H + 1234H = 21234H",
+            "quiz": [
+              {
+                "question": "If DS = 1000H and offset = 0020H, the physical address is:",
+                "options": ["1020H", "10020H", "10200H", "01020H"],
+                "correctAnswer": 1,
+                "explanation": "1000H × 10H + 0020H = 10000H + 0020H = 10020H."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "The 8051 Microcontroller",
+        "description": "On-chip resources, ports, timers and interrupts",
+        "pages": [
+          {
+            "title": "8051 Architecture",
+            "content": "A microcontroller integrates a CPU, memory and peripherals on one chip. The 8051 has an 8-bit CPU, 4 KB on-chip ROM, 128 bytes RAM, four 8-bit I/O ports (P0–P3), two 16-bit timers, a full-duplex serial port and five interrupt sources.\nIt uses a Harvard architecture with separate program and data memory, and includes bit-addressable RAM, which is ideal for control applications.",
+            "keyPoints": [
+              "4 KB ROM, 128 B RAM, 32 I/O lines",
+              "Two 16-bit timers/counters (T0, T1)",
+              "Four register banks R0–R7",
+              "Machine cycle = 12 oscillator clocks"
+            ],
+            "exampleCode": "; Toggle P1.0 continuously\nAGAIN: CPL P1.0\n       ACALL DELAY\n       SJMP AGAIN",
+            "quiz": [
+              {
+                "question": "How many I/O ports does the 8051 have?",
+                "options": ["2", "3", "4", "8"],
+                "correctAnswer": 2,
+                "explanation": "The 8051 has four 8-bit ports: P0, P1, P2 and P3."
+              }
+            ]
+          },
+          {
+            "title": "Timers and Interrupts",
+            "content": "8051 timers count machine cycles (timer mode) or external pulses (counter mode). The TMOD register selects modes: mode 0 (13-bit), mode 1 (16-bit), mode 2 (8-bit auto-reload, used for baud rates) and mode 3 (split mode).\nInterrupts:\nThe five sources are external INT0, Timer 0, external INT1, Timer 1 and serial. They are enabled through the IE register and prioritised through the IP register.",
+            "keyPoints": [
+              "TMOD selects timer mode; TCON controls run/flags",
+              "Mode 2 auto-reload is used for serial baud rate",
+              "IE enables interrupts, IP sets priority",
+              "Default priority: INT0 > T0 > INT1 > T1 > Serial"
+            ],
+            "exampleCode": "Delay with 11.0592 MHz crystal\nMachine cycle = 12 / 11.0592 MHz ≈ 1.085 µs\nFor a 5 ms delay: 5000 / 1.085 ≈ 4608 counts\nLoad = 65536 − 4608 = 60928 = EE00H",
+            "quiz": [
+              {
+                "question": "Which timer mode is 8-bit auto-reload?",
+                "options": ["Mode 0", "Mode 1", "Mode 2", "Mode 3"],
+                "correctAnswer": 2,
+                "explanation": "Mode 2 reloads TLx from THx automatically on overflow."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between a microprocessor and a microcontroller?", "answer": "A microprocessor is only a CPU and needs external memory and peripherals; a microcontroller integrates CPU, memory, I/O ports and timers on a single chip for embedded control.", "difficulty": "beginner" },
+      { "question": "Why is the address/data bus multiplexed in the 8085?", "answer": "To reduce the number of pins. ALE is used to latch the lower address byte before the bus is used for data.", "difficulty": "beginner" },
+      { "question": "What is the advantage of memory segmentation?", "answer": "It allows 1 MB addressing with 16-bit registers, separates code/data/stack and makes programs relocatable.", "difficulty": "intermediate" },
+      { "question": "What is a stack and how is it used?", "answer": "A LIFO memory area pointed to by SP. It stores return addresses on CALL and interrupts, and saves registers with PUSH/POP.", "difficulty": "beginner" }
+    ]
+  },
+
+  "ece-emwa": {
+    "subtitle": "Electromagnetic Fields, Wave Propagation and Antennas",
+    "chapters": [
+      {
+        "title": "Maxwell's Equations",
+        "description": "The foundation of electromagnetic theory",
+        "pages": [
+          {
+            "title": "Maxwell's Equations",
+            "content": "Maxwell's four equations describe all classical electromagnetic phenomena.\n1. Gauss's law: ∇·D = ρv (charges produce electric flux).\n2. Gauss's law for magnetism: ∇·B = 0 (no magnetic monopoles).\n3. Faraday's law: ∇×E = −∂B/∂t (a changing magnetic field induces an electric field).\n4. Ampère–Maxwell law: ∇×H = J + ∂D/∂t (currents and changing electric fields produce magnetic fields).\nMaxwell's addition of displacement current ∂D/∂t predicted electromagnetic waves.",
+            "keyPoints": [
+              "D = εE, B = µH",
+              "Displacement current density = ∂D/∂t",
+              "Continuity equation: ∇·J = −∂ρ/∂t",
+              "Combining the curl equations gives the wave equation"
+            ],
+            "exampleCode": "Speed of EM waves in free space\nc = 1 / √(µ0 ε0)\n  = 1 / √(4π×10^-7 × 8.854×10^-12) ≈ 3 × 10^8 m/s",
+            "quiz": [
+              {
+                "question": "Which equation states that magnetic monopoles do not exist?",
+                "options": ["∇·D = ρ", "∇·B = 0", "∇×E = −∂B/∂t", "∇×H = J"],
+                "correctAnswer": 1,
+                "explanation": "∇·B = 0 means magnetic field lines always form closed loops."
+              }
+            ]
+          },
+          {
+            "title": "Uniform Plane Waves",
+            "content": "In a source-free medium, E and H travel as plane waves that are perpendicular to each other and to the direction of propagation (TEM waves). The ratio E/H is the intrinsic impedance η of the medium.\nPower flow is given by the Poynting vector P = E × H. In a lossy medium the wave is attenuated, and in a good conductor the fields decay within a short skin depth δ.",
+            "keyPoints": [
+              "η0 = √(µ0/ε0) ≈ 377 Ω",
+              "Phase velocity v = 1/√(µε)",
+              "Skin depth δ = 1/√(πfµσ)",
+              "Poynting vector gives power density (W/m²)"
+            ],
+            "exampleCode": "Skin depth of copper at 1 MHz (σ = 5.8×10^7 S/m)\nδ = 1/√(π × 10^6 × 4π×10^-7 × 5.8×10^7)\n  ≈ 66 µm",
+            "quiz": [
+              {
+                "question": "The intrinsic impedance of free space is about:",
+                "options": ["50 Ω", "75 Ω", "377 Ω", "600 Ω"],
+                "correctAnswer": 2,
+                "explanation": "η0 = √(µ0/ε0) ≈ 120π ≈ 377 Ω."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Transmission Lines",
+        "description": "Line parameters, reflection and matching",
+        "pages": [
+          {
+            "title": "Transmission Line Theory",
+            "content": "A transmission line is modelled with distributed R, L, G and C per unit length. For a lossless line the characteristic impedance is Z0 = √(L/C).\nReflections:\nWhen a line is terminated in a load ZL ≠ Z0, part of the wave reflects. The reflection coefficient is Γ = (ZL − Z0)/(ZL + Z0), and the Voltage Standing Wave Ratio is VSWR = (1 + |Γ|)/(1 − |Γ|). A matched load (ZL = Z0) gives no reflection.",
+            "keyPoints": [
+              "Z0 = √(L/C) for a lossless line",
+              "Γ = (ZL − Z0)/(ZL + Z0)",
+              "VSWR = 1 means perfect match",
+              "Quarter-wave transformer: Zin = Z0² / ZL"
+            ],
+            "exampleCode": "Z0 = 50 Ω, ZL = 100 Ω\nΓ = (100 − 50)/(100 + 50) = 0.333\nVSWR = (1 + 0.333)/(1 − 0.333) = 2.0",
+            "quiz": [
+              {
+                "question": "For a perfectly matched line, the VSWR is:",
+                "options": ["0", "1", "∞", "2"],
+                "correctAnswer": 1,
+                "explanation": "No reflection (Γ = 0) gives VSWR = 1."
+              }
+            ]
+          },
+          {
+            "title": "Impedance Matching and the Smith Chart",
+            "content": "Impedance matching maximises power transfer and minimises reflections. Common techniques are the quarter-wave transformer, single-stub and double-stub matching, and lumped L-networks.\nSmith chart:\nThe Smith chart is a graphical tool that maps normalised impedance onto the reflection-coefficient plane. Moving along the line corresponds to rotating around the chart centre, which makes stub-matching problems quick to solve.",
+            "keyPoints": [
+              "Normalised impedance z = Z/Z0",
+              "Half wavelength = one full rotation on the chart",
+              "Centre of chart = matched point",
+              "Short-circuited stubs give pure reactance"
+            ],
+            "exampleCode": "Match a 100 Ω load to a 50 Ω line with a λ/4 section\nZ1 = √(Z0 × ZL) = √(50 × 100) ≈ 70.7 Ω",
+            "quiz": [
+              {
+                "question": "The impedance of a quarter-wave transformer to match 25 Ω to 100 Ω is:",
+                "options": ["25 Ω", "50 Ω", "62.5 Ω", "75 Ω"],
+                "correctAnswer": 1,
+                "explanation": "Z1 = √(25 × 100) = 50 Ω."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Antennas",
+        "description": "Antenna parameters and common antenna types",
+        "pages": [
+          {
+            "title": "Antenna Parameters",
+            "content": "An antenna converts guided waves into free-space waves and vice versa. Its performance is described by several parameters.\nKey parameters:\nRadiation pattern (direction of radiated power), directivity and gain, beamwidth (HPBW), radiation resistance, efficiency, bandwidth and polarisation. The Friis equation relates transmitted and received power over a free-space link.",
+            "keyPoints": [
+              "Gain = efficiency × directivity",
+              "Isotropic antenna: directivity = 1 (0 dBi)",
+              "Effective aperture Ae = Gλ²/4π",
+              "Friis: Pr = Pt Gt Gr (λ/4πR)²"
+            ],
+            "exampleCode": "Link at 2.4 GHz (λ = 0.125 m), R = 1 km\nPt = 1 W, Gt = Gr = 10 (10 dBi)\nPr = 1 × 10 × 10 × (0.125 / (4π × 1000))² ≈ 9.9 nW",
+            "quiz": [
+              {
+                "question": "The directivity of an isotropic radiator is:",
+                "options": ["0", "1", "1.64", "2"],
+                "correctAnswer": 1,
+                "explanation": "An isotropic radiator radiates equally in all directions, so D = 1 (0 dBi)."
+              }
+            ]
+          },
+          {
+            "title": "Dipoles, Arrays and Other Antennas",
+            "content": "The half-wave dipole is the most basic practical antenna, with a radiation resistance of about 73 Ω and a gain of 2.15 dBi. A quarter-wave monopole over a ground plane has about 36.5 Ω.\nArrays:\nAn antenna array combines several elements with controlled amplitude and phase to shape and steer the beam. Broadside arrays radiate perpendicular to the array axis and end-fire arrays along it. Other common types include Yagi-Uda, horn, microstrip patch and parabolic reflector antennas.",
+            "keyPoints": [
+              "Half-wave dipole: Rr ≈ 73 Ω, D = 1.64",
+              "Monopole: Rr ≈ 36.5 Ω",
+              "Array factor × element pattern = total pattern",
+              "Parabolic dishes give very high gain"
+            ],
+            "exampleCode": "Half-wave dipole length at 100 MHz\nλ = c/f = 3×10^8 / 10^8 = 3 m\nLength = λ/2 = 1.5 m",
+            "quiz": [
+              {
+                "question": "The radiation resistance of a half-wave dipole is approximately:",
+                "options": ["36.5 Ω", "50 Ω", "73 Ω", "300 Ω"],
+                "correctAnswer": 2,
+                "explanation": "A half-wave dipole has Rr ≈ 73 Ω."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is displacement current?", "answer": "The term ∂D/∂t added by Maxwell to Ampère's law. It allows current 'through' a capacitor and predicts electromagnetic waves.", "difficulty": "intermediate" },
+      { "question": "What does VSWR indicate?", "answer": "It indicates the degree of mismatch on a transmission line. VSWR = 1 means perfect match; higher values mean more reflected power.", "difficulty": "beginner" },
+      { "question": "Difference between gain and directivity?", "answer": "Directivity is the ratio of maximum radiation intensity to the average; gain also includes the antenna's efficiency (losses).", "difficulty": "beginner" },
+      { "question": "Why are antennas typically λ/2 or λ/4 long?", "answer": "At these lengths the antenna is resonant, giving a mostly resistive input impedance that is easy to match.", "difficulty": "intermediate" }
+    ]
+  },
+
+  "ece-vlsi": {
+    "subtitle": "CMOS Circuits, Fabrication and Design Flow",
+    "chapters": [
+      {
+        "title": "MOS Transistor Basics",
+        "description": "MOSFET operation and CMOS logic",
+        "pages": [
+          {
+            "title": "MOSFET Operation",
+            "content": "A MOSFET controls current between source and drain using the gate voltage. In an n-MOS transistor, a gate voltage above the threshold Vt creates an inversion channel of electrons.\nRegions:\nCut-off (VGS < Vt), linear or triode (VDS < VGS − Vt) and saturation (VDS ≥ VGS − Vt). In saturation the drain current is ID = (µnCox/2)(W/L)(VGS − Vt)², and the device acts as a voltage-controlled current source.",
+            "keyPoints": [
+              "Threshold voltage Vt turns the channel on",
+              "Saturation: ID ∝ (VGS − Vt)²",
+              "W/L ratio sets drive strength",
+              "pMOS mobility ≈ ½ to ⅓ of nMOS"
+            ],
+            "exampleCode": "nMOS: µnCox = 200 µA/V², W/L = 10, Vt = 0.5 V, VGS = 1.5 V\nID(sat) = ½ × 200µ × 10 × (1.0)² = 1 mA",
+            "quiz": [
+              {
+                "question": "A MOSFET is in saturation when:",
+                "options": ["VGS < Vt", "VDS < VGS − Vt", "VDS ≥ VGS − Vt", "VGS = 0"],
+                "correctAnswer": 2,
+                "explanation": "Saturation occurs when the channel pinches off at VDS ≥ VGS − Vt."
+              }
+            ]
+          },
+          {
+            "title": "CMOS Inverter and Logic Gates",
+            "content": "A CMOS inverter uses a pMOS pull-up and an nMOS pull-down connected in series. For any steady input, one transistor is off, so almost no static current flows and static power is very low.\nLogic gates:\nIn a CMOS NAND, the nMOS transistors are in series and the pMOS in parallel. In a NOR it is the reverse. NAND gates are preferred because series nMOS devices are faster than series pMOS devices.",
+            "keyPoints": [
+              "Static power ≈ 0 (only leakage)",
+              "Dynamic power P = α C V² f",
+              "NAND: series nMOS, parallel pMOS",
+              "pMOS made wider to balance rise/fall times"
+            ],
+            "exampleCode": "Dynamic power estimate\nα = 0.1, C = 1 nF (total switched), V = 1 V, f = 1 GHz\nP = 0.1 × 10^-9 × 1² × 10^9 = 0.1 W",
+            "quiz": [
+              {
+                "question": "Why does a CMOS inverter have very low static power?",
+                "options": ["High supply voltage", "One transistor is always off in steady state", "No capacitance", "It uses only nMOS"],
+                "correctAnswer": 1,
+                "explanation": "There is no direct path from VDD to ground when the input is steady."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Fabrication and Layout",
+        "description": "CMOS process steps and design rules",
+        "pages": [
+          {
+            "title": "CMOS Fabrication Process",
+            "content": "Integrated circuits are built on silicon wafers through repeated cycles of deposition, photolithography, etching and doping.\nMain steps:\n1. Oxidation to grow SiO₂.\n2. Photolithography to pattern features using masks and photoresist.\n3. Etching to remove unwanted material.\n4. Ion implantation or diffusion to form wells and source/drain regions.\n5. Deposition of polysilicon gates and metal interconnect layers.\nA twin-well process provides separate n-wells and p-wells for pMOS and nMOS.",
+            "keyPoints": [
+              "Photolithography defines every layer",
+              "n-well process: pMOS built inside an n-well",
+              "Polysilicon forms self-aligned gates",
+              "Multiple metal layers carry interconnects"
+            ],
+            "exampleCode": "Typical simplified CMOS flow\nWafer → Well formation → Field oxide (isolation) → Gate oxide\n→ Polysilicon gate → Source/drain implant → Contacts → Metal 1..n",
+            "quiz": [
+              {
+                "question": "Which step transfers the mask pattern onto the wafer?",
+                "options": ["Oxidation", "Photolithography", "Annealing", "Metallisation"],
+                "correctAnswer": 1,
+                "explanation": "Photolithography uses light and photoresist to transfer patterns from the mask."
+              }
+            ]
+          },
+          {
+            "title": "Stick Diagrams and Design Rules",
+            "content": "Stick diagrams show the topology of a layout using coloured lines for each layer (diffusion, polysilicon, metal) without exact dimensions. They help plan the cell before drawing the full layout.\nLambda rules:\nScalable design rules express minimum widths and spacings in terms of λ (half the minimum feature size). For example, minimum poly width is 2λ and minimum diffusion width is 3λ. Following design rules ensures that the circuit can be manufactured reliably.",
+            "keyPoints": [
+              "λ = half the minimum drawn feature size",
+              "Transistor forms where poly crosses diffusion",
+              "Design Rule Check (DRC) verifies layout",
+              "LVS checks layout matches schematic"
+            ],
+            "exampleCode": "Process with 180 nm minimum feature\nλ = 90 nm\nMin poly width = 2λ = 180 nm\nMin metal-1 spacing (3λ) = 270 nm",
+            "quiz": [
+              {
+                "question": "In a layout, a transistor is formed where:",
+                "options": ["Metal crosses metal", "Polysilicon crosses diffusion", "Metal crosses poly", "Two wells meet"],
+                "correctAnswer": 1,
+                "explanation": "The poly gate over the active diffusion region forms the MOS channel."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "VLSI Design Flow",
+        "description": "From specification to silicon with HDLs",
+        "pages": [
+          {
+            "title": "ASIC and FPGA Design Flow",
+            "content": "Modern chips are designed using a top-down flow.\n1. Specification and architecture.\n2. RTL design in Verilog or VHDL.\n3. Functional simulation and verification.\n4. Logic synthesis to a gate-level netlist.\n5. Floorplanning, placement, clock-tree synthesis and routing.\n6. Timing, power and physical verification (STA, DRC, LVS).\n7. Tape-out.\nFPGAs follow a similar front end but map the design onto programmable logic blocks instead of fabricating custom masks.",
+            "keyPoints": [
+              "RTL = Register Transfer Level description",
+              "Synthesis converts RTL to gates",
+              "STA checks setup and hold timing",
+              "FPGA: reconfigurable; ASIC: higher performance, lower unit cost at volume"
+            ],
+            "exampleCode": "// Verilog: 4-bit counter\nmodule counter(input clk, rst, output reg [3:0] q);\n  always @(posedge clk)\n    if (rst) q <= 4'd0;\n    else     q <= q + 1'b1;\nendmodule",
+            "quiz": [
+              {
+                "question": "Which step converts RTL code into a gate-level netlist?",
+                "options": ["Simulation", "Synthesis", "Routing", "Tape-out"],
+                "correctAnswer": 1,
+                "explanation": "Logic synthesis maps the RTL onto standard cells or FPGA resources."
+              }
+            ]
+          },
+          {
+            "title": "Timing and Power",
+            "content": "A synchronous circuit must meet timing so that data arrives at every flip-flop before the clock edge. The maximum clock frequency is set by the critical path.\nSetup condition:\nTclk ≥ Tclk-q + Tlogic(max) + Tsetup.\nPower:\nTotal power is dynamic switching power plus static leakage power. Techniques such as clock gating, multiple voltage domains and power gating reduce consumption.",
+            "keyPoints": [
+              "Critical path limits maximum frequency",
+              "Clock skew affects setup and hold margins",
+              "Clock gating cuts dynamic power",
+              "Leakage grows as technology scales down"
+            ],
+            "exampleCode": "Tclk-q = 0.2 ns, Tlogic = 2.5 ns, Tsetup = 0.3 ns\nTclk(min) = 0.2 + 2.5 + 0.3 = 3.0 ns\nfmax = 1/3 ns ≈ 333 MHz",
+            "quiz": [
+              {
+                "question": "Which technique reduces dynamic power by stopping the clock to idle blocks?",
+                "options": ["Clock gating", "Pipelining", "Retiming", "Buffering"],
+                "correctAnswer": 0,
+                "explanation": "Clock gating disables the clock to idle logic, removing its switching activity."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "Why is CMOS technology so widely used?", "answer": "Very low static power, high noise margins, full rail-to-rail output swing and excellent scalability for high integration density.", "difficulty": "beginner" },
+      { "question": "Why are pMOS transistors made wider than nMOS?", "answer": "Hole mobility is lower than electron mobility, so pMOS devices are widened to provide equal drive current and balanced rise/fall times.", "difficulty": "intermediate" },
+      { "question": "What is the difference between setup and hold violations?", "answer": "A setup violation means data arrives too late before the clock edge (fix by slowing the clock or shortening logic); a hold violation means data changes too soon after the edge (fix by adding delay).", "difficulty": "advanced" },
+      { "question": "What is latch-up in CMOS?", "answer": "A parasitic PNPN thyristor path between VDD and ground that, once triggered, conducts heavy current. It is prevented with guard rings and well/substrate contacts.", "difficulty": "advanced" }
+    ]
+  },
+
+  "ece-dsp": {
+    "subtitle": "DFT, FFT and Digital Filter Design",
+    "chapters": [
+      {
+        "title": "Discrete-Time Signals and the DFT",
+        "description": "Sequences, the DFT and its properties",
+        "pages": [
+          {
+            "title": "Discrete-Time Signals",
+            "content": "A discrete-time signal x[n] is a sequence of numbers, usually obtained by sampling a continuous signal. Basic sequences include the unit impulse δ[n], unit step u[n], exponential a^n and sinusoid cos(ω0 n).\nDiscrete-time sinusoids are periodic only if ω0/2π is a rational number, and frequencies are unique only within a 2π range. Digital frequency ω relates to analog frequency by ω = 2πf/fs.",
+            "keyPoints": [
+              "ω = 2π f / fs (radians/sample)",
+              "Frequencies repeat every 2π",
+              "x[n] = Σ x[k] δ[n − k]",
+              "Linear convolution length = N1 + N2 − 1"
+            ],
+            "exampleCode": "Analog tone 1 kHz sampled at 8 kHz\nω = 2π × 1000/8000 = π/4 rad/sample\nPeriod N = 2π/ω = 8 samples",
+            "quiz": [
+              {
+                "question": "A 2 kHz tone sampled at 8 kHz has digital frequency:",
+                "options": ["π/4", "π/2", "π", "2π"],
+                "correctAnswer": 1,
+                "explanation": "ω = 2π × 2000/8000 = π/2."
+              }
+            ]
+          },
+          {
+            "title": "Discrete Fourier Transform (DFT)",
+            "content": "The N-point DFT converts N time samples into N frequency samples: X[k] = Σ x[n] e^(−j2πkn/N), for k = 0 … N−1. It samples the spectrum at N equally spaced frequencies.\nProperties:\nThe DFT is periodic with period N and assumes the signal is periodic. Multiplying two DFTs gives circular (not linear) convolution, so zero-padding is used to compute linear convolution. Frequency resolution is fs/N.",
+            "keyPoints": [
+              "Frequency resolution Δf = fs / N",
+              "Direct DFT needs N² complex multiplications",
+              "Circular convolution ↔ DFT multiplication",
+              "Zero-padding interpolates the spectrum"
+            ],
+            "exampleCode": "4-point DFT of x[n] = {1, 1, 0, 0}\nX[0] = 2\nX[1] = 1 − j\nX[2] = 0\nX[3] = 1 + j",
+            "quiz": [
+              {
+                "question": "With fs = 1 kHz and N = 500, the DFT resolution is:",
+                "options": ["0.5 Hz", "1 Hz", "2 Hz", "500 Hz"],
+                "correctAnswer": 2,
+                "explanation": "Δf = fs/N = 1000/500 = 2 Hz."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Fast Fourier Transform",
+        "description": "Efficient DFT computation",
+        "pages": [
+          {
+            "title": "Radix-2 FFT",
+            "content": "The Fast Fourier Transform computes the DFT efficiently by splitting it into smaller DFTs. In the radix-2 decimation-in-time (DIT) algorithm, the sequence is split into even and odd samples repeatedly until only 2-point DFTs remain.\nThe basic computation is the butterfly, which combines two inputs using a twiddle factor W_N^k = e^(−j2πk/N). The input of a DIT FFT is in bit-reversed order.",
+            "keyPoints": [
+              "Complexity: (N/2) log2 N complex multiplications",
+              "log2 N stages of N/2 butterflies",
+              "DIT: bit-reversed input, natural output",
+              "DIF: natural input, bit-reversed output"
+            ],
+            "exampleCode": "N = 1024\nDirect DFT: N² ≈ 1,048,576 multiplications\nFFT: (N/2) log2 N = 512 × 10 = 5,120\nSpeed-up ≈ 205×",
+            "quiz": [
+              {
+                "question": "How many stages does a 64-point radix-2 FFT have?",
+                "options": ["4", "6", "8", "32"],
+                "correctAnswer": 1,
+                "explanation": "log2(64) = 6 stages."
+              }
+            ]
+          },
+          {
+            "title": "Applications of the FFT",
+            "content": "The FFT is used for spectrum analysis, fast convolution and correlation, and in communication systems such as OFDM (Wi-Fi, LTE, 5G).\nFast convolution:\nLong signals are filtered in blocks using the overlap-add or overlap-save methods, which use FFTs to perform convolution much faster than direct computation.\nWindowing:\nBefore analysis, a window (Hamming, Hann, Blackman) is applied to reduce spectral leakage caused by truncation.",
+            "keyPoints": [
+              "Overlap-add and overlap-save for block filtering",
+              "Windows reduce spectral leakage",
+              "OFDM uses IFFT/FFT for multicarrier modulation",
+              "Trade-off: main-lobe width vs side-lobe level"
+            ],
+            "exampleCode": "Overlap-add: filter length M = 64, block L = 193\nFFT size N ≥ L + M − 1 = 256\nEach block output overlaps the next by M − 1 = 63 samples",
+            "quiz": [
+              {
+                "question": "Windowing a signal before the DFT mainly reduces:",
+                "options": ["Aliasing", "Spectral leakage", "Quantisation noise", "Sampling rate"],
+                "correctAnswer": 1,
+                "explanation": "Windows taper the edges, reducing leakage caused by abrupt truncation."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Digital Filter Design",
+        "description": "IIR and FIR filters",
+        "pages": [
+          {
+            "title": "IIR Filter Design",
+            "content": "Infinite Impulse Response filters use feedback, so their impulse response lasts forever. They are usually designed from analog prototypes such as Butterworth (maximally flat), Chebyshev (equiripple) or elliptic filters.\nTransformation methods:\nImpulse invariance maps analog poles to digital poles but suffers aliasing. The bilinear transformation s = (2/T)(z − 1)/(z + 1) avoids aliasing but warps frequency, so the specifications are pre-warped first.",
+            "keyPoints": [
+              "IIR: fewer coefficients, non-linear phase",
+              "Can become unstable if poles leave the unit circle",
+              "Bilinear transform: no aliasing, needs pre-warping",
+              "Butterworth: flat passband, monotonic response"
+            ],
+            "exampleCode": "Pre-warping for bilinear transform\nDesired digital cut-off ωc = 0.25π, T = 1\nΩc = (2/T) tan(ωc/2) = 2 tan(0.125π) ≈ 0.828 rad/s",
+            "quiz": [
+              {
+                "question": "The bilinear transformation avoids:",
+                "options": ["Frequency warping", "Aliasing", "Instability", "Phase distortion"],
+                "correctAnswer": 1,
+                "explanation": "It maps the whole jΩ axis onto the unit circle once, so there is no aliasing."
+              }
+            ]
+          },
+          {
+            "title": "FIR Filter Design",
+            "content": "Finite Impulse Response filters have no feedback; their output depends only on current and past inputs. They are always stable and can have exactly linear phase if the coefficients are symmetric.\nDesign methods:\nThe window method truncates the ideal impulse response and multiplies it by a window. The frequency-sampling method specifies samples of the desired response. The Parks–McClellan algorithm gives optimal equiripple filters.",
+            "keyPoints": [
+              "Always stable (all poles at origin)",
+              "Symmetric coefficients → linear phase",
+              "Needs more taps than IIR for sharp cut-off",
+              "Group delay = (N − 1)/2 samples"
+            ],
+            "exampleCode": "Moving-average FIR, N = 4\ny[n] = (x[n] + x[n−1] + x[n−2] + x[n−3]) / 4\nh[n] = {0.25, 0.25, 0.25, 0.25}  → linear phase, delay 1.5 samples",
+            "quiz": [
+              {
+                "question": "Which filter type can have exactly linear phase?",
+                "options": ["IIR Butterworth", "FIR with symmetric coefficients", "IIR Chebyshev", "Analog RC filter"],
+                "correctAnswer": 1,
+                "explanation": "Symmetric (or antisymmetric) FIR coefficients give exactly linear phase."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between DFT and DTFT?", "answer": "The DTFT gives a continuous spectrum for an infinite sequence; the DFT gives N samples of that spectrum for a finite-length sequence and can be computed by FFT.", "difficulty": "intermediate" },
+      { "question": "FIR vs IIR — when would you choose each?", "answer": "Choose FIR for linear phase and guaranteed stability; choose IIR when you need a sharp response with fewer computations and phase linearity is not critical.", "difficulty": "intermediate" },
+      { "question": "Why is the FFT faster than the DFT?", "answer": "It reuses repeated calculations by recursively splitting the DFT, reducing complexity from N² to N log2 N.", "difficulty": "beginner" },
+      { "question": "What is spectral leakage?", "answer": "Spreading of energy into neighbouring frequency bins when a signal is not periodic within the DFT window. Windowing reduces it.", "difficulty": "intermediate" }
+    ]
+  },
+
+  "ece-computer-networks": {
+    "subtitle": "Layers, Protocols and the Internet",
+    "chapters": [
+      {
+        "title": "Network Models",
+        "description": "The OSI and TCP/IP reference models",
+        "pages": [
+          {
+            "title": "The OSI Reference Model",
+            "content": "The OSI model divides network communication into seven layers, each providing services to the layer above.\n1. Physical - transmits raw bits over the medium.\n2. Data Link - framing, error detection, MAC addressing.\n3. Network - routing and logical (IP) addressing.\n4. Transport - end-to-end delivery, flow and error control.\n5. Session - dialogue control.\n6. Presentation - data format, encryption, compression.\n7. Application - user services such as HTTP, FTP and email.",
+            "keyPoints": [
+              "Data units: bits, frames, packets, segments",
+              "Switches work at layer 2, routers at layer 3",
+              "Encapsulation adds a header at each layer",
+              "OSI is a reference model; TCP/IP is used in practice"
+            ],
+            "exampleCode": "Encapsulation of an HTTP request\nApplication data\n→ TCP segment (+TCP header)\n→ IP packet (+IP header)\n→ Ethernet frame (+MAC header, FCS)\n→ bits on the wire",
+            "quiz": [
+              {
+                "question": "Routing is a function of which OSI layer?",
+                "options": ["Data Link", "Network", "Transport", "Session"],
+                "correctAnswer": 1,
+                "explanation": "The network layer handles logical addressing and routing."
+              }
+            ]
+          },
+          {
+            "title": "The TCP/IP Model",
+            "content": "The TCP/IP model used on the Internet has four layers: Link (Network Access), Internet, Transport and Application. It merges the OSI session, presentation and application layers into one application layer.\nKey protocols:\nIP at the Internet layer, TCP and UDP at the Transport layer, and HTTP, DNS, SMTP, FTP and DHCP at the Application layer. Ethernet and Wi-Fi operate at the Link layer.",
+            "keyPoints": [
+              "4 layers: Link, Internet, Transport, Application",
+              "IP provides best-effort packet delivery",
+              "Ports identify applications on a host",
+              "Socket = IP address + port number"
+            ],
+            "exampleCode": "Well-known ports\nHTTP  → 80     HTTPS → 443\nDNS   → 53     SMTP  → 25\nFTP   → 20/21  SSH   → 22",
+            "quiz": [
+              {
+                "question": "Which protocol resolves domain names into IP addresses?",
+                "options": ["DHCP", "ARP", "DNS", "SMTP"],
+                "correctAnswer": 2,
+                "explanation": "DNS (Domain Name System) translates names like example.com into IP addresses."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Data Link and Network Layers",
+        "description": "Error control, MAC protocols, IP addressing and routing",
+        "pages": [
+          {
+            "title": "Error Detection and Medium Access",
+            "content": "The data link layer detects transmission errors using parity, checksums or Cyclic Redundancy Check (CRC). Hamming codes can also correct single-bit errors.\nMedium access:\nWhen many stations share one channel, a MAC protocol decides who transmits. Classic Ethernet uses CSMA/CD (carrier sense with collision detection), while Wi-Fi uses CSMA/CA (collision avoidance) because collisions cannot be detected reliably in wireless.",
+            "keyPoints": [
+              "CRC detects burst errors efficiently",
+              "Hamming distance d detects d−1 errors",
+              "Ethernet: CSMA/CD; Wi-Fi: CSMA/CA",
+              "MAC address is 48 bits"
+            ],
+            "exampleCode": "Hamming code: data bits m = 4\nNeed r with 2^r ≥ m + r + 1\nr = 3 → 8 ≥ 8  ✓\nCodeword length = 7 → Hamming(7,4)",
+            "quiz": [
+              {
+                "question": "Wi-Fi uses which medium access method?",
+                "options": ["CSMA/CD", "CSMA/CA", "Token Ring", "Pure ALOHA"],
+                "correctAnswer": 1,
+                "explanation": "Wireless stations cannot detect collisions easily, so they avoid them with CSMA/CA."
+              }
+            ]
+          },
+          {
+            "title": "IP Addressing and Routing",
+            "content": "An IPv4 address is 32 bits, written as four decimal octets. With CIDR, an address such as 192.168.10.0/24 means the first 24 bits identify the network and the remaining 8 bits identify hosts.\nRouting:\nRouters forward packets using routing tables. Distance-vector protocols (RIP) share distance estimates with neighbours, while link-state protocols (OSPF) flood link information and run Dijkstra's shortest-path algorithm. BGP routes between autonomous systems on the Internet.",
+            "keyPoints": [
+              "IPv4: 32 bits; IPv6: 128 bits",
+              "Usable hosts in /n = 2^(32−n) − 2",
+              "RIP: distance vector, hop count",
+              "OSPF: link state, Dijkstra"
+            ],
+            "exampleCode": "Network 192.168.1.0/26\nHost bits = 32 − 26 = 6 → 64 addresses\nUsable hosts = 62\nSubnet mask = 255.255.255.192",
+            "quiz": [
+              {
+                "question": "How many usable host addresses does a /28 subnet have?",
+                "options": ["14", "16", "30", "6"],
+                "correctAnswer": 0,
+                "explanation": "2^(32−28) − 2 = 16 − 2 = 14."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Transport and Application Layers",
+        "description": "TCP, UDP and common application protocols",
+        "pages": [
+          {
+            "title": "TCP and UDP",
+            "content": "TCP is connection-oriented and reliable. It sets up connections with a three-way handshake (SYN, SYN-ACK, ACK), numbers bytes, retransmits lost segments, and provides flow control (sliding window) and congestion control (slow start, congestion avoidance).\nUDP is connectionless and unreliable, with a small 8-byte header. It is used where speed matters more than reliability, such as DNS queries, streaming, VoIP and online games.",
+            "keyPoints": [
+              "TCP header: 20–60 bytes; UDP header: 8 bytes",
+              "Three-way handshake opens a TCP connection",
+              "Congestion window grows exponentially in slow start",
+              "UDP has no ordering or retransmission"
+            ],
+            "exampleCode": "Throughput limit of a TCP window\nWindow = 64 KB, RTT = 50 ms\nMax throughput = 65,536 × 8 / 0.05 ≈ 10.5 Mbps",
+            "quiz": [
+              {
+                "question": "Which protocol is better suited for live video calls?",
+                "options": ["TCP", "UDP", "FTP", "SMTP"],
+                "correctAnswer": 1,
+                "explanation": "Low latency matters more than retransmitting late packets, so UDP is preferred."
+              }
+            ]
+          },
+          {
+            "title": "Application Protocols",
+            "content": "HTTP is the request-response protocol of the Web; clients send methods such as GET and POST and servers reply with status codes. HTTPS adds TLS encryption.\nOther protocols:\nDNS resolves names hierarchically using root, TLD and authoritative servers. SMTP sends email and IMAP/POP3 retrieve it. DHCP automatically assigns IP addresses, subnet masks and gateways to hosts.",
+            "keyPoints": [
+              "HTTP status: 200 OK, 404 Not Found, 500 Server Error",
+              "HTTPS = HTTP over TLS (port 443)",
+              "DHCP process: Discover, Offer, Request, Ack",
+              "DNS mainly uses UDP port 53"
+            ],
+            "exampleCode": "GET /index.html HTTP/1.1\nHost: www.example.com\n\nHTTP/1.1 200 OK\nContent-Type: text/html",
+            "quiz": [
+              {
+                "question": "Which protocol automatically assigns IP addresses to hosts?",
+                "options": ["DNS", "DHCP", "ARP", "ICMP"],
+                "correctAnswer": 1,
+                "explanation": "DHCP leases IP configuration to hosts on the network."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between a hub, a switch and a router?", "answer": "A hub repeats bits to all ports (layer 1), a switch forwards frames by MAC address (layer 2), and a router forwards packets between networks by IP address (layer 3).", "difficulty": "beginner" },
+      { "question": "Explain the TCP three-way handshake.", "answer": "The client sends SYN, the server replies SYN-ACK, and the client sends ACK. Both sides agree on initial sequence numbers and the connection is established.", "difficulty": "beginner" },
+      { "question": "What is ARP?", "answer": "Address Resolution Protocol maps an IPv4 address to a MAC address on the local network using a broadcast request and unicast reply.", "difficulty": "intermediate" },
+      { "question": "Why was IPv6 introduced?", "answer": "IPv4's 32-bit space (about 4.3 billion addresses) is exhausted. IPv6 uses 128-bit addresses and simplifies headers, autoconfiguration and security.", "difficulty": "intermediate" }
+    ]
+  },
+
+  "ece-wireless": {
+    "subtitle": "Channels, Cellular Systems and Modern Wireless",
+    "chapters": [
+      {
+        "title": "Wireless Channels",
+        "description": "Path loss, shadowing and fading",
+        "pages": [
+          {
+            "title": "Path Loss and Shadowing",
+            "content": "As a radio signal travels, its power decreases with distance. In free space, received power falls as 1/d². In real environments the path-loss exponent n ranges from about 2 to 4 or higher.\nShadowing:\nLarge obstacles such as buildings and hills cause slow random variations around the average path loss, modelled as log-normal shadowing. Path loss and shadowing together determine the coverage area of a transmitter.",
+            "keyPoints": [
+              "Free-space path loss ∝ (4πd/λ)²",
+              "Log-distance model: PL(d) = PL(d0) + 10 n log10(d/d0)",
+              "Urban path-loss exponent n ≈ 2.7–3.5",
+              "Shadowing is log-normal distributed"
+            ],
+            "exampleCode": "FSPL(dB) = 20 log10(d_km) + 20 log10(f_MHz) + 32.44\nd = 1 km, f = 900 MHz\nFSPL = 0 + 59.08 + 32.44 ≈ 91.5 dB",
+            "quiz": [
+              {
+                "question": "In free space, doubling the distance reduces received power by:",
+                "options": ["3 dB", "6 dB", "10 dB", "12 dB"],
+                "correctAnswer": 1,
+                "explanation": "Power ∝ 1/d², so doubling d reduces power by a factor of 4 = 6 dB."
+              }
+            ]
+          },
+          {
+            "title": "Multipath Fading",
+            "content": "Signals reach the receiver through many paths with different delays and phases. Their sum fluctuates rapidly as the receiver moves; this is small-scale fading. Rayleigh fading models the case with no line-of-sight path; Rician fading includes a strong line-of-sight component.\nDelay spread and Doppler:\nDelay spread causes frequency-selective fading and inter-symbol interference. Motion causes a Doppler shift fd = v/λ, which determines how fast the channel changes (coherence time).",
+            "keyPoints": [
+              "Coherence bandwidth ≈ 1 / delay spread",
+              "Coherence time ≈ 1 / Doppler spread",
+              "Flat fading: signal BW < coherence BW",
+              "Fast fading: symbol time > coherence time"
+            ],
+            "exampleCode": "Vehicle at 72 km/h (20 m/s), f = 2 GHz (λ = 0.15 m)\nMax Doppler fd = v/λ = 20/0.15 ≈ 133 Hz",
+            "quiz": [
+              {
+                "question": "Fading with no line-of-sight component is modelled as:",
+                "options": ["Rician", "Rayleigh", "Gaussian", "Log-normal"],
+                "correctAnswer": 1,
+                "explanation": "Rayleigh fading describes the sum of many scattered paths without a dominant LOS path."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Cellular Concepts",
+        "description": "Frequency reuse, handoff and capacity",
+        "pages": [
+          {
+            "title": "Frequency Reuse and Cell Design",
+            "content": "A cellular system divides the service area into small cells, each with a base station. The same frequencies are reused in cells far enough apart to limit co-channel interference.\nCluster size:\nA group of N cells that together use all channels forms a cluster. Valid cluster sizes satisfy N = i² + ij + j² (1, 3, 4, 7, 12...). Smaller clusters give more capacity but more interference. Cell splitting and sectoring further increase capacity.",
+            "keyPoints": [
+              "Co-channel reuse ratio Q = D/R = √(3N)",
+              "Smaller N → higher capacity, more interference",
+              "Sectoring uses directional antennas (120°)",
+              "Handoff transfers a call between cells"
+            ],
+            "exampleCode": "Cluster size N = 7\nQ = D/R = √(3 × 7) ≈ 4.58\nWith cell radius R = 2 km, reuse distance D ≈ 9.2 km",
+            "quiz": [
+              {
+                "question": "Which of these is a valid hexagonal cluster size?",
+                "options": ["5", "6", "7", "8"],
+                "correctAnswer": 2,
+                "explanation": "N = i² + ij + j²; i = 2, j = 1 gives N = 7."
+              }
+            ]
+          },
+          {
+            "title": "Multiple Access Techniques",
+            "content": "Multiple access lets many users share the radio spectrum.\nFDMA gives each user a separate frequency band (1G analog systems). TDMA gives each user a time slot on a shared carrier (GSM). CDMA gives each user a unique spreading code, so all users share the same band at the same time (IS-95, 3G). OFDMA assigns groups of orthogonal subcarriers to users and is used in 4G LTE and 5G NR.",
+            "keyPoints": [
+              "FDMA: divide frequency",
+              "TDMA: divide time (GSM uses 8 slots per carrier)",
+              "CDMA: divide by code",
+              "OFDMA: subcarriers + time (LTE, 5G)"
+            ],
+            "exampleCode": "GSM carrier bandwidth = 200 kHz, 8 time slots\nIn 25 MHz: 25,000 / 200 = 125 carriers\nUsers ≈ 125 × 8 = 1000 (guard bands ignored)",
+            "quiz": [
+              {
+                "question": "4G LTE downlink uses which multiple access scheme?",
+                "options": ["FDMA", "TDMA", "CDMA", "OFDMA"],
+                "correctAnswer": 3,
+                "explanation": "LTE downlink uses OFDMA with orthogonal subcarriers."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Modern Wireless Techniques",
+        "description": "OFDM, MIMO and diversity",
+        "pages": [
+          {
+            "title": "OFDM",
+            "content": "Orthogonal Frequency Division Multiplexing splits a high-rate data stream into many low-rate streams sent on closely spaced orthogonal subcarriers. Because each subcarrier is narrow, it sees flat fading, which makes equalisation simple.\nA cyclic prefix (a copy of the end of each symbol placed at its start) absorbs the channel delay spread and removes inter-symbol interference. OFDM is implemented efficiently using the IFFT and FFT.",
+            "keyPoints": [
+              "Subcarrier spacing Δf = 1 / Tsymbol",
+              "Cyclic prefix longer than delay spread removes ISI",
+              "IFFT at transmitter, FFT at receiver",
+              "Drawback: high peak-to-average power ratio (PAPR)"
+            ],
+            "exampleCode": "LTE: subcarrier spacing = 15 kHz\nUseful symbol time = 1/15 kHz ≈ 66.7 µs\n20 MHz channel → 1200 used subcarriers (2048-point FFT)",
+            "quiz": [
+              {
+                "question": "The cyclic prefix in OFDM is used to:",
+                "options": ["Increase data rate", "Remove inter-symbol interference", "Reduce PAPR", "Encrypt data"],
+                "correctAnswer": 1,
+                "explanation": "A CP longer than the delay spread absorbs multipath echoes, removing ISI."
+              }
+            ]
+          },
+          {
+            "title": "MIMO and Diversity",
+            "content": "Diversity combats fading by sending or receiving the same information over independent paths: space (multiple antennas), time (coding and interleaving) or frequency.\nMIMO:\nMultiple-Input Multiple-Output systems use several antennas at both ends. They can provide diversity gain (reliability), beamforming gain (range) or spatial multiplexing gain, where independent streams are sent at the same time on the same frequency. Capacity grows roughly with min(Nt, Nr).",
+            "keyPoints": [
+              "Spatial multiplexing streams ≤ min(Nt, Nr)",
+              "Alamouti code gives 2-antenna transmit diversity",
+              "Maximal Ratio Combining maximises SNR",
+              "Massive MIMO is a key 5G technology"
+            ],
+            "exampleCode": "4×4 MIMO, single-stream rate 100 Mbps\nIdeal spatial multiplexing → up to 4 streams\nPeak rate ≈ 4 × 100 = 400 Mbps",
+            "quiz": [
+              {
+                "question": "The maximum number of spatial streams in a 4×2 MIMO system is:",
+                "options": ["2", "4", "6", "8"],
+                "correctAnswer": 0,
+                "explanation": "Streams are limited by min(Nt, Nr) = min(4, 2) = 2."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between slow and fast fading?", "answer": "In slow fading the channel changes slower than the symbol duration; in fast fading it changes within a symbol, due to high Doppler spread.", "difficulty": "intermediate" },
+      { "question": "Why is frequency reuse important?", "answer": "Spectrum is limited; reusing frequencies in distant cells multiplies system capacity while keeping co-channel interference acceptable.", "difficulty": "beginner" },
+      { "question": "Why is OFDM used in 4G and 5G?", "answer": "It turns a frequency-selective channel into many flat sub-channels, simplifying equalisation, and is efficiently implemented with the FFT.", "difficulty": "intermediate" },
+      { "question": "What is handoff?", "answer": "The process of transferring an active call or data session from one base station to another as a user moves, without interruption.", "difficulty": "beginner" }
+    ]
+  }
+}

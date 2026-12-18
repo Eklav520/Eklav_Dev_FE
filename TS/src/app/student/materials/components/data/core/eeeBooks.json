@@ -1,0 +1,1729 @@
+{
+  "eee-machines": {
+    "subtitle": "DC Machines, Transformers and AC Machines",
+    "chapters": [
+      {
+        "title": "DC Machines",
+        "description": "Construction, EMF equation and characteristics of DC machines",
+        "pages": [
+          {
+            "title": "DC Generator and EMF Equation",
+            "content": "A DC machine converts mechanical energy to electrical energy (generator) or the reverse (motor). Its main parts are the field system on the stator, the armature on the rotor, and the commutator with brushes that converts the alternating EMF in the coils into DC at the terminals.\nEMF equation:\nE = (P Φ N Z) / (60 A), where P is the number of poles, Φ the flux per pole, N the speed in rpm, Z the total armature conductors and A the number of parallel paths (A = 2 for wave, A = P for lap winding).",
+            "keyPoints": [
+              "Lap winding: A = P (high current)",
+              "Wave winding: A = 2 (high voltage)",
+              "Types: separately excited, shunt, series, compound",
+              "Generator terminal voltage V = E − Ia Ra"
+            ],
+            "exampleCode": "4-pole, lap wound, Z = 480, Φ = 0.02 Wb, N = 1000 rpm\nA = P = 4\nE = (4 × 0.02 × 1000 × 480) / (60 × 4) = 160 V",
+            "quiz": [
+              {
+                "question": "For a wave-wound DC machine, the number of parallel paths is:",
+                "options": ["P", "2", "2P", "P/2"],
+                "correctAnswer": 1,
+                "explanation": "Wave winding always has two parallel paths, regardless of poles."
+              }
+            ]
+          },
+          {
+            "title": "DC Motor Characteristics and Speed Control",
+            "content": "In a DC motor the armature current produces a torque T ∝ Φ Ia. The rotating armature generates a back EMF Eb = V − Ia Ra, which regulates the current.\nCharacteristics:\nShunt motors run at nearly constant speed (lathes, fans). Series motors have very high starting torque but must never run on no load (traction, cranes).\nSpeed control:\nSince N ∝ (V − Ia Ra)/Φ, speed can be controlled by armature voltage (below base speed) or field flux weakening (above base speed).",
+            "keyPoints": [
+              "Back EMF Eb = V − Ia Ra",
+              "Speed N ∝ Eb / Φ",
+              "Torque T = 0.159 × (P Φ Z Ia)/A N·m",
+              "Starters limit inrush current at start"
+            ],
+            "exampleCode": "220 V shunt motor, Ra = 0.5 Ω, Ia = 20 A\nEb = 220 − 20 × 0.5 = 210 V\nGross mechanical power = Eb × Ia = 4.2 kW",
+            "quiz": [
+              {
+                "question": "Why should a DC series motor never be started on no load?",
+                "options": ["It will not start", "Its speed becomes dangerously high", "It draws no current", "Its torque becomes negative"],
+                "correctAnswer": 1,
+                "explanation": "At no load the current and flux are very small, so speed rises dangerously."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Transformers",
+        "description": "Operation, equivalent circuit and efficiency",
+        "pages": [
+          {
+            "title": "Transformer Principle",
+            "content": "A transformer transfers energy between circuits through mutual induction, changing voltage and current levels at the same frequency. An alternating flux in the core links both windings.\nEMF equation:\nE = 4.44 f N Φm. The voltage ratio equals the turns ratio: V1/V2 = N1/N2 = I2/I1.\nAn ideal transformer has no losses; a practical one is analysed using an equivalent circuit with winding resistances, leakage reactances and a magnetising branch.",
+            "keyPoints": [
+              "E = 4.44 f N Φm",
+              "Turns ratio K = N2/N1",
+              "Core is laminated to reduce eddy-current loss",
+              "Works only on AC (no DC transformation)"
+            ],
+            "exampleCode": "Primary: 230 V, 50 Hz, N1 = 460 turns\nΦm = 230 / (4.44 × 50 × 460) ≈ 2.25 mWb\nFor 115 V secondary: N2 = 460 × 115/230 = 230 turns",
+            "quiz": [
+              {
+                "question": "Transformer cores are laminated to reduce:",
+                "options": ["Copper loss", "Eddy-current loss", "Hysteresis loss", "Friction loss"],
+                "correctAnswer": 1,
+                "explanation": "Thin insulated laminations restrict the paths of eddy currents."
+              }
+            ]
+          },
+          {
+            "title": "Losses, Efficiency and Regulation",
+            "content": "Transformer losses are core (iron) losses, which are roughly constant, and copper losses, which vary with the square of the load current.\nTests:\nThe open-circuit test measures core loss and the magnetising branch. The short-circuit test measures full-load copper loss and the series impedance.\nMaximum efficiency occurs when copper loss equals core loss. Voltage regulation is the change in secondary voltage from no load to full load, as a percentage of full-load voltage.",
+            "keyPoints": [
+              "Core loss = hysteresis + eddy current",
+              "Copper loss ∝ (load)²",
+              "Max efficiency when Cu loss = core loss",
+              "OC test → core loss; SC test → copper loss"
+            ],
+            "exampleCode": "10 kVA transformer: core loss = 100 W, full-load Cu loss = 400 W\nLoad for max efficiency = √(100/400) = 0.5 of full load\nAt full load, pf = 0.8: η = 8000 / (8000 + 500) ≈ 94.1%",
+            "quiz": [
+              {
+                "question": "A transformer has maximum efficiency when:",
+                "options": ["Core loss is zero", "Copper loss equals core loss", "Load is maximum", "Power factor is zero"],
+                "correctAnswer": 1,
+                "explanation": "Efficiency peaks where variable (copper) loss equals constant (core) loss."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "AC Rotating Machines",
+        "description": "Induction motors and synchronous machines",
+        "pages": [
+          {
+            "title": "Three-Phase Induction Motor",
+            "content": "A three-phase stator winding produces a rotating magnetic field at synchronous speed Ns = 120 f / P. This field induces currents in the rotor, which then produces torque and follows the field at a slightly lower speed.\nSlip:\ns = (Ns − N)/Ns. The rotor must slip behind the field; at synchronous speed no EMF would be induced and no torque produced. Squirrel-cage rotors are rugged and cheap; slip-ring rotors allow external resistance for high starting torque.",
+            "keyPoints": [
+              "Ns = 120 f / P",
+              "Slip typically 2–5% at full load",
+              "Rotor frequency fr = s f",
+              "Starters: DOL, star-delta, autotransformer, soft starter"
+            ],
+            "exampleCode": "4-pole, 50 Hz motor running at 1440 rpm\nNs = 120 × 50 / 4 = 1500 rpm\ns = (1500 − 1440)/1500 = 0.04 (4%)\nRotor frequency = 0.04 × 50 = 2 Hz",
+            "quiz": [
+              {
+                "question": "Synchronous speed of a 6-pole, 50 Hz induction motor is:",
+                "options": ["1500 rpm", "1000 rpm", "750 rpm", "3000 rpm"],
+                "correctAnswer": 1,
+                "explanation": "Ns = 120 × 50 / 6 = 1000 rpm."
+              }
+            ]
+          },
+          {
+            "title": "Synchronous Machines",
+            "content": "A synchronous machine runs at exactly synchronous speed. As an alternator it generates almost all the world's electric power; as a motor it runs at constant speed regardless of load.\nAlternator:\nThe DC-excited rotor field rotates and induces three-phase EMF in the stator. Salient-pole rotors are used for low-speed hydro generators, and cylindrical rotors for high-speed turbo generators.\nSynchronous motor:\nIt is not self-starting. By varying field excitation it can operate at lagging, unity or leading power factor, so an over-excited motor is used as a synchronous condenser for power-factor correction.",
+            "keyPoints": [
+              "Speed fixed at Ns = 120 f / P",
+              "Over-excited → leading pf",
+              "V-curves show armature current vs excitation",
+              "Synchronous impedance found by OC and SC tests"
+            ],
+            "exampleCode": "Hydro generator, 50 Hz, 300 rpm\nP = 120 f / N = 120 × 50 / 300 = 20 poles (salient pole)",
+            "quiz": [
+              {
+                "question": "An over-excited synchronous motor operates at:",
+                "options": ["Lagging pf", "Unity pf", "Leading pf", "Zero speed"],
+                "correctAnswer": 2,
+                "explanation": "Over-excitation makes the motor supply reactive power, so it draws leading current."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "Why is an induction motor called an asynchronous motor?", "answer": "Because its rotor always runs slower than the synchronous speed; slip is needed for induced rotor current and torque.", "difficulty": "beginner" },
+      { "question": "Why is a transformer rated in kVA, not kW?", "answer": "Its losses depend on voltage (core) and current (copper), not on power factor, so the rating is given in apparent power.", "difficulty": "beginner" },
+      { "question": "Why is a synchronous motor not self-starting?", "answer": "The rotating field moves too fast for the heavy rotor to lock in; the average torque over a cycle is zero. Damper windings or a pony motor are used for starting.", "difficulty": "intermediate" },
+      { "question": "What is armature reaction?", "answer": "The effect of the armature's magnetic field on the main field, causing distortion and weakening of the flux and shifting the magnetic neutral axis.", "difficulty": "intermediate" }
+    ]
+  },
+
+  "eee-technology": {
+    "subtitle": "DC Circuits, AC Fundamentals and Magnetism",
+    "chapters": [
+      {
+        "title": "DC Circuit Fundamentals",
+        "description": "Basic quantities, Ohm's law and Kirchhoff's laws",
+        "pages": [
+          {
+            "title": "Electrical Quantities and Ohm's Law",
+            "content": "Electric current is the rate of flow of charge (I = Q/t), measured in amperes. Voltage is the energy per unit charge, measured in volts. Resistance opposes current and depends on the material and its dimensions: R = ρL/A.\nOhm's law:\nAt constant temperature, the current through a conductor is proportional to the voltage across it: V = I R. Power dissipated is P = VI = I²R = V²/R.",
+            "keyPoints": [
+              "R = ρ L / A",
+              "Series: R = R1 + R2 + ...",
+              "Parallel: 1/R = 1/R1 + 1/R2 + ...",
+              "Energy (kWh) = Power (kW) × time (h)"
+            ],
+            "exampleCode": "A 1.5 kW heater runs 4 hours a day for 30 days\nEnergy = 1.5 × 4 × 30 = 180 kWh\nAt ₹7/unit: cost = ₹1,260",
+            "quiz": [
+              {
+                "question": "Two 10 Ω resistors in parallel have an equivalent resistance of:",
+                "options": ["20 Ω", "10 Ω", "5 Ω", "2.5 Ω"],
+                "correctAnswer": 2,
+                "explanation": "R = (10 × 10)/(10 + 10) = 5 Ω."
+              }
+            ]
+          },
+          {
+            "title": "Kirchhoff's Laws",
+            "content": "Kirchhoff's Current Law (KCL):\nThe algebraic sum of currents entering a node is zero, because charge is conserved.\nKirchhoff's Voltage Law (KVL):\nThe algebraic sum of voltages around any closed loop is zero, because energy is conserved.\nThese laws are the basis of mesh analysis (writing KVL for loop currents) and nodal analysis (writing KCL for node voltages).",
+            "keyPoints": [
+              "KCL: Σ I = 0 at a node",
+              "KVL: Σ V = 0 around a loop",
+              "Voltage divider: V1 = V × R1/(R1 + R2)",
+              "Current divider: I1 = I × R2/(R1 + R2)"
+            ],
+            "exampleCode": "Voltage divider: V = 12 V, R1 = 4 kΩ, R2 = 8 kΩ\nV across R2 = 12 × 8/(4 + 8) = 8 V",
+            "quiz": [
+              {
+                "question": "KCL is based on conservation of:",
+                "options": ["Energy", "Charge", "Momentum", "Power"],
+                "correctAnswer": 1,
+                "explanation": "Charge cannot accumulate at a node, so currents in equal currents out."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "AC Fundamentals",
+        "description": "Sinusoidal quantities and single-phase AC circuits",
+        "pages": [
+          {
+            "title": "Sinusoidal Waveforms",
+            "content": "An alternating voltage v = Vm sin(ωt) varies sinusoidally with time, where ω = 2πf. In India the supply frequency is 50 Hz.\nRMS value:\nThe RMS (effective) value is the DC value that produces the same heating: Vrms = Vm/√2. The average value over a half cycle is 0.637 Vm. Form factor = RMS/average = 1.11 and peak factor = peak/RMS = 1.414.\nPhasors represent sinusoids as rotating vectors, making addition of AC quantities easy.",
+            "keyPoints": [
+              "Vrms = 0.707 Vm",
+              "Vavg (half cycle) = 0.637 Vm",
+              "Form factor = 1.11, Peak factor = 1.414",
+              "Domestic supply: 230 V RMS, 50 Hz"
+            ],
+            "exampleCode": "Domestic supply 230 V RMS\nPeak Vm = 230 × √2 ≈ 325 V\nAngular frequency ω = 2π × 50 ≈ 314 rad/s",
+            "quiz": [
+              {
+                "question": "The peak value of a 230 V RMS supply is about:",
+                "options": ["230 V", "325 V", "400 V", "163 V"],
+                "correctAnswer": 1,
+                "explanation": "Vm = 230 × 1.414 ≈ 325 V."
+              }
+            ]
+          },
+          {
+            "title": "R, L, C Circuits and Power Factor",
+            "content": "In a resistor, voltage and current are in phase. In an inductor, current lags voltage by 90° (XL = 2πfL). In a capacitor, current leads voltage by 90° (XC = 1/2πfC).\nFor a series RLC circuit, impedance Z = √(R² + (XL − XC)²).\nPower:\nActive power P = VI cos φ (W), reactive power Q = VI sin φ (VAR) and apparent power S = VI (VA). Power factor cos φ = R/Z. Resonance occurs when XL = XC.",
+            "keyPoints": [
+              "XL = 2πfL, XC = 1/(2πfC)",
+              "Power factor = cos φ = P/S",
+              "S² = P² + Q²",
+              "Resonant frequency f0 = 1/(2π√LC)"
+            ],
+            "exampleCode": "Series RL: R = 30 Ω, XL = 40 Ω, V = 230 V\nZ = √(30² + 40²) = 50 Ω\nI = 230/50 = 4.6 A, pf = 30/50 = 0.6 lag\nP = 230 × 4.6 × 0.6 ≈ 635 W",
+            "quiz": [
+              {
+                "question": "In a pure inductor, current:",
+                "options": ["Leads voltage by 90°", "Lags voltage by 90°", "Is in phase", "Is zero"],
+                "correctAnswer": 1,
+                "explanation": "An inductor opposes change in current, so current lags voltage by 90°."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Magnetic Circuits and Three-Phase Systems",
+        "description": "Magnetism, induction and three-phase supply",
+        "pages": [
+          {
+            "title": "Magnetic Circuits and Electromagnetic Induction",
+            "content": "A magnetic circuit is analogous to an electric circuit: MMF (NI) drives flux Φ through a reluctance S = l/(µA). So Φ = NI/S.\nFaraday's law:\nA changing flux linkage induces an EMF e = −N dΦ/dt. Lenz's law says the induced EMF opposes the change that causes it.\nSelf-inductance L = NΦ/I. Energy stored in an inductor is ½LI².",
+            "keyPoints": [
+              "MMF = N I (ampere-turns)",
+              "Reluctance S = l / (µ0 µr A)",
+              "e = −N dΦ/dt",
+              "Stored energy W = ½ L I²"
+            ],
+            "exampleCode": "Coil: N = 500, Φ changes by 2 mWb in 0.01 s\ne = N ΔΦ/Δt = 500 × 0.002/0.01 = 100 V",
+            "quiz": [
+              {
+                "question": "Lenz's law relates to the:",
+                "options": ["Magnitude of EMF", "Direction of induced EMF", "Resistance of the coil", "Frequency of AC"],
+                "correctAnswer": 1,
+                "explanation": "Lenz's law gives the direction: induced EMF opposes the change in flux."
+              }
+            ]
+          },
+          {
+            "title": "Three-Phase Systems",
+            "content": "Three-phase supply has three voltages of equal magnitude displaced by 120°. It transmits more power with less conductor material and produces rotating magnetic fields for motors.\nConnections:\nIn star (Y): VL = √3 Vph and IL = Iph. In delta (Δ): VL = Vph and IL = √3 Iph.\nTotal power for a balanced load: P = √3 VL IL cos φ. The two-wattmeter method measures three-phase power.",
+            "keyPoints": [
+              "Phases displaced by 120°",
+              "Star: VL = √3 Vph",
+              "Delta: IL = √3 Iph",
+              "P = √3 VL IL cos φ"
+            ],
+            "exampleCode": "Balanced star load: VL = 415 V, IL = 10 A, pf = 0.8\nVph = 415/√3 ≈ 240 V\nP = √3 × 415 × 10 × 0.8 ≈ 5.75 kW",
+            "quiz": [
+              {
+                "question": "In a star connection, line voltage equals:",
+                "options": ["Phase voltage", "√3 × phase voltage", "3 × phase voltage", "Phase voltage / √3"],
+                "correctAnswer": 1,
+                "explanation": "VL = √3 Vph for a star-connected system."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between active and reactive power?", "answer": "Active power (W) does useful work; reactive power (VAR) oscillates between source and inductive/capacitive elements to maintain fields and does no net work.", "difficulty": "beginner" },
+      { "question": "Why is low power factor undesirable?", "answer": "For the same real power, it causes higher current, which increases losses, voltage drop and the required equipment ratings.", "difficulty": "beginner" },
+      { "question": "Why is RMS value used for AC?", "answer": "It represents the equivalent DC value that produces the same heating effect in a resistor.", "difficulty": "beginner" },
+      { "question": "What happens at series resonance?", "answer": "XL = XC, impedance is minimum and equal to R, current is maximum and in phase with voltage; voltages across L and C can exceed the supply voltage.", "difficulty": "intermediate" }
+    ]
+  },
+
+  "eee-power-systems": {
+    "subtitle": "Generation, Transmission and Analysis",
+    "chapters": [
+      {
+        "title": "Power System Structure",
+        "description": "Generation, transmission and distribution",
+        "pages": [
+          {
+            "title": "Structure of a Power System",
+            "content": "A power system has three main parts: generation (thermal, hydro, nuclear, solar, wind), transmission (high-voltage lines carrying bulk power over long distances) and distribution (lower-voltage networks delivering power to consumers).\nWhy high voltage?\nFor the same power, higher voltage means lower current, so line losses (I²R) and conductor size are reduced. Step-up transformers raise voltage at the station and step-down transformers lower it near loads.",
+            "keyPoints": [
+              "Indian transmission levels: 132, 220, 400, 765 kV",
+              "Distribution: 33 kV, 11 kV, 415/230 V",
+              "Line loss ∝ 1/V² for fixed power",
+              "HVDC used for very long distances and interconnections"
+            ],
+            "exampleCode": "Transmit 10 MW at pf 1 over a line of R = 5 Ω\nAt 11 kV: I = 909 A, loss = 909² × 5 ≈ 4.13 MW\nAt 132 kV: I = 75.8 A, loss ≈ 28.7 kW",
+            "quiz": [
+              {
+                "question": "Power is transmitted at high voltage mainly to:",
+                "options": ["Increase current", "Reduce line losses", "Increase frequency", "Improve appearance"],
+                "correctAnswer": 1,
+                "explanation": "Higher voltage means lower current and much smaller I²R losses."
+              }
+            ]
+          },
+          {
+            "title": "Load Curves and Tariffs",
+            "content": "A load curve shows the variation of demand with time. From it, planners determine the generating capacity needed and schedule plants economically.\nImportant factors:\nLoad factor = average load / peak load. Demand factor = maximum demand / connected load. Diversity factor = sum of individual maximum demands / maximum demand of the group. A high load factor means better plant utilisation and lower cost per unit.",
+            "keyPoints": [
+              "Load factor = average / peak load",
+              "Diversity factor is always ≥ 1",
+              "Base-load plants: nuclear, large thermal",
+              "Peak-load plants: hydro, gas turbines"
+            ],
+            "exampleCode": "Plant peak = 50 MW, energy in a year = 262.8 GWh\nAverage load = 262.8×10^3 MWh / 8760 h = 30 MW\nLoad factor = 30/50 = 60%",
+            "quiz": [
+              {
+                "question": "Load factor is defined as:",
+                "options": ["Peak load / average load", "Average load / peak load", "Connected load / peak load", "Peak load / installed capacity"],
+                "correctAnswer": 1,
+                "explanation": "Load factor = average load / maximum (peak) load."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Transmission Line Performance",
+        "description": "Line parameters and short/medium line models",
+        "pages": [
+          {
+            "title": "Line Parameters",
+            "content": "A transmission line has four parameters distributed along its length: resistance R, inductance L, capacitance C and shunt conductance G.\nInductance and capacitance depend on conductor spacing and radius. Bundled conductors increase the effective radius, reducing inductance and corona loss. Transposition balances the parameters of three-phase lines.",
+            "keyPoints": [
+              "L = 2×10^-7 ln(D/r') H/m per conductor",
+              "r' = 0.7788 r (GMR of solid conductor)",
+              "Bundling reduces reactance and corona",
+              "Skin effect increases AC resistance"
+            ],
+            "exampleCode": "Single-phase line: D = 1 m, r = 1 cm\nr' = 0.7788 cm\nL per conductor = 2×10^-7 ln(100/0.7788) ≈ 0.97 mH/km",
+            "quiz": [
+              {
+                "question": "Bundled conductors are used mainly to reduce:",
+                "options": ["Line resistance only", "Corona loss and reactance", "Line weight", "Tower height"],
+                "correctAnswer": 1,
+                "explanation": "Bundling increases effective radius, lowering surface gradient (corona) and inductance."
+              }
+            ]
+          },
+          {
+            "title": "Short and Medium Lines",
+            "content": "Lines are classified by length. Short lines (< 80 km) are modelled with series impedance only. Medium lines (80–250 km) include shunt capacitance using nominal-π or nominal-T models. Long lines (> 250 km) need distributed-parameter equations.\nPerformance:\nVoltage regulation = (Vs − Vr)/Vr × 100% and efficiency = Pr/Ps × 100%. ABCD constants relate sending and receiving voltages and currents.\nFerranti effect: on light load, a long line's receiving-end voltage can exceed the sending-end voltage due to line capacitance.",
+            "keyPoints": [
+              "Short line: A = D = 1, B = Z, C = 0",
+              "Nominal-π: A = 1 + YZ/2",
+              "AD − BC = 1 for passive networks",
+              "Ferranti effect occurs on lightly loaded long lines"
+            ],
+            "exampleCode": "Short line: Vr = 11 kV (phase ≈ 6.35 kV), I = 100 A at pf 0.8 lag\nR = 2 Ω, X = 3 Ω per phase\nVs ≈ Vr + I(R cos φ + X sin φ) = 6350 + 100(1.6 + 1.8) = 6690 V\nRegulation ≈ 5.4%",
+            "quiz": [
+              {
+                "question": "The Ferranti effect is caused by:",
+                "options": ["Line resistance", "Line capacitance at light load", "Heavy inductive load", "Corona"],
+                "correctAnswer": 1,
+                "explanation": "Charging current through line inductance raises the receiving-end voltage at light load."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Power System Analysis",
+        "description": "Per-unit system, load flow and faults",
+        "pages": [
+          {
+            "title": "Per-Unit System",
+            "content": "In the per-unit system, every quantity is expressed as a fraction of a chosen base value. A common base MVA is chosen for the whole system, and base voltages follow the transformer ratios.\nAdvantages:\nPer-unit impedances of transformers are the same on both sides, values fall in a narrow range, and calculations become simpler.\nChanging base: Z_new = Z_old × (MVA_new/MVA_old) × (kV_old/kV_new)².",
+            "keyPoints": [
+              "Z_base = (kV_base)² / MVA_base",
+              "p.u. = actual / base",
+              "Transformer p.u. impedance is the same on both sides",
+              "Machine impedances are usually given on their own rating"
+            ],
+            "exampleCode": "Generator 50 MVA, 11 kV, X = 0.2 p.u.\nOn 100 MVA, 11 kV base:\nX_new = 0.2 × (100/50) × (11/11)² = 0.4 p.u.",
+            "quiz": [
+              {
+                "question": "Base impedance for 100 MVA and 132 kV is:",
+                "options": ["174.24 Ω", "1.32 Ω", "17.4 Ω", "1742 Ω"],
+                "correctAnswer": 0,
+                "explanation": "Z_base = 132²/100 = 174.24 Ω."
+              }
+            ]
+          },
+          {
+            "title": "Load Flow and Fault Analysis",
+            "content": "Load flow (power flow) analysis finds voltage magnitude and angle at every bus for a given load and generation. Buses are classified as slack, PV (generator) and PQ (load) buses. The equations are non-linear and solved iteratively using Gauss–Seidel or Newton–Raphson methods.\nFaults:\nSymmetrical (three-phase) faults are analysed directly. Unsymmetrical faults (LG, LL, LLG) use symmetrical components: positive, negative and zero sequence networks. The single line-to-ground fault is the most common.",
+            "keyPoints": [
+              "Slack bus fixes V and δ",
+              "PV bus: P and |V| specified",
+              "PQ bus: P and Q specified",
+              "LG fault current: If = 3E / (Z1 + Z2 + Z0)"
+            ],
+            "exampleCode": "Three-phase fault at a bus\nE = 1.0 p.u., Thevenin X = 0.25 p.u., base = 100 MVA\nIf = 1/0.25 = 4 p.u.\nFault MVA = 4 × 100 = 400 MVA",
+            "quiz": [
+              {
+                "question": "The most frequently occurring fault in power systems is:",
+                "options": ["Three-phase", "Line-to-line", "Single line-to-ground", "Double line-to-ground"],
+                "correctAnswer": 2,
+                "explanation": "About 70–80% of faults are single line-to-ground faults."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is a slack bus?", "answer": "A reference bus whose voltage magnitude and angle are fixed; it supplies the difference between scheduled generation and load plus losses.", "difficulty": "intermediate" },
+      { "question": "What is corona?", "answer": "Ionisation of air around a high-voltage conductor when the surface electric field exceeds the air's breakdown strength, causing power loss, noise and a violet glow.", "difficulty": "beginner" },
+      { "question": "Why is Newton–Raphson preferred for load flow?", "answer": "It converges quadratically in few iterations, independent of system size, making it efficient and reliable for large networks.", "difficulty": "advanced" },
+      { "question": "What are the advantages of HVDC?", "answer": "No reactive power or stability limits on long lines, lower losses over long distances, cheaper lines, and asynchronous interconnection of grids.", "difficulty": "intermediate" }
+    ]
+  },
+
+  "eee-power-electronics": {
+    "subtitle": "Power Devices, Converters and Inverters",
+    "chapters": [
+      {
+        "title": "Power Semiconductor Devices",
+        "description": "Diodes, thyristors, MOSFETs and IGBTs",
+        "pages": [
+          {
+            "title": "Thyristor (SCR)",
+            "content": "A Silicon Controlled Rectifier is a four-layer PNPN device with anode, cathode and gate. It blocks in both directions until a gate pulse is applied while it is forward biased; then it latches on.\nTurn-on and turn-off:\nOnce on, the gate loses control. The SCR turns off only when the anode current falls below the holding current (natural or forced commutation). Protection includes snubber circuits for dv/dt and series inductors for di/dt.",
+            "keyPoints": [
+              "Latching current > holding current",
+              "Gate can turn ON but not OFF",
+              "Snubber protects against high dv/dt",
+              "Used in controlled rectifiers and AC controllers"
+            ],
+            "exampleCode": "Two-transistor analogy\nPNPN = PNP (Q1) + NPN (Q2) with regenerative feedback\nConduction latches when α1 + α2 → 1",
+            "quiz": [
+              {
+                "question": "An SCR turns off when its anode current falls below the:",
+                "options": ["Latching current", "Holding current", "Gate current", "Peak current"],
+                "correctAnswer": 1,
+                "explanation": "Below the holding current, the regenerative action stops and the SCR turns off."
+              }
+            ]
+          },
+          {
+            "title": "Power MOSFET and IGBT",
+            "content": "A power MOSFET is a voltage-controlled majority-carrier device with very fast switching, ideal for high-frequency, low-to-medium voltage converters (SMPS, chargers).\nThe IGBT combines the easy voltage drive of a MOSFET with the low conduction loss of a bipolar transistor. It dominates medium-to-high power applications such as motor drives, UPS and solar inverters.\nWide-bandgap devices (SiC, GaN) offer higher efficiency, temperature and switching speed.",
+            "keyPoints": [
+              "MOSFET: fastest switching, higher conduction loss at high voltage",
+              "IGBT: voltage-driven, low on-state drop",
+              "Both are fully controllable (on and off)",
+              "SiC and GaN are wide-bandgap devices"
+            ],
+            "exampleCode": "Conduction loss comparison at I = 20 A\nMOSFET, RDS(on) = 0.1 Ω → P = I²R = 40 W\nIGBT, VCE(sat) = 1.8 V → P = V × I = 36 W",
+            "quiz": [
+              {
+                "question": "Which device is most suited to very high-frequency (hundreds of kHz) switching?",
+                "options": ["SCR", "GTO", "Power MOSFET", "TRIAC"],
+                "correctAnswer": 2,
+                "explanation": "MOSFETs have no minority-carrier storage, so they switch fastest."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "AC-DC Converters",
+        "description": "Controlled rectifiers",
+        "pages": [
+          {
+            "title": "Single-Phase Controlled Rectifiers",
+            "content": "A controlled rectifier uses SCRs to convert AC to variable DC. By delaying the gate pulse by the firing angle α, the average output voltage is controlled.\nFull converter:\nA single-phase full-bridge converter with continuous (highly inductive) load gives Vdc = (2Vm/π) cos α. For α < 90° it rectifies; for α > 90° the average voltage is negative and it can invert power back to the AC source (used in regenerative braking).",
+            "keyPoints": [
+              "Half-wave, R load: Vdc = (Vm/2π)(1 + cos α)",
+              "Full converter, RL load: Vdc = (2Vm/π) cos α",
+              "Semi-converter: Vdc = (Vm/π)(1 + cos α)",
+              "Freewheeling diode improves power factor"
+            ],
+            "exampleCode": "Single-phase full converter, 230 V, α = 60°, highly inductive load\nVm = 325 V\nVdc = (2 × 325/π) × cos 60° ≈ 103.5 V",
+            "quiz": [
+              {
+                "question": "A full converter operates as an inverter when the firing angle is:",
+                "options": ["0°", "Less than 90°", "Greater than 90°", "Exactly 45°"],
+                "correctAnswer": 2,
+                "explanation": "For α > 90°, cos α is negative, so average output voltage reverses."
+              }
+            ]
+          },
+          {
+            "title": "Three-Phase Controlled Rectifiers",
+            "content": "Three-phase converters are used for higher power. A three-phase fully controlled bridge has six SCRs fired at 60° intervals and produces a six-pulse output with lower ripple.\nThe average output voltage is Vdc = (3√2/π) VL cos α = 1.35 VL cos α. Higher pulse numbers (12-pulse) further reduce harmonics in large industrial and HVDC systems.",
+            "keyPoints": [
+              "Six-pulse bridge: ripple frequency = 6f",
+              "Vdc = 1.35 VL cos α",
+              "Each SCR conducts for 120°",
+              "12-pulse uses two bridges with 30° phase shift"
+            ],
+            "exampleCode": "Three-phase bridge, VL = 415 V, α = 30°\nVdc = 1.35 × 415 × cos 30° ≈ 485 V",
+            "quiz": [
+              {
+                "question": "Output ripple frequency of a three-phase six-pulse bridge on 50 Hz is:",
+                "options": ["50 Hz", "150 Hz", "300 Hz", "100 Hz"],
+                "correctAnswer": 2,
+                "explanation": "Ripple frequency = 6 × 50 = 300 Hz."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "DC-DC Converters and Inverters",
+        "description": "Choppers, SMPS and DC-AC inverters",
+        "pages": [
+          {
+            "title": "DC-DC Converters (Choppers)",
+            "content": "A DC-DC converter changes one DC voltage level to another by switching at high frequency and filtering. The ratio of on-time to period is the duty cycle D.\nBasic topologies:\nBuck (step-down): Vo = D Vin. Boost (step-up): Vo = Vin/(1 − D). Buck-boost: Vo = −D Vin/(1 − D). These are the basis of switched-mode power supplies, which are far more efficient than linear regulators.",
+            "keyPoints": [
+              "Duty cycle D = Ton / T",
+              "Buck: Vo = D Vin",
+              "Boost: Vo = Vin / (1 − D)",
+              "Higher switching frequency → smaller L and C"
+            ],
+            "exampleCode": "Boost converter: Vin = 12 V, desired Vo = 48 V\n48 = 12 / (1 − D)  →  D = 0.75",
+            "quiz": [
+              {
+                "question": "A buck converter with Vin = 24 V and D = 0.5 gives Vo =",
+                "options": ["48 V", "12 V", "24 V", "6 V"],
+                "correctAnswer": 1,
+                "explanation": "Vo = D × Vin = 0.5 × 24 = 12 V."
+              }
+            ]
+          },
+          {
+            "title": "Inverters and PWM",
+            "content": "An inverter converts DC into AC of controllable voltage and frequency. Voltage-source inverters (VSI) are used in UPS, solar systems and motor drives.\nPWM:\nPulse Width Modulation controls output voltage and reduces low-order harmonics. In sinusoidal PWM, a sine reference is compared with a triangular carrier; the ratio of their amplitudes is the modulation index ma. Space-vector PWM gives about 15% better DC bus utilisation.",
+            "keyPoints": [
+              "Square-wave inverter has large harmonics",
+              "Sinusoidal PWM: compare sine with triangle",
+              "Linear range: ma ≤ 1",
+              "Dead time prevents shoot-through in a leg"
+            ],
+            "exampleCode": "Single-phase full-bridge SPWM, Vdc = 400 V, ma = 0.8\nPeak fundamental output = ma × Vdc = 320 V\nRMS ≈ 226 V",
+            "quiz": [
+              {
+                "question": "Dead time in an inverter leg prevents:",
+                "options": ["Harmonics", "Shoot-through of the DC bus", "Overvoltage", "Low frequency"],
+                "correctAnswer": 1,
+                "explanation": "It ensures both switches in a leg are never on together, avoiding a DC short."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "Why is an IGBT preferred over a BJT in power circuits?", "answer": "It is voltage driven with negligible gate current, switches faster and has low conduction loss, so driver design is simpler.", "difficulty": "beginner" },
+      { "question": "What is a freewheeling diode?", "answer": "A diode across an inductive load that provides a path for load current when the switch turns off, preventing voltage spikes and improving output.", "difficulty": "beginner" },
+      { "question": "Why are SMPS more efficient than linear regulators?", "answer": "Switches operate fully on or off, dissipating little power, whereas linear regulators drop excess voltage as heat.", "difficulty": "intermediate" },
+      { "question": "What is commutation in thyristor circuits?", "answer": "The process of turning off a conducting SCR by reducing its current below holding current, either naturally (AC line) or forcibly with auxiliary circuits.", "difficulty": "intermediate" }
+    ]
+  },
+
+  "control-systems": {
+    "subtitle": "Modelling, Time Response, Stability and Compensation",
+    "chapters": [
+      {
+        "title": "Control System Fundamentals",
+        "description": "Open-loop and closed-loop systems and transfer functions",
+        "pages": [
+          {
+            "title": "Open-Loop and Closed-Loop Systems",
+            "content": "A control system manages the behaviour of a plant to achieve a desired output. In an open-loop system the control action does not depend on the output (a washing machine timer). In a closed-loop (feedback) system the output is measured and compared with the reference, and the error drives the controller (an air-conditioner with a thermostat).\nFeedback reduces sensitivity to parameter changes and disturbances, but may cause instability if not designed carefully.",
+            "keyPoints": [
+              "Closed-loop TF: C/R = G / (1 + GH)",
+              "Error signal e = r − b",
+              "Feedback improves accuracy and disturbance rejection",
+              "Too much gain can cause instability"
+            ],
+            "exampleCode": "Unity feedback, G(s) = 10/(s + 2)\nT(s) = G/(1 + G) = 10/(s + 12)\nDC gain = 10/12 ≈ 0.83",
+            "quiz": [
+              {
+                "question": "A traffic signal working on fixed timers is an example of:",
+                "options": ["Closed-loop system", "Open-loop system", "Adaptive system", "Feedback system"],
+                "correctAnswer": 1,
+                "explanation": "The timer does not sense traffic (the output), so it is open loop."
+              }
+            ]
+          },
+          {
+            "title": "Block Diagrams and Signal Flow Graphs",
+            "content": "Block diagrams represent a system as interconnected transfer functions. They are simplified using reduction rules: blocks in series multiply, blocks in parallel add and a feedback loop becomes G/(1 ± GH).\nSignal flow graphs:\nA signal flow graph uses nodes and branches. Mason's gain formula gives the overall transfer function directly: T = Σ Pk Δk / Δ, where Pk are forward-path gains and Δ = 1 − (sum of loop gains) + (sum of products of non-touching loop pairs) − ...",
+            "keyPoints": [
+              "Series blocks: G1 G2",
+              "Parallel blocks: G1 ± G2",
+              "Negative feedback: G / (1 + GH)",
+              "Mason's formula handles complex graphs"
+            ],
+            "exampleCode": "G1 = 2, G2 = 5/(s+1) in series, unity negative feedback\nG = 10/(s + 1)\nT = 10/(s + 11)",
+            "quiz": [
+              {
+                "question": "Two blocks G1 and G2 in cascade combine to:",
+                "options": ["G1 + G2", "G1 · G2", "G1 / G2", "G1 − G2"],
+                "correctAnswer": 1,
+                "explanation": "Cascaded (series) blocks multiply."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Time Response Analysis",
+        "description": "Transient and steady-state response",
+        "pages": [
+          {
+            "title": "Second-Order System Response",
+            "content": "A standard second-order system is T(s) = ωn² / (s² + 2ζωn s + ωn²), where ωn is the natural frequency and ζ is the damping ratio.\nDamping cases:\nζ = 0 undamped (sustained oscillation), 0 < ζ < 1 underdamped, ζ = 1 critically damped, ζ > 1 overdamped.\nFor an underdamped step response, peak overshoot Mp = e^(−πζ/√(1−ζ²)), peak time tp = π/ωd and 2% settling time ts ≈ 4/(ζωn).",
+            "keyPoints": [
+              "ωd = ωn √(1 − ζ²)",
+              "Mp depends only on ζ",
+              "ts (2%) ≈ 4 / (ζ ωn)",
+              "Most designs aim for ζ ≈ 0.4–0.8"
+            ],
+            "exampleCode": "ωn = 5 rad/s, ζ = 0.5\nωd = 5√0.75 ≈ 4.33 rad/s\nMp = e^(−π×0.5/0.866) ≈ 16.3%\nts ≈ 4/(0.5 × 5) = 1.6 s",
+            "quiz": [
+              {
+                "question": "A system with ζ = 1 is:",
+                "options": ["Undamped", "Underdamped", "Critically damped", "Overdamped"],
+                "correctAnswer": 2,
+                "explanation": "ζ = 1 gives the fastest response without overshoot: critically damped."
+              }
+            ]
+          },
+          {
+            "title": "Steady-State Error",
+            "content": "Steady-state error is the difference between input and output as t → ∞. It depends on the input type and the system type (the number of integrators, i.e. poles at the origin, in G(s)H(s)).\nError constants:\nPosition Kp = lim G(s) as s→0; velocity Kv = lim sG(s); acceleration Ka = lim s²G(s).\nStep error = 1/(1 + Kp), ramp error = 1/Kv, parabolic error = 1/Ka.",
+            "keyPoints": [
+              "Type 0: finite step error",
+              "Type 1: zero step error, finite ramp error",
+              "Type 2: zero step and ramp error",
+              "Adding integrators improves accuracy but can reduce stability"
+            ],
+            "exampleCode": "G(s) = 20 / (s(s + 4)), unity feedback, ramp input\nType 1 → Kv = lim s·G(s) = 20/4 = 5\ness = 1/Kv = 0.2",
+            "quiz": [
+              {
+                "question": "A type-1 system has zero steady-state error for a:",
+                "options": ["Step input", "Ramp input", "Parabolic input", "All inputs"],
+                "correctAnswer": 0,
+                "explanation": "One integrator gives Kp = ∞, so the step error is zero."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Stability and Frequency Response",
+        "description": "Routh criterion, root locus, Bode and Nyquist",
+        "pages": [
+          {
+            "title": "Routh–Hurwitz Criterion and Root Locus",
+            "content": "A linear system is stable if all closed-loop poles lie in the left half of the s-plane.\nRouth–Hurwitz:\nThe Routh array is built from the characteristic equation's coefficients. The number of sign changes in the first column equals the number of right-half-plane roots.\nRoot locus:\nThe root locus shows how closed-loop poles move as gain K varies from 0 to ∞. It starts at open-loop poles and ends at open-loop zeros (or infinity), and helps choose K for the desired damping.",
+            "keyPoints": [
+              "All first-column terms same sign → stable",
+              "Root locus starts at poles, ends at zeros",
+              "Number of asymptotes = P − Z",
+              "Locus is symmetric about the real axis"
+            ],
+            "exampleCode": "Characteristic eq: s³ + 6s² + 11s + 6 + K = 0\nRouth s¹ row: (66 − 6 − K)/6 > 0  →  K < 60\nSystem stable for 0 < K < 60 (marginal at K = 60)",
+            "quiz": [
+              {
+                "question": "In the Routh array, the number of sign changes in the first column equals:",
+                "options": ["Number of zeros", "Number of RHP poles", "System order", "Number of LHP poles"],
+                "correctAnswer": 1,
+                "explanation": "Each sign change corresponds to a root in the right half-plane."
+              }
+            ]
+          },
+          {
+            "title": "Bode Plots and Compensation",
+            "content": "Frequency response shows how a system responds to sinusoidal inputs of different frequency. Bode plots show magnitude (dB) and phase versus log frequency and can be sketched quickly with asymptotes.\nStability margins:\nGain margin is how much gain can increase before instability (measured at the phase crossover, −180°). Phase margin is the extra phase lag allowed at the gain crossover (0 dB). Larger margins mean a more robust system.\nCompensation:\nLead compensators improve phase margin and speed; lag compensators improve steady-state accuracy; PID controllers combine proportional, integral and derivative action.",
+            "keyPoints": [
+              "Each pole: −20 dB/decade, each zero: +20 dB/decade",
+              "GM measured at phase crossover",
+              "PM measured at gain crossover",
+              "PID: Kp + Ki/s + Kd s"
+            ],
+            "exampleCode": "At the gain crossover, ∠G(jω) = −135°\nPhase margin = 180° − 135° = 45°\nRule of thumb: ζ ≈ PM/100 ≈ 0.45",
+            "quiz": [
+              {
+                "question": "Phase margin is measured at the:",
+                "options": ["Phase crossover frequency", "Gain crossover frequency", "Resonant frequency", "Corner frequency"],
+                "correctAnswer": 1,
+                "explanation": "PM = 180° + ∠G(jωgc), where |G(jωgc)| = 1 (0 dB)."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What are the advantages of closed-loop control?", "answer": "Higher accuracy, reduced sensitivity to parameter changes, better disturbance rejection and the ability to improve transient response.", "difficulty": "beginner" },
+      { "question": "What is the role of each term in a PID controller?", "answer": "P reduces rise time, I eliminates steady-state error, D adds damping and reduces overshoot by anticipating error changes.", "difficulty": "intermediate" },
+      { "question": "What do gain and phase margins tell you?", "answer": "How far the system is from instability: how much extra gain or phase lag it can tolerate before closed-loop poles cross into the right half-plane.", "difficulty": "intermediate" },
+      { "question": "What is the type of a system?", "answer": "The number of poles at the origin (pure integrators) in the open-loop transfer function. It determines steady-state error for standard inputs.", "difficulty": "beginner" }
+    ]
+  },
+
+  "eee-circuit-analysis": {
+    "subtitle": "Network Theorems, Transients and Two-Port Networks",
+    "chapters": [
+      {
+        "title": "Analysis Methods",
+        "description": "Nodal and mesh analysis",
+        "pages": [
+          {
+            "title": "Nodal Analysis",
+            "content": "Nodal analysis uses KCL to find node voltages. One node is chosen as the reference (ground). For each remaining node, the sum of currents leaving it through all branches is set to zero, with each current expressed using node voltages.\nA circuit with N nodes gives N − 1 equations. When a voltage source connects two non-reference nodes, a supernode is formed: KCL is applied to the combined region and the source gives an extra constraint equation.",
+            "keyPoints": [
+              "Unknowns are node voltages",
+              "N nodes → N − 1 equations",
+              "Supernode for floating voltage sources",
+              "Best when the circuit has many parallel branches"
+            ],
+            "exampleCode": "Node V1 connected to 10 V via 2 Ω, to ground via 4 Ω and 4 Ω\n(V1 − 10)/2 + V1/4 + V1/4 = 0\n0.5V1 − 5 + 0.5V1 = 0  →  V1 = 5 V",
+            "quiz": [
+              {
+                "question": "A circuit with 5 nodes requires how many nodal equations?",
+                "options": ["5", "4", "3", "6"],
+                "correctAnswer": 1,
+                "explanation": "N − 1 = 4 equations, as one node is the reference."
+              }
+            ]
+          },
+          {
+            "title": "Mesh Analysis",
+            "content": "Mesh analysis uses KVL to find mesh currents in a planar circuit. A mesh current is assigned to each window of the circuit, and KVL is written around each mesh using these currents.\nBranch currents are found by adding or subtracting the mesh currents that share the branch. When a current source lies between two meshes, a supermesh is formed by combining them.",
+            "keyPoints": [
+              "Unknowns are mesh currents",
+              "Only for planar circuits",
+              "Shared branch current = difference of mesh currents",
+              "Supermesh for current sources shared by meshes"
+            ],
+            "exampleCode": "Mesh 1: 12 V, 2 Ω, shared 4 Ω; Mesh 2: shared 4 Ω, 6 Ω\nMesh 1: 6I1 − 4I2 = 12\nMesh 2: −4I1 + 10I2 = 0\nI2 = 0.4 I1 → 6I1 − 1.6I1 = 12 → I1 ≈ 2.73 A, I2 ≈ 1.09 A",
+            "quiz": [
+              {
+                "question": "Mesh analysis is directly applicable to:",
+                "options": ["Any circuit", "Planar circuits only", "AC circuits only", "Circuits without resistors"],
+                "correctAnswer": 1,
+                "explanation": "Meshes are defined only for circuits that can be drawn without crossing branches."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Network Theorems",
+        "description": "Superposition, Thevenin, Norton and maximum power transfer",
+        "pages": [
+          {
+            "title": "Superposition, Thevenin and Norton",
+            "content": "Superposition:\nIn a linear circuit with several sources, the response is the sum of responses due to each source acting alone (others replaced by their internal resistance: voltage sources shorted, current sources opened).\nThevenin's theorem:\nAny linear two-terminal network can be replaced by a voltage source Vth in series with Rth.\nNorton's theorem:\nThe same network can be replaced by a current source IN in parallel with RN = Rth, where IN = Vth/Rth.",
+            "keyPoints": [
+              "Vth = open-circuit voltage",
+              "IN = short-circuit current",
+              "Rth = Vth / IN",
+              "Superposition does not apply to power directly"
+            ],
+            "exampleCode": "12 V source, R1 = 4 Ω in series, R2 = 12 Ω across terminals\nVth = 12 × 12/(4 + 12) = 9 V\nRth = 4 ∥ 12 = 3 Ω\nIN = 9/3 = 3 A",
+            "quiz": [
+              {
+                "question": "When finding Rth, independent voltage sources are:",
+                "options": ["Opened", "Shorted", "Doubled", "Left unchanged"],
+                "correctAnswer": 1,
+                "explanation": "Ideal voltage sources are replaced by short circuits (zero internal resistance)."
+              }
+            ]
+          },
+          {
+            "title": "Maximum Power Transfer",
+            "content": "Maximum power is delivered from a source to a load when the load resistance equals the Thevenin resistance of the source network: RL = Rth.\nThe maximum power is then Pmax = Vth² / (4 Rth), and the efficiency at this point is only 50%.\nFor AC circuits, maximum power transfer occurs when the load impedance is the complex conjugate of the source impedance: ZL = Zth*. This is the principle behind impedance matching in communication circuits.",
+            "keyPoints": [
+              "RL = Rth for maximum power",
+              "Pmax = Vth² / (4 Rth)",
+              "Efficiency at max power = 50%",
+              "AC: ZL = Zth* (conjugate match)"
+            ],
+            "exampleCode": "Vth = 9 V, Rth = 3 Ω\nChoose RL = 3 Ω\nPmax = 81 / (4 × 3) = 6.75 W",
+            "quiz": [
+              {
+                "question": "At maximum power transfer, efficiency is:",
+                "options": ["100%", "75%", "50%", "25%"],
+                "correctAnswer": 2,
+                "explanation": "Equal power is lost in Rth and delivered to RL, giving 50%."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Transients and Two-Port Networks",
+        "description": "First-order transients and network parameters",
+        "pages": [
+          {
+            "title": "RC and RL Transients",
+            "content": "When a circuit containing L or C is switched, voltages and currents change gradually, not instantly, because a capacitor's voltage and an inductor's current cannot change suddenly.\nFirst-order response:\nx(t) = x(∞) + [x(0) − x(∞)] e^(−t/τ), where the time constant τ = RC for RC circuits and τ = L/R for RL circuits. After about 5τ the circuit is considered to have reached steady state.",
+            "keyPoints": [
+              "τ = RC or L/R",
+              "After 1τ: 63.2% of the final change",
+              "Steady state after ≈ 5τ",
+              "Capacitor = open, inductor = short at DC steady state"
+            ],
+            "exampleCode": "RC charging: V = 10 V, R = 10 kΩ, C = 100 µF\nτ = 10^4 × 10^-4 = 1 s\nvc(1 s) = 10(1 − e^-1) ≈ 6.32 V\nvc(5 s) ≈ 9.93 V",
+            "quiz": [
+              {
+                "question": "Which quantity cannot change instantaneously in a capacitor?",
+                "options": ["Current", "Voltage", "Charge rate", "Power"],
+                "correctAnswer": 1,
+                "explanation": "An instant voltage change would require infinite current, i = C dv/dt."
+              }
+            ]
+          },
+          {
+            "title": "Two-Port Network Parameters",
+            "content": "A two-port network has an input port and an output port and is described by relations among V1, I1, V2 and I2.\nParameter sets:\nZ (open-circuit impedance) parameters, Y (short-circuit admittance) parameters, h (hybrid) parameters used for transistors, and ABCD (transmission) parameters used for transmission lines and cascaded networks.\nA network is reciprocal if Z12 = Z21 (or AD − BC = 1), and symmetrical if Z11 = Z22 (or A = D).",
+            "keyPoints": [
+              "Z: V = Z I (open-circuit tests)",
+              "Y: I = Y V (short-circuit tests)",
+              "ABCD of cascaded networks multiply",
+              "h-parameters model BJTs"
+            ],
+            "exampleCode": "Series impedance Z as a two-port\nABCD = [1  Z]\n       [0  1]\nAD − BC = 1 → reciprocal",
+            "quiz": [
+              {
+                "question": "Which parameters are most convenient for cascaded networks?",
+                "options": ["Z", "Y", "h", "ABCD"],
+                "correctAnswer": 3,
+                "explanation": "The overall ABCD matrix is the product of the individual matrices."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "When would you use nodal analysis instead of mesh analysis?", "answer": "When the circuit has fewer nodes than meshes, many parallel elements or current sources; mesh analysis suits circuits with many series elements and voltage sources.", "difficulty": "beginner" },
+      { "question": "Why is maximum power transfer not used in power systems?", "answer": "It gives only 50% efficiency. Power systems aim for high efficiency, so source impedance is kept much lower than the load.", "difficulty": "intermediate" },
+      { "question": "What is a time constant?", "answer": "The time for a first-order circuit's response to complete 63.2% of its total change: RC or L/R.", "difficulty": "beginner" },
+      { "question": "What is the condition for reciprocity in a two-port network?", "answer": "Z12 = Z21, Y12 = Y21, h12 = −h21, or AD − BC = 1.", "difficulty": "intermediate" }
+    ]
+  },
+
+  "eee-measurements": {
+    "subtitle": "Instruments, Bridges and Digital Measurement",
+    "chapters": [
+      {
+        "title": "Measurement Fundamentals",
+        "description": "Errors, accuracy and instrument characteristics",
+        "pages": [
+          {
+            "title": "Errors and Instrument Characteristics",
+            "content": "Every measurement has some error. Static characteristics describe an instrument's performance for steady inputs: accuracy (closeness to the true value), precision (repeatability), resolution (smallest detectable change), sensitivity and linearity.\nTypes of error:\nGross errors are human mistakes. Systematic errors come from the instrument, environment or method and can be corrected. Random errors are unpredictable and are reduced by averaging many readings.",
+            "keyPoints": [
+              "Accuracy ≠ precision",
+              "Limiting error is given as % of full scale",
+              "Systematic errors are correctable",
+              "Random errors reduced by statistical averaging"
+            ],
+            "exampleCode": "Voltmeter 0–100 V, accuracy ±1% of full scale\nLimiting error = ±1 V\nReading 25 V → relative error = 1/25 = ±4%\n(Use meters near full scale for best accuracy)",
+            "quiz": [
+              {
+                "question": "Repeatability of readings is called:",
+                "options": ["Accuracy", "Precision", "Resolution", "Sensitivity"],
+                "correctAnswer": 1,
+                "explanation": "Precision is the closeness of repeated readings to each other."
+              }
+            ]
+          },
+          {
+            "title": "Analog Indicating Instruments",
+            "content": "Analog instruments use a deflecting torque, a controlling torque (spring) and a damping torque.\nTypes:\nPMMC (Permanent Magnet Moving Coil) instruments measure DC only, have a uniform scale and high accuracy. Moving-iron instruments work on both AC and DC, are rugged and cheap but have a non-uniform scale. Electrodynamometer instruments are used as wattmeters and transfer instruments.",
+            "keyPoints": [
+              "PMMC: DC only, uniform scale",
+              "Moving iron: AC/DC, square-law scale",
+              "Shunt extends ammeter range",
+              "Series multiplier extends voltmeter range"
+            ],
+            "exampleCode": "PMMC: Rm = 100 Ω, full-scale Im = 1 mA; extend to 1 A\nRsh = Im Rm / (I − Im) = (0.001 × 100)/(0.999) ≈ 0.1 Ω\nExtend to 100 V: Rs = V/Im − Rm = 100,000 − 100 = 99.9 kΩ",
+            "quiz": [
+              {
+                "question": "A PMMC instrument can measure:",
+                "options": ["AC only", "DC only", "Both AC and DC", "Only power"],
+                "correctAnswer": 1,
+                "explanation": "The torque reverses with current direction, so it averages to zero on AC."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Measurement of Power, Energy and Resistance",
+        "description": "Wattmeters, energy meters and bridges",
+        "pages": [
+          {
+            "title": "Power and Energy Measurement",
+            "content": "An electrodynamometer wattmeter has a fixed current coil in series with the load and a moving pressure coil across the supply; its deflection is proportional to VI cos φ.\nThree-phase power:\nThe two-wattmeter method measures total power in a three-wire system: P = W1 + W2. The power factor can be found from tan φ = √3 (W1 − W2)/(W1 + W2).\nEnergy meters:\nInduction-type energy meters have largely been replaced by electronic and smart meters that sample voltage and current digitally.",
+            "keyPoints": [
+              "P = W1 + W2 (two-wattmeter)",
+              "tan φ = √3 (W1 − W2)/(W1 + W2)",
+              "At pf = 0.5 one wattmeter reads zero",
+              "Smart meters support remote reading and ToD tariffs"
+            ],
+            "exampleCode": "Two-wattmeter readings: W1 = 5 kW, W2 = 2 kW\nP = 7 kW\ntan φ = √3 × 3/7 ≈ 0.742 → φ ≈ 36.6°, pf ≈ 0.80",
+            "quiz": [
+              {
+                "question": "In the two-wattmeter method, if one wattmeter reads zero the power factor is:",
+                "options": ["1", "0.866", "0.5", "0"],
+                "correctAnswer": 2,
+                "explanation": "One reading becomes zero when φ = 60°, i.e. pf = 0.5."
+              }
+            ]
+          },
+          {
+            "title": "Bridges for R, L and C",
+            "content": "Bridges measure unknown components by balancing them against known standards; at balance the detector shows zero.\nDC bridges:\nThe Wheatstone bridge measures medium resistance: at balance P/Q = R/S. The Kelvin double bridge measures very low resistance.\nAC bridges:\nMaxwell's bridge measures inductance, Hay's bridge measures high-Q inductors, Schering bridge measures capacitance and dielectric loss, and Wien bridge measures frequency.",
+            "keyPoints": [
+              "Wheatstone balance: R1 R4 = R2 R3",
+              "Kelvin bridge: low resistance (< 1 Ω)",
+              "Megger: insulation resistance",
+              "Schering bridge: capacitance and loss angle"
+            ],
+            "exampleCode": "Wheatstone bridge: P = 100 Ω, Q = 1000 Ω, S = 470 Ω at balance\nR = P × S / Q = 100 × 470/1000 = 47 Ω",
+            "quiz": [
+              {
+                "question": "Which bridge is used to measure very low resistance?",
+                "options": ["Wheatstone", "Kelvin double bridge", "Schering", "Wien"],
+                "correctAnswer": 1,
+                "explanation": "The Kelvin double bridge eliminates lead and contact resistance errors."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Electronic and Digital Instruments",
+        "description": "Instrument transformers, CRO and digital meters",
+        "pages": [
+          {
+            "title": "Instrument Transformers",
+            "content": "Instrument transformers scale down high currents and voltages to safe standard levels for meters and relays, and isolate instruments from the high-voltage circuit.\nCT and PT:\nA current transformer (CT) gives a standard secondary current, usually 1 A or 5 A. Its secondary must never be open-circuited while the primary carries current, as very high voltage would appear. A potential transformer (PT) gives a standard secondary voltage, usually 110 V line-to-line.",
+            "keyPoints": [
+              "CT secondary: 1 A or 5 A",
+              "PT secondary: 110 V",
+              "Never open a CT secondary on load",
+              "Errors: ratio error and phase-angle error"
+            ],
+            "exampleCode": "CT ratio 400/5 A, ammeter reads 3.5 A\nPrimary current = 3.5 × 400/5 = 280 A",
+            "quiz": [
+              {
+                "question": "Why must a CT secondary never be open-circuited on load?",
+                "options": ["It would short the line", "Very high voltage appears across it", "Frequency changes", "The CT cools down"],
+                "correctAnswer": 1,
+                "explanation": "With no secondary demagnetising ampere-turns, core flux rises sharply, inducing dangerous voltage."
+              }
+            ]
+          },
+          {
+            "title": "Oscilloscopes and Digital Meters",
+            "content": "An oscilloscope displays voltage waveforms versus time. A digital storage oscilloscope (DSO) samples the input with a fast ADC and stores it in memory, allowing single-shot capture, measurements and analysis.\nDigital multimeters:\nA DMM converts the input to digital form, commonly using a dual-slope integrating ADC, which rejects noise well. Its resolution is described in digits, e.g. a 3½-digit meter displays up to 1999.",
+            "keyPoints": [
+              "Bandwidth and sample rate define DSO capability",
+              "Lissajous figures measure phase and frequency",
+              "3½-digit display: max count 1999",
+              "Dual-slope ADC rejects mains hum"
+            ],
+            "exampleCode": "Lissajous: ellipse intercept y1 = 3 div, peak y2 = 6 div\nsin φ = y1/y2 = 0.5  →  φ = 30°",
+            "quiz": [
+              {
+                "question": "The maximum reading of a 3½-digit display is:",
+                "options": ["999", "1999", "9999", "3999"],
+                "correctAnswer": 1,
+                "explanation": "The half digit can be only 0 or 1, giving a maximum of 1999."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between accuracy and precision?", "answer": "Accuracy is closeness to the true value; precision is the repeatability of measurements. An instrument can be precise but inaccurate.", "difficulty": "beginner" },
+      { "question": "Why is a Megger used?", "answer": "To measure high insulation resistance by applying a high DC test voltage (500 V–5 kV).", "difficulty": "beginner" },
+      { "question": "What is loading effect?", "answer": "The change in the measured quantity caused by connecting the instrument, e.g. a low-resistance voltmeter drawing current from a high-resistance circuit.", "difficulty": "intermediate" },
+      { "question": "Why is a dual-slope ADC used in DMMs?", "answer": "It integrates the input over a fixed time, giving high accuracy and excellent rejection of periodic noise such as 50 Hz hum.", "difficulty": "intermediate" }
+    ]
+  },
+
+  "eee-drives": {
+    "subtitle": "Dynamics and Control of Electric Drives",
+    "chapters": [
+      {
+        "title": "Drive Fundamentals",
+        "description": "Components of a drive and load dynamics",
+        "pages": [
+          {
+            "title": "Electric Drive System",
+            "content": "An electric drive controls the motion of a machine using an electric motor. It consists of a power source, a power electronic converter, the motor, the mechanical load, and a controller with sensors.\nAdvantages:\nElectric drives offer wide speed and torque ranges, high efficiency, no exhaust, easy control and the ability to operate in all four quadrants. They are used in fans, pumps, lifts, rolling mills, electric vehicles and traction.",
+            "keyPoints": [
+              "Parts: source, converter, motor, load, controller",
+              "Group drive vs individual drive vs multi-motor drive",
+              "Closed-loop drives use speed/current feedback",
+              "Selection depends on load torque-speed characteristic"
+            ],
+            "exampleCode": "Typical drive chain (EV)\nBattery → Inverter (PWM) → PMSM/Induction motor → Gearbox → Wheels\nController: speed loop + current (torque) loop",
+            "quiz": [
+              {
+                "question": "In a modern drive, speed and torque are adjusted mainly by the:",
+                "options": ["Mechanical gearbox", "Power electronic converter", "Brakes", "Supply transformer"],
+                "correctAnswer": 1,
+                "explanation": "The converter controls voltage, current and frequency supplied to the motor."
+              }
+            ]
+          },
+          {
+            "title": "Dynamics and Four-Quadrant Operation",
+            "content": "The motion of a drive follows T − TL = J dω/dt, where T is motor torque, TL is load torque and J is the combined inertia. If T > TL the drive accelerates; if T < TL it decelerates.\nFour quadrants:\nOn a speed–torque plane: Quadrant I forward motoring, II forward braking, III reverse motoring and IV reverse braking. A hoist is a classic example: lifting is motoring, lowering a load uses braking.",
+            "keyPoints": [
+              "T − TL = J dω/dt",
+              "Steady state when T = TL",
+              "Braking: regenerative, dynamic, plugging",
+              "Load types: constant torque, fan-type (T ∝ ω²)"
+            ],
+            "exampleCode": "J = 10 kg·m², T = 200 N·m, TL = 150 N·m\nα = (200 − 150)/10 = 5 rad/s²\nTime to reach 100 rad/s from rest = 20 s",
+            "quiz": [
+              {
+                "question": "Regenerative braking in forward direction occurs in which quadrant?",
+                "options": ["I", "II", "III", "IV"],
+                "correctAnswer": 1,
+                "explanation": "Quadrant II: speed positive, torque negative (forward braking)."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "DC Motor Drives",
+        "description": "Converter-fed and chopper-fed DC drives",
+        "pages": [
+          {
+            "title": "Controlled Rectifier-Fed DC Drives",
+            "content": "Separately excited DC motors are controlled by varying the armature voltage from a phase-controlled rectifier. Since Va = (2Vm/π) cos α for a single-phase full converter, changing α changes the speed below base speed.\nAbove base speed, field weakening is used. A dual converter (two full converters in anti-parallel) allows four-quadrant operation with regeneration.",
+            "keyPoints": [
+              "Below base speed: armature voltage control (constant torque)",
+              "Above base speed: field weakening (constant power)",
+              "Dual converter → four-quadrant operation",
+              "Discontinuous current causes poor speed regulation"
+            ],
+            "exampleCode": "Speed equation of separately excited DC motor\nω = (Va − Ia Ra) / (K Φ)\nVa = 200 V, Ia = 20 A, Ra = 0.5 Ω, KΦ = 1.5 V·s/rad\nω = 190/1.5 ≈ 126.7 rad/s (≈ 1210 rpm)",
+            "quiz": [
+              {
+                "question": "Above base speed, DC motor speed is increased by:",
+                "options": ["Increasing armature voltage", "Weakening the field", "Adding armature resistance", "Reducing supply frequency"],
+                "correctAnswer": 1,
+                "explanation": "Reducing flux raises speed since ω ∝ V/Φ; torque capability drops (constant power)."
+              }
+            ]
+          },
+          {
+            "title": "Chopper-Fed DC Drives",
+            "content": "When the supply is DC (battery or DC traction line), a chopper controls the armature voltage: Va = D × Vdc. Choppers switch at high frequency, giving fast response and smooth current.\nRegenerative braking:\nA two-quadrant chopper can return energy to the supply during braking, which is used in battery vehicles and metro trains to save energy.",
+            "keyPoints": [
+              "Va = D × Vdc (step-down chopper)",
+              "High frequency → low current ripple",
+              "Class C/D/E choppers give multi-quadrant operation",
+              "Regenerative braking returns energy to the battery"
+            ],
+            "exampleCode": "Vdc = 220 V, required Va = 154 V\nD = 154/220 = 0.7 → Ton = 0.7 × T\nAt 1 kHz: Ton = 0.7 ms, Toff = 0.3 ms",
+            "quiz": [
+              {
+                "question": "In a step-down chopper drive, motor voltage equals:",
+                "options": ["Vdc / D", "D × Vdc", "Vdc (1 − D)", "Vdc / (1 − D)"],
+                "correctAnswer": 1,
+                "explanation": "Average output voltage = duty cycle × supply voltage."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "AC Motor Drives",
+        "description": "Induction motor speed control and VFDs",
+        "pages": [
+          {
+            "title": "V/f Control of Induction Motors",
+            "content": "Induction motor speed is close to synchronous speed, Ns = 120f/P, so changing supply frequency changes speed. To keep the air-gap flux constant (avoiding saturation or weak torque), voltage is changed in proportion to frequency: V/f = constant.\nVariable Frequency Drives (VFDs) use a rectifier, DC link and PWM inverter. They give large energy savings in fans and pumps, where power varies with the cube of speed.",
+            "keyPoints": [
+              "Constant V/f keeps flux constant",
+              "Voltage boost at low frequency compensates stator drop",
+              "Fan/pump: P ∝ N³",
+              "VFD = rectifier + DC link + inverter"
+            ],
+            "exampleCode": "Motor rated 415 V, 50 Hz\nFor 30 Hz operation: V = 415 × 30/50 = 249 V\nFan at 80% speed → power ≈ 0.8³ = 51% of rated",
+            "quiz": [
+              {
+                "question": "Why is V/f kept constant in induction motor drives?",
+                "options": ["To keep current zero", "To keep air-gap flux constant", "To increase slip", "To raise frequency"],
+                "correctAnswer": 1,
+                "explanation": "Flux ∝ V/f; keeping it constant avoids saturation and maintains torque."
+              }
+            ]
+          },
+          {
+            "title": "Vector Control",
+            "content": "Field-oriented (vector) control makes an induction motor behave like a separately excited DC motor. Stator currents are transformed into a rotating reference frame (Clarke and Park transforms) and split into a flux-producing component (Id) and a torque-producing component (Iq).\nControlling Id and Iq independently gives fast, precise torque control, which is essential for EVs, robotics and servo drives. Direct Torque Control (DTC) is an alternative that controls torque and flux directly using hysteresis comparators.",
+            "keyPoints": [
+              "Id controls flux, Iq controls torque",
+              "Clarke: abc → αβ; Park: αβ → dq",
+              "Gives DC-motor-like dynamic response",
+              "Needs rotor position or flux estimation"
+            ],
+            "exampleCode": "Rotor-flux-oriented control (simplified)\nTorque Te = (3/2)(P/2)(Lm/Lr) ψr Iq\nHold ψr constant via Id → Te ∝ Iq",
+            "quiz": [
+              {
+                "question": "In vector control, the torque-producing current component is:",
+                "options": ["Id", "Iq", "I0", "Iα"],
+                "correctAnswer": 1,
+                "explanation": "Iq (quadrature axis) produces torque, while Id sets the flux."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is regenerative braking?", "answer": "Braking in which the motor operates as a generator and returns kinetic energy to the supply instead of dissipating it as heat.", "difficulty": "beginner" },
+      { "question": "Why do VFDs save energy in pumps and fans?", "answer": "Power varies with the cube of speed, so reducing speed slightly reduces power greatly, unlike throttling which wastes energy.", "difficulty": "intermediate" },
+      { "question": "What is plugging?", "answer": "Braking by reversing the supply phase sequence or polarity so the motor torque opposes motion. It is fast but causes high current and losses.", "difficulty": "intermediate" },
+      { "question": "What is the advantage of vector control over V/f control?", "answer": "It decouples flux and torque, giving fast, accurate dynamic torque response even at low speed.", "difficulty": "advanced" }
+    ]
+  },
+
+  "eee-renewable": {
+    "subtitle": "Solar, Wind and Other Clean Energy Sources",
+    "chapters": [
+      {
+        "title": "Energy Scenario and Solar Radiation",
+        "description": "Need for renewables and the solar resource",
+        "pages": [
+          {
+            "title": "Why Renewable Energy?",
+            "content": "Fossil fuels are finite and their combustion releases CO₂ and pollutants that cause climate change and health problems. Renewable sources are naturally replenished: solar, wind, hydro, biomass, geothermal, tidal and wave energy.\nIndia has set ambitious targets for non-fossil capacity, driven mostly by solar and wind. The main challenges of renewables are intermittency, land use and the need for storage and grid integration.",
+            "keyPoints": [
+              "Renewables are naturally replenished",
+              "Solar and wind are variable (intermittent)",
+              "Storage and grid flexibility are essential",
+              "Capacity factor: solar ~18–22%, wind ~25–35%"
+            ],
+            "exampleCode": "Capacity factor = Actual energy / (Rated power × 8760 h)\n10 MW solar plant producing 17,520 MWh/year\nCF = 17,520 / (10 × 8760) = 20%",
+            "quiz": [
+              {
+                "question": "The main technical challenge of solar and wind power is:",
+                "options": ["High fuel cost", "Intermittency", "CO₂ emissions", "Noise"],
+                "correctAnswer": 1,
+                "explanation": "Output varies with sunlight and wind, so storage or backup is needed."
+              }
+            ]
+          },
+          {
+            "title": "Solar Radiation",
+            "content": "The solar constant, the radiation received outside the atmosphere on a surface normal to the sun, is about 1367 W/m². At the earth's surface, peak irradiance is about 1000 W/m² on a clear day.\nComponents:\nGlobal radiation = beam (direct) + diffuse radiation. Radiation is measured with a pyranometer (global) and a pyrheliometer (beam). Panels are tilted roughly at the site's latitude to maximise annual energy.",
+            "keyPoints": [
+              "Solar constant ≈ 1367 W/m²",
+              "Standard test irradiance = 1000 W/m²",
+              "Pyranometer: global; pyrheliometer: beam",
+              "Optimal fixed tilt ≈ latitude"
+            ],
+            "exampleCode": "Daily solar energy at a site = 5.5 kWh/m²/day\nPeak sun hours = 5.5 h\n1 kWp system output ≈ 1 × 5.5 × 0.75 (PR) ≈ 4.1 kWh/day",
+            "quiz": [
+              {
+                "question": "Beam radiation is measured using a:",
+                "options": ["Pyranometer", "Pyrheliometer", "Anemometer", "Barometer"],
+                "correctAnswer": 1,
+                "explanation": "A pyrheliometer tracks the sun and measures direct beam radiation."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Solar Photovoltaic Systems",
+        "description": "PV cells, modules and system design",
+        "pages": [
+          {
+            "title": "PV Cell and I-V Characteristics",
+            "content": "A solar cell is a large PN junction. Photons with enough energy create electron-hole pairs, which the junction field separates, producing a current.\nCharacteristics:\nThe I-V curve shows the short-circuit current Isc, open-circuit voltage Voc and maximum power point (Vmp, Imp). The fill factor FF = (Vmp Imp)/(Voc Isc) indicates cell quality. Output current rises with irradiance; voltage falls as temperature rises.",
+            "keyPoints": [
+              "Isc ∝ irradiance",
+              "Voc decreases with temperature (~−0.3%/°C)",
+              "Fill factor typically 0.7–0.8",
+              "Cell types: mono-Si, poly-Si, thin film"
+            ],
+            "exampleCode": "Module: Voc = 45 V, Isc = 10 A, Vmp = 37 V, Imp = 9.5 A\nPmax = 37 × 9.5 = 351.5 W\nFF = 351.5 / (45 × 10) ≈ 0.78",
+            "quiz": [
+              {
+                "question": "As cell temperature rises, the open-circuit voltage:",
+                "options": ["Increases", "Decreases", "Stays constant", "Becomes zero"],
+                "correctAnswer": 1,
+                "explanation": "Higher temperature increases saturation current, reducing Voc."
+              }
+            ]
+          },
+          {
+            "title": "PV Systems and MPPT",
+            "content": "PV systems may be stand-alone (with batteries), grid-tied (feeding the grid through an inverter) or hybrid.\nMPPT:\nThe operating point of a PV array must track the maximum power point as irradiance and temperature change. Maximum Power Point Tracking algorithms such as Perturb & Observe and Incremental Conductance adjust the converter's duty cycle continuously.\nOther components are the charge controller, inverter, protection devices and net meter.",
+            "keyPoints": [
+              "Grid-tied, off-grid and hybrid systems",
+              "MPPT methods: P&O, incremental conductance",
+              "Inverter converts DC to grid-synchronised AC",
+              "Net metering credits exported energy"
+            ],
+            "exampleCode": "Size a 5 kW rooftop system with 400 W panels\nNumber of panels = 5000/400 = 12.5 → 13 panels\nArea ≈ 13 × 2 m² ≈ 26 m²",
+            "quiz": [
+              {
+                "question": "Perturb & Observe is a method used for:",
+                "options": ["Battery charging", "Maximum power point tracking", "Grid synchronisation", "Islanding detection"],
+                "correctAnswer": 1,
+                "explanation": "P&O perturbs the operating voltage and observes the power change to climb to the MPP."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Wind and Other Sources",
+        "description": "Wind energy, biomass, hydro and storage",
+        "pages": [
+          {
+            "title": "Wind Energy",
+            "content": "Wind turbines extract kinetic energy from moving air. The power available in wind is P = ½ ρ A v³, so power rises with the cube of wind speed and with swept area.\nBetz limit:\nNo turbine can capture more than 59.3% (16/27) of the wind's power. Practical turbines achieve a power coefficient Cp of about 0.35–0.45.\nTurbines are horizontal-axis (most common) or vertical-axis. Modern large turbines use doubly fed induction generators or permanent magnet synchronous generators.",
+            "keyPoints": [
+              "P = ½ ρ A v³ Cp",
+              "Betz limit Cp(max) = 0.593",
+              "Doubling wind speed → 8× power",
+              "Cut-in, rated and cut-out wind speeds"
+            ],
+            "exampleCode": "Rotor diameter 80 m → A = π × 40² ≈ 5027 m²\nv = 10 m/s, ρ = 1.225 kg/m³, Cp = 0.4\nP = 0.5 × 1.225 × 5027 × 1000 × 0.4 ≈ 1.23 MW",
+            "quiz": [
+              {
+                "question": "If wind speed doubles, available wind power becomes:",
+                "options": ["2×", "4×", "8×", "16×"],
+                "correctAnswer": 2,
+                "explanation": "Power ∝ v³, so 2³ = 8 times."
+              }
+            ]
+          },
+          {
+            "title": "Biomass, Small Hydro and Energy Storage",
+            "content": "Biomass energy:\nOrganic matter is converted to energy by direct combustion, gasification (producer gas) or anaerobic digestion (biogas, about 55–65% methane).\nSmall hydro:\nHydro plants up to 25 MW (as classified in India) generate power using water head and flow: P = ρ g Q H η.\nEnergy storage:\nBatteries (lithium-ion), pumped hydro storage, flywheels and green hydrogen help balance intermittent renewable generation.",
+            "keyPoints": [
+              "Biogas mainly methane + CO₂",
+              "Hydro power P = ρ g Q H η",
+              "Pumped hydro is the largest grid storage today",
+              "Green hydrogen is made by electrolysis using renewable power"
+            ],
+            "exampleCode": "Small hydro: Q = 2 m³/s, H = 30 m, η = 0.85\nP = 1000 × 9.81 × 2 × 30 × 0.85 ≈ 500 kW",
+            "quiz": [
+              {
+                "question": "The main combustible gas in biogas is:",
+                "options": ["Hydrogen", "Methane", "Carbon monoxide", "Propane"],
+                "correctAnswer": 1,
+                "explanation": "Biogas typically contains 55–65% methane."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the Betz limit?", "answer": "The theoretical maximum fraction of wind power a turbine can extract: 16/27 ≈ 59.3%.", "difficulty": "beginner" },
+      { "question": "Why is MPPT required in PV systems?", "answer": "The maximum power point shifts with irradiance and temperature; MPPT continuously adjusts the operating point to extract maximum power.", "difficulty": "intermediate" },
+      { "question": "What is islanding in grid-tied PV?", "answer": "When the grid fails but the PV inverter keeps energising a local section. Inverters must detect this and disconnect for safety.", "difficulty": "advanced" },
+      { "question": "What is the difference between on-grid and off-grid solar?", "answer": "On-grid systems feed power to the utility grid without (or with little) storage; off-grid systems work independently and need batteries.", "difficulty": "beginner" }
+    ]
+  },
+
+  "eee-switchgear": {
+    "subtitle": "Circuit Breakers, Fuses and Protective Relays",
+    "chapters": [
+      {
+        "title": "Faults and Switchgear Basics",
+        "description": "Purpose of switchgear and fault current calculation",
+        "pages": [
+          {
+            "title": "Introduction to Switchgear",
+            "content": "Switchgear is the combination of switching, protecting and controlling devices: switches, fuses, circuit breakers, isolators, relays, CTs and PTs. It allows equipment to be switched safely under normal conditions and isolates faulty sections automatically.\nFaults:\nShort-circuit faults produce very high currents that can damage equipment through heating and mechanical forces. Protection must detect and clear faults quickly and selectively, disconnecting only the faulty part.",
+            "keyPoints": [
+              "Isolators operate only off-load",
+              "Circuit breakers interrupt fault currents",
+              "Protection must be fast, selective, sensitive and reliable",
+              "Fault level is expressed in MVA"
+            ],
+            "exampleCode": "Fault MVA using percentage reactance\nBase = 10 MVA, total %X up to fault = 5%\nFault MVA = Base × 100/%X = 10 × 100/5 = 200 MVA",
+            "quiz": [
+              {
+                "question": "An isolator should be operated:",
+                "options": ["On full load", "During a fault", "Only under no-load conditions", "Automatically by relays"],
+                "correctAnswer": 2,
+                "explanation": "Isolators have no arc-quenching means, so they are opened only after the breaker opens."
+              }
+            ]
+          },
+          {
+            "title": "Fuses",
+            "content": "A fuse is the simplest protective device: a metal element that melts when excessive current flows, opening the circuit.\nTypes:\nRewirable (kit-kat) fuses for low-current domestic use, HRC (High Rupturing Capacity) cartridge fuses for high fault currents, and expulsion fuses for outdoor distribution.\nFuses have an inverse time-current characteristic: the higher the current, the faster they blow. HRC fuses are current-limiting, clearing the fault before the first peak.",
+            "keyPoints": [
+              "Fusing factor = minimum fusing current / rated current",
+              "HRC fuses are filled with quartz sand",
+              "Inverse time-current characteristic",
+              "Fuse must be replaced after operation"
+            ],
+            "exampleCode": "Fuse rated 10 A, minimum fusing current 14 A\nFusing factor = 14/10 = 1.4",
+            "quiz": [
+              {
+                "question": "The filling material in an HRC fuse is usually:",
+                "options": ["Oil", "Quartz sand", "SF₆ gas", "Air"],
+                "correctAnswer": 1,
+                "explanation": "Quartz sand absorbs arc energy and helps quench the arc quickly."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Circuit Breakers",
+        "description": "Arc interruption and types of circuit breakers",
+        "pages": [
+          {
+            "title": "Arc Phenomenon and Interruption",
+            "content": "When breaker contacts separate under current, an arc forms in the ionised gap. AC arcs are easier to interrupt because the current naturally passes through zero every half cycle.\nInterruption methods:\nHigh-resistance method (lengthening, cooling and splitting the arc) for low-voltage breakers, and current-zero (low-resistance) method for high-voltage breakers, where the medium's dielectric strength must recover faster than the restriking voltage rises.",
+            "keyPoints": [
+              "AC arc is extinguished at current zero",
+              "Restriking voltage appears across contacts after zero",
+              "RRRV: rate of rise of restriking voltage",
+              "Dielectric recovery must beat RRRV"
+            ],
+            "exampleCode": "Natural frequency of restriking voltage\nL = 2 mH, C = 0.01 µF\nfn = 1/(2π√LC) = 1/(2π√(2×10^-11)) ≈ 35.6 kHz",
+            "quiz": [
+              {
+                "question": "AC arcs are interrupted at:",
+                "options": ["Peak current", "Current zero", "Voltage peak", "Any instant"],
+                "correctAnswer": 1,
+                "explanation": "Breakers prevent the arc from re-striking after a natural current zero."
+              }
+            ]
+          },
+          {
+            "title": "Types of Circuit Breakers",
+            "content": "Circuit breakers are classified by the arc-quenching medium.\nAir circuit breakers and MCB/MCCBs are used at low voltage. Oil circuit breakers were used historically. Vacuum circuit breakers (VCB) are standard for medium voltage (up to 33 kV), offering long life and little maintenance. SF₆ circuit breakers are used at high and extra-high voltage because SF₆ has excellent dielectric and arc-quenching properties.\nRatings include rated voltage, breaking capacity, making capacity and short-time current.",
+            "keyPoints": [
+              "LV: MCB, MCCB, ACB",
+              "MV (up to 33 kV): Vacuum CB",
+              "HV/EHV: SF₆ CB",
+              "Making capacity = 2.55 × symmetrical breaking current"
+            ],
+            "exampleCode": "Breaker with symmetrical breaking current 40 kA\nMaking capacity = 2.55 × 40 = 102 kA (peak)",
+            "quiz": [
+              {
+                "question": "Which breaker is most common at 11 kV distribution level today?",
+                "options": ["Oil CB", "Vacuum CB", "Air blast CB", "MCB"],
+                "correctAnswer": 1,
+                "explanation": "Vacuum circuit breakers dominate medium-voltage switchgear."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Protective Relays",
+        "description": "Relay principles and common protection schemes",
+        "pages": [
+          {
+            "title": "Relay Fundamentals and Overcurrent Protection",
+            "content": "A relay senses abnormal conditions through CTs and PTs and trips the circuit breaker. Relays may be electromechanical, static or numerical (microprocessor-based).\nOvercurrent relays:\nThey operate when current exceeds a pick-up setting. Inverse definite minimum time (IDMT) relays operate faster at higher currents. Time grading between successive relays ensures that the relay nearest the fault trips first.",
+            "keyPoints": [
+              "Plug Setting Multiplier PSM = fault current / (CT ratio × plug setting)",
+              "Time Multiplier Setting (TMS) scales operating time",
+              "Standard IDMT: t = 0.14 × TMS / (PSM^0.02 − 1)",
+              "Grading margin ≈ 0.3–0.4 s"
+            ],
+            "exampleCode": "CT 400/1, plug setting 100% (1 A), fault current 4000 A\nPSM = 4000 / (400 × 1) = 10\nt (TMS = 1) = 0.14 / (10^0.02 − 1) ≈ 2.97 s\nWith TMS = 0.2: t ≈ 0.59 s",
+            "quiz": [
+              {
+                "question": "An IDMT relay operates:",
+                "options": ["At fixed time regardless of current", "Faster for higher fault currents", "Only on earth faults", "Without CTs"],
+                "correctAnswer": 1,
+                "explanation": "Inverse characteristic: higher current gives shorter operating time."
+              }
+            ]
+          },
+          {
+            "title": "Differential and Distance Protection",
+            "content": "Differential protection compares currents entering and leaving a zone (transformer, generator, busbar). Under normal conditions they balance; an internal fault creates a difference that trips the relay. Percentage (biased) differential relays avoid false trips due to CT mismatch.\nDistance protection:\nDistance (impedance) relays protect transmission lines by measuring V/I at the relay point. If the impedance is less than the setting, the fault is within the zone. Zone 1 covers ~80% of the line instantly; zones 2 and 3 provide time-delayed backup.",
+            "keyPoints": [
+              "Differential: compares in vs out current",
+              "Buchholz relay protects oil-filled transformers",
+              "Distance relay measures impedance V/I",
+              "Zone 1 ≈ 80%, Zone 2 ≈ 120%, Zone 3 backup"
+            ],
+            "exampleCode": "Line impedance = 20 Ω (primary), CT 600/1, PT 132kV/110V\nZsec = Zpri × (CT ratio / PT ratio) = 20 × 600/1200 = 10 Ω\nZone 1 setting = 0.8 × 10 = 8 Ω (secondary)",
+            "quiz": [
+              {
+                "question": "Distance relays are mainly used to protect:",
+                "options": ["Transformers", "Transmission lines", "Motors", "Capacitor banks"],
+                "correctAnswer": 1,
+                "explanation": "Line impedance is proportional to distance, which suits impedance measurement."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between a fuse and a circuit breaker?", "answer": "A fuse melts and must be replaced; a circuit breaker interrupts current mechanically, can be reset and can be operated by relays for various faults.", "difficulty": "beginner" },
+      { "question": "Why is SF₆ used in circuit breakers?", "answer": "It is electronegative with high dielectric strength and excellent arc-quenching and thermal properties, recovering strength quickly after current zero.", "difficulty": "intermediate" },
+      { "question": "What is the Buchholz relay?", "answer": "A gas-actuated relay between a transformer tank and conservator that detects incipient internal faults through gas accumulation or oil surges.", "difficulty": "intermediate" },
+      { "question": "What is backup protection?", "answer": "A second protection layer that operates with a time delay if the primary protection or breaker fails to clear the fault.", "difficulty": "beginner" }
+    ]
+  },
+
+  "eee-machine-design": {
+    "subtitle": "Design Principles for Transformers and Rotating Machines",
+    "chapters": [
+      {
+        "title": "Design Fundamentals",
+        "description": "Materials, design factors and limitations",
+        "pages": [
+          {
+            "title": "Principles of Electrical Machine Design",
+            "content": "Machine design aims to produce a machine that meets its specifications at minimum cost while satisfying performance, temperature-rise and standards requirements.\nLimitations:\nDesign is limited by saturation of magnetic material, temperature rise (insulation class), mechanical strength, efficiency, power factor and commutation. Designers balance electric loading (ampere-conductors per metre) and magnetic loading (average gap flux density).",
+            "keyPoints": [
+              "Specific magnetic loading Bav (Wb/m²)",
+              "Specific electric loading ac (A/m)",
+              "Temperature rise limited by insulation class",
+              "Standards: IS, IEC govern ratings and tests"
+            ],
+            "exampleCode": "Insulation classes and max temperatures\nClass A: 105 °C   Class E: 120 °C   Class B: 130 °C\nClass F: 155 °C   Class H: 180 °C",
+            "quiz": [
+              {
+                "question": "Class F insulation has a maximum temperature of:",
+                "options": ["105 °C", "130 °C", "155 °C", "180 °C"],
+                "correctAnswer": 2,
+                "explanation": "Class F is rated for 155 °C."
+              }
+            ]
+          },
+          {
+            "title": "Output Equation",
+            "content": "The output equation relates a machine's rating to its main dimensions and loadings. For AC machines: Q = Co D² L ns, where D is the armature diameter, L the core length, ns the synchronous speed in rps and Co the output coefficient.\nCo = 11 Kw Bav ac × 10^-3 (for Q in kVA).\nChoosing higher loadings gives a smaller, cheaper machine but increases losses and temperature rise. The ratio L/τ (core length to pole pitch) is chosen for good power factor or overall economy.",
+            "keyPoints": [
+              "Q = Co D² L ns",
+              "Co = 11 Kw Bav ac × 10^-3",
+              "Higher loadings → smaller machine, more losses",
+              "D²L is proportional to output/speed"
+            ],
+            "exampleCode": "Induction motor: Q = 20 kVA, ns = 25 rps, Kw = 0.955, Bav = 0.45 T, ac = 25,000 A/m\nCo = 11 × 0.955 × 0.45 × 25,000 × 10^-3 ≈ 118\nD²L = 20 / (118 × 25) ≈ 0.0068 m³",
+            "quiz": [
+              {
+                "question": "For a given output, a higher-speed machine has:",
+                "options": ["Larger D²L", "Smaller D²L", "Same D²L", "No relation"],
+                "correctAnswer": 1,
+                "explanation": "D²L = Q/(Co ns), so higher ns gives a smaller machine."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Transformer Design",
+        "description": "Output equation, core and winding design",
+        "pages": [
+          {
+            "title": "Transformer Output Equation",
+            "content": "For a single-phase transformer, the output is Q = 2.22 f Bm δ Kw Ai Aw × 10^-3 kVA, where Ai is the net core area, Aw the window area, δ the current density and Kw the window space factor. For three-phase core-type transformers, the constant becomes 3.33.\nThe voltage per turn is Et = K √Q, where K depends on the type of transformer and material. This gives a good starting point for finding the core area.",
+            "keyPoints": [
+              "Single phase: Q = 2.22 f Bm δ Kw Ai Aw × 10^-3",
+              "Three phase: Q = 3.33 f Bm δ Kw Ai Aw × 10^-3",
+              "Et = K √Q",
+              "Ai = Et / (4.44 f Bm)"
+            ],
+            "exampleCode": "100 kVA, 3-phase, K = 0.45, f = 50 Hz, Bm = 1.5 T\nEt = 0.45 √100 = 4.5 V/turn\nAi = 4.5 / (4.44 × 50 × 1.5) ≈ 0.0135 m²",
+            "quiz": [
+              {
+                "question": "The voltage per turn in a transformer is approximately proportional to:",
+                "options": ["Q", "√Q", "Q²", "1/Q"],
+                "correctAnswer": 1,
+                "explanation": "Et = K √Q is the standard empirical relation."
+              }
+            ]
+          },
+          {
+            "title": "Core, Windings and Cooling",
+            "content": "Core design:\nStepped (cruciform or multi-stepped) cores fill the circular coil better than a square core, reducing copper length. Cold-rolled grain-oriented (CRGO) steel allows flux densities of 1.5–1.7 T with low losses.\nWindings:\nLV windings are placed next to the core to reduce insulation. Conductor size follows from the current density (2–4 A/mm² for oil-cooled).\nCooling:\nLosses produce heat removed by oil and radiators (ONAN, ONAF, OFAF). Tank and radiator dimensions are designed to limit temperature rise.",
+            "keyPoints": [
+              "CRGO steel: Bm ≈ 1.5–1.7 T",
+              "LV winding placed near the core",
+              "Current density ~2–4 A/mm² (oil-cooled)",
+              "Cooling modes: ONAN, ONAF, OFAF"
+            ],
+            "exampleCode": "LV winding current 139 A, δ = 2.5 A/mm²\nConductor area = 139 / 2.5 ≈ 55.6 mm²",
+            "quiz": [
+              {
+                "question": "Why is the LV winding placed nearest to the core?",
+                "options": ["Lower cost of copper", "It needs less insulation from the earthed core", "Better cooling", "Higher flux"],
+                "correctAnswer": 1,
+                "explanation": "Placing the low-voltage winding next to the earthed core minimises insulation requirements."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Rotating Machine Design",
+        "description": "Induction motor and synchronous machine design",
+        "pages": [
+          {
+            "title": "Induction Motor Design",
+            "content": "Main dimensions D and L are found from the output equation and a chosen ratio L/τ. The stator slots are chosen to give a reasonable slot pitch and to avoid cogging and crawling.\nAir gap:\nThe air gap is kept as small as mechanically possible because a larger gap increases magnetising current and reduces power factor.\nRotor:\nThe number of rotor slots is chosen to avoid harmonic torques; rotor bars and end rings are designed for the required resistance, which sets starting torque and slip.",
+            "keyPoints": [
+              "Smaller air gap → better power factor",
+              "Stator and rotor slot combinations avoid cogging",
+              "L/τ ≈ 1 for good overall design",
+              "Rotor resistance affects starting torque and slip"
+            ],
+            "exampleCode": "Empirical air gap (small motors)\nlg (mm) = 0.2 + 2√(D L) with D, L in metres\nD = 0.2 m, L = 0.15 m → lg = 0.2 + 2√0.03 ≈ 0.55 mm",
+            "quiz": [
+              {
+                "question": "Increasing the air gap of an induction motor:",
+                "options": ["Improves power factor", "Reduces magnetising current", "Increases magnetising current and lowers pf", "Has no effect"],
+                "correctAnswer": 2,
+                "explanation": "A larger gap needs more MMF, increasing magnetising current and lowering pf."
+              }
+            ]
+          },
+          {
+            "title": "Synchronous Machine Design",
+            "content": "Synchronous machine design depends on the type: salient-pole machines (hydro, low speed) have large diameter and short length; turbo-alternators (high speed) have small diameter and long length due to the limit on peripheral speed.\nShort-circuit ratio (SCR):\nSCR = 1/Xd (per unit). A high SCR means a larger air gap, better stability and voltage regulation, but a bigger, costlier machine. Typical values are 1.0–1.5 for hydro and 0.5–0.7 for turbo generators.",
+            "keyPoints": [
+              "Salient pole: large D, short L",
+              "Turbo-alternator: small D, long L",
+              "Peripheral speed limits rotor diameter",
+              "SCR = 1 / Xd (p.u.)"
+            ],
+            "exampleCode": "Turbo-alternator: 3000 rpm, peripheral speed limit 175 m/s\nD = v / (π n) = 175 / (π × 50) ≈ 1.11 m (maximum)",
+            "quiz": [
+              {
+                "question": "Why do turbo-alternators have a small diameter?",
+                "options": ["To reduce copper", "Peripheral speed is limited at high rpm", "To increase poles", "To reduce frequency"],
+                "correctAnswer": 1,
+                "explanation": "At 3000 rpm, centrifugal stress limits the rotor diameter."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the significance of the output coefficient?", "answer": "It links specific loadings to the D²L of a machine and shows how much output can be obtained per unit volume per unit speed.", "difficulty": "intermediate" },
+      { "question": "Why are stepped cores used in transformers?", "answer": "They fill the circular winding space better, reducing the mean turn length, copper weight and losses.", "difficulty": "beginner" },
+      { "question": "What is a high short-circuit ratio good for?", "answer": "Better steady-state stability and voltage regulation, at the cost of a larger and more expensive machine.", "difficulty": "advanced" },
+      { "question": "Why is CRGO steel used in transformer cores?", "answer": "Its grains are aligned with the rolling direction, giving high permeability and low core loss along that direction.", "difficulty": "beginner" }
+    ]
+  },
+
+  "eee-ps-protection": {
+    "subtitle": "Protection of Generators, Transformers, Lines and Busbars",
+    "chapters": [
+      {
+        "title": "Protection Philosophy",
+        "description": "Zones of protection and instrument transformers",
+        "pages": [
+          {
+            "title": "Zones of Protection",
+            "content": "A power system is divided into overlapping protection zones: generators, transformers, busbars, lines and motors. Each zone has its own relays and breakers so that a fault anywhere is cleared by isolating the smallest possible section.\nOverlapping zones ensure there are no blind spots, usually around circuit breakers. Each zone also has backup protection in case the primary protection fails.",
+            "keyPoints": [
+              "Zones overlap around circuit breakers",
+              "Primary protection acts first",
+              "Backup protection: local or remote",
+              "Requirements: selectivity, speed, sensitivity, reliability"
+            ],
+            "exampleCode": "Protection requirements (SSSR)\nSelectivity  – trip only the faulted zone\nSpeed        – clear before damage/instability\nSensitivity  – detect minimum fault current\nReliability  – dependability + security",
+            "quiz": [
+              {
+                "question": "Why do protection zones overlap?",
+                "options": ["To reduce cost", "To avoid unprotected areas", "To increase fault current", "To slow down tripping"],
+                "correctAnswer": 1,
+                "explanation": "Overlap ensures every part of the system, including breakers, is protected."
+              }
+            ]
+          },
+          {
+            "title": "Numerical Relays",
+            "content": "Modern protection uses numerical (microprocessor-based) relays. They sample CT and PT signals with an ADC, compute phasors using digital filtering (often DFT), and apply protection algorithms in software.\nAdvantages:\nOne device offers many functions (overcurrent, distance, differential, metering), self-monitoring, event and disturbance recording, flexible settings and communication with SCADA via protocols such as IEC 61850.",
+            "keyPoints": [
+              "Sampling + digital filtering + logic",
+              "Multi-function in a single device",
+              "Disturbance recording for fault analysis",
+              "IEC 61850 for substation communication"
+            ],
+            "exampleCode": "Sampling at 20 samples/cycle on 50 Hz\nSampling rate = 20 × 50 = 1000 samples/s\nOne-cycle DFT window = 20 ms",
+            "quiz": [
+              {
+                "question": "Numerical relays typically estimate phasors using:",
+                "options": ["Analog comparators", "Digital filtering such as DFT", "Moving iron coils", "Thermal elements"],
+                "correctAnswer": 1,
+                "explanation": "A one-cycle DFT extracts the fundamental-frequency phasor from samples."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Generator and Transformer Protection",
+        "description": "Protection of major equipment",
+        "pages": [
+          {
+            "title": "Generator Protection",
+            "content": "Generators face many abnormal conditions: stator winding faults, rotor earth faults, loss of excitation, unbalanced loading, over-voltage, over-speed, reverse power (motoring) and loss of prime mover.\nSchemes:\nStator differential protection for phase faults, stator earth-fault protection (often 100% stator EF using third-harmonic methods), negative-sequence protection for unbalanced loads, loss-of-field and reverse power relays.",
+            "keyPoints": [
+              "Differential protection for stator phase faults",
+              "Negative sequence currents overheat the rotor",
+              "Reverse power relay prevents motoring",
+              "Loss of excitation causes reactive power absorption"
+            ],
+            "exampleCode": "Reverse power setting example\nSteam turbine motoring power ≈ 1–3% of rating\n200 MW unit → set reverse power ≈ 0.5% = 1 MW with time delay",
+            "quiz": [
+              {
+                "question": "Unbalanced loading of a generator mainly causes:",
+                "options": ["Stator overheating only", "Rotor overheating due to negative sequence currents", "Over-speed", "Loss of excitation"],
+                "correctAnswer": 1,
+                "explanation": "Negative-sequence fields induce double-frequency currents in the rotor, heating it."
+              }
+            ]
+          },
+          {
+            "title": "Transformer Protection",
+            "content": "Transformers are protected against internal faults (winding faults, core faults, inter-turn faults) and external conditions (overloads, through faults, over-fluxing).\nSchemes:\nPercentage differential protection is the main protection; it must be restrained against magnetising inrush current using second-harmonic restraint. The Buchholz relay detects incipient faults in oil-filled transformers. Restricted earth fault, overcurrent, over-fluxing (V/f) and temperature protection complete the scheme.",
+            "keyPoints": [
+              "Inrush current is rich in 2nd harmonic",
+              "Harmonic restraint prevents false differential trips",
+              "Buchholz: gas and oil-surge detection",
+              "Over-fluxing protection uses V/f measurement"
+            ],
+            "exampleCode": "Differential CT matching: 33/11 kV, Y-Δ, 10 MVA\nHV current = 10e6/(√3 × 33e3) ≈ 175 A\nLV current = 10e6/(√3 × 11e3) ≈ 525 A\nCTs on Y side connected in Δ to correct 30° phase shift",
+            "quiz": [
+              {
+                "question": "Magnetising inrush current is identified by its high content of:",
+                "options": ["Fundamental", "2nd harmonic", "5th harmonic", "DC only"],
+                "correctAnswer": 1,
+                "explanation": "Inrush is asymmetric and rich in second harmonic, which is used to block tripping."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Line and Busbar Protection",
+        "description": "Transmission line, busbar and system protection",
+        "pages": [
+          {
+            "title": "Transmission Line Protection",
+            "content": "Distribution feeders commonly use time-graded overcurrent and earth-fault relays. Transmission lines use distance relays with stepped zones, often combined with communication-assisted schemes (permissive or blocking) so that faults anywhere on the line are cleared instantly from both ends.\nLine differential protection compares currents at both ends over fibre-optic links. Auto-reclosing is used because most overhead-line faults are transient (lightning, birds, branches).",
+            "keyPoints": [
+              "Distance zones + carrier/pilot schemes",
+              "Line differential over fibre",
+              "Auto-reclose clears transient faults",
+              "Directional relays needed in ring mains"
+            ],
+            "exampleCode": "Auto-reclose sequence (single shot)\nFault → trip (≈ 60 ms) → dead time (≈ 0.5–1 s) → reclose\nIf fault persists → final trip and lockout",
+            "quiz": [
+              {
+                "question": "Auto-reclosing is effective because most overhead-line faults are:",
+                "options": ["Permanent", "Transient", "Three-phase", "Internal to transformers"],
+                "correctAnswer": 1,
+                "explanation": "Around 80–90% of overhead-line faults are transient and clear after a brief outage."
+              }
+            ]
+          },
+          {
+            "title": "Busbar and System Protection",
+            "content": "Busbar faults are rare but severe, since many circuits are connected. Busbar differential protection (high-impedance or low-impedance numerical) sums all currents at the bus and trips all connected breakers for internal faults.\nSystem protection:\nUnder-frequency load shedding disconnects loads when generation is lost, preventing collapse. Breaker-failure protection trips adjacent breakers if a breaker fails to open. Out-of-step protection handles loss of synchronism.",
+            "keyPoints": [
+              "Busbar differential: ΣI = 0 normally",
+              "Breaker failure protection backs up stuck breakers",
+              "Under-frequency load shedding protects the grid",
+              "Wide-area protection uses PMUs"
+            ],
+            "exampleCode": "Under-frequency load shedding (example stages)\n49.2 Hz → shed 10% load\n49.0 Hz → shed further 10%\n48.8 Hz → shed further 10%",
+            "quiz": [
+              {
+                "question": "Under-frequency load shedding operates when:",
+                "options": ["Load is lost", "Generation is less than load", "Voltage is too high", "A breaker is closed"],
+                "correctAnswer": 1,
+                "explanation": "A generation deficit causes frequency to fall; shedding load restores balance."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between primary and backup protection?", "answer": "Primary protection clears faults in its zone first and fastest; backup protection operates with a delay if the primary fails.", "difficulty": "beginner" },
+      { "question": "Why is harmonic restraint used in transformer differential relays?", "answer": "To prevent tripping on magnetising inrush current, which looks like a differential current but has high second-harmonic content.", "difficulty": "intermediate" },
+      { "question": "What is a PMU?", "answer": "A Phasor Measurement Unit measures time-synchronised voltage and current phasors using GPS timing, enabling wide-area monitoring and protection.", "difficulty": "advanced" },
+      { "question": "Why is breaker-failure protection needed?", "answer": "If a breaker fails to open after a trip command, it trips all adjacent breakers to isolate the fault and avoid widespread damage.", "difficulty": "intermediate" }
+    ]
+  }
+}

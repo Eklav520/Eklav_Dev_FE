@@ -381,7 +381,7 @@ const BookReaderFlip = ({ book, onBack }: Props) => {
         return (
             <div className="code-container">
                 <div className="code-header">
-                    <span className="code-language">JSX</span>
+                    <span className="code-language">{book.exampleLabel ?? "JSX"}</span>
                     <button
                         className="copy-button"
                         onClick={() => navigator.clipboard.writeText(code)}
@@ -511,6 +511,12 @@ const BookReaderFlip = ({ book, onBack }: Props) => {
                                             <span>by</span>
                                             <strong>{book.author}</strong>
                                         </div>
+                                        {book.reference && (
+                                            <div className="cover-author" style={{ fontSize: "0.8em", opacity: 0.85 }}>
+                                                <span>Reference text:</span>
+                                                <strong>{book.reference}</strong>
+                                            </div>
+                                        )}
                                         <div className="cover-footer">
                                             <span>✦ Complete Guide ✦</span>
                                         </div>
@@ -587,7 +593,7 @@ const BookReaderFlip = ({ book, onBack }: Props) => {
                                         <span className="interview-badge">💼</span>
                                         <h2>Interview Questions</h2>
                                         <p className="interview-subtitle">
-                                            {book.interviewQuestions.length} questions to ace your React interview
+                                            {book.interviewQuestions.length} questions to prepare for interviews and vivas
                                         </p>
                                     </div>
 

@@ -1329,3 +1329,12 @@
     height: 100vh;
     border-radius: 0;
 }
+/* ===== FLIP-BOOK PAGE POSITIONING =====
+   react-pageflip positions every page absolutely via `.stf__item`, but `.page`
+   and `.book-cover` above set `position: relative` and load later, which wins.
+   During a flip the page being drawn then falls into normal flow and shows up
+   below the book (under the Previous/Next bar). Restore absolute positioning. */
+.stf__item.page,
+.stf__item.book-cover {
+    position: absolute;
+}

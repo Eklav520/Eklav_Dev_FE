@@ -1,0 +1,1441 @@
+{
+  "civil-building-materials": {
+    "subtitle": "Materials, Building Components and Construction Practice",
+    "chapters": [
+      {
+        "title": "Traditional Building Materials",
+        "description": "Stones, bricks, lime and timber",
+        "pages": [
+          {
+            "title": "Bricks and Stones",
+            "content": "Bricks are made from clay moulded and burnt in kilns. A good brick is uniform in shape and colour, gives a metallic ringing sound when struck, absorbs less than 20% water by weight after 24 hours, and has adequate compressive strength.\nThe standard modular brick size in India is 190 × 90 × 90 mm (200 × 100 × 100 mm with mortar). First-class bricks have a minimum strength of about 10.5 N/mm².\nStones:\nBuilding stones are classified geologically as igneous (granite, basalt), sedimentary (sandstone, limestone) and metamorphic (marble, slate, quartzite). Granite is strong and durable; marble is used for decorative work.",
+            "keyPoints": [
+              "Modular brick: 190 × 90 × 90 mm",
+              "Water absorption ≤ 20% for good bricks",
+              "Tests: compressive strength, absorption, efflorescence",
+              "Granite: igneous; marble: metamorphic"
+            ],
+            "exampleCode": "Number of bricks in 1 m³ of brickwork\nNominal brick with mortar = 0.2 × 0.1 × 0.1 = 0.002 m³\nBricks = 1 / 0.002 = 500 per m³",
+            "quiz": [
+              {
+                "question": "Marble is an example of which type of rock?",
+                "options": ["Igneous", "Sedimentary", "Metamorphic", "Volcanic"],
+                "correctAnswer": 2,
+                "explanation": "Marble forms from limestone through metamorphism (heat and pressure)."
+              }
+            ]
+          },
+          {
+            "title": "Lime, Timber and Other Materials",
+            "content": "Lime:\nLime is obtained by burning limestone (CaCO₃ → CaO + CO₂). Fat lime sets slowly by absorbing CO₂ from air; hydraulic lime sets under water due to clay impurities.\nTimber:\nTimber is classified as softwood (deodar, pine) or hardwood (teak, sal). It must be seasoned to reduce moisture content (about 10–12%) and preserved against decay and termites.\nModern materials include steel, aluminium, glass, plastics, gypsum boards and fly-ash products, which reduce environmental impact.",
+            "keyPoints": [
+              "Quicklime CaO + water → slaked lime Ca(OH)₂",
+              "Hydraulic lime sets under water",
+              "Seasoning removes excess moisture from timber",
+              "Teak is a durable hardwood"
+            ],
+            "exampleCode": "Moisture content of timber\nWet mass = 12.5 kg, oven-dry mass = 10 kg\nMC = (12.5 − 10)/10 × 100 = 25% → needs seasoning",
+            "quiz": [
+              {
+                "question": "Seasoning of timber is done mainly to:",
+                "options": ["Increase weight", "Reduce moisture content", "Change colour", "Increase moisture"],
+                "correctAnswer": 1,
+                "explanation": "Seasoning lowers moisture, improving strength and preventing decay and warping."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Cement and Concrete",
+        "description": "Cement types, concrete ingredients and properties",
+        "pages": [
+          {
+            "title": "Cement",
+            "content": "Ordinary Portland Cement (OPC) is made by burning limestone and clay at about 1450 °C to form clinker, then grinding it with a little gypsum, which controls setting time.\nMain compounds:\nC₃S (early strength), C₂S (later strength), C₃A (flash setting, heat) and C₄AF.\nGrades and types:\nOPC 33, 43 and 53 grades (28-day strength in N/mm²). Other types include Portland Pozzolana Cement (PPC), Portland Slag Cement, rapid hardening and sulphate-resisting cement.\nTests include fineness, normal consistency, initial (≥ 30 min) and final (≤ 600 min) setting time, soundness and compressive strength.",
+            "keyPoints": [
+              "Gypsum controls setting time",
+              "C₃S gives early strength",
+              "Initial setting ≥ 30 min; final ≤ 10 h",
+              "OPC 53: 53 N/mm² at 28 days"
+            ],
+            "exampleCode": "Cement bag = 50 kg, density ≈ 1440 kg/m³\nVolume of one bag = 50 / 1440 ≈ 0.0347 m³\nBags per m³ ≈ 28.8",
+            "quiz": [
+              {
+                "question": "Gypsum is added to cement to:",
+                "options": ["Increase strength", "Control setting time", "Add colour", "Reduce cost"],
+                "correctAnswer": 1,
+                "explanation": "Gypsum retards the rapid reaction of C₃A, preventing flash set."
+              }
+            ]
+          },
+          {
+            "title": "Concrete and Its Properties",
+            "content": "Concrete is a mix of cement, fine aggregate (sand), coarse aggregate and water. Admixtures (plasticisers, retarders, accelerators) modify its properties.\nWater-cement ratio:\nAbram's law: strength decreases as the water-cement ratio increases. Typical w/c ratios are 0.4–0.55.\nFresh concrete must be workable (slump test, compaction factor test); hardened concrete must be strong and durable. Curing for at least 7–14 days keeps the concrete moist for hydration.\nGrades are designated M20, M25 etc., where the number is the characteristic 28-day cube strength in N/mm².",
+            "keyPoints": [
+              "Abram's law: lower w/c → higher strength",
+              "Slump test measures workability",
+              "M20 → fck = 20 N/mm²",
+              "Nominal mix M20 ≈ 1 : 1.5 : 3"
+            ],
+            "exampleCode": "Dry volume for 1 m³ of M20 (1:1.5:3) ≈ 1.54 m³\nCement = 1.54 × 1/5.5 = 0.28 m³ → 0.28 × 1440 ≈ 403 kg ≈ 8 bags\nSand = 0.42 m³, Aggregate = 0.84 m³",
+            "quiz": [
+              {
+                "question": "According to Abram's law, concrete strength depends mainly on the:",
+                "options": ["Aggregate size", "Water-cement ratio", "Mixing time", "Colour of cement"],
+                "correctAnswer": 1,
+                "explanation": "Strength is inversely related to the water-cement ratio."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Building Construction",
+        "description": "Foundations, masonry and building components",
+        "pages": [
+          {
+            "title": "Foundations",
+            "content": "A foundation transfers the building load safely to the soil without excessive settlement.\nShallow foundations (depth ≤ width): isolated footings, combined footings, strip (wall) footings and raft (mat) foundations.\nDeep foundations: pile foundations, well foundations (for bridges) and caissons, used when good bearing strata are deep.\nThe minimum depth of foundation is often estimated by Rankine's formula based on soil bearing capacity and angle of repose.",
+            "keyPoints": [
+              "Shallow: isolated, combined, strip, raft",
+              "Deep: piles, wells, caissons",
+              "Raft used when soil is weak or loads are heavy",
+              "Rankine: D = (p/γ) × ((1 − sin φ)/(1 + sin φ))²"
+            ],
+            "exampleCode": "Rankine's minimum depth\np = 100 kN/m², γ = 18 kN/m³, φ = 30°\n(1 − 0.5)/(1 + 0.5) = 1/3 → squared = 1/9\nD = (100/18) × (1/9) ≈ 0.62 m",
+            "quiz": [
+              {
+                "question": "A raft foundation is preferred when:",
+                "options": ["Soil is very strong", "Loads are light", "Soil bearing capacity is low", "The building is single storey"],
+                "correctAnswer": 2,
+                "explanation": "A raft spreads loads over the whole area, reducing pressure on weak soil."
+              }
+            ]
+          },
+          {
+            "title": "Masonry and Building Components",
+            "content": "Brick masonry bonds arrange bricks to avoid continuous vertical joints. English bond (alternate courses of headers and stretchers) is the strongest; Flemish bond (headers and stretchers in each course) looks better.\nOther components:\nDamp-proof course (DPC) prevents rising moisture. Lintels span openings. Stairs, floors, roofs, doors, windows, plastering and painting complete a building.\nStair design rule: 2R + T ≈ 600 mm, with rise R ≈ 150–175 mm and tread T ≈ 250–300 mm.",
+            "keyPoints": [
+              "English bond is strongest",
+              "DPC stops rising dampness",
+              "Stair: 2R + T ≈ 600 mm",
+              "Mortar ratio for brickwork ≈ 1:6"
+            ],
+            "exampleCode": "Floor height 3.0 m, rise R = 150 mm\nNumber of risers = 3000/150 = 20\nTread T = 600 − 2 × 150 = 300 mm",
+            "quiz": [
+              {
+                "question": "Which brick bond is considered the strongest?",
+                "options": ["Stretcher bond", "Header bond", "English bond", "Flemish bond"],
+                "correctAnswer": 2,
+                "explanation": "English bond has no continuous vertical joints and good transverse bonding."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is efflorescence?", "answer": "White powdery deposits of soluble salts on brick or plaster surfaces, left when water evaporates. It indicates salts in bricks or water.", "difficulty": "beginner" },
+      { "question": "Why is curing of concrete necessary?", "answer": "It maintains moisture and temperature for cement hydration, giving full strength and durability and preventing shrinkage cracks.", "difficulty": "beginner" },
+      { "question": "Difference between OPC and PPC?", "answer": "PPC contains pozzolanic materials (fly ash) that react with lime; it has lower heat of hydration and better durability but gains strength more slowly than OPC.", "difficulty": "intermediate" },
+      { "question": "What is the purpose of a plinth beam?", "answer": "It ties walls at plinth level, distributes load, reduces differential settlement and helps prevent cracks.", "difficulty": "intermediate" }
+    ]
+  },
+
+  "civil-rcc": {
+    "subtitle": "Limit State Design of RC Members (IS 456)",
+    "chapters": [
+      {
+        "title": "Design Philosophy",
+        "description": "Working stress and limit state methods",
+        "pages": [
+          {
+            "title": "Limit State Method",
+            "content": "Reinforced concrete combines concrete, which is strong in compression, with steel, which is strong in tension. IS 456:2000 uses the Limit State Method.\nLimit states:\nThe limit state of collapse (flexure, shear, compression, torsion) ensures safety; the limit state of serviceability (deflection, cracking) ensures satisfactory use.\nPartial safety factors:\nMaterials: γm = 1.5 for concrete and 1.15 for steel. Loads: 1.5 (DL + LL) for the usual combination. Design strength of concrete in flexure is 0.446 fck, and of steel is 0.87 fy.",
+            "keyPoints": [
+              "Collapse and serviceability limit states",
+              "γm: 1.5 concrete, 1.15 steel",
+              "Factored load = 1.5 (DL + LL)",
+              "Steel design stress = 0.87 fy"
+            ],
+            "exampleCode": "Slab: DL = 4 kN/m², LL = 3 kN/m²\nFactored load wu = 1.5 × (4 + 3) = 10.5 kN/m²\nFe 500: design stress = 0.87 × 500 = 435 N/mm²",
+            "quiz": [
+              {
+                "question": "The partial safety factor for steel in IS 456 is:",
+                "options": ["1.0", "1.15", "1.5", "2.0"],
+                "correctAnswer": 1,
+                "explanation": "γm for steel is 1.15, giving design stress 0.87 fy."
+              }
+            ]
+          },
+          {
+            "title": "Flexure: Singly Reinforced Beams",
+            "content": "In limit state design of flexure, concrete tensile strength is ignored, and a parabolic-rectangular stress block is used in compression.\nNeutral axis:\nxu = 0.87 fy Ast / (0.36 fck b). The maximum depth xu,max/d is 0.48 for Fe 415 and 0.46 for Fe 500.\nMoment capacity:\nMu = 0.87 fy Ast (d − 0.42 xu). The limiting moment Mu,lim = 0.138 fck b d² for Fe 415 (0.133 for Fe 500). If Mu > Mu,lim, a doubly reinforced section is needed.",
+            "keyPoints": [
+              "xu = 0.87 fy Ast / (0.36 fck b)",
+              "Mu = 0.87 fy Ast (d − 0.42 xu)",
+              "Mu,lim = 0.138 fck b d² (Fe 415)",
+              "Under-reinforced sections fail with warning"
+            ],
+            "exampleCode": "b = 230 mm, d = 450 mm, M20, Fe 415\nMu,lim = 0.138 × 20 × 230 × 450² ≈ 128.5 kN·m\nIf Mu = 100 kN·m < Mu,lim → singly reinforced section OK",
+            "quiz": [
+              {
+                "question": "Under-reinforced beams are preferred because they:",
+                "options": ["Use less concrete", "Fail suddenly", "Give warning before failure", "Need no stirrups"],
+                "correctAnswer": 2,
+                "explanation": "Steel yields first, causing large deflections and cracks before collapse."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Shear, Bond and Slabs",
+        "description": "Shear design, development length and slab design",
+        "pages": [
+          {
+            "title": "Shear and Development Length",
+            "content": "Shear:\nNominal shear stress τv = Vu/(b d). If τv exceeds the design shear strength of concrete τc (from IS 456 Table 19, depending on % steel and grade), shear reinforcement (vertical stirrups) is designed for Vus = Vu − τc b d. τv must never exceed τc,max.\nDevelopment length:\nBars must be embedded enough to develop their design stress through bond: Ld = φ σs / (4 τbd). For deformed bars τbd is increased by 60%.",
+            "keyPoints": [
+              "τv = Vu / (b d)",
+              "Stirrup spacing sv = 0.87 fy Asv d / Vus",
+              "Maximum stirrup spacing ≤ 0.75 d or 300 mm",
+              "Ld = φ σs / (4 τbd)"
+            ],
+            "exampleCode": "Fe 415 deformed bar in M20: τbd = 1.2 × 1.6 = 1.92 N/mm²\nLd = φ × 0.87 × 415 / (4 × 1.92) ≈ 47 φ\nFor 16 mm bar: Ld ≈ 752 mm",
+            "quiz": [
+              {
+                "question": "Shear reinforcement is required when:",
+                "options": ["τv < τc", "τv > τc", "Moment is zero", "Slab is one-way"],
+                "correctAnswer": 1,
+                "explanation": "If nominal shear stress exceeds concrete's shear strength, stirrups must carry the excess."
+              }
+            ]
+          },
+          {
+            "title": "One-Way and Two-Way Slabs",
+            "content": "A slab supported on two opposite sides, or with ly/lx > 2, bends mainly in one direction and is a one-way slab. Main bars run along the short span and distribution bars across.\nIf ly/lx ≤ 2 and it is supported on all four sides, it is a two-way slab; moments in both directions are found using IS 456 coefficients: Mx = αx w lx², My = αy w lx².\nMinimum reinforcement is 0.12% of gross area for HYSD bars; maximum bar spacing is 3d or 300 mm for main bars. Deflection is controlled with span/depth ratios (e.g. 20 for simply supported).",
+            "keyPoints": [
+              "One-way: ly/lx > 2",
+              "Two-way: ly/lx ≤ 2, four-side support",
+              "Min steel: 0.12% (HYSD)",
+              "Basic span/d: 7 cantilever, 20 SS, 26 continuous"
+            ],
+            "exampleCode": "Simply supported one-way slab, span 3.6 m, wu = 10.5 kN/m²\nMu = wu L²/8 = 10.5 × 3.6²/8 ≈ 17.0 kN·m per m width\nd from span/depth ≈ 3600/(20 × 1.4) ≈ 129 mm → overall D ≈ 150 mm",
+            "quiz": [
+              {
+                "question": "A slab 4 m × 9 m supported on all four sides is designed as:",
+                "options": ["Two-way slab", "One-way slab", "Flat slab", "Cantilever slab"],
+                "correctAnswer": 1,
+                "explanation": "ly/lx = 9/4 = 2.25 > 2, so it behaves as a one-way slab."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Columns and Footings",
+        "description": "Axially loaded columns and isolated footings",
+        "pages": [
+          {
+            "title": "Columns",
+            "content": "A column is a compression member with effective length more than three times its least lateral dimension. It is short if lex/D < 12; otherwise it is slender and additional moments must be considered.\nAxial capacity:\nFor a short axially loaded column (allowing minimum eccentricity): Pu = 0.4 fck Ac + 0.67 fy Asc.\nLongitudinal steel must be between 0.8% and 4% (6% maximum) of gross area, with at least 4 bars in rectangular columns. Lateral ties hold the main bars and prevent buckling.",
+            "keyPoints": [
+              "Short column: lex/D < 12",
+              "Pu = 0.4 fck Ac + 0.67 fy Asc",
+              "Longitudinal steel: 0.8% to 4%",
+              "Min eccentricity = L/500 + D/30 ≥ 20 mm"
+            ],
+            "exampleCode": "Column 300 × 300 mm, M25, Fe 415, Asc = 1% = 900 mm²\nAc = 90,000 − 900 = 89,100 mm²\nPu = 0.4 × 25 × 89,100 + 0.67 × 415 × 900 ≈ 891 + 250 = 1141 kN",
+            "quiz": [
+              {
+                "question": "Minimum longitudinal reinforcement in an RC column is:",
+                "options": ["0.12%", "0.8%", "2%", "4%"],
+                "correctAnswer": 1,
+                "explanation": "IS 456 requires at least 0.8% of the gross cross-sectional area."
+              }
+            ]
+          },
+          {
+            "title": "Isolated Footings",
+            "content": "An isolated footing spreads the column load to the soil.\nDesign steps:\n1. Area = (column load + self weight) / safe bearing capacity.\n2. Net upward pressure on the footing from factored load.\n3. Depth from bending moment at the column face.\n4. Check one-way shear at distance d from the column face.\n5. Check two-way (punching) shear at d/2 from the column face.\n6. Design reinforcement and check development length.",
+            "keyPoints": [
+              "Self weight of footing ≈ 10% of column load",
+              "Critical section for moment: face of column",
+              "One-way shear at d from face",
+              "Punching shear at d/2 from face"
+            ],
+            "exampleCode": "Column load P = 800 kN (working), SBC = 200 kN/m²\nArea = 1.1 × 800 / 200 = 4.4 m² → square footing 2.1 m × 2.1 m",
+            "quiz": [
+              {
+                "question": "Punching shear in a footing is checked at a distance of:",
+                "options": ["d from column face", "d/2 from column face", "At the column face", "At the footing edge"],
+                "correctAnswer": 1,
+                "explanation": "The critical perimeter for two-way shear lies at d/2 from the column face."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "Why is steel placed at the bottom of a simply supported beam?", "answer": "The bottom fibres are in tension under sagging moment, and concrete is weak in tension, so steel is placed there to resist it.", "difficulty": "beginner" },
+      { "question": "What is the purpose of clear cover?", "answer": "It protects reinforcement from corrosion and fire and ensures bond. Typical values: 20 mm slabs, 25 mm beams, 40 mm columns, 50 mm footings.", "difficulty": "beginner" },
+      { "question": "What is a doubly reinforced beam?", "answer": "A beam with steel in both tension and compression zones, used when the moment exceeds the limiting moment of a singly reinforced section of fixed size.", "difficulty": "intermediate" },
+      { "question": "Why are stirrups provided in beams?", "answer": "To resist diagonal tension due to shear, hold longitudinal bars in place and provide some confinement.", "difficulty": "beginner" }
+    ]
+  },
+
+  "civil-structural-analysis": {
+    "subtitle": "Determinate and Indeterminate Structures",
+    "chapters": [
+      {
+        "title": "Determinacy and Trusses",
+        "description": "Static indeterminacy and truss analysis",
+        "pages": [
+          {
+            "title": "Static and Kinematic Indeterminacy",
+            "content": "A structure is statically determinate if all reactions and internal forces can be found from equilibrium equations alone. If there are more unknowns than equations, it is statically indeterminate; the excess is the degree of static indeterminacy (Ds).\nFor plane frames: Ds = 3m + r − 3j, where m = members, r = reactions and j = joints (with adjustments for internal hinges). For plane trusses: Ds = m + r − 2j.\nKinematic indeterminacy (Dk) is the number of unknown joint displacements and is used in the stiffness method.",
+            "keyPoints": [
+              "Plane truss: Ds = m + r − 2j",
+              "Plane frame: Ds = 3m + r − 3j",
+              "Ds < 0 → unstable mechanism",
+              "Fixed beam: Ds = 3 (or 2 ignoring axial)"
+            ],
+            "exampleCode": "Propped cantilever: fixed (3 reactions) + roller (1)\nr = 4, equilibrium equations = 3\nDs = 4 − 3 = 1",
+            "quiz": [
+              {
+                "question": "A truss with m = 9, r = 3, j = 6 is:",
+                "options": ["Unstable", "Determinate", "Indeterminate to degree 1", "Indeterminate to degree 2"],
+                "correctAnswer": 1,
+                "explanation": "Ds = 9 + 3 − 12 = 0, so it is statically determinate."
+              }
+            ]
+          },
+          {
+            "title": "Analysis of Trusses",
+            "content": "A truss is a structure of straight members joined by pins, carrying loads at the joints, so members carry only axial tension or compression.\nMethod of joints:\nApply ΣFx = 0 and ΣFy = 0 at each joint, starting with one that has no more than two unknowns.\nMethod of sections:\nCut through no more than three members with unknown forces and use the three equilibrium equations, often taking moments about the intersection of two cut members. This is fastest for finding forces in a few specific members.\nZero-force members can be identified by inspection.",
+            "keyPoints": [
+              "Members carry axial forces only",
+              "Method of joints: 2 equations per joint",
+              "Method of sections: cut ≤ 3 unknown members",
+              "Two non-collinear members at an unloaded joint: both zero"
+            ],
+            "exampleCode": "Simple triangular truss, span 6 m, apex 3 m high, 30 kN load at apex\nSupport reactions = 15 kN each\nAt support: F_inclined sin45° = 15 → F = 21.2 kN (compression)\nBottom tie = 21.2 cos45° = 15 kN (tension)",
+            "quiz": [
+              {
+                "question": "In the method of sections, how many unknown member forces can typically be cut at once?",
+                "options": ["1", "2", "3", "5"],
+                "correctAnswer": 2,
+                "explanation": "Only three equilibrium equations are available for a plane section."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Deflection of Structures",
+        "description": "Methods for beam and truss deflection",
+        "pages": [
+          {
+            "title": "Double Integration and Moment-Area Methods",
+            "content": "The deflected shape of a beam follows the differential equation EI d²y/dx² = M(x). Integrating twice and applying boundary conditions gives slope and deflection (double integration or Macaulay's method).\nMoment-area theorems:\n1. The change in slope between two points equals the area of the M/EI diagram between them.\n2. The tangential deviation equals the first moment of that area.\nThe conjugate beam method converts these theorems into an equivalent beam problem.",
+            "keyPoints": [
+              "EI y'' = M",
+              "SS beam, central load: δ = WL³/(48EI)",
+              "SS beam, UDL: δ = 5wL⁴/(384EI)",
+              "Cantilever, end load: δ = WL³/(3EI)"
+            ],
+            "exampleCode": "SS beam, L = 6 m, w = 10 kN/m, EI = 2 × 10⁴ kN·m²\nδmax = 5 × 10 × 6⁴ / (384 × 2 × 10⁴) ≈ 0.0084 m = 8.4 mm\nLimit L/250 = 24 mm → OK",
+            "quiz": [
+              {
+                "question": "Maximum deflection of a cantilever with end load W is:",
+                "options": ["WL³/(48EI)", "WL³/(3EI)", "WL³/(8EI)", "5WL⁴/(384EI)"],
+                "correctAnswer": 1,
+                "explanation": "For a cantilever of length L with tip load W, δ = WL³/(3EI)."
+              }
+            ]
+          },
+          {
+            "title": "Energy Methods",
+            "content": "Energy methods are powerful for deflections of trusses, frames and curved members.\nCastigliano's first theorem (for deflection):\nThe partial derivative of strain energy with respect to a load gives the deflection in the direction of that load: δ = ∂U/∂P.\nUnit load method (virtual work):\nδ = Σ (P k L)/(A E) for trusses, or ∫ M m dx/(EI) for beams, where k or m are member forces or moments due to a unit load applied at the point and in the direction of the desired deflection.",
+            "keyPoints": [
+              "Strain energy (axial) U = P²L/(2AE)",
+              "Strain energy (bending) U = ∫ M²dx/(2EI)",
+              "Castigliano: δ = ∂U/∂P",
+              "Unit load: δ = Σ PkL/(AE)"
+            ],
+            "exampleCode": "Cantilever, end load W, by Castigliano\nM = −W x, U = ∫₀ᴸ W²x²/(2EI) dx = W²L³/(6EI)\nδ = ∂U/∂W = WL³/(3EI) ✓",
+            "quiz": [
+              {
+                "question": "Castigliano's theorem gives deflection as the derivative of:",
+                "options": ["Load with respect to strain energy", "Strain energy with respect to load", "Moment with respect to distance", "Shear with respect to load"],
+                "correctAnswer": 1,
+                "explanation": "δ = ∂U/∂P in the direction of the load P."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Indeterminate Structures",
+        "description": "Slope-deflection, moment distribution and influence lines",
+        "pages": [
+          {
+            "title": "Slope-Deflection and Moment Distribution",
+            "content": "Slope-deflection method:\nEnd moments are expressed in terms of joint rotations and sway: Mab = FEMab + (2EI/L)(2θa + θb − 3Δ/L). Joint equilibrium equations give the unknown rotations.\nMoment distribution (Hardy Cross):\nAll joints are first locked and fixed-end moments are found. Joints are then released one at a time: unbalanced moments are distributed in proportion to member stiffness (distribution factors), and half is carried over to the far fixed end. The process repeats until the moments converge.",
+            "keyPoints": [
+              "Stiffness (far end fixed) = 4EI/L",
+              "Stiffness (far end pinned) = 3EI/L",
+              "Carry-over factor = ½",
+              "Fixed beam, UDL: FEM = wL²/12"
+            ],
+            "exampleCode": "Distribution factors at joint B (EI constant)\nBA: far end fixed, L = 4 m → k = 4EI/4 = EI\nBC: far end pinned, L = 6 m → k = 3EI/6 = 0.5EI\nDF_BA = 1/1.5 = 0.667, DF_BC = 0.333",
+            "quiz": [
+              {
+                "question": "In moment distribution, the carry-over factor to a fixed far end is:",
+                "options": ["0", "1/3", "1/2", "1"],
+                "correctAnswer": 2,
+                "explanation": "A moment applied at one end induces half that moment at the fixed far end."
+              }
+            ]
+          },
+          {
+            "title": "Influence Lines",
+            "content": "An influence line shows how a response (reaction, shear or moment at a fixed section) varies as a unit load moves across the structure. It is essential for moving loads such as vehicles and trains on bridges.\nMüller-Breslau principle:\nThe influence line for a force is the deflected shape of the structure when that force is released and given a unit displacement.\nThe maximum effect of a series of wheel loads is found by placing loads at the peaks of the influence line.",
+            "keyPoints": [
+              "Unit load moves; section is fixed",
+              "Müller-Breslau gives shapes quickly",
+              "Effect of point load = P × ordinate",
+              "Effect of UDL = w × area under IL"
+            ],
+            "exampleCode": "SS beam span L = 10 m, IL for moment at mid-span\nMax ordinate = a b / L = 5 × 5 / 10 = 2.5\nUDL 20 kN/m over full span: M = 20 × (½ × 10 × 2.5) = 250 kN·m",
+            "quiz": [
+              {
+                "question": "Influence lines are mainly used for:",
+                "options": ["Static dead loads", "Moving loads", "Temperature loads", "Wind loads only"],
+                "correctAnswer": 1,
+                "explanation": "They locate the worst position of moving loads like vehicles."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between determinate and indeterminate structures?", "answer": "Determinate structures can be solved by equilibrium alone; indeterminate structures need compatibility conditions as well, and are stiffer with redundancy.", "difficulty": "beginner" },
+      { "question": "What is the principle of superposition?", "answer": "For linear elastic structures with small deflections, the total response to several loads is the sum of the responses to each load separately.", "difficulty": "beginner" },
+      { "question": "Why is the moment distribution method popular?", "answer": "It solves continuous beams and frames by simple iterative arithmetic without solving simultaneous equations.", "difficulty": "intermediate" },
+      { "question": "State the Müller-Breslau principle.", "answer": "The influence line for a reaction or internal force is the deflected shape obtained by removing the corresponding restraint and applying a unit displacement.", "difficulty": "advanced" }
+    ]
+  },
+
+  "civil-surveying": {
+    "subtitle": "Chain, Compass, Levelling and Modern Surveying",
+    "chapters": [
+      {
+        "title": "Fundamentals and Linear Measurement",
+        "description": "Principles of surveying and chain/tape surveying",
+        "pages": [
+          {
+            "title": "Principles of Surveying",
+            "content": "Surveying determines the relative positions of points on, above or below the earth's surface by measuring distances, angles and elevations.\nPrinciples:\n1. Work from whole to part: establish a framework of control points first, then fill in details, so errors do not accumulate.\n2. Locate a new point by at least two independent measurements from known points.\nPlane surveying ignores earth's curvature (areas < ~250 km²); geodetic surveying accounts for it.",
+            "keyPoints": [
+              "Work from whole to part",
+              "Plane vs geodetic surveying",
+              "Scale: representative fraction (RF)",
+              "Errors: natural, instrumental, personal"
+            ],
+            "exampleCode": "Map scale 1 cm = 50 m\nRF = 1 / (50 × 100) = 1/5000\nA distance of 7.4 cm on the map = 370 m on the ground",
+            "quiz": [
+              {
+                "question": "The main principle 'working from whole to part' is followed to:",
+                "options": ["Save time", "Prevent accumulation of errors", "Reduce cost", "Avoid instruments"],
+                "correctAnswer": 1,
+                "explanation": "A strong framework localises errors instead of letting them accumulate."
+              }
+            ]
+          },
+          {
+            "title": "Chain and Tape Surveying",
+            "content": "Distances are measured with chains or tapes (steel, invar). Chain surveying divides an area into well-conditioned triangles (no angle less than 30° or more than 120°) and records details by offsets.\nTape corrections:\nCorrections are applied for standardisation, temperature (Ct = α L ΔT), pull, sag (Cs = −w²L³/(24P²)) and slope (Cs ≈ −h²/(2L)).\nRanging places intermediate points in line between two stations.",
+            "keyPoints": [
+              "Well-conditioned triangle: angles 30°–120°",
+              "Temperature correction Ct = α L ΔT",
+              "Sag correction is always negative",
+              "Slope correction ≈ −h²/(2L)"
+            ],
+            "exampleCode": "Measured slope length 100 m, height difference 5 m\nSlope correction = −5²/(2 × 100) = −0.125 m\nHorizontal distance ≈ 99.875 m",
+            "quiz": [
+              {
+                "question": "The sag correction for a tape suspended between supports is:",
+                "options": ["Always positive", "Always negative", "Zero", "Positive or negative"],
+                "correctAnswer": 1,
+                "explanation": "A sagging tape reads longer than the true horizontal distance."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Angular Measurement and Levelling",
+        "description": "Compass, theodolite and levelling",
+        "pages": [
+          {
+            "title": "Compass and Theodolite",
+            "content": "Bearings define direction relative to a meridian. Whole circle bearings (WCB) run 0°–360° clockwise from north; reduced bearings (quadrantal) run 0°–90° from N or S towards E or W.\nIn a traverse, the back bearing differs from the fore bearing by 180°. Local attraction from iron objects is detected when fore and back bearings do not differ by exactly 180°.\nTheodolite:\nA theodolite measures horizontal and vertical angles precisely. Traverse computations use latitudes (L cos θ) and departures (L sin θ); closing error is adjusted by Bowditch's rule.",
+            "keyPoints": [
+              "BB = FB ± 180°",
+              "Latitude = L cos θ, Departure = L sin θ",
+              "Bowditch rule for adjusting traverse",
+              "Magnetic declination: true vs magnetic north"
+            ],
+            "exampleCode": "Line AB: length 200 m, WCB = 60°\nLatitude = 200 cos 60° = 100 m (N)\nDeparture = 200 sin 60° ≈ 173.2 m (E)\nBack bearing = 240°",
+            "quiz": [
+              {
+                "question": "If the fore bearing of a line is 75°, its back bearing is:",
+                "options": ["105°", "165°", "255°", "285°"],
+                "correctAnswer": 2,
+                "explanation": "BB = 75° + 180° = 255°."
+              }
+            ]
+          },
+          {
+            "title": "Levelling",
+            "content": "Levelling determines the elevations of points relative to a datum (mean sea level), using a level and a graduated staff. A benchmark (BM) is a point of known elevation.\nTerms:\nBack sight (BS) is the first reading after setting up, on a point of known level. Fore sight (FS) is the last reading before shifting. Intermediate sights (IS) are in between. A change point (CP) has both FS and BS.\nReduction methods:\nHeight of instrument (HI = RL + BS) and rise-and-fall. Arithmetic check: ΣBS − ΣFS = last RL − first RL.",
+            "keyPoints": [
+              "HI = RL + BS",
+              "RL = HI − (IS or FS)",
+              "Check: ΣBS − ΣFS = last RL − first RL",
+              "Contours join points of equal elevation"
+            ],
+            "exampleCode": "BM RL = 100.000 m, BS = 1.450 m → HI = 101.450 m\nIS on point P = 2.100 m → RL(P) = 99.350 m\nFS on Q = 0.850 m → RL(Q) = 100.600 m",
+            "quiz": [
+              {
+                "question": "The first staff reading taken after setting up a level is called:",
+                "options": ["Fore sight", "Back sight", "Intermediate sight", "Change point"],
+                "correctAnswer": 1,
+                "explanation": "The back sight is taken on a point of known elevation to establish HI."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Curves and Modern Surveying",
+        "description": "Simple curves, total station, GPS and GIS",
+        "pages": [
+          {
+            "title": "Simple Circular Curves",
+            "content": "Curves are introduced where roads or railways change direction. A simple circular curve has radius R and deflection angle Δ between tangents.\nElements:\nTangent length T = R tan(Δ/2), length of curve L = πRΔ/180, long chord = 2R sin(Δ/2), and apex distance E = R(sec(Δ/2) − 1).\nThe curve is set out by Rankine's method of tangential angles using a theodolite and tape, or by offsets from tangents. The degree of curve relates to radius: D ≈ 1720/R (for a 30 m chord).",
+            "keyPoints": [
+              "T = R tan(Δ/2)",
+              "L = π R Δ / 180",
+              "Long chord = 2R sin(Δ/2)",
+              "Rankine's tangential angle δ = 1718.9 c/R minutes"
+            ],
+            "exampleCode": "R = 300 m, Δ = 40°\nT = 300 tan 20° ≈ 109.2 m\nL = π × 300 × 40/180 ≈ 209.4 m\nLong chord = 600 sin 20° ≈ 205.2 m",
+            "quiz": [
+              {
+                "question": "Tangent length of a simple curve is:",
+                "options": ["R sin(Δ/2)", "R tan(Δ/2)", "2R sin(Δ/2)", "πRΔ/180"],
+                "correctAnswer": 1,
+                "explanation": "T = R tan(Δ/2) from the point of intersection to each tangent point."
+              }
+            ]
+          },
+          {
+            "title": "Total Station, GPS and GIS",
+            "content": "Total station:\nAn electronic theodolite with an EDM (electronic distance measurement) unit that measures angles and distances, computes coordinates and stores data for direct transfer to CAD.\nGNSS/GPS:\nSatellite positioning determines 3D coordinates using signals from at least four satellites. DGPS and RTK techniques achieve centimetre-level accuracy for surveying.\nRemote sensing and GIS:\nSatellite and drone imagery capture large areas; GIS stores, analyses and displays spatial data in layers for planning and infrastructure management.",
+            "keyPoints": [
+              "Total station = theodolite + EDM + computer",
+              "GPS needs ≥ 4 satellites for 3D fix",
+              "RTK GPS: centimetre accuracy",
+              "GIS manages spatial data as layers"
+            ],
+            "exampleCode": "Total station coordinate computation\nStation (1000, 2000), measured HD = 150 m at WCB = 30°\nE = 1000 + 150 sin 30° = 1075.0\nN = 2000 + 150 cos 30° ≈ 2129.9",
+            "quiz": [
+              {
+                "question": "Minimum number of satellites needed for a 3D GPS position is:",
+                "options": ["2", "3", "4", "6"],
+                "correctAnswer": 2,
+                "explanation": "Four satellites solve for x, y, z and the receiver clock error."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is a benchmark?", "answer": "A fixed reference point of known reduced level (relative to mean sea level) used as the starting point for levelling.", "difficulty": "beginner" },
+      { "question": "What is local attraction in compass surveying?", "answer": "Deflection of the magnetic needle by nearby iron, steel or electric cables, detected when fore and back bearings do not differ by 180°.", "difficulty": "intermediate" },
+      { "question": "What are contour lines and their characteristics?", "answer": "Lines joining points of equal elevation. They never cross (except overhangs), close spacing means steep slope, and they are perpendicular to the steepest slope.", "difficulty": "beginner" },
+      { "question": "What is the advantage of a total station over a theodolite?", "answer": "It measures angles and distances electronically, computes coordinates instantly and records data digitally, improving speed and accuracy.", "difficulty": "beginner" }
+    ]
+  },
+
+  "civil-geotechnical": {
+    "subtitle": "Soil Properties, Consolidation, Shear Strength and Foundations",
+    "chapters": [
+      {
+        "title": "Soil Properties and Classification",
+        "description": "Phase relations, index properties and classification",
+        "pages": [
+          {
+            "title": "Phase Relationships",
+            "content": "Soil is a three-phase system of solids, water and air. Phase relationships link the volumes and masses of these phases.\nDefinitions:\nVoid ratio e = Vv/Vs, porosity n = Vv/V, degree of saturation S = Vw/Vv, water content w = Ww/Ws, and specific gravity G of solids.\nKey relation: S e = w G. Dry unit weight γd = G γw/(1 + e), and bulk unit weight γ = (G + S e) γw / (1 + e).",
+            "keyPoints": [
+              "e = n / (1 − n)",
+              "S e = w G",
+              "γd = G γw / (1 + e)",
+              "Fully saturated: S = 1"
+            ],
+            "exampleCode": "Saturated soil: w = 30%, G = 2.7\ne = wG = 0.3 × 2.7 = 0.81\nγsat = (2.7 + 0.81) × 9.81 / 1.81 ≈ 19.0 kN/m³",
+            "quiz": [
+              {
+                "question": "The relation between degree of saturation, void ratio, water content and specific gravity is:",
+                "options": ["S = e w G", "S e = w G", "S w = e G", "e = S w G"],
+                "correctAnswer": 1,
+                "explanation": "S e = w G is a fundamental phase relationship."
+              }
+            ]
+          },
+          {
+            "title": "Index Properties and Classification",
+            "content": "Grain size distribution:\nCoarse soils are analysed by sieving and fine soils by hydrometer analysis. Uniformity coefficient Cu = D60/D10 and curvature coefficient Cc = D30²/(D10 D60) describe gradation.\nAtterberg limits:\nThe liquid limit (LL), plastic limit (PL) and shrinkage limit describe the consistency of fine soils. Plasticity index PI = LL − PL.\nClassification:\nThe Indian Standard Soil Classification System (IS 1498) groups soils such as GW, SP, CL, CH and ML using gradation and the plasticity chart (A-line).",
+            "keyPoints": [
+              "Cu = D60/D10, Cc = D30²/(D10 D60)",
+              "Well graded sand: Cu > 6, 1 < Cc < 3",
+              "PI = LL − PL",
+              "A-line separates clays from silts"
+            ],
+            "exampleCode": "D10 = 0.1 mm, D30 = 0.3 mm, D60 = 0.8 mm\nCu = 0.8/0.1 = 8\nCc = 0.3²/(0.1 × 0.8) = 1.125 → well graded sand (SW)",
+            "quiz": [
+              {
+                "question": "The plasticity index is:",
+                "options": ["LL + PL", "LL − PL", "PL − SL", "LL / PL"],
+                "correctAnswer": 1,
+                "explanation": "PI = Liquid Limit − Plastic Limit, the range of plastic behaviour."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Water in Soil and Consolidation",
+        "description": "Permeability, effective stress and consolidation",
+        "pages": [
+          {
+            "title": "Permeability and Effective Stress",
+            "content": "Darcy's law:\nFlow through soil is v = k i, where k is the coefficient of permeability and i the hydraulic gradient. k is found by constant-head tests (sands) or falling-head tests (silts and clays).\nEffective stress principle (Terzaghi):\nσ' = σ − u. The total stress σ is shared between the soil skeleton (effective stress σ') and pore water pressure u. Strength and compressibility of soil depend on effective stress.\nQuick sand occurs when upward seepage makes effective stress zero; the critical gradient ic = (G − 1)/(1 + e) ≈ 1.",
+            "keyPoints": [
+              "v = k i, Q = k i A",
+              "σ' = σ − u",
+              "Critical gradient ic ≈ 1",
+              "Flow nets give seepage under dams"
+            ],
+            "exampleCode": "At 5 m depth, γsat = 20 kN/m³, water table at surface\nσ = 20 × 5 = 100 kPa\nu = 9.81 × 5 = 49.05 kPa\nσ' = 50.95 kPa",
+            "quiz": [
+              {
+                "question": "According to Terzaghi, the effective stress equals:",
+                "options": ["σ + u", "σ − u", "σ × u", "u − σ"],
+                "correctAnswer": 1,
+                "explanation": "Effective stress = total stress − pore water pressure."
+              }
+            ]
+          },
+          {
+            "title": "Consolidation",
+            "content": "Consolidation is the gradual reduction in volume of a saturated clay as pore water drains out under sustained load. Compaction, by contrast, is the removal of air by mechanical means.\nSettlement:\nPrimary consolidation settlement of normally consolidated clay: S = (Cc H/(1 + e0)) log10((σ0' + Δσ)/σ0').\nTime rate:\nTerzaghi's theory gives t = Tv d²/cv, where Tv is the time factor (0.197 for 50% and 0.848 for 90% consolidation) and d the drainage path length.",
+            "keyPoints": [
+              "Consolidation: expulsion of water (slow)",
+              "Compaction: expulsion of air (quick)",
+              "t = Tv d² / cv",
+              "Double drainage: d = H/2"
+            ],
+            "exampleCode": "Clay layer H = 4 m, double drainage → d = 2 m, cv = 2 m²/year\nt50 = 0.197 × 2² / 2 ≈ 0.39 years\nt90 = 0.848 × 4 / 2 ≈ 1.7 years",
+            "quiz": [
+              {
+                "question": "The time for consolidation is proportional to the:",
+                "options": ["Drainage path length", "Square of the drainage path length", "Square root of the drainage path", "Cube of the layer thickness"],
+                "correctAnswer": 1,
+                "explanation": "t = Tv d²/cv, so time increases with d²."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Shear Strength and Bearing Capacity",
+        "description": "Mohr-Coulomb strength, earth pressure and foundations",
+        "pages": [
+          {
+            "title": "Shear Strength of Soils",
+            "content": "Soil fails in shear. The Mohr-Coulomb criterion gives shear strength τf = c' + σ' tan φ', where c' is cohesion and φ' the angle of internal friction.\nTests:\nDirect shear test, triaxial tests (UU, CU, CD) and the unconfined compression test (for clays, cu = qu/2). The vane shear test is used in the field for soft clays.\nEarth pressure:\nRankine's active pressure coefficient Ka = (1 − sin φ)/(1 + sin φ) and passive Kp = 1/Ka are used to design retaining walls.",
+            "keyPoints": [
+              "τf = c + σ tan φ",
+              "Sand: c ≈ 0; saturated clay (undrained): φ ≈ 0",
+              "Ka = (1 − sin φ)/(1 + sin φ)",
+              "Kp = 1/Ka"
+            ],
+            "exampleCode": "Retaining wall, H = 5 m, cohesionless backfill φ = 30°, γ = 18 kN/m³\nKa = 1/3\nPa = ½ Ka γ H² = 0.5 × (1/3) × 18 × 25 = 75 kN/m, acting at H/3",
+            "quiz": [
+              {
+                "question": "For φ = 30°, Rankine's active earth pressure coefficient is:",
+                "options": ["1/3", "1/2", "3", "1"],
+                "correctAnswer": 0,
+                "explanation": "Ka = (1 − 0.5)/(1 + 0.5) = 1/3."
+              }
+            ]
+          },
+          {
+            "title": "Bearing Capacity of Foundations",
+            "content": "Bearing capacity is the ability of soil to support foundation loads without shear failure or excessive settlement.\nTerzaghi's equation (strip footing):\nqu = c Nc + γ Df Nq + 0.5 γ B Nγ, where Nc, Nq and Nγ are bearing capacity factors depending on φ.\nNet safe bearing capacity = (qu − γ Df)/FoS (FoS usually 2.5–3). Settlement limits may govern instead of shear.\nField tests such as the Standard Penetration Test (SPT N-value) and plate load test estimate bearing capacity.",
+            "keyPoints": [
+              "qu = c Nc + q Nq + 0.5 γ B Nγ",
+              "Factors increase rapidly with φ",
+              "FoS against shear ≈ 2.5–3",
+              "SPT N-value indicates soil density/strength"
+            ],
+            "exampleCode": "Strip footing on clay (φ = 0): Nc = 5.7, Nq = 1, Nγ = 0\nc = 40 kPa, Df = 1 m, γ = 18 kN/m³\nqu = 40 × 5.7 + 18 × 1 × 1 = 246 kPa\nqns = (246 − 18)/3 = 76 kPa",
+            "quiz": [
+              {
+                "question": "Which field test gives the 'N-value' of soil?",
+                "options": ["Plate load test", "Standard Penetration Test", "Vane shear test", "Proctor test"],
+                "correctAnswer": 1,
+                "explanation": "The SPT N-value is the number of blows for 300 mm penetration."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between compaction and consolidation?", "answer": "Compaction expels air by mechanical energy and is quick; consolidation expels water under sustained load and is time-dependent.", "difficulty": "beginner" },
+      { "question": "Why is effective stress important?", "answer": "Soil strength and deformation are controlled by the stress carried by the soil skeleton, not by total stress.", "difficulty": "intermediate" },
+      { "question": "What is liquefaction?", "answer": "Loss of strength of saturated loose sand during earthquakes when pore pressure rises and effective stress drops to zero.", "difficulty": "intermediate" },
+      { "question": "What is the Proctor test used for?", "answer": "To find the optimum moisture content and maximum dry density for compacting soil in embankments and subgrades.", "difficulty": "beginner" }
+    ]
+  },
+
+  "civil-transportation": {
+    "subtitle": "Highway Planning, Geometric Design, Pavements and Traffic",
+    "chapters": [
+      {
+        "title": "Highway Planning and Geometric Design",
+        "description": "Road classification, sight distance and alignment",
+        "pages": [
+          {
+            "title": "Highway Development and Classification",
+            "content": "Road development in India has been guided by successive plans (Nagpur Plan, Bombay Plan, Lucknow Plan) and today by programmes such as Bharatmala and PMGSY.\nClassification (Nagpur plan):\nNational Highways (NH), State Highways (SH), Major District Roads (MDR), Other District Roads (ODR) and Village Roads (VR). Urban roads include arterial, sub-arterial, collector and local streets.\nIRC (Indian Roads Congress) codes govern the design of roads in India.",
+            "keyPoints": [
+              "NH, SH, MDR, ODR, VR",
+              "IRC sets highway design standards",
+              "Expressways: access-controlled high-speed roads",
+              "Alignment should be short, easy, safe and economical"
+            ],
+            "exampleCode": "Requirements of an ideal alignment\nShort → Easy (gentle gradients) → Safe (curves, sight distance)\n→ Economical (construction + maintenance + vehicle operation)",
+            "quiz": [
+              {
+                "question": "Which body publishes road design codes in India?",
+                "options": ["BIS", "IRC", "RDSO", "NHAI"],
+                "correctAnswer": 1,
+                "explanation": "The Indian Roads Congress (IRC) publishes highway design standards."
+              }
+            ]
+          },
+          {
+            "title": "Sight Distance and Superelevation",
+            "content": "Stopping sight distance (SSD) is the distance needed to stop safely: SSD = v t + v²/(2 g f), where t is the reaction time (2.5 s per IRC) and f the friction coefficient.\nOvertaking sight distance (OSD) is longer and needed on two-lane roads.\nSuperelevation:\nOn horizontal curves the outer edge is raised to counter centrifugal force: e + f = V²/(127 R) (V in km/h). IRC limits superelevation to 7% for plains. Transition curves (spirals) and extra widening are provided on sharp curves.",
+            "keyPoints": [
+              "SSD = lag distance + braking distance",
+              "Reaction time t = 2.5 s (IRC)",
+              "e + f = V² / (127 R)",
+              "Max superelevation 7% (plain terrain)"
+            ],
+            "exampleCode": "Design speed V = 80 km/h (22.2 m/s), f = 0.35, t = 2.5 s\nSSD = 22.2 × 2.5 + 22.2² / (2 × 9.81 × 0.35)\n    = 55.5 + 71.8 ≈ 127 m",
+            "quiz": [
+              {
+                "question": "IRC recommends a reaction time for stopping sight distance of:",
+                "options": ["1 s", "2 s", "2.5 s", "5 s"],
+                "correctAnswer": 2,
+                "explanation": "IRC uses a total perception-reaction time of 2.5 seconds."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Pavement Materials and Design",
+        "description": "Flexible and rigid pavements",
+        "pages": [
+          {
+            "title": "Pavement Materials",
+            "content": "Subgrade soil:\nIts strength is measured by the California Bearing Ratio (CBR) test, which compares penetration resistance to that of standard crushed stone.\nAggregates:\nTested for crushing, abrasion (Los Angeles), impact, shape (flakiness and elongation) and water absorption.\nBitumen:\nTested for penetration, ductility, softening point, flash point and viscosity. Viscosity grades (VG-10, VG-30, VG-40) are used in India; modified binders improve performance.",
+            "keyPoints": [
+              "CBR measures subgrade strength",
+              "Los Angeles test: abrasion resistance",
+              "Penetration test: bitumen hardness",
+              "VG-30 bitumen common in Indian highways"
+            ],
+            "exampleCode": "CBR = (test load / standard load) × 100\nAt 2.5 mm penetration: test load = 410 kg, standard = 1370 kg\nCBR = 410/1370 × 100 ≈ 30%",
+            "quiz": [
+              {
+                "question": "The CBR test is used to evaluate:",
+                "options": ["Bitumen grade", "Subgrade/base strength", "Aggregate shape", "Concrete strength"],
+                "correctAnswer": 1,
+                "explanation": "CBR indicates the strength of subgrade and granular layers for pavement design."
+              }
+            ]
+          },
+          {
+            "title": "Flexible vs Rigid Pavements",
+            "content": "Flexible pavements:\nLayers of bituminous surface, granular base and sub-base over the subgrade. Load is transferred by grain-to-grain contact and spreads with depth. Design (IRC:37) uses traffic in million standard axles (msa) and subgrade CBR.\nRigid pavements:\nCement concrete slabs that distribute load over a wide area by slab (beam) action. Design (IRC:58) considers wheel load stresses, temperature (warping) stresses and joints. Westergaard's analysis is used for stresses at the interior, edge and corner.",
+            "keyPoints": [
+              "Flexible: layered, low flexural strength",
+              "Rigid: concrete slab, high flexural strength",
+              "IRC:37 flexible; IRC:58 rigid",
+              "Standard axle = 80 kN"
+            ],
+            "exampleCode": "Design traffic (simplified)\nInitial CVPD = 2000, growth 5%, design life 15 years, VDF = 3.5, LDF = 0.75\nN = 365 × A × [(1 + r)^n − 1]/r × VDF × LDF\n  ≈ 365 × 2000 × 21.58 × 3.5 × 0.75 ≈ 41 msa",
+            "quiz": [
+              {
+                "question": "Rigid pavements transfer load mainly by:",
+                "options": ["Grain-to-grain contact", "Slab (flexural) action", "Friction", "Bitumen binding"],
+                "correctAnswer": 1,
+                "explanation": "A concrete slab acts like a plate distributing load over a wide area."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Traffic Engineering",
+        "description": "Traffic characteristics, studies and control",
+        "pages": [
+          {
+            "title": "Traffic Flow Fundamentals",
+            "content": "Traffic flow is described by three variables: flow q (vehicles/hour), speed v (km/h) and density k (vehicles/km), related by q = k v.\nGreenshields' model assumes speed decreases linearly with density: v = vf (1 − k/kj). Maximum flow (capacity) is qmax = vf kj / 4, occurring at half the jam density.\nTraffic studies include volume counts, spot speed, speed and delay, origin-destination, parking and accident studies. Mixed traffic is converted into Passenger Car Units (PCU).",
+            "keyPoints": [
+              "q = k × v",
+              "Greenshields: qmax = vf kj / 4",
+              "PCU converts mixed traffic",
+              "85th percentile speed used for speed limits"
+            ],
+            "exampleCode": "Free speed vf = 80 km/h, jam density kj = 120 veh/km\nqmax = 80 × 120 / 4 = 2400 veh/h\nOccurs at k = 60 veh/km, v = 40 km/h",
+            "quiz": [
+              {
+                "question": "In Greenshields' model, maximum flow occurs at:",
+                "options": ["Jam density", "Half the jam density", "Zero density", "Free-flow speed"],
+                "correctAnswer": 1,
+                "explanation": "Flow is maximum when k = kj/2 and v = vf/2."
+              }
+            ]
+          },
+          {
+            "title": "Traffic Control and Intersections",
+            "content": "Traffic control devices include signs (regulatory, warning, informatory), road markings and signals.\nIntersections:\nAt-grade intersections may be uncontrolled, channelised, rotaries or signalised. Grade-separated interchanges (cloverleaf, trumpet, diamond) are used for high volumes.\nSignal design:\nWebster's method gives the optimum cycle length C0 = (1.5 L + 5)/(1 − Y), where L is total lost time per cycle and Y is the sum of critical flow ratios. Green time is shared among phases in proportion to their flow ratios.",
+            "keyPoints": [
+              "Signs: regulatory, warning, informatory",
+              "Webster: C0 = (1.5L + 5)/(1 − Y)",
+              "Rotaries suit moderate traffic",
+              "Interchanges separate conflicting flows"
+            ],
+            "exampleCode": "Two-phase signal: lost time L = 8 s, critical ratios y1 = 0.30, y2 = 0.25\nY = 0.55\nC0 = (1.5 × 8 + 5)/(1 − 0.55) = 17/0.45 ≈ 38 s → round to 40 s",
+            "quiz": [
+              {
+                "question": "Webster's formula is used to calculate:",
+                "options": ["Pavement thickness", "Optimum signal cycle length", "Sight distance", "Superelevation"],
+                "correctAnswer": 1,
+                "explanation": "C0 = (1.5L + 5)/(1 − Y) minimises delay at signalised intersections."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between flexible and rigid pavements?", "answer": "Flexible pavements have bituminous layers that spread load through layers to the subgrade; rigid pavements are concrete slabs that spread load by flexural action and depend less on subgrade strength.", "difficulty": "beginner" },
+      { "question": "Why is superelevation provided?", "answer": "To counteract centrifugal force on curves, reducing reliance on friction and preventing skidding and overturning.", "difficulty": "beginner" },
+      { "question": "What is a PCU?", "answer": "Passenger Car Unit: a factor converting different vehicle types into equivalent passenger cars for capacity analysis.", "difficulty": "beginner" },
+      { "question": "Why are transition curves provided?", "answer": "To gradually introduce centrifugal force and superelevation between a straight and a circular curve, improving comfort and safety.", "difficulty": "intermediate" }
+    ]
+  },
+
+  "civil-environmental": {
+    "subtitle": "Water Supply, Wastewater and Pollution Control",
+    "chapters": [
+      {
+        "title": "Water Supply",
+        "description": "Demand estimation and water quality",
+        "pages": [
+          {
+            "title": "Water Demand and Population Forecasting",
+            "content": "Water supply schemes are designed for 20–30 years ahead, so future population must be estimated.\nForecasting methods:\nArithmetic increase (old, stable cities), geometric increase (young, fast-growing cities), incremental increase and logistic curve methods.\nDemand:\nPer capita demand in Indian cities is about 135–150 litres per capita per day (lpcd) for domestic use. Total demand includes domestic, commercial, industrial, public and fire demand plus losses. Peak factors are applied for daily and hourly variation.",
+            "keyPoints": [
+              "Design period: 20–30 years",
+              "Arithmetic: Pn = P0 + n x̄",
+              "Geometric: Pn = P0 (1 + r)^n",
+              "Domestic demand ≈ 135 lpcd (CPHEEO)"
+            ],
+            "exampleCode": "Present population 50,000, growth 3% per decade (geometric)\nAfter 3 decades: P = 50,000 × 1.03³ ≈ 54,636\nDemand at 135 lpcd ≈ 7.38 MLD",
+            "quiz": [
+              {
+                "question": "The geometric increase method is suitable for:",
+                "options": ["Old, stagnant cities", "Young, rapidly growing cities", "Villages only", "Industrial estates only"],
+                "correctAnswer": 1,
+                "explanation": "It assumes a constant percentage growth, typical of fast-growing towns."
+              }
+            ]
+          },
+          {
+            "title": "Water Quality",
+            "content": "Water quality is described by physical, chemical and biological parameters.\nPhysical: turbidity, colour, taste, odour and temperature.\nChemical: pH (6.5–8.5), hardness, alkalinity, chlorides, fluoride (≤ 1 mg/L desirable, 1.5 permissible), nitrates, iron and total dissolved solids.\nBiological: coliform bacteria indicate faecal contamination; drinking water must have zero E. coli per 100 mL.\nIndian drinking water standards are given in IS 10500.",
+            "keyPoints": [
+              "IS 10500: drinking water standard",
+              "pH 6.5–8.5",
+              "Coliforms indicate faecal pollution",
+              "Hardness: calcium and magnesium salts"
+            ],
+            "exampleCode": "Hardness as CaCO₃\nCa²⁺ = 40 mg/L, Mg²⁺ = 12 mg/L\nHardness = 40 × (50/20) + 12 × (50/12.2) ≈ 100 + 49 = 149 mg/L as CaCO₃",
+            "quiz": [
+              {
+                "question": "The presence of coliform bacteria in water indicates:",
+                "options": ["High hardness", "Faecal contamination", "Low pH", "High fluoride"],
+                "correctAnswer": 1,
+                "explanation": "Coliforms are indicator organisms for faecal pollution."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Water Treatment",
+        "description": "Unit operations in a water treatment plant",
+        "pages": [
+          {
+            "title": "Sedimentation, Coagulation and Filtration",
+            "content": "A typical treatment plant includes screening, aeration, coagulation-flocculation, sedimentation, filtration and disinfection.\nCoagulation:\nChemicals such as alum (aluminium sulphate) neutralise charges on fine particles so they form flocs. The jar test finds the optimum dose.\nSedimentation:\nFlocs settle in clarifiers designed by surface overflow rate.\nFiltration:\nRapid sand filters (5–7.5 m³/m²/h) are cleaned by backwashing; slow sand filters (0.1–0.2 m³/m²/h) rely on a biological layer called schmutzdecke.",
+            "keyPoints": [
+              "Alum is the common coagulant",
+              "Jar test gives optimum dose",
+              "Rapid sand filter: backwashing",
+              "Slow sand filter: biological schmutzdecke"
+            ],
+            "exampleCode": "Plant flow = 10 MLD, alum dose = 20 mg/L\nAlum per day = 10 × 10⁶ L × 20 mg/L = 200 kg/day",
+            "quiz": [
+              {
+                "question": "The optimum coagulant dose is found using the:",
+                "options": ["Slump test", "Jar test", "BOD test", "Proctor test"],
+                "correctAnswer": 1,
+                "explanation": "Jar tests compare flocculation with different doses to choose the best."
+              }
+            ]
+          },
+          {
+            "title": "Disinfection",
+            "content": "Disinfection kills pathogens. Chlorination is the most common method because it is cheap, effective and leaves a residual that protects water in the distribution system.\nChlorine reacts with water to form hypochlorous acid (HOCl), the most effective disinfecting species, which dominates at lower pH.\nBreakpoint chlorination adds chlorine beyond the point where ammonia and other demands are satisfied, leaving free residual chlorine (0.2 mg/L at the consumer end). Other methods include UV, ozonation and boiling.",
+            "keyPoints": [
+              "Chlorine dose = demand + residual",
+              "HOCl is more effective than OCl⁻",
+              "Residual ≈ 0.2 mg/L at taps",
+              "UV and ozone leave no residual"
+            ],
+            "exampleCode": "Chlorine demand = 1.8 mg/L, required residual = 0.2 mg/L\nDose = 2.0 mg/L\nFor 10 MLD: 10 × 10⁶ × 2 mg = 20 kg/day",
+            "quiz": [
+              {
+                "question": "The main advantage of chlorination over UV disinfection is:",
+                "options": ["No taste", "Residual protection in pipes", "No chemicals", "Lower energy"],
+                "correctAnswer": 1,
+                "explanation": "Residual chlorine continues to protect water in the distribution network."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Wastewater and Solid Waste",
+        "description": "Sewage characteristics, treatment and solid waste management",
+        "pages": [
+          {
+            "title": "Sewage Characteristics and BOD",
+            "content": "Sewage is about 99.9% water with organic and inorganic impurities. The organic load is measured by Biochemical Oxygen Demand (BOD), the oxygen used by microorganisms to decompose organic matter in 5 days at 20 °C (BOD₅), and by Chemical Oxygen Demand (COD).\nBOD kinetics:\nBOD exerted at time t: BODt = L0 (1 − 10^(−k t)), where L0 is ultimate BOD and k the rate constant.\nTreated effluent standards (CPCB) limit BOD to about 30 mg/L for discharge into surface water.",
+            "keyPoints": [
+              "BOD₅ at 20 °C",
+              "COD ≥ BOD",
+              "BODt = L0 (1 − 10^(−kt))",
+              "Discharge limit BOD ≈ 30 mg/L"
+            ],
+            "exampleCode": "BOD₅ = 200 mg/L, k (base 10) = 0.1 /day\n1 − 10^(−0.5) = 0.684\nUltimate BOD L0 = 200 / 0.684 ≈ 292 mg/L",
+            "quiz": [
+              {
+                "question": "Standard BOD is measured over:",
+                "options": ["1 day at 27 °C", "5 days at 20 °C", "10 days at 35 °C", "24 hours at 100 °C"],
+                "correctAnswer": 1,
+                "explanation": "BOD₅ is measured over 5 days at 20 °C."
+              }
+            ]
+          },
+          {
+            "title": "Sewage Treatment and Solid Waste",
+            "content": "Sewage treatment:\nPrimary treatment (screens, grit chambers, primary clarifiers) removes solids. Secondary (biological) treatment such as activated sludge process, trickling filters, SBR, MBBR and UASB removes dissolved organics. Tertiary treatment removes nutrients and pathogens for reuse.\nSludge is thickened, digested and dewatered.\nSolid waste management:\nFollows the hierarchy reduce, reuse, recycle, recover, then dispose. Steps include segregation at source, collection, transport, processing (composting, waste-to-energy) and disposal in engineered sanitary landfills (SWM Rules 2016).",
+            "keyPoints": [
+              "Primary: physical; secondary: biological",
+              "ASP uses aeration and sludge recycling",
+              "F/M ratio controls ASP performance",
+              "Segregation at source is key in SWM"
+            ],
+            "exampleCode": "Activated sludge: Q = 10 MLD, BOD = 200 mg/L, MLSS = 3000 mg/L, F/M = 0.3 /day\nV = Q × S0 / (F/M × X) = 10,000 × 200 / (0.3 × 3000) ≈ 2222 m³",
+            "quiz": [
+              {
+                "question": "The activated sludge process is a type of:",
+                "options": ["Primary treatment", "Secondary (biological) treatment", "Disinfection", "Sludge disposal"],
+                "correctAnswer": 1,
+                "explanation": "Microorganisms in aerated tanks remove dissolved organic matter."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between BOD and COD?", "answer": "BOD measures oxygen used by microbes to degrade biodegradable organics; COD measures oxygen needed to chemically oxidise all organics, so COD ≥ BOD and is faster to measure.", "difficulty": "beginner" },
+      { "question": "What is breakpoint chlorination?", "answer": "Adding chlorine until all demand (including ammonia) is satisfied, after which further chlorine appears as free residual.", "difficulty": "intermediate" },
+      { "question": "Why is hardness undesirable?", "answer": "It consumes soap, forms scale in boilers and pipes and reduces heat transfer efficiency.", "difficulty": "beginner" },
+      { "question": "What is the F/M ratio?", "answer": "Food-to-microorganism ratio: BOD load per day divided by mass of MLSS in the aeration tank. It controls the efficiency and sludge characteristics of the ASP.", "difficulty": "advanced" }
+    ]
+  },
+
+  "civil-irrigation": {
+    "subtitle": "Water Requirement, Canals, Dams and Hydraulic Structures",
+    "chapters": [
+      {
+        "title": "Irrigation and Water Requirement",
+        "description": "Types of irrigation and crop water requirement",
+        "pages": [
+          {
+            "title": "Types and Methods of Irrigation",
+            "content": "Irrigation is the artificial application of water to land for growing crops.\nSources:\nFlow irrigation from rivers and canals (perennial or inundation), and lift irrigation from wells and tube wells.\nMethods:\nSurface irrigation (flooding, border, furrow, basin), sub-surface irrigation, sprinkler irrigation and drip (micro) irrigation. Drip irrigation delivers water directly to the roots with efficiency above 90%, saving water and fertiliser.",
+            "keyPoints": [
+              "Flow vs lift irrigation",
+              "Surface methods: flood, furrow, basin",
+              "Sprinkler efficiency ≈ 75–85%",
+              "Drip efficiency > 90%"
+            ],
+            "exampleCode": "Irrigation efficiencies\nConveyance ηc = water delivered to field / water diverted\nApplication ηa = water stored in root zone / water delivered\nOverall η = ηc × ηa = 0.8 × 0.7 = 56%",
+            "quiz": [
+              {
+                "question": "Which irrigation method has the highest water-use efficiency?",
+                "options": ["Flooding", "Furrow", "Drip", "Basin"],
+                "correctAnswer": 2,
+                "explanation": "Drip irrigation applies water directly at the roots with minimal losses."
+              }
+            ]
+          },
+          {
+            "title": "Duty, Delta and Crop Water Requirement",
+            "content": "Delta (Δ) is the total depth of water required by a crop during its base period. Duty (D) is the area irrigated per cumec of continuous flow over the base period B.\nRelation:\nΔ = 8.64 B / D (Δ in m, B in days, D in hectares/cumec).\nCrop seasons in India are Kharif (June–October, e.g. rice) and Rabi (October–March, e.g. wheat).\nConsumptive use (evapotranspiration) is estimated by methods such as Blaney-Criddle and Penman.",
+            "keyPoints": [
+              "Δ = 8.64 B / D",
+              "Duty in hectares per cumec",
+              "Kharif: monsoon; Rabi: winter",
+              "Rice has a high delta (~120 cm)"
+            ],
+            "exampleCode": "Wheat: base period B = 120 days, duty D = 1800 ha/cumec\nΔ = 8.64 × 120 / 1800 = 0.576 m ≈ 57.6 cm",
+            "quiz": [
+              {
+                "question": "The relation between duty, delta and base period is:",
+                "options": ["Δ = 8.64 D / B", "Δ = 8.64 B / D", "D = 8.64 Δ / B", "B = 8.64 D Δ"],
+                "correctAnswer": 1,
+                "explanation": "Δ (m) = 8.64 B (days) / D (ha/cumec)."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Canals",
+        "description": "Canal design and canal structures",
+        "pages": [
+          {
+            "title": "Design of Alluvial Canals",
+            "content": "Canals in alluvial soils must be designed so that they neither silt nor scour (regime channels).\nKennedy's theory:\nCritical velocity V0 = 0.55 m D^0.64, where m is the critical velocity ratio and D the depth of flow.\nLacey's regime theory:\nSilt factor f = 1.76 √d (d in mm). Velocity V = (Q f²/140)^(1/6), wetted perimeter P = 4.75 √Q, hydraulic radius R = (5/2)(V²/f), and bed slope S = f^(5/3)/(3340 Q^(1/6)).\nCanals are lined (concrete, brick, geomembrane) to reduce seepage losses.",
+            "keyPoints": [
+              "Kennedy: V0 = 0.55 m D^0.64",
+              "Lacey: P = 4.75 √Q",
+              "Silt factor f = 1.76 √d",
+              "Lining reduces seepage and waterlogging"
+            ],
+            "exampleCode": "Lacey design: Q = 30 m³/s, f = 1.0\nV = (30 × 1/140)^(1/6) ≈ 0.77 m/s\nP = 4.75 √30 ≈ 26.0 m\nS = 1/(3340 × 30^(1/6)) ≈ 1/5900",
+            "quiz": [
+              {
+                "question": "In Lacey's theory, the wetted perimeter is:",
+                "options": ["4.75 √Q", "2.5 √Q", "0.55 Q", "Q^(1/6)"],
+                "correctAnswer": 0,
+                "explanation": "P = 4.75 √Q for regime channels."
+              }
+            ]
+          },
+          {
+            "title": "Cross-Drainage and Canal Structures",
+            "content": "Where a canal crosses a natural drain, a cross-drainage work is needed:\nAqueduct: canal over drain (drain flows below freely).\nSyphon aqueduct: canal over drain, drain flows under pressure.\nSuper-passage: drain over canal.\nCanal syphon: canal under drain, under pressure.\nLevel crossing: both meet at the same level.\nOther canal structures include falls (drops), regulators (head and cross), escapes and outlets that distribute water to farmers.",
+            "keyPoints": [
+              "Aqueduct: canal over drain",
+              "Super-passage: drain over canal",
+              "Falls dissipate excess bed slope",
+              "Head regulator controls canal entry"
+            ],
+            "exampleCode": "Choosing a cross-drainage work\nCanal bed level well ABOVE drain HFL → Aqueduct\nCanal bed level BELOW drain HFL → Syphon aqueduct\nCanal FSL BELOW drain bed → Super-passage",
+            "quiz": [
+              {
+                "question": "A structure that carries a drain over a canal is called a:",
+                "options": ["Aqueduct", "Super-passage", "Syphon aqueduct", "Level crossing"],
+                "correctAnswer": 1,
+                "explanation": "In a super-passage the drain passes over the canal."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Dams and Diversion Works",
+        "description": "Gravity dams, earth dams, spillways and weirs",
+        "pages": [
+          {
+            "title": "Gravity and Earth Dams",
+            "content": "Gravity dams resist water pressure by their own weight. Forces include self weight, water pressure, uplift, silt pressure, wave pressure and earthquake forces. They must be safe against overturning, sliding, compression (crushing) and tension (resultant within the middle third).\nEarth dams are built from compacted soil with an impervious core. Main failure causes are overtopping, piping (internal erosion), seepage and slope instability. The phreatic line is located using Casagrande's method, and filters and toe drains control seepage.",
+            "keyPoints": [
+              "No tension: resultant within middle third",
+              "FoS against sliding = μΣV / ΣH",
+              "Earth dam failures: overtopping, piping, slope",
+              "Elementary profile base ≈ H/√(Sc − c)"
+            ],
+            "exampleCode": "Water pressure on a vertical upstream face, H = 40 m\nP = ½ γw H² = 0.5 × 9.81 × 40² ≈ 7848 kN per metre length\nActs at H/3 = 13.3 m above the base",
+            "quiz": [
+              {
+                "question": "To avoid tension in a gravity dam, the resultant must lie within:",
+                "options": ["The upstream face", "The middle third of the base", "The heel", "Outside the base"],
+                "correctAnswer": 1,
+                "explanation": "If e ≤ B/6, there is no tension at the heel."
+              }
+            ]
+          },
+          {
+            "title": "Spillways and Weirs",
+            "content": "Spillways safely pass flood water that exceeds reservoir capacity. Types include ogee (overflow), chute, side channel, shaft (morning glory) and siphon spillways. Energy dissipators such as stilling basins (hydraulic jump) and bucket-type dissipators protect the downstream bed.\nWeirs and barrages:\nDiversion headworks raise the river level to divert water into canals. On permeable foundations, Bligh's creep theory and Khosla's theory are used to design floors against piping and uplift. Khosla's theory, based on potential flow, is more accurate.",
+            "keyPoints": [
+              "Ogee spillway: Q = C L H^(3/2)",
+              "Stilling basins use hydraulic jumps",
+              "Bligh: creep length L = C × H",
+              "Khosla's theory for exit gradient"
+            ],
+            "exampleCode": "Ogee spillway: C = 2.2, L = 100 m, H = 3 m\nQ = 2.2 × 100 × 3^1.5 ≈ 1143 m³/s",
+            "quiz": [
+              {
+                "question": "Energy below a spillway is commonly dissipated by:",
+                "options": ["A hydraulic jump in a stilling basin", "A filter", "A canal lining", "A cut-off wall"],
+                "correctAnswer": 0,
+                "explanation": "A controlled hydraulic jump converts kinetic energy into turbulence and heat."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between duty and delta?", "answer": "Delta is the total water depth required by a crop; duty is the area that one cumec of continuous flow can irrigate during the base period.", "difficulty": "beginner" },
+      { "question": "What is waterlogging and how is it prevented?", "answer": "A rise in water table that saturates the root zone. It is prevented by canal lining, proper drainage and controlled irrigation.", "difficulty": "intermediate" },
+      { "question": "What is piping in dams?", "answer": "Progressive internal erosion of soil by seepage, forming pipe-like channels that can lead to failure. It is controlled with filters, cut-offs and adequate seepage paths.", "difficulty": "intermediate" },
+      { "question": "Why are cross-drainage works needed?", "answer": "To carry canals across natural drains or rivers without mixing flows, keeping both systems functional.", "difficulty": "beginner" }
+    ]
+  },
+
+  "civil-steel": {
+    "subtitle": "Limit State Design of Steel Structures (IS 800)",
+    "chapters": [
+      {
+        "title": "Introduction and Connections",
+        "description": "Steel sections, design philosophy, bolted and welded connections",
+        "pages": [
+          {
+            "title": "Steel Structures and Design Basis",
+            "content": "Structural steel is strong, ductile, fast to erect and recyclable. Common rolled sections are I-sections (ISMB, ISLB), channels (ISMC), angles (ISA), tees, plates and hollow sections.\nIS 800:2007 uses the Limit State Method with partial safety factors: γm0 = 1.10 for yielding and γm1 = 1.25 for ultimate (rupture). Typical structural steel E250 has fy = 250 MPa and fu = 410 MPa.\nSections are classified as plastic, compact, semi-compact or slender depending on their width-to-thickness ratios and ability to develop plastic moment.",
+            "keyPoints": [
+              "IS 800:2007 (Limit State)",
+              "E250: fy = 250 MPa, fu = 410 MPa",
+              "γm0 = 1.10, γm1 = 1.25",
+              "Section classes: plastic, compact, semi-compact, slender"
+            ],
+            "exampleCode": "Design yield stress\nfd = fy / γm0 = 250 / 1.10 ≈ 227 MPa",
+            "quiz": [
+              {
+                "question": "The partial safety factor for yielding (γm0) in IS 800:2007 is:",
+                "options": ["1.0", "1.10", "1.25", "1.5"],
+                "correctAnswer": 1,
+                "explanation": "γm0 = 1.10 for resistance governed by yielding."
+              }
+            ]
+          },
+          {
+            "title": "Bolted and Welded Connections",
+            "content": "Bolted connections:\nOrdinary black bolts and high-strength friction grip (HSFG) bolts are used. A bearing-type bolt is checked for shear (Vdsb = fu Anb / (√3 γmb)) and bearing on the plate. HSFG bolts transfer load by friction and give slip-resistant joints.\nWelded connections:\nFillet welds and butt welds are common. The design strength of a fillet weld is fwd = fu / (√3 γmw), acting on the effective throat thickness t = 0.7 s, where s is the weld size.",
+            "keyPoints": [
+              "Bolt shear: Vdsb = fu Anb / (√3 γmb)",
+              "γmb = 1.25 for bolts",
+              "Fillet weld throat = 0.7 × size",
+              "Shop welds γmw = 1.25; field welds 1.5"
+            ],
+            "exampleCode": "6 mm fillet weld, fu = 410 MPa, shop weld (γmw = 1.25)\nThroat = 0.7 × 6 = 4.2 mm\nfwd = 410 / (√3 × 1.25) ≈ 189.4 MPa\nStrength per mm = 4.2 × 189.4 ≈ 0.795 kN/mm",
+            "quiz": [
+              {
+                "question": "The effective throat thickness of a fillet weld of size s is:",
+                "options": ["0.5 s", "0.7 s", "s", "1.4 s"],
+                "correctAnswer": 1,
+                "explanation": "For a 90° fillet weld, the throat is 0.7 times the weld size."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Tension and Compression Members",
+        "description": "Design of ties and struts/columns",
+        "pages": [
+          {
+            "title": "Tension Members",
+            "content": "Tension members (ties) are designed for the minimum of three strengths:\n1. Gross section yielding: Tdg = Ag fy / γm0.\n2. Net section rupture: Tdn = 0.9 An fu / γm1 (for plates).\n3. Block shear failure along bolt lines.\nFor angles connected through one leg, shear lag reduces efficiency, and a factor β is applied to the outstanding leg. Slenderness ratio of tension members is limited (e.g. 400) to avoid vibration.",
+            "keyPoints": [
+              "Tdg = Ag fy / γm0",
+              "Tdn = 0.9 An fu / γm1",
+              "Block shear along bolt lines",
+              "Design strength = minimum of the three"
+            ],
+            "exampleCode": "Plate 200 × 10 mm, one 20 mm bolt hole (22 mm dia) per section, E250\nAg = 2000 mm² → Tdg = 2000 × 250/1.1 ≈ 454.5 kN\nAn = (200 − 22) × 10 = 1780 mm² → Tdn = 0.9 × 1780 × 410/1.25 ≈ 525.5 kN\nDesign strength ≈ 454.5 kN (yielding governs)",
+            "quiz": [
+              {
+                "question": "A tension member's design strength is the:",
+                "options": ["Sum of all strengths", "Maximum of yielding, rupture and block shear", "Minimum of yielding, rupture and block shear", "Average of the three"],
+                "correctAnswer": 2,
+                "explanation": "The weakest failure mode governs."
+              }
+            ]
+          },
+          {
+            "title": "Compression Members",
+            "content": "Compression members (columns, struts) fail by buckling, yielding, or a combination. IS 800 uses column buckling curves (a, b, c, d) depending on section type and buckling axis.\nDesign compressive strength:\nPd = Ae fcd, where fcd is obtained from the non-dimensional slenderness λ = √(fy/fcc), with fcc = π²E/(KL/r)².\nEffective length factors depend on end restraints. Built-up columns use lacing or battens to connect component sections. Slenderness KL/r is limited to 180 for members carrying dead and imposed loads.",
+            "keyPoints": [
+              "Pd = Ae fcd",
+              "fcc = π² E / (KL/r)²",
+              "Buckling classes a, b, c, d",
+              "KL/r ≤ 180 for main compression members"
+            ],
+            "exampleCode": "Column KL = 4 m, r = 50 mm → KL/r = 80\nfcc = π² × 2×10^5 / 80² ≈ 308 MPa\nλ = √(250/308) ≈ 0.90\n(Read fcd from IS 800 Table 9 for the relevant buckling class)",
+            "quiz": [
+              {
+                "question": "The maximum slenderness ratio for a member carrying dead and imposed compressive loads is:",
+                "options": ["120", "180", "250", "350"],
+                "correctAnswer": 1,
+                "explanation": "IS 800 limits KL/r to 180 for such members."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Beams and Industrial Structures",
+        "description": "Laterally supported/unsupported beams, plate girders and roof trusses",
+        "pages": [
+          {
+            "title": "Design of Beams",
+            "content": "Laterally supported beams:\nWhen the compression flange is restrained, the design bending strength of plastic/compact sections is Md = βb Zp fy / γm0 (βb = 1). Shear strength Vd = Av fy / (√3 γm0). If shear exceeds 0.6 Vd, high shear reduces moment capacity.\nLaterally unsupported beams:\nLong unrestrained beams can fail by lateral-torsional buckling at lower moments, so a reduced bending stress fbd is used.\nDeflection limits (e.g. span/300 for floors) must also be satisfied.",
+            "keyPoints": [
+              "Md = Zp fy / γm0 (plastic/compact)",
+              "Vd = Av fy / (√3 γm0)",
+              "High shear: V > 0.6 Vd",
+              "Lateral-torsional buckling in unsupported beams"
+            ],
+            "exampleCode": "ISMB 300: Zp ≈ 651 × 10³ mm³, E250 steel\nMd = 651 × 10³ × 250 / 1.1 ≈ 148 kN·m",
+            "quiz": [
+              {
+                "question": "Lateral-torsional buckling is a concern for beams that are:",
+                "options": ["Laterally supported", "Laterally unsupported", "Very short", "Embedded in concrete"],
+                "correctAnswer": 1,
+                "explanation": "Without lateral restraint, the compression flange can buckle sideways and twist."
+              }
+            ]
+          },
+          {
+            "title": "Plate Girders and Roof Trusses",
+            "content": "Plate girders:\nWhen rolled sections are inadequate for large spans and loads (bridges, crane girders), plate girders are built up from flange plates and a deep web plate. Intermediate and bearing stiffeners prevent web buckling and support concentrated loads.\nRoof trusses:\nIndustrial buildings use steel trusses (Pratt, Howe, Fink) supported on columns. Loads include dead load, live load and wind load (IS 875 Part 3), with purlins carrying roof sheeting between trusses. Gantry girders support overhead cranes.",
+            "keyPoints": [
+              "Plate girder = flanges + deep web + stiffeners",
+              "Economic depth ≈ span/10 to span/12",
+              "Wind loads from IS 875 Part 3",
+              "Purlins span between trusses"
+            ],
+            "exampleCode": "Plate girder, span 24 m\nEconomic depth ≈ L/10 to L/12 = 2.4 m to 2.0 m\nRoof truss spacing typically 4–6 m; purlins at ~1.4 m centres",
+            "quiz": [
+              {
+                "question": "Stiffeners in plate girders are mainly provided to:",
+                "options": ["Increase flange width", "Prevent web buckling", "Reduce weight", "Improve appearance"],
+                "correctAnswer": 1,
+                "explanation": "Thin deep webs need stiffeners to resist shear buckling and concentrated loads."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What are the advantages of steel over RCC?", "answer": "Higher strength-to-weight ratio, faster erection, ductility, easy modification and recyclability; disadvantages include corrosion and fire protection needs.", "difficulty": "beginner" },
+      { "question": "What is shear lag?", "answer": "Non-uniform stress distribution in a tension member connected through only part of its section (e.g. one leg of an angle), reducing efficiency.", "difficulty": "intermediate" },
+      { "question": "What is the difference between bearing-type and HSFG bolts?", "answer": "Bearing bolts transfer load through bolt shear and bearing after slip; HSFG bolts are pre-tensioned and transfer load by friction without slip.", "difficulty": "intermediate" },
+      { "question": "What is block shear failure?", "answer": "A failure mode at bolted end connections where a block of material tears out by combined shear along one plane and tension along a perpendicular plane.", "difficulty": "advanced" }
+    ]
+  },
+
+  "civil-estimating": {
+    "subtitle": "Quantity Estimation, Rate Analysis and Valuation",
+    "chapters": [
+      {
+        "title": "Estimation Basics",
+        "description": "Types of estimates and methods of building estimation",
+        "pages": [
+          {
+            "title": "Types of Estimates",
+            "content": "An estimate is a calculation of the probable cost of a project before construction.\nTypes:\nPreliminary (approximate) estimates are based on plinth area, cubic content or unit rates (e.g. cost per bed for hospitals) and are used for administrative approval. Detailed estimates calculate the quantity of each item from drawings and multiply by rates, for technical sanction.\nOther types include revised, supplementary, annual repair and maintenance estimates. Contingencies (3–5%) and work-charged establishment are added.",
+            "keyPoints": [
+              "Preliminary: plinth area / cubic rate",
+              "Detailed: item-wise quantities × rates",
+              "Contingency ≈ 3–5%",
+              "Abstract of cost summarises all items"
+            ],
+            "exampleCode": "Plinth area estimate\nBuilt-up area = 120 m², plinth area rate = ₹22,000/m²\nCost ≈ 120 × 22,000 = ₹26.4 lakh",
+            "quiz": [
+              {
+                "question": "Which estimate is used to obtain administrative approval?",
+                "options": ["Detailed estimate", "Preliminary estimate", "Revised estimate", "Supplementary estimate"],
+                "correctAnswer": 1,
+                "explanation": "A preliminary estimate gives an approximate cost for administrative approval."
+              }
+            ]
+          },
+          {
+            "title": "Long Wall-Short Wall and Centre Line Methods",
+            "content": "Quantities of earthwork, foundation concrete and masonry for walls are calculated by:\nLong wall-short wall method:\nLong walls are measured out-to-out and short walls in-to-in. Long wall length = centre-to-centre length + one breadth; short wall length = centre-to-centre length − one breadth.\nCentre line method:\nThe total centre-line length of all walls is multiplied by breadth and height. For each T-junction, half the breadth is deducted per junction. It is faster when walls are of the same section.",
+            "keyPoints": [
+              "Long wall: c/c length + B",
+              "Short wall: c/c length − B",
+              "Centre line: deduct B/2 per T-junction",
+              "Units: m³ for earthwork and masonry"
+            ],
+            "exampleCode": "Single room 5 m × 4 m (c/c), wall 0.3 m thick, 3 m high\nCentre-line length = 2(5 + 4) = 18 m\nBrickwork = 18 × 0.3 × 3 = 16.2 m³ (no deductions for openings)",
+            "quiz": [
+              {
+                "question": "In the long wall-short wall method, the length of a short wall is:",
+                "options": ["c/c length + breadth", "c/c length − breadth", "c/c length", "Twice the c/c length"],
+                "correctAnswer": 1,
+                "explanation": "Short walls are measured in-to-in: centre-to-centre length minus one breadth."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Quantities and Rate Analysis",
+        "description": "Measurement rules, material quantities and rate analysis",
+        "pages": [
+          {
+            "title": "Units and Rules of Measurement",
+            "content": "IS 1200 specifies the method of measurement for building works.\nUnits:\nEarthwork, concrete and masonry in m³; plastering, flooring and painting in m²; skirting and pipes in running metres; steel reinforcement in kg or tonnes; doors and windows by number.\nDeductions:\nFor plastering, small openings (up to 0.5 m²) are not deducted; openings between 0.5 m² and 3 m² are deducted on one face; larger openings are deducted on both faces, with jambs and sills added.",
+            "keyPoints": [
+              "IS 1200: method of measurement",
+              "Concrete and masonry: m³",
+              "Plaster and paint: m²",
+              "Reinforcement: kg/tonne"
+            ],
+            "exampleCode": "Steel weight per metre = d²/162 kg/m (d in mm)\n12 mm bar: 144/162 ≈ 0.889 kg/m\n50 bars × 6 m × 0.889 ≈ 267 kg",
+            "quiz": [
+              {
+                "question": "The unit weight of a 16 mm steel bar is about:",
+                "options": ["0.62 kg/m", "1.58 kg/m", "2.47 kg/m", "0.89 kg/m"],
+                "correctAnswer": 1,
+                "explanation": "d²/162 = 256/162 ≈ 1.58 kg/m."
+              }
+            ]
+          },
+          {
+            "title": "Rate Analysis",
+            "content": "Rate analysis determines the cost of one unit of an item of work.\nComponents:\nCost of materials (including wastage, transport and taxes), labour (masons, helpers based on output), equipment and tools (sundries), water charges (about 1–1.5%) and contractor's profit and overheads (about 10–15%).\nRates are prepared from the CPWD/State Schedule of Rates (SOR) and current market rates. The analysis is usually done for a convenient quantity (e.g. 10 m³ of concrete) and then reduced to a unit rate.",
+            "keyPoints": [
+              "Rate = materials + labour + T&P + overheads + profit",
+              "Dry volume factor for concrete ≈ 1.54",
+              "Contractor's profit ≈ 10–15%",
+              "SOR: Schedule of Rates (CPWD/State PWD)"
+            ],
+            "exampleCode": "Rate analysis for 1 m³ M20 (1:1.5:3), simplified\nMaterials ₹5,600 + Labour ₹1,400 + T&P ₹150 = ₹7,150\nWater 1.5% ≈ ₹107 → ₹7,257\nProfit & overheads 15% ≈ ₹1,089 → Rate ≈ ₹8,346 per m³",
+            "quiz": [
+              {
+                "question": "The dry volume factor used for cement concrete is about:",
+                "options": ["1.00", "1.27", "1.54", "2.00"],
+                "correctAnswer": 2,
+                "explanation": "About 1.52–1.57 m³ of dry materials make 1 m³ of wet concrete."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Specifications, Contracts and Valuation",
+        "description": "Specifications, tenders, contracts and valuation of property",
+        "pages": [
+          {
+            "title": "Specifications, Tenders and Contracts",
+            "content": "Specifications:\nGeneral specifications describe the overall quality and type of work; detailed specifications describe the materials, workmanship and method for each item.\nTenders and contracts:\nWork is awarded through open or limited tenders, now usually e-tenders. Common contract types are item-rate (unit rate), lump-sum, percentage-rate, cost-plus and EPC (Engineering, Procurement and Construction).\nContract documents include the agreement, conditions, drawings, specifications and bill of quantities (BOQ). Earnest money deposit (EMD) and security deposit protect the owner.",
+            "keyPoints": [
+              "General vs detailed specifications",
+              "Item-rate, lump-sum, EPC contracts",
+              "BOQ lists quantities for pricing",
+              "EMD ≈ 2% of estimated cost"
+            ],
+            "exampleCode": "Tender: estimated cost ₹50 lakh, EMD 2%\nEMD = ₹1 lakh\nSecurity deposit (5% of contract value) collected after award",
+            "quiz": [
+              {
+                "question": "In an item-rate contract, the contractor is paid based on:",
+                "options": ["A fixed total sum", "Actual measured quantities × agreed rates", "Cost plus percentage", "Time spent"],
+                "correctAnswer": 1,
+                "explanation": "Payment depends on measured quantities executed multiplied by quoted rates."
+              }
+            ]
+          },
+          {
+            "title": "Valuation",
+            "content": "Valuation determines the present fair value of a property for sale, purchase, taxation, mortgage or insurance.\nKey terms:\nDepreciation is the loss in value due to wear, age and obsolescence. Scrap value is the value at the end of useful life; salvage value is the value of materials if the building is dismantled. Sinking fund is the amount set aside periodically to replace the property at the end of its life.\nMethods:\nRental method, land and building method, development method and the straight-line or constant-percentage methods for depreciation.",
+            "keyPoints": [
+              "Straight line: D = (C − S)/n per year",
+              "Sinking fund instalment I = S i / ((1 + i)^n − 1)",
+              "Year's purchase = 1 / rate of interest",
+              "Obsolescence reduces value"
+            ],
+            "exampleCode": "Building cost ₹20 lakh, life 50 years, scrap 10%\nAnnual depreciation (straight line) = (20 − 2)/50 = ₹0.36 lakh\nValue after 20 years = 20 − 20 × 0.36 = ₹12.8 lakh",
+            "quiz": [
+              {
+                "question": "The amount set aside annually to replace a property at the end of its life is called:",
+                "options": ["Depreciation", "Sinking fund", "Scrap value", "Book value"],
+                "correctAnswer": 1,
+                "explanation": "A sinking fund accumulates periodic instalments to fund replacement."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      { "question": "What is the difference between an estimate and a quotation?", "answer": "An estimate is the owner's/engineer's calculation of probable cost; a quotation is the price offered by a contractor or supplier for the work.", "difficulty": "beginner" },
+      { "question": "Why are contingencies added to estimates?", "answer": "To cover unforeseen items and minor variations not accounted for in the detailed quantities.", "difficulty": "beginner" },
+      { "question": "What is a BOQ?", "answer": "A Bill of Quantities lists every item of work with its description, unit and quantity so contractors can quote rates on a common basis.", "difficulty": "beginner" },
+      { "question": "Difference between scrap value and salvage value?", "answer": "Scrap value is the value of dismantled materials at the end of life; salvage value is the value of the property at the end of its useful life without dismantling (for its use elsewhere).", "difficulty": "intermediate" }
+    ]
+  }
+}
