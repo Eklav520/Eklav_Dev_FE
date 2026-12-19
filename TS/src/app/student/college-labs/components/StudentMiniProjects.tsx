@@ -4,7 +4,7 @@ import { Spinner } from 'react-bootstrap'
 import {
   ArrowRight, ChevronLeft, ChevronRight, Calendar, CheckCircle2, Check, Eye, FileText, FileCode2, Network, MonitorPlay, Bookmark,
   Trash2, Upload, Send, Target, ListChecks, Layers, Workflow, MessageSquare, Award, Clock, FolderKanban, AlertCircle,
-  X, FileDown, Download, Printer, BadgeCheck, Loader2, Lightbulb, Code2, Play, ShoppingCart, Landmark, BookOpen, HeartPulse, Hotel, GraduationCap, MessageCircle, Bus, Utensils, Users, Package, Gamepad2, Sparkles, Maximize2, Minimize2, Cpu, Microchip,
+  X, FileDown, Download, BadgeCheck, Loader2, Lightbulb, Code2, Play, ShoppingCart, Landmark, BookOpen, HeartPulse, Hotel, GraduationCap, MessageCircle, Bus, Utensils, Users, Package, Gamepad2, Sparkles, Maximize2, Minimize2, Cpu, Microchip,
 } from 'lucide-react'
 import DOMPurify from 'dompurify'
 import { builtInTemplate, downloadTemplateDocx, type DeliverableTemplate } from './miniProjectTemplates'
@@ -120,6 +120,30 @@ const gradeOf = (marks: number, max: number) => {
   return { pct, label: 'Satisfactory', color: '#b91c1c', bg: '#fef2f2', border: '#fecaca' }
 }
 
+/* hero banner: an editor window with a task board and a finished-project badge */
+const HeroArt = () => (
+  <svg className="mp-hero-art" viewBox="0 0 360 150" aria-hidden>
+    <rect x="20" y="14" width="214" height="124" rx="10" fill="#0f1b33" stroke="#33507f" />
+    <path d="M20 34h214" stroke="#33507f" />
+    <circle cx="33" cy="24" r="3" fill="#f87171" /><circle cx="43" cy="24" r="3" fill="#fbbf24" /><circle cx="53" cy="24" r="3" fill="#4ade80" />
+    {([[0, 46, '#c084fc'], [12, 70, '#7dd3fc'], [12, 96, '#fdba74'], [24, 58, '#86efac'], [24, 82, '#7dd3fc'], [12, 40, '#fdba74'], [0, 28, '#c084fc']] as const).map(([x, w, c], i) => (
+      <g key={i}>
+        <rect x="32" y={45 + i * 12.5} width="7" height="4" rx="2" fill="#33507f" />
+        <rect x={48 + x} y={45 + i * 12.5} width={w} height="4" rx="2" fill={c} opacity=".85" />
+      </g>
+    ))}
+    <rect x="196" y="40" width="144" height="86" rx="10" fill="#13233f" stroke="#4a6da3" />
+    {[0, 1, 2].map(i => (
+      <g key={i} transform={`translate(208 ${52 + i * 23})`}>
+        <rect width="14" height="14" rx="4" fill={i < 2 ? '#22c55e' : 'none'} stroke={i < 2 ? '#22c55e' : '#64748b'} strokeWidth="1.5" />
+        {i < 2 && <path d="M3.5 7.2l2.5 2.6 4.6-5.2" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />}
+        <rect x="23" y="2" width={[84, 66, 76][i]} height="4" rx="2" fill="#cbd5e1" opacity={i < 2 ? .85 : .45} />
+        <rect x="23" y="10" width={[52, 44, 36][i]} height="3" rx="1.5" fill="#64748b" />
+      </g>
+    ))}
+  </svg>
+)
+
 const StudentMiniProjects = () => {
   const { user } = useAuthContext()
   const { profile } = useProfile()
@@ -158,18 +182,41 @@ const StudentMiniProjects = () => {
     <div className="mp">
       <Styles />
       {(() => {
+        const total = list?.length ?? 0
         const handedIn = (list ?? []).filter(p => p.status === 'submitted' || p.status === 'evaluated').length
+        const inProgress = (list ?? []).filter(p => p.status === 'draft').length
         return (
-          <div className="mp-list-head">
-            <div className="mp-h2">{selfPaced ? 'Mini Projects' : 'Assigned Mini Projects'} {list ? `(${list.length})` : ''}</div>
-            {list && list.length > 0 && (
-              <button type="button" className="mp-record-btn" disabled={!handedIn || !token}
-                title={handedIn ? selfPaced ? 'Open a printable record of your submitted projects' : 'Open a printable record of your submitted projects to hand in to your faculty' : 'Submit a project first, then download your record'}
-                onClick={() => token && openMiniProjectRecord({ token, baseURL })}>
-                <Printer size={15} /> Download Mini Project Record ({handedIn})
-              </button>
+          <>
+            <div className="mp-hero">
+              <div className="mp-hero-txt">
+                <h1><em>Intern</em> Projects</h1>
+                <div className="mp-hero-tag">{['Plan', 'Build', 'Document', 'Submit'].map((w, i) => <span key={w}>{i > 0 && <i />}{w}</span>)}</div>
+                <p>{selfPaced
+                  ? 'Pick a real-world project, build it in your browser and keep a record of everything you submit.'
+                  : 'Build the projects assigned to your batch in your browser, submit them and get evaluated by your faculty.'}</p>
+                {list && total > 0 && (
+                  <div className="mp-hero-stats">
+                    <span><b>{total}</b> {total === 1 ? 'project' : 'projects'}</span>
+                    <span><b>{inProgress}</b> in progress</span>
+                    <span><b>{handedIn}</b> submitted</span>
+                  </div>
+                )}
+              </div>
+              <HeroArt />
+            </div>
+            {list && total > 0 && (
+              <div className="mp-list-head">
+                <div className="mp-h2">{selfPaced ? 'All Projects' : 'Assigned Projects'} <span className="mp-count">{total}</span></div>
+                <button type="button" className="mp-record-btn" disabled={!handedIn || !token}
+                  title={handedIn ? selfPaced ? 'Open a printable record of your submitted projects' : 'Open a printable record of your submitted projects to hand in to your faculty' : 'Submit a project first, then download your record'}
+                  onClick={() => token && openMiniProjectRecord({ token, baseURL })}>
+                  <FileDown size={17} />
+                  <span>Download Record</span>
+                  {handedIn > 0 && <b>{handedIn}</b>}
+                </button>
+              </div>
             )}
-          </div>
+          </>
         )
       })()}
 
@@ -1241,10 +1288,28 @@ const Styles = () => (
     .mp-h2 { font-size: 1.02rem; font-weight: 800; margin-bottom: 12px; }
     .mp-list-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
     .mp-list-head .mp-h2 { margin-bottom: 0; }
-    .mp-record-btn { display: inline-flex; align-items: center; gap: 8px; border: none; border-radius: 12px; padding: 10px 18px; font-size: .86rem; font-weight: 700; color: #fff; cursor: pointer;
-      background: linear-gradient(90deg, #f97316, #ea580c); box-shadow: 0 6px 16px rgba(234,88,12,.28); transition: transform .12s, box-shadow .12s; }
-    .mp-record-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(234,88,12,.35); }
-    .mp-record-btn:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
+    .mp-count { display: inline-block; margin-left: 4px; padding: 2px 10px; border-radius: 999px; background: #e2e8f0; color: #475569; font-size: .78rem; font-weight: 700; vertical-align: 1px; }
+    .mp-record-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; margin: 0; padding: 0 16px; border: 1px solid #fdba74; border-radius: 10px; background: #fff; color: #c2410c;
+      font-size: .86rem; font-weight: 600; line-height: 1; cursor: pointer; box-shadow: 0 1px 2px rgba(15,23,42,.05); transition: background .15s, border-color .15s; }
+    .mp-record-btn b { min-width: 20px; padding: 4px 6px; border-radius: 999px; background: #ffedd5; font-size: .72rem; font-weight: 700; text-align: center; }
+    .mp-record-btn:hover:not(:disabled) { background: #fff7ed; border-color: #f97316; }
+    .mp-record-btn:focus-visible { outline: 2px solid #f97316; outline-offset: 2px; }
+    .mp-record-btn:disabled { border-color: ${BORDER}; color: #64748b; background: #f8fafc; cursor: not-allowed; box-shadow: none; }
+    .mp-hero { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 22px; padding: 24px 28px; border-radius: 16px; border: 1px solid rgba(56,189,248,.2);
+      background: radial-gradient(520px 220px at 88% 60%, rgba(37,99,235,.35), transparent 70%), linear-gradient(110deg, #0a1122 0%, #0c1a3a 55%, #0b2552 100%); box-shadow: 0 18px 40px -22px rgba(37,99,235,.7); }
+    .mp-hero-txt { min-width: 0; }
+    .mp .mp-hero h1 { margin: 0 0 8px; font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -.5px; color: #fff !important; }
+    .mp-hero h1 em { font-style: normal; color: #fb923c; }
+    .mp-hero-tag { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: #7dd3fc; }
+    .mp-hero-tag span { display: inline-flex; align-items: center; }
+    .mp-hero-tag i { width: 5px; height: 5px; margin: 0 10px; border-radius: 50%; background: #fb923c; }
+    .mp .mp-hero p { margin: 0; font-size: 14px; color: #a9b6c9; }
+    .mp-hero-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .mp-hero-stats span { padding: 4px 11px; border-radius: 999px; border: 1px solid rgba(148,163,184,.2); background: rgba(15,23,42,.6); font-size: 12px; color: #cbd5e1; }
+    .mp-hero-stats b { margin-right: 3px; color: #fff; }
+    .mp-hero-art { display: block; flex-shrink: 0; width: 360px; height: 150px; }
+    @media (max-width: 1000px) { .mp-hero-art { display: none; } }
+    @media (max-width: 600px) { .mp-hero { padding: 18px; } .mp .mp-hero h1 { font-size: 24px; } }
     .mp-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 48px 20px; color: ${GRAY}; font-size: .85rem; background: #fff; border: 1px dashed ${BORDER}; border-radius: 14px; }
     .mp-cards { display: flex; flex-direction: column; gap: 12px; }
     .mp-card { display: flex; align-items: center; gap: 18px; background: #fff; border: 1px solid ${BORDER}; border-radius: 14px; padding: 16px 20px; cursor: pointer; box-shadow: 0 1px 3px rgba(15,23,42,.04); transition: box-shadow .15s, border-color .15s; }
