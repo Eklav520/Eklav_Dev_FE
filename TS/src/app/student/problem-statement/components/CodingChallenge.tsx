@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import PageMetaData from '@/components/PageMetaData'
 import ProblemsList from './ProblemsList'
 import CompanyWise from './CompanyWise'
-import InterviewExperiences from './InterviewExperiences'
 import { Problem, fetchProblems, fetchProblemById } from './problems.data'
 
 import Discussion from './Discussion/Discussion'
@@ -31,7 +31,7 @@ type Language =
   | 'go'
   | 'rust'
 
-type ActiveTab = 'problemsList' | 'company' | 'interviews' | 'submission'
+type ActiveTab = 'problemsList' | 'company' | 'submission'
 
 /* ---------------- LANGUAGE OPTIONS ---------------- */
 
@@ -237,6 +237,9 @@ const ProblemStatement = () => {
   const [selectedProblem, setSelectedProblem] = useState<Problem | null>(null)
   const [isProblemLoading, setIsProblemLoading] = useState(false)
 
+  // ?company=Amazon (from the Interview Experience page) opens "Company Wise" on that company
+  const [params] = useSearchParams()
+  const companyFocus = params.get('company') || ''
   const [language, setLanguage] = useState<Language>('javascript')
   const [code, setCode] = useState(DEFAULT_CODE.javascript)
 
@@ -245,8 +248,7 @@ const ProblemStatement = () => {
   const [loading, setLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submissionResult, setSubmissionResult] = useState<any>(null)
-  const [activeTab, setActiveTab] = useState<ActiveTab>('problemsList')
-  const [companyFocus, setCompanyFocus] = useState('')   // company to open in "Company Wise" (from Interview Experiences)
+  const [activeTab, setActiveTab] = useState<ActiveTab>(companyFocus ? 'company' : 'problemsList')
   const [testTab, setTestTab] = useState<'result'>('result')
   const [completedIds, setCompletedIds] = useState<number[]>([])
   const [aiLoading, setAiLoading] = useState(false)
@@ -741,7 +743,6 @@ const ProblemStatement = () => {
           {([
             { key: 'problemsList', label: 'All Problems' },
             { key: 'company',      label: 'Company Wise' },
-            { key: 'interviews',   label: 'Interview Experiences' },
             { key: 'submission',   label: 'My Submissions' },
           ] as { key: ActiveTab; label: string }[]).map(t => (
             <button
@@ -768,12 +769,9 @@ const ProblemStatement = () => {
           />
         )}
 
+        {/* key: picks the linked company again once the purchase check has answered */}
         {activeTab === 'company' && (
-          <CompanyWise problems={problems} completedIds={completedIds} isPending={isPending} onSelect={openProblem} focus={companyFocus} />
-        )}
-
-        {activeTab === 'interviews' && (
-          <InterviewExperiences isPending={isPending} onPractice={name => { setCompanyFocus(name); setActiveTab('company') }} />
+          <CompanyWise key={String(isPending)} problems={problems} completedIds={completedIds} isPending={isPending} onSelect={openProblem} focus={companyFocus} />
         )}
 
         {activeTab === 'submission' && <SubmissionList />}

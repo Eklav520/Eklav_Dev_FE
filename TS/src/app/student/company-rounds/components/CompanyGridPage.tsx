@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Spinner } from 'react-bootstrap'
 import { Building2, Lock, ChevronRight } from 'lucide-react'
 import { useAuthContext } from '@/context/useAuthContext'
 import { FiSearch, FiZap, FiChevronRight } from 'react-icons/fi'
+import InterviewExperiences from './InterviewExperiences'
 
 type ModulePlan = '6months' | '12months'
 
@@ -39,18 +40,23 @@ const PAGE_BORDER = 'var(--dash-border, #e2e8f0)'
 const PAGE_TEXT   = 'var(--dash-text, #0f172a)'
 const PAGE_GRAY   = 'var(--dash-gray, #64748b)'
 
+/* Interview Experience page: Eklav's interview guide per company (?company=amazon opens one),
+   and the company mock interview papers (?tab=papers). */
 const CompanyGridPage = () => {
   const { user } = useAuthContext()
   const token = user?.token
   const baseURL = import.meta.env.VITE_API_BASE_URL
   const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const tab = params.get('tab') === 'papers' ? 'papers' : 'experiences'
+  const openSlug = tab === 'experiences' ? params.get('company') || '' : ''
 
   const [companies, setCompanies] = useState<CompanyDoc[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
 
-  const [moduleInfo, setModuleInfo] = useState<{ fullAccess: boolean; active: boolean; plans: Record<ModulePlan, number>; label: string } | null>(null)
+  const [moduleInfo, setModuleInfo] = useState<{ fullAccess: boolean; active: boolean; coding: boolean; plans: Record<ModulePlan, number>; label: string } | null>(null)
   const [buyingPlan, setBuyingPlan] = useState<ModulePlan | null>(null)
   const [selectedPlan, setSelectedPlan] = useState<ModulePlan>('12months')
   const [buyError, setBuyError] = useState<string | null>(null)
@@ -65,6 +71,7 @@ const CompanyGridPage = () => {
         setModuleInfo({
           fullAccess: !!data.fullAccess,
           active: !!mod?.active,
+          coding: !!data.modules?.codeChallenge?.active,
           plans: { '6months': mod?.plans?.['6months'] ?? 19900, '12months': mod?.plans?.['12months'] ?? 34900 },
           label: mod?.label ?? 'Company Mock Interviews',
         })
@@ -74,6 +81,10 @@ const CompanyGridPage = () => {
   useEffect(fetchModuleAccess, [token, baseURL])
 
   const hasAccess = moduleInfo ? (moduleInfo.fullAccess || moduleInfo.active) : user?.status?.toLowerCase() === 'approved'
+
+  // this tab came with Code Challenge before it moved here, so that module still opens it
+  const hasCoding = moduleInfo ? (moduleInfo.fullAccess || moduleInfo.coding) : user?.status?.toLowerCase() === 'approved'
+  const tabUnlocked = tab === 'papers' ? hasAccess : hasAccess || hasCoding
 
   const buyModule = (plan: ModulePlan) => {
     if (!token || buyingPlan) return
@@ -236,19 +247,6 @@ const CompanyGridPage = () => {
 
   const goToCompany = (companyName: string) => navigate(`/student/company-rounds/${encodeURIComponent(companyName)}`)
 
-  if (loading) return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh', background: PAGE_BG, gap: 12 }}>
-      <Spinner animation="border" style={{ color: '#ff7a00' }} />
-      <p style={{ color: PAGE_GRAY, margin: 0, fontSize: '0.85rem' }}>Loading companies…</p>
-    </div>
-  )
-
-  if (error) return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh', background: PAGE_BG, gap: 12 }}>
-      <div style={{ background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: 10, padding: '16px 24px', color: '#dc2626', fontSize: '0.85rem' }}>{error}</div>
-    </div>
-  )
-
   return (
     <div style={{ minHeight: '100vh', background: PAGE_BG, display: 'flex', flexDirection: 'column' }}>
 
@@ -260,20 +258,20 @@ const CompanyGridPage = () => {
       }}>
         <div>
           <div style={{ fontWeight: 800, color: PAGE_TEXT, fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' as const }}>
-            Company Mock Interviews
-            {!hasAccess && (
+            Interview Experience
+            {!tabUnlocked && (
               <span title="Unlock this module, or subscribe to a full plan" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: '#ff7a00', fontSize: '0.8rem', fontWeight: 700 }}>
                 <Lock size={12} />(Premium Module)
               </span>
             )}
           </div>
           <div style={{ fontSize: '0.75rem', color: PAGE_GRAY, marginTop: 3 }}>
-            Choose a company to practice its mock interview papers.
+            {tab === 'papers' ? 'Choose a company to practice its mock interview papers.' : 'Choose a company to see its interview rounds, topics to prepare, and practice questions with answers.'}
           </div>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0, flexWrap: 'wrap' as const }}>
-          <div style={{ position: 'relative', width: 220 }}>
+          {!openSlug && <div style={{ position: 'relative', width: 220 }}>
             <FiSearch size={13} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: PAGE_GRAY }} />
             <input
               placeholder="Search company"
@@ -284,7 +282,7 @@ const CompanyGridPage = () => {
                 border: `1px solid ${PAGE_BORDER}`, background: PAGE_BG, color: PAGE_TEXT, fontSize: '0.82rem',
               }}
             />
-          </div>
+          </div>}
 
           <div style={{
             background: 'rgba(255,122,0,0.05)', border: '1px solid rgba(255,122,0,0.18)',
@@ -295,7 +293,7 @@ const CompanyGridPage = () => {
             <div style={{ fontWeight: 700, color: PAGE_TEXT, fontSize: '0.8rem' }}>Level Up Your Interview Skills</div>
           </div>
 
-          {!hasAccess && (() => {
+          {!tabUnlocked && (() => {
             const price6 = (moduleInfo?.plans?.['6months'] ?? 19900) / 100
             const price12 = (moduleInfo?.plans?.['12months'] ?? 34900) / 100
             const betterValue = price12 / 12 < price6 / 6
@@ -354,9 +352,39 @@ const CompanyGridPage = () => {
         </div>
       )}
 
+      {/* Tabs */}
+      <div role="tablist" style={{ display: 'flex', gap: 4, padding: '0 24px', background: CARD_BG, borderBottom: `1px solid ${PAGE_BORDER}` }}>
+        {([['experiences', 'Interview Guides']] as const).map(([k, label]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k}
+            onClick={() => { setSearch(''); setParams(k === 'papers' ? { tab: 'papers' } : {}) }}
+            style={{
+              background: 'none', border: 'none', padding: '12px 16px', marginBottom: -1, cursor: 'pointer', fontSize: '0.84rem',
+              fontWeight: tab === k ? 700 : 500, color: tab === k ? '#ff7a00' : PAGE_GRAY,
+              borderBottom: tab === k ? '2.5px solid #ff7a00' : '2.5px solid transparent',
+            }}>{label}</button>
+        ))}
+      </div>
+
       {/* Grid */}
       <div style={{ padding: 24, flex: 1 }}>
-        {filteredGroups.length === 0 ? (
+        {tab === 'experiences' ? (
+          <InterviewExperiences
+            slug={openSlug}
+            onOpen={s => setParams({ company: s })}
+            onClose={() => setParams({})}
+            companySearch={search}
+            onPractice={name => navigate(`/student/problem-statement?company=${encodeURIComponent(name)}`)}
+            isPending={!tabUnlocked}
+            codingPending={!hasCoding}
+          />
+        ) : loading ? (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '80px 0', gap: 12 }}>
+            <Spinner animation="border" style={{ color: '#ff7a00' }} />
+            <p style={{ color: PAGE_GRAY, margin: 0, fontSize: '0.85rem' }}>Loading companies…</p>
+          </div>
+        ) : error ? (
+          <div style={{ maxWidth: 480, margin: '40px auto', textAlign: 'center', background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: 10, padding: '16px 24px', color: '#dc2626', fontSize: '0.85rem' }}>{error}</div>
+        ) : filteredGroups.length === 0 ? (
           <div style={{ textAlign: 'center', color: PAGE_GRAY, padding: '60px 0', fontSize: '0.85rem' }}>
             No companies found.
           </div>

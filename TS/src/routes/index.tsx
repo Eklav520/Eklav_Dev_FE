@@ -1237,7 +1237,7 @@ export const studentRoutes: RoutesProps[] = [
   { path: '/student/startup-centre/showcase/:id', name: 'Startup Showcase', element: <StudentStartupShowcaseDetail /> },
   {
     path: '/student/company-rounds',
-    name: 'Company Rounds',
+    name: 'Interview Experience',
     element: <StudentCompanyRounds />,
   },
   {

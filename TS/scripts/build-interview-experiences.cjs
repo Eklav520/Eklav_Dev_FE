@@ -1,11 +1,11 @@
 /**
- * Builds the "Interview Experiences" data for the student Code Challenge page from
+ * Builds the company list and "More reading" links for the student Interview Experience page from
  * github.com/realabbas/big-companies-interview-questions (cloned next to Eklav_Dev_FE).
  * The repo only holds article titles + links (mostly GeeksforGeeks interview-experience posts).
  *
  *   node scripts/build-interview-experiences.cjs [path-to-cloned-repo]
  *
- * Output: public/interview-experiences.json
+ * Output: public/interview-experiences.json, and the backend's company list (Eklav_Dev_BE/src/assets/interviewCompanies.json)
  *   [{ s: slug, n: name, tag?: url of the company's GeeksforGeeks tag page,
  *      a: [[title, url, kinds: string, year: number|0], ...] }]   in the README order (most-covered companies first)
  *   kinds is a comma list of: on-campus, off-campus, internship, experienced, fresher
@@ -41,9 +41,25 @@ const kindsOf = t => {
   return k.join(',')
 }
 
+// The repo files articles by the first word of their title, so some "companies" are really problem titles
+// or misspelt. Names checked against the articles in each file; null = no company of its own.
+const FIX = {
+  247: '[24]7.ai', abco: 'Advisory Board (ABCO)', athena: 'athenahealth', axio: 'AXIO-NET', bharat: 'Bharat Petroleum (BPCL)', c: 'C-DOT',
+  capegemini: 'Capgemini', click: 'Click Labs', coivam: 'Coviam', computer: 'Computer Sciences Corporation (CSC)', connect: 'Xome',
+  expand: 'Thoughtworks', eze: 'Eze Software', fab: 'Fab.com', gemini: 'Gemini Solutions', generate: 'Akamai', global: 'GlobalLogic', google: 'Google',
+  grey: 'GreyOrange', hackwithinfy: 'Infosys', hewlett: 'Hewlett Packard (HP)', interview: '1mg', itc: 'ITC Infotech', ivtl: 'IVTL Infoview',
+  latent: 'LatentView Analytics', leftrightmindlrm: 'LeftRightMind', lowes: "Lowe's", maximum: 'Epic Systems', media: 'Media.net',
+  minimum: 'Housing.com', mountain: 'Chai Point', msupply: 'mSupply', nagarrow: 'Nagarro', ntt: 'NTT DATA', pnb: 'PNB MetLife', print: 'BrowserStack',
+  ps: 'PSTakeCare', puzzle: 'FICO', royal: 'Royal Bank of Scotland', stack: 'Kritikal Solutions', subset: 'Drishti-Soft', sumo: 'Sumo Logic',
+  travel: 'Travel Triangle', wd: 'WD SanDisk', why: 'Zoomcar',
+  android: null, anmol: null, efficiently: null, find: null, iit: null, introduction: null, median: null, merge: null, ni: null, optimal: null,
+  process: null, product: null, program: null, sep: null, telephonic: null, union: null,
+}
+
 const out = []
 const dir = path.join(SRC, 'companies')
 for (const slug of fs.readdirSync(dir).sort()) {
+  if (FIX[slug] === null) continue
   const file = path.join(dir, slug, `${slug}.md`)
   if (!fs.existsSync(file)) continue
   const seen = new Set()
@@ -57,7 +73,7 @@ for (const slug of fs.readdirSync(dir).sort()) {
     a.push([title, url, kindsOf(title), year])
   }
   if (!a.length) continue
-  const entry = { s: slug, n: names[slug] || titleCase(slug), a }
+  const entry = { s: slug, n: FIX[slug] || names[slug] || titleCase(slug), a }
   if (tags[slug]) entry.tag = tags[slug].url
   out.push(entry)
 }
@@ -69,4 +85,7 @@ for (const [slug, t] of Object.entries(tags)) {
 const rk = c => rank[c.s] ?? (c.a.length ? 9000 : 9999)
 out.sort((x, y) => rk(x) - rk(y) || x.n.localeCompare(y.n))
 fs.writeFileSync(OUT, JSON.stringify(out))
+// The API only writes guides for companies on this list, in the same order (the first ones are free)
+const BE = path.resolve(__dirname, '../../../Eklav_Dev_BE/src/assets')
+if (fs.existsSync(BE)) fs.writeFileSync(path.join(BE, 'interviewCompanies.json'), `[\n${out.map(c => `  ${JSON.stringify({ s: c.s, n: c.n })}`).join(',\n')}\n]\n`)
 console.log(`${out.length} companies, ${out.reduce((s, c) => s + c.a.length, 0)} articles → ${OUT}`)

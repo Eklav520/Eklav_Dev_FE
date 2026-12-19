@@ -91,7 +91,7 @@ const FULL_NAV_TREE = [
     children: [
       { key: 'aptitude',   label: 'Aptitude Preparation' },
       { key: 'coding',     label: 'Code Challenge' },
-      { key: 'byCompany',  label: 'By Company' },
+      { key: 'byCompany',  label: 'Interview Experience' },
       { key: 'compiler',   label: 'Compiler' },
     ]
   },

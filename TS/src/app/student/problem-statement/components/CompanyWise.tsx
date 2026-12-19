@@ -46,7 +46,7 @@ type Props = {
   completedIds: number[]
   isPending?: boolean
   onSelect: (p: Problem) => void
-  /** Company name to open on (e.g. from the Interview Experiences tab). */
+  /** Company name to open on (e.g. from the Interview Experience page). */
   focus?: string
 }
 

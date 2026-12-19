@@ -655,7 +655,7 @@ const StudentCompanyInterviewPage = ({ companyFilter }: { companyFilter?: string
 
         {companyFilter && (
           <button
-            onClick={() => navigate('/student/company-rounds')}
+            onClick={() => navigate('/student/company-rounds?tab=papers')}
             style={{
               display: 'flex', alignItems: 'center', gap: 6, background: CARD_BG, border: 'none',
               borderBottom: `1px solid ${PAGE_BORDER}`, color: '#ff7a00', fontWeight: 700, fontSize: '0.75rem',

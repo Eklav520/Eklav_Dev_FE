@@ -937,7 +937,7 @@ export const STUDENT_MENU_ITEMS: MenuItemType[] = [
       },
       {
         key: 'companyInterview',
-        label: 'By Company', 
+        label: 'Interview Experience',
         icon: FaUserTie, 
         url: '/student/company-rounds',
         parentKey: 'preparation',
