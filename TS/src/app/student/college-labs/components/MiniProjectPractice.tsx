@@ -172,7 +172,7 @@ const MiniProjectPractice = ({ projectId, api, editable, onFlush, onOpenCode, on
             {p.tests.length + p.hiddenTests > 0 && <span className="pp-chip">{p.tests.length + p.hiddenTests} tests{p.hiddenTests ? ` · ${p.hiddenTests} hidden` : ''}</span>}
           </div>
           {p.tests.length + p.hiddenTests === 0 ? (
-            <div className="pp-empty">Your faculty hasn’t added tests for this project yet.</div>
+            <div className="pp-empty">No tests have been added for this project yet.</div>
           ) : isBrowser ? (
             <div className="pp-empty">Tests run for console projects (Java, Python, C, C++, Node.js…). Your project runs in the Preview, so check its features there.</div>
           ) : (
@@ -866,11 +866,12 @@ export const gateFrom = (pr: Practice, hasCode: boolean, prev: ReviewGate | null
 export const reviewMissing = (g: ReviewGate | null) => !!g && g.hasCode && !g.review
 export const vivaMissing = (g: ReviewGate | null) => !!g && g.hasCode && g.vivaBest === null
 
-export const AiReviewCard = ({ projectId, api, gate, editable, onFlush, onGate, onOpenCode }: {
+export const AiReviewCard = ({ projectId, api, gate, editable, selfPaced, onFlush, onGate, onOpenCode }: {
   projectId: string
   api: Api
   gate: ReviewGate | null
   editable: boolean
+  selfPaced?: boolean
   onFlush: () => Promise<boolean>
   onGate: (g: ReviewGate) => void
   onOpenCode: (file: string, line: number) => void
@@ -897,7 +898,7 @@ export const AiReviewCard = ({ projectId, api, gate, editable, onFlush, onGate, 
         <span className="ar-ico"><Bot size={18} /></span>
         <div>
           <h4>AI Code Review</h4>
-          <p>{r ? 'Your faculty will see this score with your submission.' : gate.hasCode ? 'Required before you submit. Eklav AI scores your workspace code out of 100.' : 'Write your code in Open Workspace to get an AI score.'}</p>
+          <p>{r ? (selfPaced ? 'Fix the issues below to improve your score, then review again.' : 'Your faculty will see this score with your submission.') : gate.hasCode ? 'Required before you submit. Eklav AI scores your workspace code out of 100.' : 'Write your code in Open Workspace to get an AI score.'}</p>
         </div>
         {r ? <span className="ar-badge is-ok"><CheckCircle2 size={13} /> Done</span>
           : gate.hasCode ? <span className="ar-badge is-need"><AlertTriangle size={13} /> Required</span> : null}

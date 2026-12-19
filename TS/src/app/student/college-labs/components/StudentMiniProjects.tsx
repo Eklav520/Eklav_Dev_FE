@@ -31,6 +31,7 @@ type Deliverable = { key: string; label: string; hint: string; required: boolean
 type Project = {
   _id: string; title: string; technology: string; summary: string; problemStatement: string
   requirements: string[]; requirementsHtml?: string; deliverables: Deliverable[]; dueDate: string | null; maxMarks: number
+  selfPaced?: boolean   // eklav.in student: no faculty evaluates or replies
 }
 type SubFile = { deliverable: string; name: string; size: number; type: string; uploadedAt: string; url: string }
 type Message = { _id: string; fromRole: 'student' | 'faculty'; authorName: string; text: string; at: string }
@@ -137,6 +138,7 @@ const StudentMiniProjects = () => {
 
   const [list, setList] = useState<ListItem[] | null>(null)
   const [note, setNote] = useState('')
+  const [selfPaced, setSelfPaced] = useState(false)   // eklav.in: library projects, no college or faculty
   const [error, setError] = useState('')
   const [open, setOpen] = useState<{ id: string; tab: Tab } | null>(null)
   // completion certificate (same design as the course certificate)
@@ -147,7 +149,7 @@ const StudentMiniProjects = () => {
   const loadList = () => {
     setError('')
     api('/student/list')
-      .then(j => { setList(j.data || []); setNote(j.message || ''); setCertInfo(j.certificate || null) })
+      .then(j => { setList(j.data || []); setNote(j.message || ''); setSelfPaced(!!j.selfPaced); setCertInfo(j.certificate || null) })
       .catch(e => { setError(e.message); setList([]) })
   }
   useEffect(() => { if (token) loadList() }, [token]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -159,10 +161,10 @@ const StudentMiniProjects = () => {
         const handedIn = (list ?? []).filter(p => p.status === 'submitted' || p.status === 'evaluated').length
         return (
           <div className="mp-list-head">
-            <div className="mp-h2">Assigned Mini Projects {list ? `(${list.length})` : ''}</div>
+            <div className="mp-h2">{selfPaced ? 'Mini Projects' : 'Assigned Mini Projects'} {list ? `(${list.length})` : ''}</div>
             {list && list.length > 0 && (
               <button type="button" className="mp-record-btn" disabled={!handedIn || !token}
-                title={handedIn ? 'Open a printable record of your submitted projects to hand in to your faculty' : 'Submit a project first, then download your record'}
+                title={handedIn ? selfPaced ? 'Open a printable record of your submitted projects' : 'Open a printable record of your submitted projects to hand in to your faculty' : 'Submit a project first, then download your record'}
                 onClick={() => token && openMiniProjectRecord({ token, baseURL })}>
                 <Printer size={15} /> Download Mini Project Record ({handedIn})
               </button>
@@ -179,7 +181,7 @@ const StudentMiniProjects = () => {
         <div className="mp-empty">
           <FolderKanban size={34} style={{ color: '#cbd5e1' }} />
           <div style={{ fontWeight: 700, color: TEXT }}>No mini projects yet</div>
-          <div>{note || 'Your institute has not assigned a mini project to your batch yet.'}</div>
+          <div>{note || (selfPaced ? 'New projects will appear here soon.' : 'Your institute has not assigned a mini project to your batch yet.')}</div>
         </div>
       ) : (
         <div className="mp-cards">
@@ -228,7 +230,7 @@ const StudentMiniProjects = () => {
                             </>
                           )
                         })()
-                      : <div className="mp-due-v mp-score-none">{p.status === 'submitted' ? 'Awaiting review' : `— / ${p.maxMarks}`}</div>}
+                      : <div className="mp-due-v mp-score-none">{p.status === 'submitted' ? (selfPaced ? 'Submitted' : 'Awaiting review') : `— / ${p.maxMarks}`}</div>}
                   </div>
                 </div>
                 <div className="mp-card-act">
@@ -244,7 +246,7 @@ const StudentMiniProjects = () => {
                         {certFor?._id === p._id && certMode === 'download' ? <Loader2 size={13} className="mp-spin" /> : <Download size={13} />} Certificate
                       </button>
                     </div>
-                  ) : (
+                  ) : selfPaced ? null : (
                     <div className="mp-cert-note" title="Available once your faculty evaluates the project"><BadgeCheck size={12} /> Certificate after evaluation</div>
                   )}
                 </div>
@@ -476,7 +478,7 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
     try {
       const j = await api(`/student/${id}/submit`, { method: 'POST' })
       setSub(j.submission); setConfirm(false)
-      say(true, 'Project submitted. Your faculty will evaluate it.')
+      say(true, project?.selfPaced ? 'Project submitted.' : 'Project submitted. Your faculty will evaluate it.')
     } catch (e: any) { say(false, e.message); setConfirm(false) } finally { setSubmitting(false) }
   }
 
@@ -569,7 +571,7 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
                           if (d.templateUrl) {
                             return (
                               <a className="mp-tpl-link" href={d.templateUrl} target="_blank" rel="noopener noreferrer" title={d.templateName}>
-                                <FileDown size={13} /> Template from your faculty
+                                <FileDown size={13} /> {project.selfPaced ? 'Template' : 'Template from your faculty'}
                               </a>
                             )
                           }
@@ -694,9 +696,9 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
           </button>
         )}
         <div className="mp-tabs">
-          <button className={`mp-tab mp-tab-chat${chatOpen ? ' is-chat' : ''}`} onClick={() => setChatOpen(o => !o)} aria-expanded={chatOpen}>
+          {!project.selfPaced && <button className={`mp-tab mp-tab-chat${chatOpen ? ' is-chat' : ''}`} onClick={() => setChatOpen(o => !o)} aria-expanded={chatOpen}>
             <MessageSquare size={15} /> Discussion{sub?.messages.length ? ` (${sub.messages.length})` : ''}
-          </button>
+          </button>}
           <button className="mp-tab mp-tab-full" onClick={togglePageFullscreen} title={isFull ? 'Exit full screen' : 'Full screen'} aria-label={isFull ? 'Exit full screen' : 'Full screen'} aria-pressed={isFull}>
             {isFull ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
           </button>
@@ -928,7 +930,7 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
       {curStep.d && (() => {
         const d = curStep.d
         const src = d.key === sourceKey, conc = d.key === concKey
-        const tips = STEP_TIPS[d.key] || (d.hint ? [d.hint] : ['Upload the file your faculty asked for.'])
+        const tips = STEP_TIPS[d.key] || (d.hint ? [d.hint] : ['Upload the file for this step.'])
         const slotBox = (
           <div className="mp-box">
             <div className="mp-box-h" style={{ marginBottom: 12 }}>{d.label}{d.required ? <span className="mp-req">*</span> : <em className="mp-opt">optional</em>}</div>
@@ -979,6 +981,7 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
                 api={api}
                 gate={gate}
                 editable={editable}
+                selfPaced={project.selfPaced}
                 onFlush={async () => (wsRef.current ? wsRef.current.flush() : true)}
                 onGate={setGate}
                 onOpenCode={openCode}
@@ -989,7 +992,7 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
               {!editable && sub && (
                 <div className="mp-flash" style={{ color: '#1d4ed8', background: '#eff6ff', borderColor: '#bfdbfe', margin: '0 0 12px' }}>
                   <Clock size={15} /> Submitted on {fmtDate(sub.submittedAt, true)}.{' '}
-                  {status === 'evaluated' ? 'Your faculty has evaluated it; see Project Details.' : 'Files are locked while your faculty evaluates it.'}
+                  {status === 'evaluated' ? 'Your faculty has evaluated it; see Project Details.' : project.selfPaced ? 'Your files are locked.' : 'Files are locked while your faculty evaluates it.'}
                 </div>
               )}
               <div className="mp-files">
@@ -1015,7 +1018,7 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
                 {status === 'submitted' || status === 'evaluated' ? 'Project Submitted' : !ready ? `${work.filter(st => st.done).length} of ${work.length} steps done` : 'All Set to Submit!'}
               </div>
               <div className="mp-muted" style={{ textAlign: 'center' }}>
-                {status === 'submitted' || status === 'evaluated' ? 'Your faculty can now see your files.'
+                {status === 'submitted' || status === 'evaluated' ? (project.selfPaced ? 'Download your Mini Project Record from the project list.' : 'Your faculty can now see your files.')
                   : !ready ? 'Finish every step to submit.' : 'Every step is done. Submit when you are ready.'}
               </div>
               <ul className="mp-ready-list">
@@ -1118,12 +1121,12 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
         <div className="mp-modal" onClick={() => !submitting && setConfirm(false)}>
           <div className="mp-modal-box" onClick={e => e.stopPropagation()}>
             <div className="mp-box-h">Submit “{project.title}”?</div>
-            <p className="mp-muted" style={{ margin: '8px 0 14px' }}>After submitting you can’t change the files. Your faculty will evaluate the project.</p>
+            <p className="mp-muted" style={{ margin: '8px 0 14px' }}>After submitting you can’t change the files.{project.selfPaced ? '' : ' Your faculty will evaluate the project.'}</p>
             {gate?.review && (
               <div className="mp-confirm-ai">
                 <span>AI Code Review</span>
                 <b style={{ color: gate.review.score >= 65 ? '#16a34a' : gate.review.score >= 45 ? '#d97706' : '#dc2626' }}>{gate.review.score}/100</b>
-                <small>Your faculty sees this score. You can still improve your code and review again before submitting.</small>
+                <small>{project.selfPaced ? '' : 'Your faculty sees this score. '}You can still improve your code and review again before submitting.</small>
               </div>
             )}
             <div className="mp-actions" style={{ border: 'none', padding: 0 }}>

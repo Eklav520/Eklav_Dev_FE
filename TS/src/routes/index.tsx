@@ -1210,7 +1210,7 @@ export const studentRoutes: RoutesProps[] = [
   },
   {
     path: '/student/mini-projects',
-    name: 'Mini Projects - CSE',
+    name: 'Intern Projects',
     element: <StudentMiniProjectsPage />,
   },
   {

@@ -124,7 +124,7 @@ const MiniProjectLibrary = () => {
       <PageHeader
         icon={FaBook}
         title="Mini Project Library"
-        subtitle="Write projects once and give colleges access. Their students do the project and their faculty review it."
+        subtitle="Every project here is open to students on eklav.in. Give colleges access and their students do it too, reviewed by their faculty."
         actions={
           <Tabs<Section> value={section} onChange={setSection} items={[
             { value: 'projects', label: 'Projects', icon: FaLayerGroup, count: rows?.length ?? '—' },
@@ -252,7 +252,7 @@ const MiniProjectLibrary = () => {
       <Modal show={!!toDelete} onHide={() => !deleting && setToDelete(null)} centered contentClassName="aui-modal" backdropClassName="aui-backdrop">
         <div className="aui-modal-body">
           <h3 style={{ fontSize: '1rem', fontWeight: 700 }}>Delete “{toDelete?.title}”?</h3>
-          <p className="aui-hint" style={{ fontSize: '0.82rem' }}>It is removed from the library permanently. No college has it, so no student work is affected.</p>
+          <p className="aui-hint" style={{ fontSize: '0.82rem' }}>It is removed from the library permanently. No college has it. If students on eklav.in have already worked on it, it can’t be deleted.</p>
         </div>
         <div className="aui-modal-foot">
           <button type="button" className="aui-btn" disabled={deleting} onClick={() => setToDelete(null)}>Cancel</button>

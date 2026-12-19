@@ -22,6 +22,7 @@ type RecordProject = {
   code: { path: string; content: string; truncated: boolean }[]; codeOmitted: number
 }
 type RecordData = {
+  selfPaced?: boolean   // eklav.in student: no college, no faculty evaluation
   student: { name: string; email: string; rollNumber: string; branch: string; department: string; year: string }
   college: { name: string; logo: string }
   projects: RecordProject[]
@@ -71,16 +72,16 @@ export async function openMiniProjectRecord({ token, baseURL, studentId }: { tok
 
 export function buildRecordHtml(data: RecordData, baseURL: string) {
   // Only the projects the student has submitted; pending ones are not part of the record
-  const { student, college, projects, progress: prog } = data
+  const { student, college, projects, progress: prog, selfPaced } = data
   const awaiting = prog.submitted - prog.evaluated
   const score = prog.maxMarks ? Math.round((prog.marks / prog.maxMarks) * 100) : null
   const status =
-    score == null ? { label: 'Awaiting Evaluation', tone: 'warn' }
+    score == null ? (selfPaced ? { label: 'Submitted', tone: 'good' } : { label: 'Awaiting Evaluation', tone: 'warn' })
     : score >= 85 ? { label: 'Excellent', tone: 'good' }
     : score >= 70 ? { label: 'Good', tone: 'good' }
     : score >= 50 ? { label: 'Average', tone: 'warn' }
     : { label: 'Needs Improvement', tone: 'bad' }
-  const note = awaiting
+  const note = selfPaced ? 'Self-paced projects completed on Eklav.' : awaiting
     ? `${awaiting} project${awaiting === 1 ? ' is' : 's are'} awaiting the faculty's evaluation.`
     : 'All submitted projects are evaluated.'
   const logoUrl = new URL(logo, window.location.href).href
@@ -160,12 +161,12 @@ export function buildRecordHtml(data: RecordData, baseURL: string) {
     <div class="lr-cert">
       <h3>Certificate</h3>
       <p>This is to certify that <b>${esc(student.name || '________________')}</b>${student.rollNumber ? ` (Roll No. <b>${esc(student.rollNumber)}</b>)` : ''}${branchLine ? `, ${esc(branchLine)}` : ''},
-      has developed and submitted the <b>${prog.submitted}</b> mini project${prog.submitted === 1 ? '' : 's'} listed above at
-      <b>${esc(collegeName || 'the college')}</b> on the Eklav platform${prog.maxMarks ? `, securing <b>${num(prog.marks)} / ${num(prog.maxMarks)}</b> marks in the evaluated projects` : ''}.</p>
-      <div class="lr-signs">
+      has developed and submitted the <b>${prog.submitted}</b> mini project${prog.submitted === 1 ? '' : 's'} listed above${selfPaced ? '' : ` at
+      <b>${esc(collegeName || 'the college')}</b>`} on the Eklav platform${prog.maxMarks ? `, securing <b>${num(prog.marks)} / ${num(prog.maxMarks)}</b> marks in the evaluated projects` : ''}.</p>
+      ${selfPaced ? '' : `<div class="lr-signs">
         <div><i></i><span>Signature of the Faculty</span></div>
         <div><i></i><span>Signature of the HOD</span></div>
-      </div>
+      </div>`}
     </div>
   </section>`
 
@@ -228,9 +229,9 @@ export function buildRecordHtml(data: RecordData, baseURL: string) {
       <div><span>Evaluated by</span><b>${esc(p.evaluatedByName || 'Faculty')}</b></div>
       <div><span>Evaluated on</span><b>${p.evaluatedAt ? esc(fmtDate(p.evaluatedAt)) : '—'}</b></div>
       ${p.feedback ? `<div class="lr-wide"><span>Faculty Feedback</span><p>${esc(p.feedback).replace(/\n/g, '<br>')}</p></div>` : ''}
-    </div>` : '<p class="lr-text">Submitted and awaiting the faculty’s evaluation.</p>'}
+    </div>` : `<p class="lr-text">${selfPaced ? 'Submitted on Eklav.' : 'Submitted and awaiting the faculty’s evaluation.'}</p>`}
 
-    <div class="lr-signs lr-signs-3">
+    <div class="lr-signs lr-signs-3"${selfPaced ? ' hidden style="display:none"' : ''}>
       <div><i></i><span>Signature of the Student</span></div>
       <div><i></i><span>Marks Awarded</span></div>
       <div><i></i><span>Signature of the Faculty</span></div>

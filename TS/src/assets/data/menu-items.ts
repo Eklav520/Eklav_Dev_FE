@@ -1002,13 +1002,6 @@ export const STUDENT_MENU_ITEMS: MenuItemType[] = [
         parentKey: 'myColleges',
       },
       {
-        key: 'miniProjects',
-        label: 'Mini Projects - CSE',
-        icon: BsFolderCheck,
-        url: '/student/mini-projects',
-        parentKey: 'myColleges',
-      },
-      {
         key: 'miniProjectsEce',
         label: 'ECE Virtual Labs',
         icon: BsCpu,
@@ -1037,6 +1030,15 @@ export const STUDENT_MENU_ITEMS: MenuItemType[] = [
         parentKey: 'myColleges',
       },
     ],
+  },
+
+  // Shown on the main site (eklav.in) and on college sites. On a college site it follows the
+  // college's existing "My Colleges" / "Mini Projects" access settings (see StudentLayout).
+  {
+    key: 'miniProjects',
+    label: 'Intern Projects',
+    icon: BsFolderCheck,
+    url: '/student/mini-projects',
   },
 
   {
