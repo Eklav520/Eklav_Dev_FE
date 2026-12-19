@@ -26,6 +26,7 @@ type ListItem = {
   _id: string; title: string; technology: string; summary: string; dueDate: string | null; maxMarks: number
   deliverableCount: number; status: Status; uploaded: number; submittedAt: string | null; marks: number | null
   evaluatedAt?: string | null
+  image?: string; imagePending?: boolean   // thumbnail saved in the DB; pending while it is being made
 }
 type Deliverable = { key: string; label: string; hint: string; required: boolean; maxMarks?: number; templateName?: string; templateSize?: number; templateUrl?: string }
 type Project = {
@@ -144,6 +145,24 @@ const HeroArt = () => (
   </svg>
 )
 
+// the project's saved picture, or its icon while there is none
+const CardThumb = ({ p, baseURL }: { p: ListItem; baseURL: string }) => {
+  const [broken, setBroken] = useState(false)
+  const ic = projectIcon(p.title)
+  if (p.image && !broken) {
+    // crossOrigin: the API picks the college from the Origin header, which plain <img> requests leave out
+    return <img className="mp-card-img" src={`${baseURL}${p.image}`} alt="" width={132} height={99} loading="lazy" decoding="async" crossOrigin="anonymous" onError={() => setBroken(true)} />
+  }
+  return <span className={`mp-card-img is-icon${p.imagePending ? ' is-pending' : ''}`} style={{ color: ic.color, background: ic.bg }}><ic.Icon size={30} /></span>
+}
+
+const PAGE_SIZE = 30
+// page numbers to show: first, last and the current page's neighbours, with 0 marking a gap
+const pageNumbers = (page: number, pages: number) => {
+  const keep = Array.from({ length: pages }, (_, i) => i + 1).filter(n => n === 1 || n === pages || Math.abs(n - page) <= 1)
+  return keep.flatMap((n, i) => (i > 0 && n - keep[i - 1] > 1 ? [0, n] : [n]))
+}
+
 const StudentMiniProjects = () => {
   const { user } = useAuthContext()
   const { profile } = useProfile()
@@ -170,6 +189,16 @@ const StudentMiniProjects = () => {
   const [certFor, setCertFor] = useState<ListItem | null>(null)
   const [certMode, setCertMode] = useState<'preview' | 'download'>('preview')
 
+  const [pageNo, setPageNo] = useState(1)
+  const listTop = useRef<HTMLDivElement>(null)
+  const pages = Math.max(1, Math.ceil((list?.length ?? 0) / PAGE_SIZE))
+  const page = Math.min(pageNo, pages)
+  const from = (page - 1) * PAGE_SIZE
+  const goToPage = (n: number) => {
+    setPageNo(n)
+    listTop.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+  }
+
   const loadList = () => {
     setError('')
     api('/student/list')
@@ -177,6 +206,19 @@ const StudentMiniProjects = () => {
       .catch(e => { setError(e.message); setList([]) })
   }
   useEffect(() => { if (token) loadList() }, [token]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // pictures still being made: look again every 15 s, for at most 10 minutes
+  const imagePolls = useRef(0)
+  const imagesPending = !!list?.some(p => p.imagePending)
+  useEffect(() => {
+    if (!imagesPending || open || imagePolls.current >= 40) return
+    const t = setTimeout(() => {
+      imagePolls.current++
+      // a failed look keeps the list as it is and tries again
+      api('/student/list').then(j => setList(j.data || [])).catch(() => setList(l => l && [...l]))
+    }, 15000)
+    return () => clearTimeout(t)
+  }, [list, imagesPending, open]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="mp">
@@ -205,7 +247,7 @@ const StudentMiniProjects = () => {
               <HeroArt />
             </div>
             {list && total > 0 && (
-              <div className="mp-list-head">
+              <div className="mp-list-head" ref={listTop}>
                 <div className="mp-h2">{selfPaced ? 'All Projects' : 'Assigned Projects'} <span className="mp-count">{total}</span></div>
                 <button type="button" className="mp-record-btn" disabled={!handedIn || !token}
                   title={handedIn ? selfPaced ? 'Open a printable record of your submitted projects' : 'Open a printable record of your submitted projects to hand in to your faculty' : 'Submit a project first, then download your record'}
@@ -232,9 +274,8 @@ const StudentMiniProjects = () => {
         </div>
       ) : (
         <div className="mp-cards">
-          {list.map(p => {
+          {list.slice(from, from + PAGE_SIZE).map(p => {
             const overdue = isOverdue(p.dueDate) && (p.status === 'not_started' || p.status === 'draft')
-            const ic = projectIcon(p.title)
             return (
               <div key={p._id} className="mp-card" onClick={() => {
                 // Start Project / Resume open the project in browser full screen (must start inside the click);
@@ -242,7 +283,7 @@ const StudentMiniProjects = () => {
                 if (p.status === 'not_started' || p.status === 'draft') enterFullscreen()
                 setOpen({ id: p._id, tab: p.status === 'draft' ? 'resume' : 'details' })
               }}>
-                <span className="mp-card-ico" style={{ color: ic.color, background: ic.bg }}><ic.Icon size={26} /></span>
+                <CardThumb p={p} baseURL={baseURL} />
                 <div className="mp-card-main">
                   <div className="mp-card-title">{p.title}</div>
                   <div className="mp-chips">
@@ -300,6 +341,18 @@ const StudentMiniProjects = () => {
               </div>
             )
           })}
+          {pages > 1 && (
+            <nav className="mp-pager" aria-label="Project pages">
+              <span className="mp-pager-info">Showing <b>{from + 1}–{Math.min(from + PAGE_SIZE, list.length)}</b> of <b>{list.length}</b> projects</span>
+              <div className="mp-pager-btns">
+                <button type="button" disabled={page === 1} onClick={() => goToPage(page - 1)}><ChevronLeft size={16} /> Previous</button>
+                {pageNumbers(page, pages).map((n, i) => n === 0
+                  ? <span key={`gap${i}`} className="mp-pager-gap">…</span>
+                  : <button type="button" key={n} className={n === page ? 'is-on' : ''} aria-label={`Page ${n}`} aria-current={n === page ? 'page' : undefined} onClick={() => goToPage(n)}>{n}</button>)}
+                <button type="button" disabled={page === pages} onClick={() => goToPage(page + 1)}>Next <ChevronRight size={16} /></button>
+              </div>
+            </nav>
+          )}
         </div>
       )}
       {certFor && (() => {
@@ -1295,6 +1348,24 @@ const Styles = () => (
     .mp-record-btn:hover:not(:disabled) { background: #fff7ed; border-color: #f97316; }
     .mp-record-btn:focus-visible { outline: 2px solid #f97316; outline-offset: 2px; }
     .mp-record-btn:disabled { border-color: ${BORDER}; color: #64748b; background: #f8fafc; cursor: not-allowed; box-shadow: none; }
+    .mp-list-head { scroll-margin-top: 96px; }
+    .mp-pager { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+    .mp-pager-info { font-size: .86rem; color: #64748b; }
+    .mp-pager-info b { color: #334155; font-weight: 700; }
+    .mp-pager-btns { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .mp-pager-btns button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 38px; height: 38px; margin: 0; padding: 0 12px; border: 1px solid ${BORDER}; border-radius: 10px;
+      background: #fff; color: #334155; font-size: .86rem; font-weight: 600; line-height: 1; cursor: pointer; transition: background .15s, border-color .15s; }
+    .mp-pager-btns button:hover:not(:disabled):not(.is-on) { border-color: #fdba74; background: #fff7ed; color: #c2410c; }
+    .mp-pager-btns button.is-on { border-color: #f97316; background: #fff7ed; color: #c2410c; font-weight: 700; cursor: default; }
+    .mp-pager-btns button:focus-visible { outline: 2px solid #f97316; outline-offset: 2px; }
+    .mp-pager-btns button:disabled { color: #94a3b8; background: #f8fafc; cursor: not-allowed; }
+    .mp-pager-gap { padding: 0 4px; color: #94a3b8; }
+    .mp-card-img { flex-shrink: 0; width: 132px; height: 99px; border-radius: 12px; object-fit: cover; background: #e2e8f0; }
+    .mp-card-img.is-icon { display: grid; place-items: center; }
+    .mp-card-img.is-pending { animation: mp-pulse 1.6s ease-in-out infinite; }
+    @keyframes mp-pulse { 50% { opacity: .55; } }
+    @media (prefers-reduced-motion: reduce) { .mp-card-img.is-pending { animation: none; } }
+    @media (max-width: 600px) { .mp-card-img { width: 100%; height: auto; aspect-ratio: 16 / 9; } }
     .mp-hero { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 22px; padding: 24px 28px; border-radius: 16px; border: 1px solid rgba(56,189,248,.2);
       background: radial-gradient(520px 220px at 88% 60%, rgba(37,99,235,.35), transparent 70%), linear-gradient(110deg, #0a1122 0%, #0c1a3a 55%, #0b2552 100%); box-shadow: 0 18px 40px -22px rgba(37,99,235,.7); }
     .mp-hero-txt { min-width: 0; }
