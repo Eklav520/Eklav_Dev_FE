@@ -41,7 +41,6 @@ const Materials = () => {
           {selectedBook && (
             <BookReaderFlip
               book={selectedBook}
-              onBack={handleClose}
             />
           )}
         </Modal.Body>

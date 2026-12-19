@@ -932,12 +932,24 @@
 }
 
 /* ===== RIGHT SIDE MENU ===== */
+.menu-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 900;
+    border: 0;
+    padding: 0;
+    background: rgba(0, 0, 0, 0.42);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    cursor: default;
+}
+
 .book-menu {
     position: absolute;
-    right: -320px;
+    right: -400px;
     top: 0;
-    width: 320px;
-    height: 100vh;
+    width: 400px;
+    height: 100%;
     background: #1a1a1a;
     border-left: 2px solid rgba(255, 122, 0, 0.3);
     transition: right 0.3s ease;
@@ -977,32 +989,8 @@
 
 .menu-content {
     flex: 1;
-    padding: 24px 16px;
+    padding: 24px 20px;
     overflow-y: auto;
-    color: #ffffff;
-}
-
-/* Close Button */
-.close-btn {
-    width: 100%;
-    padding: 12px;
-    background: transparent;
-    border: 2px solid #ff7a00;
-    color: #ff7a00;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 16px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    margin-bottom: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-}
-
-.close-btn:hover {
-    background: #ff7a00;
     color: #ffffff;
 }
 
@@ -1161,8 +1149,8 @@
 /* ===== RESPONSIVE DESIGN ===== */
 @media (max-width: 1024px) {
     .book-menu {
-        width: 280px;
-        right: -280px;
+        width: 340px;
+        right: -340px;
     }
 
     .page {
@@ -1211,8 +1199,8 @@
 
 @media (max-width: 480px) {
     .book-menu {
-        width: 240px;
-        right: -240px;
+        width: 300px;
+        right: -300px;
     }
 
     .page {

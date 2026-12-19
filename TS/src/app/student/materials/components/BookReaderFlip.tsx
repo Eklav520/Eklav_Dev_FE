@@ -9,7 +9,6 @@ interface PageChangeEvent {
 
 interface Props {
     book: any;
-    onBack: () => void;
 }
 
 type BookPage =
@@ -19,7 +18,7 @@ type BookPage =
     | { type: "interview" }
     | { type: "back-cover" };
 
-const BookReaderFlip = ({ book, onBack }: Props) => {
+const BookReaderFlip = ({ book }: Props) => {
     const [currentPage, setCurrentPage] = useState(0);
     const [dimensions, setDimensions] = useState({ width: 700, height: 560 });
     const [menuOpen, setMenuOpen] = useState(false);
@@ -83,15 +82,7 @@ const BookReaderFlip = ({ book, onBack }: Props) => {
                 const containerWidth = containerRef.current.clientWidth;
                 const containerHeight = containerRef.current.clientHeight;
 
-                let menuWidth = 320;
-                if (window.innerWidth <= 480) {
-                    menuWidth = 240;
-                } else if (window.innerWidth <= 768) {
-                    menuWidth = 280;
-                }
-
-                const menuOffset = menuOpen ? menuWidth : 0;
-                const availableWidth = Math.max(containerWidth - menuOffset - 40, 400); // Subtract padding
+                const availableWidth = Math.max(containerWidth - 40, 400);
 
                 // Calculate dimensions based on available space
                 let width = Math.min(800, availableWidth * 0.9);
@@ -122,7 +113,7 @@ const BookReaderFlip = ({ book, onBack }: Props) => {
             window.removeEventListener('resize', calculateDimensions);
             clearTimeout(timeoutId);
         };
-    }, [menuOpen]);
+    }, []);
 
     // Create book pages
     const bookPages: BookPage[] = [
@@ -398,20 +389,26 @@ const BookReaderFlip = ({ book, onBack }: Props) => {
 
     return (
         <div className="book-reader-container" ref={containerRef}>
+            {menuOpen && (
+                <button
+                    className="menu-backdrop"
+                    aria-label="Close chapter sidebar"
+                    onClick={() => setMenuOpen(false)}
+                />
+            )}
             {/* Right Side Menu */}
             <div className={`book-menu ${menuOpen ? 'open' : ''}`}>
                 <button
                     className="menu-toggle"
+                    type="button"
+                    aria-expanded={menuOpen}
+                    aria-label={menuOpen ? "Close chapter sidebar" : "Open chapter sidebar"}
                     onClick={() => setMenuOpen(!menuOpen)}
                 >
                     {menuOpen ? '→' : '←'}
                 </button>
 
                 <div className="menu-content">
-                    <button className="close-btn" onClick={onBack}>
-                        <span>✕</span> Close Book
-                    </button>
-
                     <div className="book-info-mini">
                         <h3>{book.title}</h3>
                         <p className="author">by {book.author}</p>

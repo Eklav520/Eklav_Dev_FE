@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { booksList } from "./data/booksList"
 import { coreBranches, coreBookKey } from "./data/core/coreBooks"
 import {
-  FaSearch, FaFilter, FaBook, FaStar, FaClock, FaBrain, FaChevronDown,
+  FaSearch, FaFilter, FaBookOpen, FaArrowRight, FaStar, FaClock, FaBrain, FaChevronDown,
   FaLaptopCode, FaMicrochip, FaBolt, FaCogs, FaHardHat,
 } from "react-icons/fa"
 import type { IconType } from "react-icons"
@@ -378,33 +378,14 @@ const BookLibrary = ({ onSelectBook }: Props) => {
                   </div>
 
                   <button
+                    type="button"
+                    className="bl-open-book"
+                    aria-label={`Open ${book.title}`}
                     onClick={() => onSelectBook(book.key)}
-                    style={{
-                      marginTop: "auto",
-                      width: "100%",
-                      background: CARD_BG,
-                      color: ORANGE,
-                      border: `1.5px solid ${ORANGE}`,
-                      borderRadius: 10,
-                      padding: "8px 0",
-                      fontSize: 12,
-                      fontWeight: 700,
-                      cursor: "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: 6,
-                    }}
-                    onMouseEnter={e => {
-                      (e.currentTarget as HTMLButtonElement).style.background = ORANGE
-                      ;(e.currentTarget as HTMLButtonElement).style.color = "#fff"
-                    }}
-                    onMouseLeave={e => {
-                      (e.currentTarget as HTMLButtonElement).style.background = CARD_BG
-                      ;(e.currentTarget as HTMLButtonElement).style.color = ORANGE
-                    }}
                   >
-                    <FaBook style={{ fontSize: 11 }} /> Open
+                    <FaBookOpen aria-hidden="true" />
+                    <span>Read book</span>
+                    <FaArrowRight className="bl-open-arrow" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -454,6 +435,13 @@ const BookLibrary = ({ onSelectBook }: Props) => {
         .bl-menu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: ${PAGE_TEXT}; font-size: 12.5px; padding: 8px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
         .bl-menu button:hover { background: rgba(255,107,0,.08); }
         .bl-menu button.on { background: rgba(255,107,0,.12); color: ${ORANGE}; font-weight: 700; }
+        .bl-open-book { margin-top: auto; width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 9px; padding: 10px 14px; border: 1px solid #e85d04; border-radius: 10px; background: ${ORANGE}; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .01em; cursor: pointer; box-shadow: 0 3px 8px rgba(255,107,0,.2); transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease; }
+        .bl-open-book:hover { background: #e85d04; box-shadow: 0 6px 14px rgba(255,107,0,.25); transform: translateY(-1px); }
+        .bl-open-book:active { transform: translateY(0); }
+        .bl-open-book:focus-visible { outline: 3px solid rgba(255,107,0,.28); outline-offset: 3px; }
+        .bl-open-book svg { font-size: 13px; }
+        .bl-open-arrow { transition: transform .18s ease; }
+        .bl-open-book:hover .bl-open-arrow { transform: translateX(3px); }
         @media (max-width: 767.98px) {
           .bl-hero { padding: 20px !important; }
           .bl-hero-img { display: none; }
