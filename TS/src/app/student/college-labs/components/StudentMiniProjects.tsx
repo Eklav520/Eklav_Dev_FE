@@ -4,7 +4,7 @@ import { Spinner } from 'react-bootstrap'
 import {
   ArrowRight, ChevronLeft, ChevronRight, Calendar, CheckCircle2, Check, Eye, FileText, FileCode2, Network, MonitorPlay, Bookmark,
   Trash2, Upload, Send, Target, ListChecks, Layers, Workflow, MessageSquare, Award, Clock, FolderKanban, AlertCircle,
-  X, FileDown, Download, BadgeCheck, Loader2, Lightbulb, Code2, Play, ShoppingCart, Landmark, BookOpen, HeartPulse, Hotel, GraduationCap, MessageCircle, Bus, Utensils, Users, Package, Gamepad2, Sparkles, Maximize2, Minimize2, Cpu, Microchip,
+  X, FileDown, Download, BadgeCheck, Loader2, Lightbulb, Code2, Play, ShoppingCart, Landmark, BookOpen, HeartPulse, Hotel, GraduationCap, MessageCircle, Bus, Utensils, Users, Package, Gamepad2, Search, Sparkles, Maximize2, Minimize2, Cpu, Microchip,
 } from 'lucide-react'
 import DOMPurify from 'dompurify'
 import { builtInTemplate, downloadTemplateDocx, type DeliverableTemplate } from './miniProjectTemplates'
@@ -26,6 +26,7 @@ type ListItem = {
   _id: string; title: string; technology: string; summary: string; dueDate: string | null; maxMarks: number
   deliverableCount: number; status: Status; uploaded: number; submittedAt: string | null; marks: number | null
   evaluatedAt?: string | null
+  completedCount?: number   // students who have submitted this project
   image?: string; imagePending?: boolean   // thumbnail saved in the DB; pending while it is being made
 }
 type Deliverable = { key: string; label: string; hint: string; required: boolean; maxMarks?: number; templateName?: string; templateSize?: number; templateUrl?: string }
@@ -156,6 +157,9 @@ const CardThumb = ({ p, baseURL }: { p: ListItem; baseURL: string }) => {
   return <span className={`mp-card-img is-icon${p.imagePending ? ' is-pending' : ''}`} style={{ color: ic.color, background: ic.bg }}><ic.Icon size={30} /></span>
 }
 
+type StatusFilter = 'all' | 'not_started' | 'draft' | 'done'
+const isDone = (p: ListItem) => p.status === 'submitted' || p.status === 'evaluated'
+
 const PAGE_SIZE = 30
 // page numbers to show: first, last and the current page's neighbours, with 0 marking a gap
 const pageNumbers = (page: number, pages: number) => {
@@ -191,7 +195,21 @@ const StudentMiniProjects = () => {
 
   const [pageNo, setPageNo] = useState(1)
   const listTop = useRef<HTMLDivElement>(null)
-  const pages = Math.max(1, Math.ceil((list?.length ?? 0) / PAGE_SIZE))
+  const [studentsCompleted, setStudentsCompleted] = useState(0)
+  const [search, setSearch] = useState('')
+  const [statusF, setStatusF] = useState<StatusFilter>('all')
+  // every word typed must appear in the title, technology or summary
+  const shown = useMemo(() => {
+    const words = search.toLowerCase().split(/\s+/).filter(Boolean)
+    return (list ?? []).filter(p => {
+      if (statusF !== 'all' && (statusF === 'done' ? !isDone(p) : p.status !== statusF)) return false
+      const text = `${p.title} ${p.technology} ${p.summary}`.toLowerCase()
+      return words.every(w => text.includes(w))
+    })
+  }, [list, search, statusF])
+  const filtering = !!search.trim() || statusF !== 'all'
+  const clearFilters = () => { setSearch(''); setStatusF('all'); setPageNo(1) }
+  const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE))
   const page = Math.min(pageNo, pages)
   const from = (page - 1) * PAGE_SIZE
   const goToPage = (n: number) => {
@@ -202,7 +220,7 @@ const StudentMiniProjects = () => {
   const loadList = () => {
     setError('')
     api('/student/list')
-      .then(j => { setList(j.data || []); setNote(j.message || ''); setSelfPaced(!!j.selfPaced); setCertInfo(j.certificate || null) })
+      .then(j => { setList(j.data || []); setNote(j.message || ''); setSelfPaced(!!j.selfPaced); setStudentsCompleted(j.studentsCompleted || 0); setCertInfo(j.certificate || null) })
       .catch(e => { setError(e.message); setList([]) })
   }
   useEffect(() => { if (token) loadList() }, [token]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -225,7 +243,7 @@ const StudentMiniProjects = () => {
       <Styles />
       {(() => {
         const total = list?.length ?? 0
-        const handedIn = (list ?? []).filter(p => p.status === 'submitted' || p.status === 'evaluated').length
+        const handedIn = (list ?? []).filter(isDone).length
         const inProgress = (list ?? []).filter(p => p.status === 'draft').length
         return (
           <>
@@ -240,7 +258,8 @@ const StudentMiniProjects = () => {
                   <div className="mp-hero-stats">
                     <span><b>{total}</b> {total === 1 ? 'project' : 'projects'}</span>
                     <span><b>{inProgress}</b> in progress</span>
-                    <span><b>{handedIn}</b> submitted</span>
+                    <span><b>{handedIn}</b> completed by you</span>
+                    {studentsCompleted > 0 && <span><b>{studentsCompleted}</b> {studentsCompleted === 1 ? 'student has' : 'students have'} completed a project</span>}
                   </div>
                 )}
               </div>
@@ -248,7 +267,21 @@ const StudentMiniProjects = () => {
             </div>
             {list && total > 0 && (
               <div className="mp-list-head" ref={listTop}>
-                <div className="mp-h2">{selfPaced ? 'All Projects' : 'Assigned Projects'} <span className="mp-count">{total}</span></div>
+                <div className="mp-h2">{selfPaced ? 'All Projects' : 'Assigned Projects'} <span className="mp-count">{filtering ? `${shown.length} of ${total}` : total}</span></div>
+                <div className="mp-tools">
+                <label className="mp-search">
+                  <Search size={16} />
+                  <input type="text" value={search} placeholder="Search projects or technology" aria-label="Search projects"
+                    onChange={e => { setSearch(e.target.value); setPageNo(1) }} />
+                  {search && <button type="button" aria-label="Clear search" onClick={() => { setSearch(''); setPageNo(1) }}><X size={14} /></button>}
+                </label>
+                <select className="mp-status" aria-label="Show projects by status" value={statusF}
+                  onChange={e => { setStatusF(e.target.value as StatusFilter); setPageNo(1) }}>
+                  <option value="all">All statuses</option>
+                  <option value="not_started">Not started</option>
+                  <option value="draft">In progress</option>
+                  <option value="done">Completed</option>
+                </select>
                 <button type="button" className="mp-record-btn" disabled={!handedIn || !token}
                   title={handedIn ? selfPaced ? 'Open a printable record of your submitted projects' : 'Open a printable record of your submitted projects to hand in to your faculty' : 'Submit a project first, then download your record'}
                   onClick={() => token && openMiniProjectRecord({ token, baseURL })}>
@@ -256,6 +289,7 @@ const StudentMiniProjects = () => {
                   <span>Download Record</span>
                   {handedIn > 0 && <b>{handedIn}</b>}
                 </button>
+                </div>
               </div>
             )}
           </>
@@ -272,9 +306,16 @@ const StudentMiniProjects = () => {
           <div style={{ fontWeight: 700, color: TEXT }}>No mini projects yet</div>
           <div>{note || (selfPaced ? 'New projects will appear here soon.' : 'Your institute has not assigned a mini project to your batch yet.')}</div>
         </div>
+      ) : shown.length === 0 ? (
+        <div className="mp-empty">
+          <Search size={30} style={{ color: '#cbd5e1' }} />
+          <div style={{ fontWeight: 700, color: TEXT }}>No projects match</div>
+          <div>Try another word or status.</div>
+          <button type="button" className="mp-record-btn" onClick={clearFilters}>Show all projects</button>
+        </div>
       ) : (
         <div className="mp-cards">
-          {list.slice(from, from + PAGE_SIZE).map(p => {
+          {shown.slice(from, from + PAGE_SIZE).map(p => {
             const overdue = isOverdue(p.dueDate) && (p.status === 'not_started' || p.status === 'draft')
             return (
               <div key={p._id} className="mp-card" onClick={() => {
@@ -292,6 +333,7 @@ const StudentMiniProjects = () => {
                     {(p.status === 'submitted' || p.status === 'evaluated') && <StatusPill status={p.status} />}
                   </div>
                   {p.summary && <div className="mp-card-sum">{p.summary}</div>}
+                  <div className="mp-card-done"><Users size={13} /> {p.completedCount ? <><b>{p.completedCount}</b> {p.completedCount === 1 ? 'student' : 'students'} completed</> : 'No one has completed this yet'}</div>
                   {p.status === 'draft' && <div className="mp-card-prog">{p.uploaded} of {p.deliverableCount} files uploaded</div>}
                 </div>
                 <div className="mp-card-due">
@@ -343,7 +385,7 @@ const StudentMiniProjects = () => {
           })}
           {pages > 1 && (
             <nav className="mp-pager" aria-label="Project pages">
-              <span className="mp-pager-info">Showing <b>{from + 1}–{Math.min(from + PAGE_SIZE, list.length)}</b> of <b>{list.length}</b> projects</span>
+              <span className="mp-pager-info">Showing <b>{from + 1}–{Math.min(from + PAGE_SIZE, shown.length)}</b> of <b>{shown.length}</b> projects</span>
               <div className="mp-pager-btns">
                 <button type="button" disabled={page === 1} onClick={() => goToPage(page - 1)}><ChevronLeft size={16} /> Previous</button>
                 {pageNumbers(page, pages).map((n, i) => n === 0
@@ -962,6 +1004,9 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
         const rec = recommendedLanguage(project.technology)
         const chosen = lang.runtime
         const pick = langPick
+        // the ECE simulators are offered only for electronics projects, or when this student already works in one
+        const showEce = [rec?.runtime, chosen, lang.existing].some(isCircuitRuntime)
+        const choices = LANGUAGE_TEMPLATES.filter(t => showEce || !isCircuitRuntime(t.runtime))
         return (
           <div className="mp-box mp-lang">
             <div className="mp-lang-h">
@@ -979,7 +1024,7 @@ const ProjectView = ({ id, api, initialTab = 'details', onClose }: { id: string;
               {chosen && <span className="mp-lang-locked"><CheckCircle2 size={15} /> {runtimeLabel(chosen)}</span>}
             </div>
             <div className="mp-lang-grid">
-              {LANGUAGE_TEMPLATES.map(t => {
+              {choices.map(t => {
                 const isChosen = chosen === t.runtime
                 const off = !!chosen && !isChosen
                 return (
@@ -1349,6 +1394,18 @@ const Styles = () => (
     .mp-record-btn:focus-visible { outline: 2px solid #f97316; outline-offset: 2px; }
     .mp-record-btn:disabled { border-color: ${BORDER}; color: #64748b; background: #f8fafc; cursor: not-allowed; box-shadow: none; }
     .mp-list-head { scroll-margin-top: 96px; }
+    .mp-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .mp-search { display: flex; align-items: center; gap: 8px; width: 280px; height: 40px; margin: 0; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #64748b; }
+    .mp-search:focus-within, .mp-status:focus { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249,115,22,.15); outline: none; }
+    .mp-search svg { flex-shrink: 0; }
+    .mp-search input { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; outline: none; color: ${TEXT}; font-size: .86rem; }
+    .mp-search input::placeholder { color: #64748b; }
+    .mp-search button { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: #64748b; cursor: pointer; }
+    .mp-search button:hover { background: #f1f5f9; }
+    .mp-status { height: 40px; margin: 0; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #334155; font-size: .86rem; font-weight: 600; cursor: pointer; }
+    .mp-card-done { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: .76rem; color: #64748b; }
+    .mp-card-done b { color: #15803d; font-weight: 700; }
+    @media (max-width: 700px) { .mp-tools, .mp-search { width: 100%; } }
     .mp-pager { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
     .mp-pager-info { font-size: .86rem; color: #64748b; }
     .mp-pager-info b { color: #334155; font-weight: 700; }
