@@ -1,0 +1,1298 @@
+
+{
+  "ece-mpmc": {
+    "subtitle": "8085, 8086 and the 8051 Microcontroller",
+    "exampleLabel": "ASM",
+    "chapters": [
+      {
+        "title": "The 8085 Microprocessor",
+        "description": "Architecture, registers, buses and internal organization",
+        "pages": [
+          {
+            "title": "8085 Architecture",
+            "content": "The Intel 8085 is an 8-bit microprocessor with an 8-bit data bus and a 16-bit address bus. It can directly address 64 KB of memory. Its internal architecture consists of an arithmetic and logic unit (ALU), accumulator, general-purpose registers, program counter, stack pointer, instruction register, instruction decoder and timing and control unit. The lower address bus AD0–AD7 is multiplexed with the data bus to reduce pin count. The ALE signal is used to latch the lower address byte before the lines are used for data transfer.\nRegisters: The accumulator stores operands and ALU results. Registers B, C, D, E, H and L can be used individually or as pairs BC, DE and HL. The program counter stores the address of the next instruction, while the stack pointer identifies the top of the stack. The flag register contains Sign, Zero, Auxiliary Carry, Parity and Carry flags.",
+            "keyPoints": [
+              "8085 is an 8-bit microprocessor with a 16-bit address bus.",
+              "Maximum directly addressable memory is 64 KB.",
+              "ALE separates the multiplexed lower address and data buses.",
+              "The five flags are Sign, Zero, Auxiliary Carry, Parity and Carry.",
+              "The 8085 has five hardware interrupt inputs: TRAP, RST 7.5, RST 6.5, RST 5.5 and INTR."
+            ],
+            "exampleCode": "; Add two numbers stored at 2050H and 2051H\nLDA 2050H\nMOV B, A\nLDA 2051H\nADD B\nSTA 2052H\nHLT\n\n; The result is stored at memory location 2052H.",
+            "quiz": [
+              {
+                "question": "How much memory can the 8085 directly address?",
+                "options": ["16 KB", "32 KB", "64 KB", "1 MB"],
+                "correctAnswer": 2,
+                "explanation": "A 16-bit address bus provides 2^16 unique addresses, equal to 65,536 bytes or 64 KB."
+              },
+              {
+                "question": "Which signal is used to demultiplex the lower address and data bus?",
+                "options": ["RD", "WR", "ALE", "INTR"],
+                "correctAnswer": 2,
+                "explanation": "ALE, or Address Latch Enable, controls the external latch used to retain the lower address byte."
+              }
+            ]
+          },
+          {
+            "title": "Registers and Flag Register",
+            "content": "The 8085 contains several registers that temporarily store data and addresses during program execution. The accumulator is an 8-bit register directly connected to the ALU. The six general-purpose registers are B, C, D, E, H and L. They can be combined into 16-bit register pairs BC, DE and HL. The HL pair is frequently used as a memory pointer. The program counter is a 16-bit register that holds the address of the next instruction. The stack pointer is also 16 bits and identifies the current top of the stack.\nThe flag register records the results of arithmetic and logical operations. The Sign flag reflects the most significant bit, the Zero flag indicates a zero result, the Auxiliary Carry flag indicates carry between bit 3 and bit 4, the Parity flag indicates even parity and the Carry flag indicates carry or borrow.",
+            "keyPoints": [
+              "Accumulator is the primary ALU working register.",
+              "BC, DE and HL are 16-bit register pairs.",
+              "PC stores the next instruction address.",
+              "SP points to the top of the stack.",
+              "Flags support conditional branching and arithmetic decisions."
+            ],
+            "exampleCode": "; Demonstrate register and flag operations\nMVI A, 0FH\nMVI B, 01H\nADD B\n; A = 10H\n; Auxiliary Carry is set because of carry from bit 3 to bit 4\nHLT",
+            "quiz": [
+              {
+                "question": "Which register is commonly used as a memory pointer in the 8085?",
+                "options": ["Accumulator", "HL pair", "Flag register", "Program counter"],
+                "correctAnswer": 1,
+                "explanation": "The HL register pair can hold a 16-bit memory address. The M symbol refers to the memory location pointed to by HL."
+              },
+              {
+                "question": "Which flag indicates that an arithmetic result is zero?",
+                "options": ["Carry", "Sign", "Zero", "Parity"],
+                "correctAnswer": 2,
+                "explanation": "The Zero flag is set when the result of an operation is zero."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "8085 Instruction Set and Programming",
+        "description": "Instruction categories, addressing modes and assembly language programs",
+        "pages": [
+          {
+            "title": "Instruction Set and Addressing Modes",
+            "content": "The 8085 instruction set is divided into five main groups. Data transfer instructions move data between registers and memory. Arithmetic instructions perform addition, subtraction, increment and decrement. Logical instructions perform AND, OR, XOR, complement and comparison operations. Branching instructions change the normal program sequence through jumps, calls and returns. Machine control instructions manage processor operation.\nThe main addressing modes are immediate, register, direct, register indirect and implied. In immediate addressing, data is included in the instruction, as in MVI A, 25H. Register addressing uses a register operand, as in MOV A, B. Direct addressing specifies a memory address, as in LDA 2000H. Register indirect addressing uses a register pair as a pointer, as in MOV A, M. Implied addressing does not specify an explicit operand, as in CMA.",
+            "keyPoints": [
+              "Instructions may be one, two or three bytes long.",
+              "MOV, MVI and LDA are data transfer instructions.",
+              "ADD, SUB and INR are arithmetic instructions.",
+              "ANA, ORA and XRA are logical instructions.",
+              "M represents the memory location addressed by HL."
+            ],
+            "exampleCode": "; Find the larger of two numbers in B and C\nMOV A, B\nCMP C\nJNC DONE\nMOV A, C\nDONE: STA 2100H\nHLT\n\n; CMP updates flags without changing the accumulator.",
+            "quiz": [
+              {
+                "question": "Which addressing mode is used in MVI A, 25H?",
+                "options": ["Direct", "Register", "Immediate", "Indirect"],
+                "correctAnswer": 2,
+                "explanation": "The value 25H is supplied directly within the instruction, so immediate addressing is used."
+              },
+              {
+                "question": "What does the M symbol represent in 8085 assembly language?",
+                "options": ["Accumulator", "Memory pointed to by HL", "Program counter", "Stack pointer"],
+                "correctAnswer": 1,
+                "explanation": "M is a symbolic reference to the memory location whose address is held in the HL register pair."
+              }
+            ]
+          },
+          {
+            "title": "8085 Assembly Language Programming",
+            "content": "Assembly language programming uses mnemonics to represent machine instructions. An assembly program normally contains instructions, labels, operands and optional comments. A program is written to perform a defined task using registers, memory and branching operations.\nCommon programming tasks include addition, subtraction, multiplication through repeated addition, division through repeated subtraction, finding the largest or smallest number, sorting arrays and calculating sums. Programs often use loops and conditional jumps. CALL transfers control to a subroutine and saves the return address on the stack. RET returns to the calling program.",
+            "keyPoints": [
+              "Assembly language uses symbolic mnemonics.",
+              "Labels identify program locations.",
+              "Loops are implemented using conditional or unconditional jumps.",
+              "CALL and RET support reusable subroutines.",
+              "Programs should consider register usage and memory locations."
+            ],
+            "exampleCode": "; Add five 8-bit numbers from 2500H onwards\nLXI H, 2500H\nMVI C, 05H\nMVI A, 00H\nLOOP: ADD M\nINX H\nDCR C\nJNZ LOOP\nSTA 2600H\nHLT\n\n; The final sum is stored at 2600H.",
+            "quiz": [
+              {
+                "question": "Which instruction is used to call a subroutine?",
+                "options": ["JMP", "CALL", "MOV", "HLT"],
+                "correctAnswer": 1,
+                "explanation": "CALL transfers program control to a subroutine and saves the return address on the stack."
+              },
+              {
+                "question": "Which instruction increments the HL register pair?",
+                "options": ["INR H", "INX H", "DCR H", "DCX H"],
+                "correctAnswer": 1,
+                "explanation": "INX H increments the complete 16-bit HL register pair by one."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "8085 Timing and Interrupts",
+        "description": "Machine cycles, instruction cycles and interrupt handling",
+        "pages": [
+          {
+            "title": "Timing Diagram and Machine Cycles",
+            "content": "The 8085 executes instructions through a sequence of machine cycles. An instruction cycle is the total time required to fetch and execute one instruction. A machine cycle is a basic bus operation such as opcode fetch, memory read, memory write, I/O read or I/O write. Each machine cycle consists of multiple T-states, which are individual clock periods.\nThe opcode fetch cycle obtains an instruction from memory. Memory read and write cycles transfer data between the processor and memory. Timing diagrams show the relationship between address lines, data lines and control signals such as RD, WR and ALE. Understanding timing diagrams is important when interfacing external memory and peripherals.",
+            "keyPoints": [
+              "A T-state is one clock period.",
+              "Machine cycles contain multiple T-states.",
+              "Opcode fetch obtains the instruction from memory.",
+              "RD and WR control read and write operations.",
+              "Timing diagrams help understand processor bus activity."
+            ],
+            "exampleCode": "; Example: timing concept\n; Opcode fetch is the first machine cycle of an instruction.\n; For a typical 8085 opcode fetch:\n; T1: Address is placed on the bus.\n; T2-T3: Opcode is read from memory.\n; Additional T-states may occur depending on the operation.",
+            "quiz": [
+              {
+                "question": "What is one T-state?",
+                "options": ["One instruction", "One clock period", "One memory block", "One interrupt"],
+                "correctAnswer": 1,
+                "explanation": "A T-state is one period of the processor clock and is the basic timing unit."
+              },
+              {
+                "question": "Which machine cycle is used to fetch an instruction opcode?",
+                "options": ["Memory write", "I/O read", "Opcode fetch", "I/O write"],
+                "correctAnswer": 2,
+                "explanation": "The opcode fetch machine cycle reads the instruction opcode from memory."
+              }
+            ]
+          },
+          {
+            "title": "Interrupts in 8085",
+            "content": "An interrupt is a signal that requests the processor to temporarily suspend its current program and execute a special service routine. After the service routine finishes, execution can resume from the saved return address. The 8085 supports five hardware interrupt inputs: TRAP, RST 7.5, RST 6.5, RST 5.5 and INTR. TRAP is non-maskable and has the highest priority. RST 7.5, RST 6.5 and RST 5.5 are maskable vectored interrupts. INTR is a general-purpose maskable interrupt and requires an external interrupt acknowledgement sequence.\nThe processor also supports software interrupts using RST instructions. Interrupt enable and disable instructions control maskable interrupt recognition.",
+            "keyPoints": [
+              "TRAP is non-maskable and highest priority.",
+              "RST 7.5, RST 6.5 and RST 5.5 are maskable interrupts.",
+              "INTR is a general-purpose interrupt input.",
+              "EI enables maskable interrupts and DI disables them.",
+              "An interrupt service routine handles the interrupt request."
+            ],
+            "exampleCode": "; Basic interrupt control example\nDI\n; Critical section of program\nEI\n; Maskable interrupts can now be accepted\nHLT",
+            "quiz": [
+              {
+                "question": "Which 8085 interrupt is non-maskable?",
+                "options": ["INTR", "RST 5.5", "TRAP", "RST 6.5"],
+                "correctAnswer": 2,
+                "explanation": "TRAP is the non-maskable interrupt and has the highest priority among the 8085 hardware interrupts."
+              },
+              {
+                "question": "Which instruction enables maskable interrupts?",
+                "options": ["DI", "EI", "HLT", "NOP"],
+                "correctAnswer": 1,
+                "explanation": "EI enables maskable interrupt recognition in the 8085."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "8085 Memory and I/O Interfacing",
+        "description": "Memory mapping, address decoding and peripheral communication",
+        "pages": [
+          {
+            "title": "Memory Interfacing",
+            "content": "Memory interfacing connects RAM and ROM devices to the microprocessor. The processor uses address lines to select memory locations and control signals to perform read and write operations. The 8085 has a 16-bit address bus, so the total address space is 64 KB. Address decoding is used to select a particular memory chip when multiple devices share the bus.\nThe lower address byte is multiplexed with data on AD0–AD7. An external latch controlled by ALE holds the lower address during the data transfer phase. Chip select signals enable the required memory device. ROM is normally used for fixed program storage, while RAM is used for temporary data and stack storage.",
+            "keyPoints": [
+              "The 8085 supports a 64 KB address space.",
+              "RAM supports read and write operations.",
+              "ROM stores fixed program instructions.",
+              "Address decoding generates chip select signals.",
+              "ALE and an external latch separate the lower address from data."
+            ],
+            "exampleCode": "; Example memory map\n; 0000H - 1FFFH : ROM\n; 2000H - 27FFH : RAM\n; 2800H - FFFFH : Other address space\n; Address decoding determines which device is selected.",
+            "quiz": [
+              {
+                "question": "What is the purpose of address decoding?",
+                "options": ["Generate clock pulses", "Select a memory or I/O device", "Perform arithmetic", "Store flags"],
+                "correctAnswer": 1,
+                "explanation": "Address decoding identifies the device that should respond to a particular address."
+              },
+              {
+                "question": "Which signal helps separate the lower address from multiplexed data?",
+                "options": ["ALE", "READY", "HOLD", "RESET"],
+                "correctAnswer": 0,
+                "explanation": "ALE enables an external latch to capture the lower address byte."
+              }
+            ]
+          },
+          {
+            "title": "I/O Interfacing and 8255 PPI",
+            "content": "I/O interfacing allows the microprocessor to communicate with external devices such as switches, keyboards, displays, printers and sensors. The 8085 supports I/O-mapped I/O and memory-mapped I/O. In I/O-mapped I/O, a separate 8-bit I/O address space is used. In memory-mapped I/O, peripheral registers occupy locations in the memory address space.\nThe Intel 8255 Programmable Peripheral Interface provides 24 programmable I/O lines arranged as Ports A, B and C. It supports Mode 0 simple input/output, Mode 1 strobed input/output and Mode 2 bidirectional bus operation for Port A. The control word configures the port direction and operating mode.",
+            "keyPoints": [
+              "I/O-mapped I/O uses separate I/O addresses.",
+              "Memory-mapped I/O uses memory address space.",
+              "8255 provides 24 programmable I/O lines.",
+              "Ports A, B and C are configured through a control word.",
+              "Mode 0 supports basic input and output operations."
+            ],
+            "exampleCode": "; 8085 example: output data to an I/O port\nMVI A, 55H\nOUT 80H\n; Data 55H is sent to I/O port 80H\nHLT",
+            "quiz": [
+              {
+                "question": "How many I/O lines are available in the 8255 PPI?",
+                "options": ["8", "16", "24", "32"],
+                "correctAnswer": 2,
+                "explanation": "The 8255 has three 8-bit ports, providing 24 programmable I/O lines."
+              },
+              {
+                "question": "Which instruction sends data to an I/O port in the 8085?",
+                "options": ["IN", "OUT", "LDA", "STA"],
+                "correctAnswer": 1,
+                "explanation": "OUT transfers the accumulator contents to the specified I/O port."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "The 8086 Microprocessor",
+        "description": "16-bit architecture, registers and bus organization",
+        "pages": [
+          {
+            "title": "8086 Architecture",
+            "content": "The Intel 8086 is a 16-bit microprocessor with a 16-bit data bus and a 20-bit address bus. It can address 1 MB of memory. Its architecture is divided into two major units: the Bus Interface Unit (BIU) and the Execution Unit (EU). The BIU handles instruction fetching, memory access, address generation and bus operations. It contains segment registers, the instruction pointer and a 6-byte instruction queue. The EU decodes and executes instructions using the ALU, general-purpose registers and flag register.\nThe BIU can fetch upcoming instructions while the EU executes the current instruction. This overlap improves processor throughput and is an early form of pipelining.",
+            "keyPoints": [
+              "8086 is a 16-bit microprocessor.",
+              "20-bit address bus provides 1 MB addressable memory.",
+              "BIU performs bus operations and instruction fetching.",
+              "EU decodes and executes instructions.",
+              "The 6-byte instruction queue supports overlapping fetch and execution."
+            ],
+            "exampleCode": "; Add two 16-bit numbers\nMOV AX, 1234H\nMOV BX, 1111H\nADD AX, BX\n; AX = 2345H",
+            "quiz": [
+              {
+                "question": "How much memory can the 8086 address?",
+                "options": ["64 KB", "256 KB", "512 KB", "1 MB"],
+                "correctAnswer": 3,
+                "explanation": "A 20-bit address bus provides 2^20 bytes, equal to 1 MB."
+              },
+              {
+                "question": "How many bytes are present in the 8086 instruction queue?",
+                "options": ["2", "4", "6", "8"],
+                "correctAnswer": 2,
+                "explanation": "The 8086 BIU uses a 6-byte instruction queue to prefetch instructions."
+              }
+            ]
+          },
+          {
+            "title": "8086 Registers and Flags",
+            "content": "The 8086 register organization includes general-purpose, pointer, index, segment and control registers. AX, BX, CX and DX are general-purpose registers. Each can be divided into high and low 8-bit parts. SP and BP are stack and base pointers. SI and DI are source and destination index registers. CS, DS, SS and ES are segment registers. IP stores the offset of the next instruction within the code segment.\nThe flag register contains status and control flags. Status flags include Carry, Parity, Auxiliary Carry, Zero, Sign and Overflow. Control flags include Trap, Interrupt Enable and Direction. These flags support conditional branching, arithmetic decisions, single-step execution and string operations.",
+            "keyPoints": [
+              "AX, BX, CX and DX are general-purpose registers.",
+              "SP and BP support stack-related operations.",
+              "SI and DI are commonly used in indexed and string operations.",
+              "CS, DS, SS and ES identify memory segments.",
+              "The 8086 has six status flags and three control flags."
+            ],
+            "exampleCode": "; Demonstrate register halves\nMOV AX, 1234H\n; AH = 12H and AL = 34H\nMOV AL, 56H\n; AX = 1256H",
+            "quiz": [
+              {
+                "question": "Which register stores the offset of the next instruction?",
+                "options": ["SP", "IP", "DS", "BX"],
+                "correctAnswer": 1,
+                "explanation": "The Instruction Pointer stores the offset of the next instruction within the code segment."
+              },
+              {
+                "question": "Which register is commonly used as a counter in loop operations?",
+                "options": ["CX", "CS", "SS", "IP"],
+                "correctAnswer": 0,
+                "explanation": "CX is commonly used as a counter register, including by the LOOP instruction."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "8086 Memory Segmentation and Addressing",
+        "description": "Physical address generation, segment registers and addressing modes",
+        "pages": [
+          {
+            "title": "Memory Segmentation",
+            "content": "The 8086 divides its 1 MB memory space into logical segments. Each segment can be up to 64 KB. The main segments are code, data, stack and extra. The segment registers CS, DS, SS and ES hold the starting segment values. A 16-bit offset identifies a location within a segment.\nThe physical address is calculated using Physical Address = Segment × 10H + Offset. This mechanism allows the processor to generate a 20-bit physical address using 16-bit segment and offset values. CS:IP identifies the next instruction, while SS:SP identifies the current stack location.",
+            "keyPoints": [
+              "Each segment can be up to 64 KB.",
+              "Physical address = Segment × 10H + Offset.",
+              "CS is used for the code segment.",
+              "DS is normally used for data.",
+              "SS identifies the stack segment."
+            ],
+            "exampleCode": "CS = 2000H\nIP = 1234H\nPhysical address = 2000H × 10H + 1234H\n                 = 20000H + 1234H\n                 = 21234H",
+            "quiz": [
+              {
+                "question": "If DS = 1000H and offset = 0020H, what is the physical address?",
+                "options": ["1020H", "10020H", "10200H", "01020H"],
+                "correctAnswer": 1,
+                "explanation": "1000H multiplied by 10H gives 10000H. Adding 0020H produces 10020H."
+              },
+              {
+                "question": "Which segment register is associated with the stack?",
+                "options": ["CS", "DS", "SS", "ES"],
+                "correctAnswer": 2,
+                "explanation": "SS stores the stack segment base used with stack pointer or base pointer offsets."
+              }
+            ]
+          },
+          {
+            "title": "8086 Addressing Modes",
+            "content": "Addressing modes define how an instruction identifies its operands. Immediate addressing places the data directly in the instruction. Register addressing uses a processor register. Direct memory addressing specifies a memory displacement. Register indirect addressing uses registers such as BX, BP, SI or DI to identify memory locations. Based and indexed addressing combine register contents and optional displacement values.\nFor example, MOV AX, 1234H uses immediate addressing. MOV AX, BX uses register addressing. MOV AX, [2000H] uses direct memory addressing. MOV AX, [BX] uses register indirect addressing. Effective address calculations are important when accessing arrays, tables and structured data.",
+            "keyPoints": [
+              "Immediate addressing supplies data in the instruction.",
+              "Register addressing uses CPU registers.",
+              "Direct addressing specifies a memory displacement.",
+              "Indirect addressing uses a register to locate memory.",
+              "Based and indexed modes support flexible array access."
+            ],
+            "exampleCode": "; Different addressing examples\nMOV AX, 1234H\nMOV BX, AX\nMOV SI, 2000H\nMOV AX, [SI]\nMOV [SI], AX",
+            "quiz": [
+              {
+                "question": "Which instruction uses immediate addressing?",
+                "options": ["MOV AX, BX", "MOV AX, 1234H", "MOV AX, [BX]", "MOV [SI], AX"],
+                "correctAnswer": 1,
+                "explanation": "The constant 1234H is included directly in the instruction."
+              },
+              {
+                "question": "Which register can be used for indexed memory addressing?",
+                "options": ["SI", "CS only", "IP only", "FLAGS only"],
+                "correctAnswer": 0,
+                "explanation": "SI is an index register used in effective address calculations."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "8086 Instruction Set and Assembly Programming",
+        "description": "Data transfer, arithmetic, branching and string instructions",
+        "pages": [
+          {
+            "title": "8086 Instruction Categories",
+            "content": "The 8086 instruction set includes data transfer, arithmetic, logical, shift and rotate, control transfer, string and processor control instructions. Data transfer instructions include MOV, XCHG, PUSH and POP. Arithmetic instructions include ADD, ADC, SUB, SBB, MUL, IMUL, DIV and IDIV. Logical instructions include AND, OR, XOR and NOT. Shift and rotate instructions include SHL, SHR, ROL and ROR. Branching instructions include JMP, JZ, JNZ, JC, CALL and RET.\nThe processor also supports string instructions such as MOVSB, MOVSW, LODSB, STOSB and CMPSB. These instructions are useful for copying, comparing and processing blocks of data.",
+            "keyPoints": [
+              "MOV transfers data between registers and memory.",
+              "ADD and SUB perform arithmetic operations.",
+              "AND, OR and XOR perform logical operations.",
+              "JMP and conditional jumps modify program flow.",
+              "String instructions support block data operations."
+            ],
+            "exampleCode": "; Add two numbers and store the result\nMOV AX, 2500H\nMOV BX, 1500H\nADD AX, BX\nMOV [3000H], AX\nHLT",
+            "quiz": [
+              {
+                "question": "Which instruction exchanges the contents of two operands?",
+                "options": ["MOV", "XCHG", "ADD", "CMP"],
+                "correctAnswer": 1,
+                "explanation": "XCHG exchanges the contents of its two supported operands."
+              },
+              {
+                "question": "Which instruction performs a bitwise exclusive OR?",
+                "options": ["AND", "OR", "XOR", "NOT"],
+                "correctAnswer": 2,
+                "explanation": "XOR performs the bitwise exclusive OR operation."
+              }
+            ]
+          },
+          {
+            "title": "8086 Assembly Programs and Procedures",
+            "content": "An 8086 assembly program consists of instructions, labels, data definitions and optional procedures. Programs can perform arithmetic, array processing, comparisons, sorting and data movement. The LOOP instruction automatically decrements CX and branches while CX is not zero. Conditional jumps test the status flags after operations such as CMP.\nProcedures are reusable blocks of instructions. CALL transfers control to a procedure and saves the return address on the stack. RET returns execution to the instruction following the call. The stack is also used by PUSH and POP to preserve register values.",
+            "keyPoints": [
+              "CMP compares operands by updating flags.",
+              "LOOP uses CX as its counter.",
+              "CALL invokes a procedure.",
+              "RET returns from a procedure.",
+              "PUSH and POP preserve and restore values through the stack."
+            ],
+            "exampleCode": "; Sum five bytes from an array\nMOV SI, 2000H\nMOV CX, 05H\nXOR AX, AX\nNEXT: ADD AL, [SI]\nADC AH, 00H\nINC SI\nLOOP NEXT\nMOV [3000H], AX\nHLT",
+            "quiz": [
+              {
+                "question": "Which register is automatically decremented by the LOOP instruction?",
+                "options": ["AX", "BX", "CX", "DX"],
+                "correctAnswer": 2,
+                "explanation": "LOOP decrements CX and branches if CX is not zero."
+              },
+              {
+                "question": "What does RET do?",
+                "options": ["Stops the processor", "Returns from a procedure", "Clears the accumulator", "Increments IP by two"],
+                "correctAnswer": 1,
+                "explanation": "RET restores the saved return address from the stack and resumes the calling program."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "8086 Interrupts and Peripheral Interfacing",
+        "description": "Interrupt vector table, interrupt handling and peripheral controllers",
+        "pages": [
+          {
+            "title": "Interrupts in 8086",
+            "content": "An interrupt causes the 8086 to suspend normal program execution and transfer control to an interrupt service routine. Interrupts may be generated internally by processor conditions, software instructions or external hardware devices. The 8086 interrupt vector table occupies the first 1 KB of memory, from physical address 00000H to 003FFH. It contains 256 entries, each consisting of a 4-byte segment and offset address.\nWhen an interrupt is accepted, the processor saves the FLAGS register, CS and IP on the stack, clears selected control flags and loads the service routine address from the interrupt vector table. IRET restores the saved execution state. INTR is a maskable hardware interrupt, while NMI is non-maskable.",
+            "keyPoints": [
+              "The 8086 supports 256 interrupt types.",
+              "The interrupt vector table occupies 1 KB.",
+              "Each vector entry occupies four bytes.",
+              "INTR is maskable and NMI is non-maskable.",
+              "IRET returns from an interrupt service routine."
+            ],
+            "exampleCode": "; Software interrupt example\nMOV AX, 0000H\nINT 10H\n; Invokes BIOS video service interrupt 10H.\n; Actual service depends on the function code in registers.",
+            "quiz": [
+              {
+                "question": "How many interrupt types are supported by the 8086?",
+                "options": ["8", "16", "128", "256"],
+                "correctAnswer": 3,
+                "explanation": "The 8086 supports interrupt types numbered 0 through 255."
+              },
+              {
+                "question": "Which instruction returns from an interrupt service routine?",
+                "options": ["RET", "IRET", "CALL", "JMP"],
+                "correctAnswer": 1,
+                "explanation": "IRET restores the saved IP, CS and FLAGS values from the stack."
+              }
+            ]
+          },
+          {
+            "title": "Peripheral Interfacing with 8086",
+            "content": "Peripheral interfacing connects external devices to the 8086 through programmable controllers and interface circuits. Common devices include keyboards, displays, printers, timers, programmable interrupt controllers and programmable peripheral interfaces. The 8255 PPI provides programmable digital input and output ports. The 8253 or 8254 programmable interval timer generates timing signals and event counts. The 8259 programmable interrupt controller manages multiple interrupt requests.\nA typical interface design identifies the device address, decodes the address, configures the controller and transfers data using appropriate control signals. Proper timing and electrical compatibility are essential for reliable operation.",
+            "keyPoints": [
+              "8255 provides programmable parallel I/O.",
+              "8253 and 8254 provide programmable timing functions.",
+              "8259 manages multiple interrupt requests.",
+              "Address decoding selects the required peripheral.",
+              "Control and data signals coordinate communication."
+            ],
+            "exampleCode": "; Conceptual peripheral output sequence\nMOV DX, 0300H\nMOV AL, 55H\nOUT DX, AL\n; Sends 55H to the I/O port addressed by DX.",
+            "quiz": [
+              {
+                "question": "Which IC is used as a programmable interrupt controller?",
+                "options": ["8255", "8259", "8085", "8279"],
+                "correctAnswer": 1,
+                "explanation": "The 8259 is a programmable interrupt controller used to manage interrupt requests."
+              },
+              {
+                "question": "Which IC is commonly used for programmable parallel I/O?",
+                "options": ["8255", "8259", "8086", "8087"],
+                "correctAnswer": 0,
+                "explanation": "The 8255 Programmable Peripheral Interface provides configurable parallel input and output ports."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Introduction to Microcontrollers",
+        "description": "Microprocessor versus microcontroller and embedded system fundamentals",
+        "pages": [
+          {
+            "title": "Microprocessor and Microcontroller",
+            "content": "A microprocessor is primarily a CPU implemented on a chip. It generally requires external memory and peripheral circuits to form a complete computing system. A microcontroller integrates a CPU, memory and peripheral interfaces on one chip. It is designed for dedicated control applications such as appliances, automation equipment, sensors and embedded products.\nMicrocontrollers often include digital I/O ports, timers, counters, serial communication interfaces, interrupt controllers and memory. Their integration can reduce component count, board size and power consumption in embedded applications. The 8051 is a widely studied 8-bit microcontroller family.",
+            "keyPoints": [
+              "A microprocessor primarily provides CPU functionality.",
+              "A microcontroller integrates CPU, memory and peripherals.",
+              "Microcontrollers are widely used in embedded control.",
+              "Timers and I/O ports support interaction with external hardware.",
+              "The 8051 is an 8-bit microcontroller family."
+            ],
+            "exampleCode": "; Example application concept\n; Microcontroller reads a temperature sensor.\n; It compares the measured value with a threshold.\n; If temperature exceeds the threshold, it activates a fan.",
+            "quiz": [
+              {
+                "question": "Which device generally integrates CPU, memory and I/O peripherals?",
+                "options": ["Microcontroller", "Standalone ALU", "Memory chip only", "Clock generator"],
+                "correctAnswer": 0,
+                "explanation": "A microcontroller integrates processing, memory and peripheral functions into a single chip."
+              },
+              {
+                "question": "Which application is suitable for a microcontroller?",
+                "options": ["Dedicated washing machine control", "Only desktop monitor display", "Only passive memory storage", "Mechanical gear assembly"],
+                "correctAnswer": 0,
+                "explanation": "A washing machine uses embedded control logic, sensors and actuators that can be managed by a microcontroller."
+              }
+            ]
+          },
+          {
+            "title": "Embedded System Fundamentals",
+            "content": "An embedded system is a combination of hardware and software designed to perform a specific function. Its hardware may include a microcontroller, sensors, actuators, memory, communication interfaces and a power supply. Firmware is the software stored in non-volatile memory and executed by the embedded processor.\nEmbedded systems may operate under real-time constraints. A hard real-time system must meet strict deadlines, while a soft real-time system can tolerate occasional deadline misses. Typical applications include automotive control, industrial automation, medical instruments, smart appliances and Internet of Things devices.",
+            "keyPoints": [
+              "Embedded systems perform dedicated functions.",
+              "Firmware controls the embedded hardware.",
+              "Sensors collect information from the environment.",
+              "Actuators perform physical actions.",
+              "Real-time systems must respond within defined timing constraints."
+            ],
+            "exampleCode": "; Generic embedded control flow\nSTART:\n  READ_SENSOR\n  IF VALUE > LIMIT GOTO ACTIVATE\n  DEACTIVATE_OUTPUT\n  GOTO START\nACTIVATE:\n  ENABLE_OUTPUT\n  GOTO START",
+            "quiz": [
+              {
+                "question": "What is firmware?",
+                "options": ["A mechanical component", "Software stored in non-volatile memory", "A power cable", "A display technology"],
+                "correctAnswer": 1,
+                "explanation": "Firmware is software stored in non-volatile memory and used to control embedded hardware."
+              },
+              {
+                "question": "What is a hard real-time system?",
+                "options": ["A system with no processor", "A system that must meet strict deadlines", "A system that never uses memory", "A system that only displays images"],
+                "correctAnswer": 1,
+                "explanation": "A hard real-time system must complete critical operations within specified deadlines."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "The 8051 Microcontroller Architecture",
+        "description": "CPU organization, memory, registers and I/O ports",
+        "pages": [
+          {
+            "title": "8051 Architecture",
+            "content": "The classic Intel 8051 is an 8-bit microcontroller with an 8-bit CPU, 4 KB on-chip program ROM and 128 bytes of internal RAM in its original standard form. It provides four 8-bit I/O ports, two 16-bit timers or counters, a full-duplex serial port and five interrupt sources. The device uses separate program and data memory spaces, commonly described as a Harvard-style architecture.\nThe CPU contains an accumulator, B register, program status word, stack pointer, data pointer and four register banks. Each bank contains eight registers, R0 through R7. The internal RAM also includes bit-addressable memory and general-purpose storage. Modern 8051-compatible devices may have different memory sizes and additional peripherals.",
+            "keyPoints": [
+              "Classic 8051 has 4 KB on-chip ROM and 128 bytes RAM.",
+              "Four 8-bit ports provide 32 I/O lines.",
+              "Two 16-bit timers or counters are available.",
+              "Four register banks contain R0 through R7.",
+              "Program and data memory spaces are separate."
+            ],
+            "exampleCode": "; Toggle P1.0 continuously\nAGAIN: CPL P1.0\n       ACALL DELAY\n       SJMP AGAIN",
+            "quiz": [
+              {
+                "question": "How many I/O ports does the classic 8051 have?",
+                "options": ["2", "3", "4", "8"],
+                "correctAnswer": 2,
+                "explanation": "The 8051 has four 8-bit I/O ports: P0, P1, P2 and P3."
+              },
+              {
+                "question": "How many bytes of internal RAM are present in the classic 8051?",
+                "options": ["64 bytes", "128 bytes", "256 bytes", "1 KB"],
+                "correctAnswer": 1,
+                "explanation": "The standard classic 8051 includes 128 bytes of internal RAM."
+              }
+            ]
+          },
+          {
+            "title": "8051 Memory Organization and Registers",
+            "content": "The 8051 separates program memory and data memory. The classic device provides 4 KB of internal program ROM and can support external program memory. Its internal data RAM contains register banks, bit-addressable RAM and general-purpose RAM. Special Function Registers (SFRs) control peripherals and processor functions.\nThe accumulator A is used for arithmetic and logical operations. The B register supports multiplication and division instructions. DPTR is a 16-bit data pointer formed by DPH and DPL. SP identifies the top of the stack. The Program Status Word contains arithmetic flags and register bank selection bits. Register bank selection is controlled by bits RS1 and RS0 in the PSW.",
+            "keyPoints": [
+              "The 8051 has separate program and data memory spaces.",
+              "DPTR is a 16-bit data pointer.",
+              "The accumulator is used for arithmetic and logical operations.",
+              "SFRs control ports, timers, serial communication and interrupts.",
+              "PSW contains flags and register bank selection bits."
+            ],
+            "exampleCode": "; Register and accumulator example\nMOV A, #25H\nMOV B, #05H\nMUL AB\n; Result: B:A = 00H: B? \n; 25H multiplied by 05H = B9H\n; A = B9H and B = 00H",
+            "quiz": [
+              {
+                "question": "Which register is used as a 16-bit data pointer in the 8051?",
+                "options": ["A", "B", "DPTR", "PSW"],
+                "correctAnswer": 2,
+                "explanation": "DPTR is a 16-bit register formed by DPH and DPL and is used for data addressing."
+              },
+              {
+                "question": "Which register contains the 8051 arithmetic flags?",
+                "options": ["PSW", "SP", "DPTR", "PCON"],
+                "correctAnswer": 0,
+                "explanation": "The Program Status Word contains flags such as Carry, Auxiliary Carry and Overflow."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "8051 Instruction Set and Programming",
+        "description": "8051 assembly instructions, addressing modes and program development",
+        "pages": [
+          {
+            "title": "8051 Instruction Set",
+            "content": "The 8051 instruction set includes data transfer, arithmetic, logical, Boolean, branching and machine control instructions. Data transfer instructions include MOV, MOVC, MOVX, PUSH and POP. Arithmetic instructions include ADD, ADDC, SUBB, INC, DEC, MUL and DIV. Logical instructions include ANL, ORL, XRL and CPL. Branching instructions include SJMP, LJMP, JZ, JNZ, CJNE and DJNZ.\nThe 8051 also supports bit-oriented instructions such as SETB, CLR, CPL and JB. These instructions are particularly useful for controlling individual pins, status flags and hardware signals.",
+            "keyPoints": [
+              "MOV transfers data between registers and memory locations.",
+              "ADD and SUBB perform arithmetic operations.",
+              "ANL, ORL and XRL perform logical operations.",
+              "SETB and CLR manipulate individual bits.",
+              "DJNZ decrements an operand and branches if it is not zero."
+            ],
+            "exampleCode": "; Add two immediate values\nMOV A, #25H\nMOV R0, #15H\nADD A, R0\n; A = 3AH\nSJMP $",
+            "quiz": [
+              {
+                "question": "Which instruction sets a specified bit to one?",
+                "options": ["CLR", "SETB", "MOVX", "DJNZ"],
+                "correctAnswer": 1,
+                "explanation": "SETB sets the specified bit to logic 1."
+              },
+              {
+                "question": "Which instruction decrements and jumps if the result is not zero?",
+                "options": ["INC", "DJNZ", "MUL", "ANL"],
+                "correctAnswer": 1,
+                "explanation": "DJNZ decrements the specified register or direct memory operand and branches if the result is not zero."
+              }
+            ]
+          },
+          {
+            "title": "8051 Addressing Modes and Assembly Programs",
+            "content": "The 8051 supports immediate, register, direct, register indirect, indexed and bit addressing. Immediate addressing uses a constant preceded by the # symbol. Register addressing accesses registers R0 through R7 or other CPU registers. Direct addressing specifies an internal RAM or SFR address. Register indirect addressing uses R0 or R1 to hold an internal RAM address. Indexed addressing uses the program counter or DPTR with the accumulator for code memory lookup. Bit addressing allows individual bits to be accessed.\nThese addressing modes support efficient programming for sensor control, data movement, counters, delays and decision-making. Assembly programs should use clear labels, suitable register allocation and correct memory references.",
+            "keyPoints": [
+              "Immediate values are preceded by #.",
+              "Register indirect addressing commonly uses R0 or R1.",
+              "Direct addressing identifies an internal RAM or SFR address.",
+              "Indexed addressing supports lookup tables in program memory.",
+              "Bit addressing is useful for individual control signals."
+            ],
+            "exampleCode": "; Find the larger of two values\nMOV A, #35H\nMOV R0, #42H\nCJNE A, 00H, CHECK\nSJMP DONE\nCHECK: JNC DONE\nMOV A, R0\nDONE: SJMP $\n\n; This example illustrates comparison and branching.",
+            "quiz": [
+              {
+                "question": "Which symbol identifies immediate data in 8051 assembly?",
+                "options": ["@", "#", "$", "&"],
+                "correctAnswer": 1,
+                "explanation": "The # symbol identifies an immediate constant, such as MOV A, #25H."
+              },
+              {
+                "question": "Which registers support internal RAM register indirect addressing?",
+                "options": ["R0 and R1", "A and B only", "PC and PSW", "DPH and DPL only"],
+                "correctAnswer": 0,
+                "explanation": "R0 and R1 can hold internal RAM addresses for register indirect addressing."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "8051 Timers and Counters",
+        "description": "Timer registers, operating modes and delay generation",
+        "pages": [
+          {
+            "title": "Timer and Counter Operation",
+            "content": "The classic 8051 provides Timer 0 and Timer 1. Each is a 16-bit timer or counter that can be configured using the TMOD register. In timer mode, the counter increments according to the internal machine-cycle timing. In counter mode, it counts external transitions on the corresponding T0 or T1 input pin.\nThe TCON register contains control and overflow flag bits. TR0 and TR1 start or stop the timers, while TF0 and TF1 indicate overflow. Timer operation is useful for generating delays, measuring external events, creating periodic interrupts and supporting serial communication baud-rate generation.",
+            "keyPoints": [
+              "The classic 8051 has Timer 0 and Timer 1.",
+              "TMOD configures timer operating modes.",
+              "TCON contains timer control and overflow flags.",
+              "TR0 and TR1 control timer operation.",
+              "Timers can measure time or count external events."
+            ],
+            "exampleCode": "; Start Timer 0 in 16-bit mode\nMOV TMOD, #01H\nMOV TH0, #0FCH\nMOV TL0, #066H\nSETB TR0\nWAIT: JNB TF0, WAIT\nCLR TR0\nCLR TF0",
+            "quiz": [
+              {
+                "question": "Which register selects the 8051 timer operating mode?",
+                "options": ["TCON", "TMOD", "SCON", "IE"],
+                "correctAnswer": 1,
+                "explanation": "TMOD configures the operating modes of Timer 0 and Timer 1."
+              },
+              {
+                "question": "Which flag indicates Timer 0 overflow?",
+                "options": ["TF0", "TR0", "IE0", "RI"],
+                "correctAnswer": 0,
+                "explanation": "TF0 is set when Timer 0 overflows."
+              }
+            ]
+          },
+          {
+            "title": "Timer Modes and Delay Calculation",
+            "content": "The 8051 timer modes include Mode 0, a 13-bit timer; Mode 1, a 16-bit timer; Mode 2, an 8-bit auto-reload timer; and Mode 3, a split timer mode for Timer 0. Mode 2 is commonly used for serial baud-rate generation because the timer automatically reloads its initial value after overflow.\nFor the classic 12-clock 8051, one machine cycle takes 12 oscillator periods. With an 11.0592 MHz oscillator, one machine cycle is approximately 1.085 microseconds. A required delay can be estimated by dividing the desired delay by the timer increment period and subtracting the count from the timer capacity. Actual timing depends on the device variant and timer configuration.",
+            "keyPoints": [
+              "Mode 0 is a 13-bit timer mode.",
+              "Mode 1 is a 16-bit timer mode.",
+              "Mode 2 is an 8-bit auto-reload mode.",
+              "Mode 3 splits Timer 0 into two 8-bit timers.",
+              "Classic 8051 timing commonly uses 12 oscillator clocks per machine cycle."
+            ],
+            "exampleCode": "Crystal frequency = 11.0592 MHz\nMachine cycle time = 12 / 11.0592 MHz\n                   ≈ 1.085 microseconds\n\nFor a 5 ms delay:\nCounts = 5000 / 1.085\n       ≈ 4608\n\n16-bit preload = 65536 - 4608\n               = 60928\n               = EE00H",
+            "quiz": [
+              {
+                "question": "Which timer mode is 8-bit auto-reload?",
+                "options": ["Mode 0", "Mode 1", "Mode 2", "Mode 3"],
+                "correctAnswer": 2,
+                "explanation": "Mode 2 automatically reloads the timer from the THx register after overflow."
+              },
+              {
+                "question": "What is the approximate machine-cycle time for a classic 8051 with an 11.0592 MHz crystal?",
+                "options": ["0.1 microseconds", "1.085 microseconds", "10 milliseconds", "1 second"],
+                "correctAnswer": 1,
+                "explanation": "For a classic 12-clock 8051, 12 divided by 11.0592 MHz is approximately 1.085 microseconds."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "8051 Interrupts and Serial Communication",
+        "description": "Interrupt configuration, UART and serial data transmission",
+        "pages": [
+          {
+            "title": "8051 Interrupt System",
+            "content": "The classic 8051 has five interrupt sources: external interrupt INT0, Timer 0 overflow, external interrupt INT1, Timer 1 overflow and serial port interrupt. The IE register enables or disables individual interrupts and the global interrupt enable. The IP register assigns interrupt priority levels. The classic device provides two priority levels.\nInterrupts allow the processor to respond to events without continuously checking each peripheral. When an interrupt is accepted, execution branches to its interrupt service routine. The routine should handle the event efficiently and return using RETI. Interrupts are commonly used for timer events, serial data reception and external hardware signals.",
+            "keyPoints": [
+              "The classic 8051 has five interrupt sources.",
+              "IE enables individual and global interrupts.",
+              "IP configures interrupt priority levels.",
+              "RETI returns from an interrupt service routine.",
+              "Interrupt service routines should be short and efficient."
+            ],
+            "exampleCode": "; Enable Timer 0 interrupt and global interrupts\nMOV TMOD, #01H\nMOV TH0, #0FCH\nMOV TL0, #066H\nSETB ET0\nSETB EA\nSETB TR0\n\n; Timer 0 service routine is placed at its interrupt vector.\n; It should finish with RETI.",
+            "quiz": [
+              {
+                "question": "Which register enables and disables 8051 interrupts?",
+                "options": ["TMOD", "IE", "TH0", "SBUF"],
+                "correctAnswer": 1,
+                "explanation": "The Interrupt Enable register controls individual and global interrupt enable bits."
+              },
+              {
+                "question": "Which instruction returns from an 8051 interrupt service routine?",
+                "options": ["RET", "RETI", "SJMP", "LJMP"],
+                "correctAnswer": 1,
+                "explanation": "RETI signals the completion of an interrupt service routine and returns to the interrupted program."
+              }
+            ]
+          },
+          {
+            "title": "8051 Serial Communication",
+            "content": "The 8051 includes a full-duplex serial port that can transmit and receive data. The SBUF register is used for serial data transfer. The SCON register configures the serial mode and contains status control bits. The serial port supports four operating modes, including synchronous shift-register operation and asynchronous UART modes.\nTimer 1 in Mode 2 is commonly used to generate baud rates in traditional 8051 configurations. The RI flag indicates serial reception completion, while TI indicates transmission completion. Serial communication is useful for connecting the microcontroller to computers, wireless modules, GPS receivers and other embedded devices.",
+            "keyPoints": [
+              "SBUF is used for serial data transfer.",
+              "SCON configures the serial port.",
+              "RI indicates reception completion.",
+              "TI indicates transmission completion.",
+              "Timer 1 Mode 2 is commonly used for baud-rate generation."
+            ],
+            "exampleCode": "; Transmit a character through the serial port\nMOV SCON, #50H\nMOV TMOD, #20H\nMOV TH1, #0FDH\nMOV TL1, #0FDH\nSETB TR1\nMOV SBUF, #'A'\nWAIT: JNB TI, WAIT\nCLR TI\n\n; Baud-rate settings depend on oscillator frequency and device configuration.",
+            "quiz": [
+              {
+                "question": "Which register is used to transmit or receive serial data?",
+                "options": ["SBUF", "TMOD", "TCON", "DPTR"],
+                "correctAnswer": 0,
+                "explanation": "SBUF is the serial buffer register used for serial transmission and reception."
+              },
+              {
+                "question": "Which flag indicates completion of serial transmission?",
+                "options": ["RI", "TF0", "TI", "IE0"],
+                "correctAnswer": 2,
+                "explanation": "The TI flag indicates that the serial transmission operation has completed."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "8051 Interfacing and Applications",
+        "description": "Display, keypad, sensor and actuator interfacing",
+        "pages": [
+          {
+            "title": "LED, Switch and Seven-Segment Interfacing",
+            "content": "The 8051 can interface with LEDs, switches and seven-segment displays through its digital I/O ports. An LED requires a suitable current-limiting resistor. A switch input may require a pull-up or pull-down arrangement to establish a defined logic level. Software can read the switch state and control an output pin.\nA seven-segment display contains seven LED segments and sometimes a decimal point. Common-anode and common-cathode displays require different activation logic. A lookup table can store the segment patterns for digits 0 through 9. Multiple displays can be driven using multiplexing, where each digit is activated for a short interval.",
+            "keyPoints": [
+              "LEDs require current-limiting resistors.",
+              "Switch inputs need stable logic levels.",
+              "Seven-segment displays can be common-anode or common-cathode.",
+              "Lookup tables store display segment patterns.",
+              "Multiplexing allows multiple digits to share port connections."
+            ],
+            "exampleCode": "; Turn on an LED connected to P1.0\nSETB P1.0\nACALL DELAY\nCLR P1.0\n\n; Actual LED activation level depends on the circuit wiring.",
+            "quiz": [
+              {
+                "question": "Why is a resistor connected in series with an LED?",
+                "options": ["To increase clock frequency", "To limit current", "To store data", "To generate interrupts"],
+                "correctAnswer": 1,
+                "explanation": "A current-limiting resistor prevents excessive current from damaging the LED."
+              },
+              {
+                "question": "What is the purpose of display multiplexing?",
+                "options": ["To increase ROM size", "To drive multiple digits using shared connections", "To disable the CPU", "To convert analog signals"],
+                "correctAnswer": 1,
+                "explanation": "Multiplexing activates digits sequentially while sharing segment connections."
+              }
+            ]
+          },
+          {
+            "title": "Keypad and Sensor Interfacing",
+            "content": "A matrix keypad is arranged in rows and columns. The microcontroller scans the rows and reads the columns to identify a pressed key. A scanning algorithm activates one row at a time and checks the column input values. Debouncing is required because mechanical switches may produce multiple rapid transitions when pressed or released.\nSensors provide information about physical conditions such as temperature, light, pressure and distance. Analog sensors often require an external analog-to-digital converter because the classic 8051 does not include a built-in ADC. Digital sensors may communicate through GPIO, UART, SPI or I2C depending on the device.",
+            "keyPoints": [
+              "Matrix keypads use row and column scanning.",
+              "Debouncing prevents false multiple key detections.",
+              "Analog sensors require an ADC for digital processing.",
+              "Digital sensors may use serial communication interfaces.",
+              "Sensor readings can control alarms and actuators."
+            ],
+            "exampleCode": "; Conceptual keypad scanning\nSETB P1.0\nCLR P1.1\n; Activate one row\nMOV A, P2\n; Read column inputs\n; Decode the detected key\n; Repeat for remaining rows",
+            "quiz": [
+              {
+                "question": "Why is switch debouncing required?",
+                "options": ["To increase memory", "To prevent false repeated transitions", "To change baud rate", "To generate a clock"],
+                "correctAnswer": 1,
+                "explanation": "Mechanical contacts may bounce during switching, creating multiple transitions from a single press."
+              },
+              {
+                "question": "What is needed to connect a typical analog temperature sensor to a classic 8051?",
+                "options": ["ADC", "DAC only", "ROM only", "Crystal only"],
+                "correctAnswer": 0,
+                "explanation": "An ADC converts the analog sensor voltage into digital values that the microcontroller can process."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Microcontroller Communication Interfaces",
+        "description": "UART, SPI, I2C and external device communication",
+        "pages": [
+          {
+            "title": "UART, SPI and I2C",
+            "content": "Embedded systems communicate with sensors, displays, memory devices and other controllers using serial communication protocols. UART is an asynchronous serial communication method that uses transmit and receive signals and commonly supports configurable baud rates. SPI is a synchronous serial interface that typically uses clock, data-in, data-out and chip-select signals. It supports high-speed communication with peripherals.\nI2C is a synchronous two-wire communication protocol using SDA for data and SCL for clock. Devices are identified through addresses and can operate as controllers or targets. Traditional 8051 devices may require external hardware or software implementation for SPI and I2C, while many modern 8051-compatible devices include dedicated interfaces.",
+            "keyPoints": [
+              "UART is commonly used for asynchronous serial communication.",
+              "SPI uses a clock and separate data lines with chip select.",
+              "I2C uses SDA and SCL.",
+              "I2C supports addressed communication over a shared bus.",
+              "Interface availability depends on the microcontroller variant."
+            ],
+            "exampleCode": "; Conceptual UART transmission sequence\n; Configure serial communication.\n; Load a byte into the serial buffer.\n; Wait for transmission completion.\n; Clear the transmit completion flag.\n\nMOV SBUF, #'E'\nWAIT: JNB TI, WAIT\nCLR TI",
+            "quiz": [
+              {
+                "question": "Which protocol uses SDA and SCL lines?",
+                "options": ["UART", "SPI", "I2C", "RS-232 only"],
+                "correctAnswer": 2,
+                "explanation": "I2C uses the Serial Data Line and Serial Clock Line."
+              },
+              {
+                "question": "Which interface commonly uses MOSI, MISO, SCLK and chip select?",
+                "options": ["SPI", "UART", "I2C", "CAN only"],
+                "correctAnswer": 0,
+                "explanation": "SPI commonly uses MOSI, MISO, SCLK and a chip-select signal."
+              }
+            ]
+          },
+          {
+            "title": "ADC and DAC Interfacing",
+            "content": "An analog-to-digital converter converts a continuous analog voltage into a digital value. The number of output bits determines the number of quantization levels. An n-bit ADC has 2^n possible output codes. For a 5 V reference and an ideal 8-bit ADC, the approximate voltage resolution is 5/256, or 19.53 mV per step.\nA digital-to-analog converter converts digital data into an analog voltage or current. DACs are used in waveform generation, audio output and control systems. ADC and DAC devices can be connected to microcontrollers through parallel ports or serial interfaces.",
+            "keyPoints": [
+              "ADC converts analog signals into digital values.",
+              "An n-bit ADC provides 2^n output codes.",
+              "Resolution depends on reference voltage and bit count.",
+              "DAC converts digital values into analog signals.",
+              "Converters support sensor measurement and actuator control."
+            ],
+            "exampleCode": "ADC resolution = Vref / 2^n\nFor an 8-bit ADC:\nVref = 5 V\nResolution = 5 / 256\n           ≈ 0.01953 V\n           = 19.53 mV per code step",
+            "quiz": [
+              {
+                "question": "How many output levels does an ideal 10-bit ADC provide?",
+                "options": ["10", "100", "512", "1024"],
+                "correctAnswer": 3,
+                "explanation": "An n-bit ADC has 2^n possible output codes. For 10 bits, 2^10 equals 1024."
+              },
+              {
+                "question": "What is the main function of a DAC?",
+                "options": ["Convert analog to digital", "Convert digital to analog", "Store instructions", "Generate interrupts"],
+                "correctAnswer": 1,
+                "explanation": "A DAC converts digital values into corresponding analog voltage or current levels."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Advanced Microcontrollers and Embedded Processors",
+        "description": "Modern controller families, architecture improvements and applications",
+        "pages": [
+          {
+            "title": "Modern Microcontroller Families",
+            "content": "Modern microcontrollers extend the basic 8051 concept with faster processors, larger memory, integrated ADCs, PWM channels, communication peripherals and low-power operating modes. Popular families include AVR, PIC, ARM Cortex-M and modern 8051-compatible controllers. ARM Cortex-M devices are widely used in industrial automation, consumer electronics, robotics and IoT applications.\nA microcontroller is selected based on processing speed, memory requirements, peripheral availability, power consumption, development tools, cost and long-term support. Different families use different instruction sets, programming environments and peripheral architectures.",
+            "keyPoints": [
+              "Modern controllers provide integrated communication and analog peripherals.",
+              "AVR and PIC are common microcontroller families.",
+              "ARM Cortex-M is widely used in embedded applications.",
+              "Selection depends on memory, speed, peripherals and power.",
+              "Development tools and software support are important design factors."
+            ],
+            "exampleCode": "; Example of a generic embedded C control loop\nwhile (1) {\n    int sensorValue = readSensor();\n    if (sensorValue > threshold) {\n        setOutput(1);\n    } else {\n        setOutput(0);\n    }\n}",
+            "quiz": [
+              {
+                "question": "Which processor family is widely used in modern embedded systems?",
+                "options": ["ARM Cortex-M", "8085 only", "Mechanical CPU", "Analog relay family"],
+                "correctAnswer": 0,
+                "explanation": "ARM Cortex-M processors are widely used in microcontrollers and embedded control applications."
+              },
+              {
+                "question": "Which factor is important when selecting a microcontroller?",
+                "options": ["Memory requirements", "Peripheral availability", "Power consumption", "All of the above"],
+                "correctAnswer": 3,
+                "explanation": "Microcontroller selection considers memory, peripherals, power, performance, cost and development support."
+              }
+            ]
+          },
+          {
+            "title": "Embedded C Programming",
+            "content": "Embedded C is widely used to develop firmware for microcontrollers. It provides structured programming while allowing direct access to hardware registers and memory-mapped peripherals. A typical embedded program initializes hardware, configures GPIO pins and timers, reads inputs, processes data and updates outputs.\nEmbedded software must consider memory limitations, execution time, interrupt handling and hardware timing. Volatile variables are often used for data that may change outside the normal program flow, such as hardware registers or variables modified by interrupt routines. Hardware-specific register definitions and compiler tools vary between microcontroller families.",
+            "keyPoints": [
+              "Embedded C is commonly used for firmware development.",
+              "GPIO and peripheral registers are configured through software.",
+              "Interrupt routines respond to asynchronous events.",
+              "Volatile is useful for hardware registers and asynchronously updated variables.",
+              "Memory and timing constraints must be considered."
+            ],
+            "exampleCode": "#include <stdint.h>\n\nvolatile uint8_t sensorReady = 0;\n\nint main(void) {\n    initializeGPIO();\n    initializeTimer();\n\n    while (1) {\n        if (sensorReady) {\n            sensorReady = 0;\n            processSensorData();\n        }\n    }\n}",
+            "quiz": [
+              {
+                "question": "Why is volatile used for some embedded variables?",
+                "options": ["To remove all memory", "To indicate that a value may change outside normal program flow", "To increase display size", "To disable interrupts permanently"],
+                "correctAnswer": 1,
+                "explanation": "Volatile tells the compiler that the value may change unexpectedly, such as through hardware or an interrupt routine."
+              },
+              {
+                "question": "Which language is commonly used for microcontroller firmware?",
+                "options": ["Embedded C", "HTML only", "SQL only", "CSS only"],
+                "correctAnswer": 0,
+                "explanation": "Embedded C is widely used because it supports structured programming and low-level hardware access."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Real-Time Operating Systems",
+        "description": "Tasks, scheduling, synchronization and embedded software design",
+        "pages": [
+          {
+            "title": "RTOS Fundamentals",
+            "content": "A Real-Time Operating System manages tasks and resources in systems that must respond within defined timing constraints. An RTOS provides task scheduling, task communication, synchronization, timers and interrupt management. A task is an independent unit of execution with its own priority and state.\nA preemptive scheduler can suspend a lower-priority task to execute a higher-priority task. A cooperative scheduler allows tasks to release control voluntarily. RTOS concepts are useful in robotics, automotive electronics, industrial controllers and communication equipment.",
+            "keyPoints": [
+              "An RTOS manages time-sensitive embedded tasks.",
+              "Tasks have execution states and priorities.",
+              "Preemptive scheduling can interrupt a running lower-priority task.",
+              "Timers support periodic task execution.",
+              "Task scheduling must consider deadline requirements."
+            ],
+            "exampleCode": "; Conceptual RTOS task structure\nvoid sensorTask(void *argument) {\n    while (1) {\n        readSensor();\n        delayTask(100);\n    }\n}\n\nvoid controlTask(void *argument) {\n    while (1) {\n        updateActuator();\n        delayTask(20);\n    }\n}",
+            "quiz": [
+              {
+                "question": "What is the primary purpose of an RTOS?",
+                "options": ["Manage real-time tasks and resources", "Replace all hardware", "Store only images", "Design circuit boards"],
+                "correctAnswer": 0,
+                "explanation": "An RTOS manages task execution and resources while supporting timing requirements."
+              },
+              {
+                "question": "What happens in preemptive scheduling?",
+                "options": ["Tasks never execute", "A higher-priority task can interrupt a lower-priority task", "All tasks run only once", "Memory is permanently disabled"],
+                "correctAnswer": 1,
+                "explanation": "Preemptive scheduling allows a higher-priority task to take CPU time from a lower-priority task."
+              }
+            ]
+          },
+          {
+            "title": "Synchronization and Task Communication",
+            "content": "Multiple tasks may need to access shared resources such as memory, communication ports and hardware peripherals. Synchronization mechanisms prevent conflicts and coordinate execution. A semaphore can signal an event or control access to a resource. A mutex provides mutual exclusion when a shared resource must be accessed by only one task at a time. A message queue allows tasks to exchange data safely.\nPoor synchronization can cause race conditions, deadlocks and priority inversion. Embedded software designers should protect shared data, keep critical sections short and avoid blocking operations inside time-critical interrupt routines.",
+            "keyPoints": [
+              "Semaphores coordinate events and resource access.",
+              "Mutexes provide mutual exclusion.",
+              "Message queues transfer information between tasks.",
+              "Race conditions occur when shared data is accessed unsafely.",
+              "Deadlocks can prevent tasks from progressing."
+            ],
+            "exampleCode": "; Conceptual shared-resource protection\nlock(mutex);\nupdateSharedData();\nunlock(mutex);\n\n; A real RTOS provides specific mutex APIs and error handling.",
+            "quiz": [
+              {
+                "question": "What is the purpose of a mutex?",
+                "options": ["Generate analog voltage", "Protect shared resources through mutual exclusion", "Increase clock frequency", "Store program ROM"],
+                "correctAnswer": 1,
+                "explanation": "A mutex ensures that only one task at a time accesses a protected shared resource."
+              },
+              {
+                "question": "What is a race condition?",
+                "options": ["A hardware clock", "An error caused by unpredictable access timing to shared data", "A memory address", "A serial baud rate"],
+                "correctAnswer": 1,
+                "explanation": "A race condition occurs when the result depends on the timing or ordering of concurrent operations."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Microprocessor and Microcontroller Applications",
+        "description": "Industrial, automotive, consumer and IoT applications",
+        "pages": [
+          {
+            "title": "Industrial and Automotive Applications",
+            "content": "Microprocessors and microcontrollers are used in industrial automation, automotive electronics, robotics and process control. In an industrial system, controllers read sensors, process input values and control motors, valves and alarms. In automobiles, embedded controllers manage engine functions, braking assistance, lighting, dashboard displays and safety systems.\nA typical control system consists of sensors, a processing unit, output drivers and actuators. The processor executes control algorithms and communicates with other modules. Reliability, fault detection, response time and environmental operating conditions are important design considerations.",
+            "keyPoints": [
+              "Controllers are used in industrial automation.",
+              "Automotive systems use embedded processors for control and monitoring.",
+              "Sensors provide input information.",
+              "Actuators perform physical control actions.",
+              "Reliability and response time are critical design requirements."
+            ],
+            "exampleCode": "; Conceptual motor control logic\nREAD_SENSOR\nCOMPARE_WITH_SETPOINT\nIF BELOW_SETPOINT:\n    INCREASE_MOTOR_OUTPUT\nELSE:\n    REDUCE_MOTOR_OUTPUT\nREPEAT",
+            "quiz": [
+              {
+                "question": "Which component converts a controller output into physical movement?",
+                "options": ["Actuator", "ROM", "Address bus", "Program counter"],
+                "correctAnswer": 0,
+                "explanation": "An actuator converts an electrical control signal into physical action such as movement."
+              },
+              {
+                "question": "Which application commonly uses embedded controllers?",
+                "options": ["Automotive engine control", "Industrial automation", "Robotics", "All of the above"],
+                "correctAnswer": 3,
+                "explanation": "Embedded controllers are used in automotive, industrial and robotic systems."
+              }
+            ]
+          },
+          {
+            "title": "IoT and Smart Embedded Devices",
+            "content": "The Internet of Things connects embedded devices to networks so that they can collect, exchange and process information. An IoT device commonly includes sensors, a microcontroller, a communication module and firmware. Communication may use Wi-Fi, Bluetooth Low Energy, Zigbee, LoRaWAN or cellular networks depending on range, power and data requirements.\nIoT applications include smart agriculture, environmental monitoring, home automation, asset tracking and industrial monitoring. Security is essential and includes device authentication, secure communication, firmware updates and protection of stored credentials.",
+            "keyPoints": [
+              "IoT devices combine sensors, processing and communication.",
+              "Wi-Fi and Bluetooth support short-range connectivity.",
+              "LoRaWAN supports long-range, low-power communication.",
+              "Cloud platforms can store and analyze device data.",
+              "Authentication and secure updates improve IoT security."
+            ],
+            "exampleCode": "; Conceptual IoT data flow\nsensorValue = readTemperature();\npacket = createPacket(sensorValue);\nconnectToNetwork();\nsendPacket(packet);\n\n; Real implementations require protocol and security configuration.",
+            "quiz": [
+              {
+                "question": "Which technology is designed for long-range, low-power IoT communication?",
+                "options": ["LoRaWAN", "HDMI", "VGA", "PS/2"],
+                "correctAnswer": 0,
+                "explanation": "LoRaWAN is designed for low-power wide-area IoT communication."
+              },
+              {
+                "question": "Which practice improves IoT device security?",
+                "options": ["Using default passwords permanently", "Disabling all updates", "Secure authentication and firmware updates", "Publishing private keys"],
+                "correctAnswer": 2,
+                "explanation": "Authentication and secure firmware updates help protect devices from unauthorized access and known vulnerabilities."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Microprocessor and Microcontroller Laboratory",
+        "description": "Practical programming, simulation, interfacing and debugging",
+        "pages": [
+          {
+            "title": "8085 and 8086 Laboratory Experiments",
+            "content": "Microprocessor laboratory exercises help students understand instruction execution, registers, flags, memory and peripheral interfacing. Typical 8085 experiments include addition, subtraction, multiplication through repeated addition, division, finding the largest number, sorting and block data transfer. 8086 experiments include arithmetic operations, array processing, string operations and procedures.\nStudents can write assembly programs using an assembler or educational simulator, load the program, execute instructions and inspect registers and memory. Debugging involves checking program flow, register values, memory contents and status flags. Hardware laboratories may also use trainer kits to execute programs on physical processors.",
+            "keyPoints": [
+              "Practice arithmetic and logical programs on 8085.",
+              "Use loops and branching for array operations.",
+              "Inspect registers and flags during execution.",
+              "Use memory windows to verify stored results.",
+              "Compare simulator results with trainer-kit execution."
+            ],
+            "exampleCode": "; 8085 experiment: find the sum of two numbers\nMVI A, 12H\nMVI B, 08H\nADD B\nSTA 2500H\nHLT\n\n; Expected result at 2500H = 1AH.",
+            "quiz": [
+              {
+                "question": "Which tool helps students execute and inspect assembly programs without physical hardware?",
+                "options": ["Microprocessor simulator", "Spreadsheet only", "Image editor", "Word processor"],
+                "correctAnswer": 0,
+                "explanation": "A microprocessor simulator can execute instructions and display registers, flags and memory."
+              },
+              {
+                "question": "What should be checked when verifying an assembly program?",
+                "options": ["Register values", "Memory contents", "Flags and program flow", "All of the above"],
+                "correctAnswer": 3,
+                "explanation": "Correct execution can be verified by inspecting registers, memory, flags and program flow."
+              }
+            ]
+          },
+          {
+            "title": "8051 Laboratory Experiments and Troubleshooting",
+            "content": "8051 laboratory experiments commonly include LED blinking, switch interfacing, seven-segment display control, keypad scanning, timer-based delays, interrupt handling, serial transmission and sensor interfacing. Students can use an assembler or embedded C compiler and test the program using a simulator or development board.\nCommon problems include incorrect port configuration, wrong oscillator assumptions, incorrect timer preload values, missing common ground, unsuitable resistor values and incorrect serial baud-rate configuration. Debugging should begin by checking the power supply and clock, then verifying pin connections, software configuration and measured output signals.",
+            "keyPoints": [
+              "Practice GPIO, timers, interrupts and serial communication.",
+              "Verify pin assignments and electrical connections.",
+              "Check oscillator frequency when calculating delays.",
+              "Measure serial baud rate and output signals.",
+              "Use systematic debugging to identify hardware and software faults."
+            ],
+            "exampleCode": "; 8051 LED blinking example\nSTART:\n    CPL P1.0\n    ACALL DELAY\n    SJMP START\n\nDELAY:\n    MOV R7, #255\nD1: MOV R6, #255\nD2: DJNZ R6, D2\n    DJNZ R7, D1\n    RET",
+            "quiz": [
+              {
+                "question": "Which instrument is useful for checking digital output waveforms?",
+                "options": ["Oscilloscope", "Printer", "Scanner", "Keyboard"],
+                "correctAnswer": 0,
+                "explanation": "An oscilloscope displays voltage signals over time and helps inspect digital output waveforms."
+              },
+              {
+                "question": "What should be checked first when an 8051 circuit does not operate?",
+                "options": ["Only program comments", "Power, clock and basic connections", "Only display font", "Only file name"],
+                "correctAnswer": 1,
+                "explanation": "Power supply, oscillator and hardware connections are fundamental checks before deeper software debugging."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      {
+        "question": "What is the difference between a microprocessor and a microcontroller?",
+        "answer": "A microprocessor primarily contains a CPU and generally requires external memory and peripherals. A microcontroller integrates the CPU, memory and peripheral interfaces on one chip for dedicated embedded applications.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What are the main features of the 8085?",
+        "answer": "The 8085 is an 8-bit microprocessor with an 8-bit data bus, a 16-bit address bus, 64 KB addressable memory, an accumulator, six general-purpose registers, five flags and five hardware interrupt inputs.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why is the address and data bus multiplexed in the 8085?",
+        "answer": "The lower address byte and data share AD0–AD7 to reduce the number of processor pins. ALE is used to latch the lower address byte before the bus is used for data transfer.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the function of the ALE signal?",
+        "answer": "Address Latch Enable indicates when the lower address byte is available on the multiplexed AD0–AD7 lines. An external latch uses ALE to retain the address during the data transfer phase.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What are the five flags in the 8085?",
+        "answer": "The five flags are Sign, Zero, Auxiliary Carry, Parity and Carry. They indicate conditions resulting from arithmetic and logical operations.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between CALL and JMP in the 8085?",
+        "answer": "JMP transfers execution to another address without automatically saving a return address. CALL saves the return address on the stack and transfers execution to a subroutine.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What are the addressing modes of the 8085?",
+        "answer": "The main addressing modes are immediate, register, direct, register indirect and implied addressing.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is a stack in a microprocessor?",
+        "answer": "A stack is a last-in, first-out memory structure. It is managed using a stack pointer and stores return addresses, register values and temporary data during subroutine calls and interrupts.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between RAM and ROM?",
+        "answer": "RAM is generally used for temporary read and write data storage, while ROM or other non-volatile memory stores program code or data that must be retained without power.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is an interrupt?",
+        "answer": "An interrupt is a request that causes the processor to temporarily suspend its current execution and run an interrupt service routine to handle an event.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Which is the highest-priority hardware interrupt in the 8085?",
+        "answer": "TRAP is the highest-priority hardware interrupt in the 8085. It is non-maskable.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the purpose of the 8255 PPI?",
+        "answer": "The 8255 Programmable Peripheral Interface provides 24 programmable digital I/O lines arranged as Ports A, B and C. It is used to interface devices such as switches, LEDs, displays and other peripherals.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What are the two main units of the 8086?",
+        "answer": "The 8086 consists of the Bus Interface Unit and Execution Unit. The BIU handles instruction fetching and bus operations, while the EU decodes and executes instructions.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the advantage of the 8086 instruction queue?",
+        "answer": "The 6-byte instruction queue allows the BIU to prefetch instructions while the EU executes current instructions. This overlap improves processing throughput.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why does the 8086 use memory segmentation?",
+        "answer": "Segmentation allows the 8086 to address 1 MB of memory using 16-bit segment and offset values. It also provides logical separation of code, data, stack and extra memory areas.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "How is the 8086 physical address calculated?",
+        "answer": "The physical address is calculated as Segment multiplied by 10H plus Offset. For example, 1000H:0020H produces 10020H.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between the BIU and EU?",
+        "answer": "The BIU generates physical addresses, fetches instructions and performs memory and I/O bus operations. The EU decodes and executes instructions using the ALU, registers and flags.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the interrupt vector table in the 8086?",
+        "answer": "It is a table containing 256 interrupt vectors, each with a 16-bit offset and 16-bit segment address. It occupies the first 1 KB of the physical memory address space.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between INTR and NMI in the 8086?",
+        "answer": "INTR is a maskable external hardware interrupt controlled by the interrupt enable flag. NMI is a non-maskable interrupt used for important events that must be recognized independently of the interrupt enable flag.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What are the main features of the classic 8051?",
+        "answer": "The classic 8051 has an 8-bit CPU, 4 KB on-chip ROM, 128 bytes internal RAM, four 8-bit I/O ports, two 16-bit timers, a full-duplex serial port and five interrupt sources.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between the 8051 and 8085?",
+        "answer": "The 8085 is an 8-bit microprocessor that normally requires external memory and peripheral interfaces. The 8051 is an 8-bit microcontroller that integrates memory, I/O ports, timers, serial communication and interrupt facilities.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the function of the DPTR register in the 8051?",
+        "answer": "DPTR is a 16-bit data pointer consisting of DPH and DPL. It is used for addressing external data memory and for indexed access to program memory.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the purpose of the TMOD register?",
+        "answer": "TMOD configures the operating mode and timer or counter selection for Timer 0 and Timer 1 in the classic 8051.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What are the different timer modes in the 8051?",
+        "answer": "Mode 0 is a 13-bit timer, Mode 1 is a 16-bit timer, Mode 2 is an 8-bit auto-reload timer and Mode 3 is a split timer mode for Timer 0.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why is Timer 1 Mode 2 commonly used in 8051 serial communication?",
+        "answer": "Mode 2 provides automatic reload of the timer value after overflow. This makes it useful for generating stable serial communication baud rates in traditional 8051 configurations.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between RI and TI flags?",
+        "answer": "RI indicates that serial data reception has completed, while TI indicates that serial transmission has completed.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the role of the SBUF register?",
+        "answer": "SBUF is the serial buffer register used to transfer data during serial transmission and reception.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between UART, SPI and I2C?",
+        "answer": "UART is commonly asynchronous and uses transmit and receive lines. SPI is synchronous and commonly uses clock, data-in, data-out and chip select. I2C is synchronous and uses SDA and SCL with device addressing.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why is an ADC required in many sensor interfacing applications?",
+        "answer": "Many sensors produce analog voltage or current signals. An ADC converts these signals into digital values that a microcontroller can process.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between an ADC and a DAC?",
+        "answer": "An ADC converts an analog input into a digital representation. A DAC converts digital data into an analog voltage or current output.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is firmware?",
+        "answer": "Firmware is software stored in non-volatile memory that controls the operation of an embedded device or microcontroller.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is an RTOS?",
+        "answer": "A Real-Time Operating System manages task execution, scheduling, synchronization and resources in systems with defined timing requirements.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a race condition in embedded systems?",
+        "answer": "A race condition occurs when multiple tasks or interrupt routines access shared data and the final result depends on their execution timing or ordering.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the difference between a semaphore and a mutex?",
+        "answer": "A semaphore is commonly used for event signaling or resource counting. A mutex provides mutual exclusion and protects a shared resource so that only one task accesses it at a time.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the purpose of the volatile keyword in embedded C?",
+        "answer": "Volatile tells the compiler that a variable may change outside the normal program flow, such as through a hardware register or interrupt routine, so accesses must not be optimized away as ordinary stable values.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the purpose of debouncing in keypad interfacing?",
+        "answer": "Mechanical switches can produce multiple rapid electrical transitions during a single press or release. Debouncing filters these transitions so the controller recognizes one reliable key event.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "How would you troubleshoot an LED that does not blink in an 8051 circuit?",
+        "answer": "Check the power supply, oscillator, reset circuit, LED polarity, current-limiting resistor, port pin connection and program execution. Then inspect the generated pin waveform and verify the delay routine.",
+        "difficulty": "intermediate"
+      }
+    ]
+  }
+}

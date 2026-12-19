@@ -8,16 +8,19 @@
       "books": [
         { "id": "ece-edc", "title": "Electronic Devices and Circuits", "author": "Boylestad", "category": "Electronics" },
         { "id": "ece-electronic-circuits", "title": "Electronic Circuits", "author": "Sedra & Smith", "category": "Analog Electronics" },
+        { "id": "ece-measurements-instrumentation", "title": "Electrical Measurements and Instrumentation", "author": "Eklav Learning", "category": "Measurements" },
         { "id": "ece-digital-electronics", "title": "Digital Electronics", "author": "Morris Mano", "category": "Digital Systems" },
         { "id": "ece-signals-systems", "title": "Signals and Systems", "author": "Oppenheim", "category": "Signal Processing" },
         { "id": "ece-communication-systems", "title": "Communication Systems", "author": "Simon Haykin", "category": "Communication" },
+        { "id": "ece-communication-systems-extended", "title": "Communication Systems (Extended)", "author": "Eklav Learning", "category": "Communication" },
         { "id": "ece-mpmc", "title": "Microprocessors and Microcontrollers", "author": "Ramesh Gaonkar", "category": "Embedded Systems" },
         { "id": "control-systems", "title": "Control Systems Engineering", "author": "Nagrath & Gopal", "category": "Control Systems" },
         { "id": "ece-emwa", "title": "Electromagnetic Waves and Antennas", "author": "Balanis", "category": "Antennas" },
         { "id": "ece-vlsi", "title": "VLSI Design", "author": "Douglas A. Pucknell", "category": "VLSI" },
         { "id": "ece-dsp", "title": "Digital Signal Processing", "author": "Proakis & Manolakis", "category": "DSP" },
         { "id": "ece-computer-networks", "title": "Computer Networks", "author": "Andrew S. Tanenbaum", "category": "Networking" },
-        { "id": "ece-wireless", "title": "Wireless Communications", "author": "Andrea Goldsmith", "category": "Wireless Systems" }
+        { "id": "ece-wireless", "title": "Wireless Communications", "author": "Andrea Goldsmith", "category": "Wireless Systems" },
+        { "id": "ece-microwave", "title": "Microwave Engineering", "author": "Eklav Learning", "category": "Microwave Engineering" }
       ]
     },
     {

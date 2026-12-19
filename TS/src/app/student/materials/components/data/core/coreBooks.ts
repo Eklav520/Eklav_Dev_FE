@@ -5,6 +5,17 @@
 // Materials) has one content entry and one catalog entry per branch.
 import coreLibrary from "./coreLibrary.json"
 import eceBooks from "./eceBooks.json"
+import eceEdcBook from "./ece-edcBook.json"
+import eceElectronicCircuitsBook from "./ece-electronic-circuitsBook.json"
+import eceMeasurementsInstrumentationBook from "./ece-measurements-instrumentationBook.json"
+import eceCommunicationSystemsBook from "./ece-communication-systemsBook.json"
+import eceExtendedCommunicationSystemsBook from "./ece-communication-systemsExtendedBook.json"
+import eceSignalsSystemsBook from "./ece-signals-systemsBook.json"
+import eceMpmcBook from "./ece-mpmcBook.json"
+import eceEmwaBook from "./ece-emwaBook.json"
+import eceDspBook from "./ece-dspBook.json"
+import eceComputerNetworksBook from "./ece-computer-networksBook.json"
+import eceMicrowaveBook from "./ece-microwaveBook.json"
 import eeeBooks from "./eeeBooks.json"
 import mechBooks from "./mechBooks.json"
 import civilBooks from "./civilBooks.json"
@@ -26,7 +37,34 @@ export interface CoreBranch {
 
 export const coreBranches: CoreBranch[] = coreLibrary.branches
 
-const content: Record<string, any> = { ...eceBooks, ...eeeBooks, ...mechBooks, ...civilBooks }
+const content: Record<string, any> = {
+  ...Object.fromEntries(
+    Object.entries(eceBooks).filter(
+      ([id]) =>
+        id !== "ece-edc" &&
+        id !== "ece-electronic-circuits" &&
+        id !== "ece-communication-systems" &&
+        id !== "ece-mpmc" &&
+        id !== "ece-emwa" &&
+        id !== "ece-dsp" &&
+        id !== "ece-computer-networks",
+    ),
+  ),
+  ...eeeBooks,
+  ...mechBooks,
+  ...civilBooks,
+  ...eceEdcBook,
+  ...eceElectronicCircuitsBook,
+  ...eceMeasurementsInstrumentationBook,
+  ...eceCommunicationSystemsBook,
+  ...eceExtendedCommunicationSystemsBook,
+  ...eceSignalsSystemsBook,
+  ...eceMpmcBook,
+  ...eceEmwaBook,
+  ...eceDspBook,
+  ...eceComputerNetworksBook,
+  ...eceMicrowaveBook,
+}
 
 /** Key used by the library and the reader for a core book. */
 export const coreBookKey = (branchId: string, bookId: string) => `${branchId}/${bookId}`

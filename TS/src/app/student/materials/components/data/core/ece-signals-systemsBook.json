@@ -1,0 +1,1401 @@
+
+{
+  "ece-signals-systems": {
+    "subtitle": "Continuous and Discrete-Time Signals and Systems: Mathematical Foundations, Transform Analysis and Applications",
+    "chapters": [
+      {
+        "title": "Signals and Their Classification",
+        "description": "Fundamental concepts, mathematical representation, signal classification and elementary signal operations.",
+        "pages": [
+          {
+            "title": "Introduction and Classification of Signals",
+            "content": "A signal is a mathematical representation of a physical quantity that carries information about a phenomenon or system. In electronics and communication engineering, signals commonly represent voltage, current, temperature, pressure, sound, electromagnetic waves and digital data. A signal is generally represented as a function of one or more independent variables. For example, an electrical voltage varying with time is represented as x(t), while a sampled digital signal is represented as x[n].\n\nContinuous-time signals are defined at every instant of time. Their independent variable is continuous and is generally represented using t. Examples include an analog microphone output, sinusoidal voltage and temperature variation. Discrete-time signals are defined only at specific time instants, usually obtained through sampling a continuous-time signal. They are represented using an integer index n.\n\nA signal can be classified according to several properties. A periodic signal repeats after a fixed interval. For a continuous-time signal, x(t) = x(t + T), where T is the fundamental period. For a discrete-time signal, x[n] = x[n + N], where N is a positive integer. A signal that does not repeat is called aperiodic.\n\nAn even signal satisfies x(-t) = x(t), meaning it is symmetric about the vertical axis. An odd signal satisfies x(-t) = -x(t), meaning it has origin symmetry. Any signal can be decomposed into even and odd components using x_e(t) = [x(t) + x(-t)]/2 and x_o(t) = [x(t) - x(-t)]/2.\n\nDeterministic signals can be described exactly by mathematical expressions or predictable rules. Random signals contain uncertainty and are described statistically. Energy signals have finite total energy and zero average power, while power signals have finite non-zero average power and generally infinite total energy. A finite-duration pulse is commonly an energy signal, whereas a sustained sinusoid is a power signal.\n\nSignals can also be classified as real or complex, one-dimensional or multidimensional, causal or non-causal, and finite-duration or infinite-duration. Images are examples of two-dimensional signals, while audio recordings are commonly one-dimensional time signals.",
+            "keyPoints": [
+              "Continuous-time signals are represented by x(t).",
+              "Discrete-time signals are represented by x[n].",
+              "Periodic signals repeat after a fixed period.",
+              "Even signals satisfy x(-t) = x(t).",
+              "Odd signals satisfy x(-t) = -x(t).",
+              "Every signal can be decomposed into even and odd components.",
+              "Deterministic signals are predictable; random signals require statistical descriptions.",
+              "Energy and power classifications depend on total energy and average power."
+            ],
+            "exampleCode": "Example 1: Classify x(t) = 4cos(100πt).\n\nThe angular frequency is ω = 100π rad/s.\nFrequency f = ω/(2π) = 50 Hz.\nPeriod T = 1/f = 0.02 seconds.\n\nSince the signal repeats every 0.02 seconds, it is periodic.\nSince cos(-100πt) = cos(100πt), it is even.\nFor a sinusoid with amplitude A = 4, average power under a 1-ohm reference is P = A²/2 = 16/2 = 8.\nIts total energy over infinite time is infinite. Therefore, it is a power signal.\n\nExample 2: Even and odd decomposition.\nLet x(t) = t² + 3t + 2.\nx(-t) = t² - 3t + 2.\nEven component = [x(t) + x(-t)]/2 = t² + 2.\nOdd component = [x(t) - x(-t)]/2 = 3t.\nTherefore, x(t) = t² + 2 + 3t.",
+            "quiz": [
+              {
+                "question": "Which condition represents an even signal?",
+                "options": [
+                  "x(-t) = -x(t)",
+                  "x(-t) = x(t)",
+                  "x(t) = 0",
+                  "x(t) = x(t + 1)"
+                ],
+                "correctAnswer": 1,
+                "explanation": "An even signal is symmetric about the vertical axis and satisfies x(-t) = x(t)."
+              },
+              {
+                "question": "A continuous sinusoidal signal extending for infinite time is generally classified as:",
+                "options": [
+                  "Energy signal",
+                  "Power signal",
+                  "Zero signal",
+                  "Finite-duration signal"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A sustained sinusoid has infinite total energy but finite, non-zero average power."
+              }
+            ]
+          },
+          {
+            "title": "Elementary Signals and Signal Operations",
+            "content": "Elementary signals are standard mathematical waveforms used to construct and analyse complex signals. The unit impulse, unit step, ramp, exponential and sinusoidal signals are especially important in Signals and Systems.\n\nThe unit impulse δ(t) is an idealised signal that is zero everywhere except at t = 0 and has unit area. Its defining property is the sifting property: the integral of x(t)δ(t - t0) over time equals x(t0). The impulse is useful for identifying the response of a system at a particular instant.\n\nThe unit step u(t) is zero for t less than zero and one for t greater than or equal to zero. It represents the sudden application of an input. The ramp signal r(t) = t u(t) increases linearly from zero. The exponential signal x(t) = Ae^(at) may grow or decay depending on the sign of a. A sinusoidal signal is represented as A cos(ωt + φ), where A is amplitude, ω is angular frequency and φ is phase.\n\nSignal operations allow an original signal to be shifted, scaled, reversed or combined. Time shifting produces x(t - t0), which delays a signal when t0 is positive and advances it when t0 is negative. Time scaling produces x(at). If the magnitude of a is greater than one, the signal is compressed in time; if it is between zero and one, the signal is expanded. A negative scaling factor also reverses the signal.\n\nAmplitude scaling produces Ax(t), changing the signal magnitude without changing its time positions. Addition and multiplication combine signals point by point. These operations are widely used in modulation, signal processing and system modelling.\n\nFor discrete-time signals, the same ideas apply using integer indices. A delay is x[n - n0], and reversal is x[-n]. Unlike continuous-time scaling, discrete-time scaling must be handled carefully because the index is restricted to integer values.",
+            "keyPoints": [
+              "Unit impulse δ(t) has unit area and the sifting property.",
+              "Unit step u(t) represents a sudden input application.",
+              "Ramp signal is r(t) = t u(t).",
+              "Positive time shift delays a signal.",
+              "Time compression occurs when the absolute scaling factor exceeds one.",
+              "Negative time scaling causes time reversal.",
+              "Amplitude scaling changes signal magnitude.",
+              "Signal operations are used in modulation and waveform construction."
+            ],
+            "exampleCode": "Given x(t) = cos(2πt), consider y(t) = 3x(2t - 4).\n\nStep 1: Factor the time argument.\n2t - 4 = 2(t - 2).\n\nStep 2: The factor 2 compresses the signal by a factor of 2.\n\nStep 3: The term (t - 2) shifts the compressed signal to the right by 2 seconds.\n\nStep 4: The amplitude factor 3 increases the amplitude from 1 to 3.\n\nTherefore, y(t) = 3cos[4π(t - 2)] is a compressed, delayed and amplitude-scaled signal.",
+            "quiz": [
+              {
+                "question": "The unit step signal is equal to one for:",
+                "options": [
+                  "t less than zero",
+                  "t greater than or equal to zero",
+                  "All negative time only",
+                  "Only t = 0"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The conventional unit step is zero before zero and one from zero onward."
+              },
+              {
+                "question": "The expression x(2t) represents:",
+                "options": [
+                  "Time expansion by two",
+                  "Time compression by two",
+                  "Amplitude expansion by two",
+                  "Time delay by two"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Increasing the magnitude of the time-scaling factor compresses the waveform along the time axis."
+              }
+            ]
+          },
+          {
+            "title": "Energy, Power and Signal Characteristics",
+            "content": "Energy and power provide quantitative measures of signal strength. For a continuous-time signal x(t), total energy is E = integral from negative infinity to positive infinity of |x(t)|² dt. For a discrete-time signal, energy is E = sum from n = negative infinity to positive infinity of |x[n]|².\n\nThe average power of a continuous-time signal is calculated using the time average of its squared magnitude over an increasingly large observation interval. For a discrete-time signal, average power is calculated using the corresponding summation. The absolute-square operation is important for complex-valued signals because it produces a real, non-negative quantity.\n\nAn energy signal has finite energy and zero average power. A power signal has finite and non-zero average power and infinite energy. The zero signal has both zero energy and zero power. Some signals do not fit either category because their energy and average power may both be infinite or undefined.\n\nFor a sinusoid x(t) = A cos(ωt + φ), the average power under a unit resistance reference is A²/2. For a periodic signal, average power can be calculated over one fundamental period. This property simplifies the analysis of periodic waveforms.\n\nRoot mean square value is another important measure. The RMS value is the square root of average squared magnitude. It indicates the equivalent DC value that would produce the same average power in a resistive load. For a sinusoid with peak amplitude A, RMS value is A/√2.\n\nThese concepts are useful in electrical power systems, communication systems, audio processing and measurement instruments. In practical engineering, the signal's physical units and reference impedance must be considered when converting mathematical power into watts.",
+            "keyPoints": [
+              "Continuous-time energy is the integral of |x(t)|².",
+              "Discrete-time energy is the sum of |x[n]|².",
+              "Average power is calculated over a long observation interval.",
+              "A finite-energy signal has zero average power.",
+              "A periodic sinusoid with amplitude A has average power A²/2 under a unit-resistance reference.",
+              "RMS is the square root of mean-square value.",
+              "A sinusoid's RMS value is A/√2.",
+              "Physical power calculations require the appropriate resistance or impedance."
+            ],
+            "exampleCode": "Consider x(t) = 6cos(200πt).\n\nPeak amplitude A = 6.\nAngular frequency ω = 200π rad/s.\nFrequency f = 100 Hz.\n\nRMS value = A/√2 = 6/√2 = 4.243.\n\nAverage power for a 1-ohm reference:\nP = A²/2 = 36/2 = 18 W.\n\nThe sinusoid continues indefinitely, so its total energy is infinite. Its average power is finite and non-zero. Therefore, it is a power signal.",
+            "quiz": [
+              {
+                "question": "The RMS value of a sinusoid with peak amplitude 10 V is:",
+                "options": [
+                  "10 V",
+                  "20 V",
+                  "10/√2 V",
+                  "5 V"
+                ],
+                "correctAnswer": 2,
+                "explanation": "The RMS value of a sinusoid is its peak amplitude divided by the square root of two."
+              },
+              {
+                "question": "An energy signal has:",
+                "options": [
+                  "Infinite energy and zero power",
+                  "Finite energy and zero average power",
+                  "Finite energy and infinite power",
+                  "Infinite energy and infinite power"
+                ],
+                "correctAnswer": 1,
+                "explanation": "An energy signal has finite total energy, which implies zero long-term average power."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Systems and Their Properties",
+        "description": "System representation, classification, linearity, time invariance, causality, memory and stability.",
+        "pages": [
+          {
+            "title": "Introduction to Systems and System Classification",
+            "content": "A system is a physical device, mathematical operation or algorithm that transforms an input signal into an output signal. In electronics, examples include amplifiers, filters, communication channels, digital processors and control circuits. A system is commonly represented as y(t) = T{x(t)}, where T denotes the operation performed by the system.\n\nA continuous-time system processes continuous-time signals, while a discrete-time system processes sequences. Analog systems operate on continuous-valued physical quantities, whereas digital systems represent information using discrete numerical values and commonly use binary arithmetic.\n\nA linear system satisfies the principle of superposition. If an input x1 produces output y1 and an input x2 produces output y2, then the input ax1 + bx2 must produce output ay1 + by2. This property combines additivity and homogeneity. A nonlinear system does not satisfy this condition.\n\nA time-invariant system has characteristics that do not change with time. If delaying the input by t0 causes the output to be delayed by the same amount, the system is time invariant. A system whose parameters explicitly depend on time may be time varying.\n\nA causal system cannot respond before an input is applied. Its output at a particular time depends only on present and past inputs. A non-causal system may depend on future input values and is generally unsuitable for real-time operation, although it can be useful in offline signal processing.\n\nA memoryless system produces an output based only on the input at the same instant. A system with memory depends on past or future input values. Stability, particularly bounded-input bounded-output stability, is another fundamental property used to assess whether a system produces bounded outputs for bounded inputs.",
+            "keyPoints": [
+              "A system transforms an input signal into an output signal.",
+              "Linearity requires additivity and homogeneity.",
+              "Time invariance means system behaviour does not change with time shifts.",
+              "Causal systems do not depend on future inputs.",
+              "Memoryless systems depend only on the present input.",
+              "Dynamic systems generally contain memory.",
+              "Stability is evaluated by the bounded-input bounded-output criterion.",
+              "Real-time systems generally require causality."
+            ],
+            "exampleCode": "Test the system y(t) = 3x(t) for linearity.\n\nFor input x1(t), output y1(t) = 3x1(t).\nFor input x2(t), output y2(t) = 3x2(t).\n\nApply a combined input:\nx(t) = ax1(t) + bx2(t).\n\nOutput:\ny(t) = 3[ax1(t) + bx2(t)].\n\nTherefore:\ny(t) = a[3x1(t)] + b[3x2(t)] = ay1(t) + by2(t).\n\nThe system satisfies superposition and is linear.\n\nIt is also time invariant because a time shift in x(t) produces the same time shift in y(t).",
+            "quiz": [
+              {
+                "question": "Which property is required for a system to be linear?",
+                "options": [
+                  "Memory",
+                  "Superposition",
+                  "Time variation",
+                  "Non-causality"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Linearity requires the system to satisfy superposition, which includes additivity and homogeneity."
+              },
+              {
+                "question": "A causal system output depends on:",
+                "options": [
+                  "Future inputs only",
+                  "Present and past inputs",
+                  "Future and past inputs only",
+                  "No input"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A causal system cannot respond to an input before that input occurs."
+              }
+            ]
+          },
+          {
+            "title": "BIBO Stability, Memory and System Testing",
+            "content": "Bounded-input bounded-output stability, commonly called BIBO stability, means that every bounded input produces a bounded output. If the input satisfies |x(t)| less than or equal to M for some finite constant M, a stable system must produce an output bounded by another finite constant.\n\nFor a continuous-time linear time-invariant system, BIBO stability is equivalent to absolute integrability of the impulse response: the integral of |h(t)| over all time must be finite. For a discrete-time LTI system, the impulse response must be absolutely summable. These conditions provide a mathematical test of stability.\n\nA system may have memory if its output depends on previous input values. For example, an accumulator sums input samples over time. An integrator calculates the accumulated area of a continuous-time input. A differentiator responds to the rate of change of an input.\n\nA memoryless system can be represented as y(t) = f(x(t)). For example, y(t) = 5x(t) and y(t) = x²(t) are memoryless. However, a system represented by y(t) = x(t - 2) has memory because the output depends on a delayed input.\n\nSystem properties are tested by applying mathematical input transformations. To test time invariance, compare the output generated by a shifted input with a shifted version of the original output. To test linearity, apply the superposition condition. To test causality, examine whether the output depends on future input values.\n\nThese tests are essential when deciding whether convolution, Fourier analysis and other LTI techniques can be applied to a system.",
+            "keyPoints": [
+              "BIBO stability requires bounded inputs to produce bounded outputs.",
+              "Continuous-time LTI stability requires absolute integrability of h(t).",
+              "Discrete-time LTI stability requires absolute summability of h[n].",
+              "Integrators and accumulators have memory.",
+              "Memoryless systems use only the current input.",
+              "Time invariance can be tested by comparing shifted inputs and outputs.",
+              "System properties determine which mathematical analysis methods are valid."
+            ],
+            "exampleCode": "Consider a continuous-time LTI system with h(t) = e^(-2t)u(t).\n\nFor t greater than or equal to zero:\n|h(t)| = e^(-2t).\n\nBIBO stability test:\nIntegral from 0 to infinity of e^(-2t) dt.\n= [-e^(-2t)/2] from 0 to infinity.\n= 1/2.\n\nThe integral is finite. Therefore, the system is BIBO stable.\n\nNow consider h(t) = u(t).\nIntegral from 0 to infinity of 1 dt = infinity.\nTherefore, this LTI system is not BIBO stable.",
+            "quiz": [
+              {
+                "question": "The BIBO stability condition for a continuous-time LTI system is:",
+                "options": [
+                  "Integral of h(t) equals zero",
+                  "Absolute integrability of h(t)",
+                  "h(t) must be periodic",
+                  "h(t) must be constant"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A continuous-time LTI system is BIBO stable if the absolute integral of its impulse response is finite."
+              },
+              {
+                "question": "Which system has memory?",
+                "options": [
+                  "y(t) = 2x(t)",
+                  "y(t) = x(t) + 4",
+                  "y(t) = x(t - 3)",
+                  "y(t) = x²(t)"
+                ],
+                "correctAnswer": 2,
+                "explanation": "The output depends on a past input value, so the system has memory."
+              }
+            ]
+          },
+          {
+            "title": "Linear Time-Invariant Systems and Impulse Response",
+            "content": "A linear time-invariant system is one of the most important models in signal processing. Its behaviour is completely characterised by its impulse response. The impulse response h(t) is the output produced when the input is a unit impulse δ(t), assuming zero initial conditions where applicable.\n\nThe reason the impulse response is sufficient is that a sufficiently well-behaved signal can be represented as a continuous collection of shifted and scaled impulses. By linearity and time invariance, the response to each shifted impulse is a shifted impulse response. Adding all these contributions produces the convolution integral.\n\nFor a continuous-time LTI system, y(t) = integral from negative infinity to positive infinity of x(τ)h(t - τ)dτ. For a discrete-time LTI system, y[n] = sum over all integer k of x[k]h[n - k]. These expressions are known as convolution.\n\nThe impulse response also helps determine causality and stability. A continuous-time LTI system is causal if h(t) = 0 for t less than zero. A discrete-time LTI system is causal if h[n] = 0 for n less than zero. Stability is determined by absolute integrability or summability.\n\nThe frequency response is the Fourier transform of the impulse response when the transform exists. It indicates how the system changes the amplitude and phase of sinusoidal frequency components. This is the basis of filter design and frequency-domain system analysis.",
+            "keyPoints": [
+              "An LTI system is fully characterised by its impulse response.",
+              "Impulse response is the output due to a unit impulse.",
+              "Continuous-time output is calculated using convolution integration.",
+              "Discrete-time output is calculated using convolution summation.",
+              "Causality requires the impulse response to vanish for negative time.",
+              "Frequency response describes amplitude and phase changes.",
+              "LTI models simplify the analysis of filters and communication channels."
+            ],
+            "exampleCode": "Let x[n] = {1, 2} and h[n] = {1, 1, 1}, with both sequences starting at n = 0.\n\nConvolution:\ny[n] = sum x[k]h[n-k].\n\nn = 0: y[0] = 1(1) = 1.\nn = 1: y[1] = 1(1) + 2(1) = 3.\nn = 2: y[2] = 1(1) + 2(1) = 3.\nn = 3: y[3] = 2(1) = 2.\n\nFinal output:\ny[n] = {1, 3, 3, 2}.\n\nThe output length for finite sequences is Lx + Lh - 1 = 2 + 3 - 1 = 4.",
+            "quiz": [
+              {
+                "question": "What completely characterises an LTI system?",
+                "options": [
+                  "Impulse response",
+                  "Input amplitude only",
+                  "Output frequency only",
+                  "Initial time"
+                ],
+                "correctAnswer": 0,
+                "explanation": "For an LTI system, the impulse response determines the output for every valid input through convolution."
+              },
+              {
+                "question": "The convolution operation combines:",
+                "options": [
+                  "Two input frequencies only",
+                  "An input signal and the impulse response",
+                  "Two sampling rates",
+                  "Two time periods"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The output of an LTI system is the convolution of the input with its impulse response."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Convolution and Correlation",
+        "description": "Continuous and discrete convolution, graphical interpretation, convolution properties and correlation applications.",
+        "pages": [
+          {
+            "title": "Continuous-Time and Discrete-Time Convolution",
+            "content": "Convolution is a mathematical operation used to calculate the output of a linear time-invariant system. It describes how an input signal interacts with the system's impulse response. It is one of the central operations in signal processing, communication engineering and control systems.\n\nThe continuous-time convolution equation is y(t) = integral from negative infinity to positive infinity of x(τ)h(t - τ)dτ. Here, x(τ) is the input, h(t - τ) is the shifted and reversed impulse response, and the integral adds the product over all time.\n\nThe discrete-time convolution equation is y[n] = sum from k = negative infinity to positive infinity of x[k]h[n-k]. For finite-duration sequences, the sum contains only the overlapping samples. The output length of two finite sequences of lengths Lx and Lh is Lx + Lh - 1.\n\nGraphical convolution is often performed using four operations: folding one signal, shifting the folded signal, multiplying the overlapping portions and integrating or summing the result. The process is repeated for different output time values.\n\nConvolution is commutative, associative and distributive. It is also connected to filtering: a low-pass filter smooths rapid variations, while a high-pass filter emphasises rapid changes. In digital signal processing, finite impulse response filters perform convolution using a finite number of coefficients.\n\nConvolution can be computationally expensive for long sequences. Fast Fourier Transform methods can accelerate linear convolution by converting the operation into multiplication in the frequency domain, with appropriate zero-padding to avoid circular wraparound.",
+            "keyPoints": [
+              "Convolution calculates the output of an LTI system.",
+              "Continuous-time convolution uses integration.",
+              "Discrete-time convolution uses summation.",
+              "The operation involves folding, shifting, multiplying and integrating.",
+              "Convolution is commutative and associative.",
+              "Finite sequence output length is Lx + Lh - 1.",
+              "FFT methods can accelerate long-sequence convolution.",
+              "Linear convolution and circular convolution are different operations."
+            ],
+            "exampleCode": "Calculate the linear convolution of:\nx[n] = {1, 2, 1}\nh[n] = {1, 1}.\n\nOutput length = 3 + 2 - 1 = 4.\n\ny[0] = 1(1) = 1.\ny[1] = 1(1) + 2(1) = 3.\ny[2] = 2(1) + 1(1) = 3.\ny[3] = 1(1) = 1.\n\nFinal result:\ny[n] = {1, 3, 3, 1}.\n\nThis result is the output produced when x[n] is applied to an LTI system whose impulse response is h[n].",
+            "quiz": [
+              {
+                "question": "Which mathematical operation is used to determine the output of an LTI system?",
+                "options": [
+                  "Differentiation only",
+                  "Convolution",
+                  "Quantisation",
+                  "Sampling only"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The LTI system output is calculated by convolving the input with the impulse response."
+              },
+              {
+                "question": "The output length of two finite sequences of lengths 5 and 4 is:",
+                "options": [
+                  "9",
+                  "20",
+                  "8",
+                  "5"
+                ],
+                "correctAnswer": 2,
+                "explanation": "Linear convolution output length is 5 + 4 - 1 = 8."
+              }
+            ]
+          },
+          {
+            "title": "Correlation and Its Applications",
+            "content": "Correlation measures the similarity between two signals as one signal is shifted relative to another. It is widely used in radar, sonar, communication receivers, pattern recognition, biomedical engineering and speech processing.\n\nCross-correlation compares two different signals. For continuous-time signals, a common definition is Rxy(τ) = integral of x(t)y*(t - τ) over all time. The asterisk denotes complex conjugation. Discrete-time cross-correlation is defined using the corresponding summation. Different engineering fields may use different lag-sign conventions, so the convention must be stated.\n\nAutocorrelation compares a signal with a shifted version of itself. It provides information about periodicity, repetition and statistical structure. A periodic signal often produces a periodic autocorrelation function. For finite-energy signals, the autocorrelation at zero shift is related to signal energy.\n\nCross-correlation is particularly important in detecting a known waveform within noisy measurements. A receiver can compare the received waveform with a stored reference waveform and identify the delay that produces the strongest correlation. This principle is used in synchronisation and matched filtering.\n\nCorrelation and convolution are closely related but have different purposes. Convolution calculates an LTI system output, while correlation measures similarity. In many definitions, correlation can be implemented through convolution after time reversal and complex conjugation of one signal.\n\nFor random processes, autocorrelation describes how samples at different time separations are related. It is important in analysing noise, communication channels and stochastic signals.",
+            "keyPoints": [
+              "Correlation measures similarity between signals.",
+              "Cross-correlation compares two different signals.",
+              "Autocorrelation compares a signal with a shifted copy of itself.",
+              "Correlation is used for detection and synchronisation.",
+              "The peak correlation can indicate the relative delay.",
+              "Matched filters use correlation principles.",
+              "Autocorrelation helps identify periodic structure.",
+              "Correlation conventions must be checked for lag direction and conjugation."
+            ],
+            "exampleCode": "Suppose a receiver stores a known sequence:\ns[n] = {1, 2, 1}.\n\nA received sequence contains the same pattern after a delay:\nr[n] = {0, 0, 1, 2, 1}.\n\nThe receiver calculates cross-correlation between the reference and received sequences at different lags.\n\nWhen the reference aligns with the received pattern, the correlation value becomes relatively large.\n\nThe lag corresponding to the maximum correlation indicates the estimated delay.\n\nThis technique is useful in digital communication synchronisation, radar echo detection and locating known signal patterns in noise.",
+            "quiz": [
+              {
+                "question": "Autocorrelation compares:",
+                "options": [
+                  "A signal with a shifted version of itself",
+                  "Two unrelated sampling frequencies",
+                  "Only two constant signals",
+                  "Input voltage with resistance"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Autocorrelation measures similarity between a signal and its delayed or shifted copy."
+              },
+              {
+                "question": "A major application of cross-correlation is:",
+                "options": [
+                  "Finding the similarity and relative delay of signals",
+                  "Increasing the sampling rate automatically",
+                  "Changing analog voltage into resistance",
+                  "Removing all signal frequencies"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Cross-correlation helps detect a known signal and estimate its relative time delay."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Fourier Series and Periodic Signal Analysis",
+        "description": "Trigonometric and exponential Fourier series, harmonic analysis, symmetry and Parseval's theorem.",
+        "pages": [
+          {
+            "title": "Trigonometric Fourier Series",
+            "content": "Fourier series is a mathematical technique used to represent a periodic signal as a sum of sinusoidal components. It is important because many physical signals are periodic but are not purely sinusoidal. Square waves, triangular waves and periodic pulse trains can be analysed using Fourier series.\n\nFor a periodic continuous-time signal with fundamental period T, the fundamental angular frequency is ω0 = 2π/T. The trigonometric Fourier series is x(t) = a0 + sum from n = 1 to infinity of [an cos(nω0t) + bn sin(nω0t)]. The coefficient a0 represents the average or DC component, while an and bn describe cosine and sine harmonics.\n\nThe coefficients are calculated over one complete period. The average term is a0 = (1/T) integral over one period of x(t). The cosine coefficients are an = (2/T) integral over one period of x(t)cos(nω0t), and the sine coefficients are bn = (2/T) integral over one period of x(t)sin(nω0t).\n\nThe symmetry of a waveform can reduce the work required to calculate Fourier coefficients. For an even signal, all sine coefficients are zero. For an odd signal, the average and cosine coefficients are zero. Half-wave symmetry can eliminate even harmonics under the standard periodic extension.\n\nA square wave with odd symmetry contains sine harmonics of odd order. Its Fourier series demonstrates how a complex waveform can be approximated by adding sinusoidal components. Adding more harmonics improves the representation away from discontinuities, although oscillations near a jump remain due to the Gibbs phenomenon.\n\nFourier series is applied in power electronics, harmonic distortion analysis, communication systems and the study of periodic electrical waveforms.",
+            "keyPoints": [
+              "Fourier series represents periodic signals using harmonically related sinusoids.",
+              "Fundamental angular frequency is 2π/T.",
+              "a0 represents the DC or average component.",
+              "Even signals contain cosine terms and may contain a DC term.",
+              "Odd signals contain sine terms.",
+              "Half-wave symmetry removes even harmonics.",
+              "The Gibbs phenomenon occurs near signal discontinuities.",
+              "Harmonic analysis is important in power and communication systems."
+            ],
+            "exampleCode": "For a symmetrical square wave with amplitude +1 and -1 and period T:\n\nω0 = 2π/T.\n\nIts Fourier series is:\nx(t) = (4/π)[sin(ω0t) + (1/3)sin(3ω0t) + (1/5)sin(5ω0t) + ...].\n\nThe first harmonic amplitude is 4/π.\nThe third harmonic amplitude is 4/(3π).\nThe fifth harmonic amplitude is 4/(5π).\n\nOnly odd harmonics are present because the waveform has odd symmetry and half-wave symmetry.\n\nUsing only the first harmonic produces a sinusoidal approximation. Adding the third and fifth harmonics improves the approximation to the square waveform.",
+            "quiz": [
+              {
+                "question": "The fundamental angular frequency of a periodic signal is:",
+                "options": [
+                  "T/2π",
+                  "2π/T",
+                  "πT",
+                  "1/T²"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The fundamental angular frequency is calculated as 2π divided by the fundamental period."
+              },
+              {
+                "question": "An odd periodic signal has:",
+                "options": [
+                  "Only cosine coefficients",
+                  "Only sine coefficients",
+                  "Only a DC component",
+                  "No harmonics"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Odd symmetry causes the DC and cosine coefficients to vanish."
+              }
+            ]
+          },
+          {
+            "title": "Exponential Fourier Series and Parseval's Theorem",
+            "content": "The exponential Fourier series represents periodic signals using complex exponentials. It is often more compact than the trigonometric form and is especially convenient for mathematical derivations and spectrum analysis.\n\nThe exponential form is x(t) = sum from negative infinity to positive infinity of Cn e^(jnω0t). The complex Fourier coefficient is Cn = (1/T) integral over one period of x(t)e^(-jnω0t) dt. The coefficients may be complex and contain both magnitude and phase information.\n\nThe trigonometric and exponential forms describe the same periodic waveform. Their coefficients are related. For positive harmonic index n, Cn = (an - jbn)/2 and C(-n) = (an + jbn)/2 under the standard trigonometric convention used in this book. The DC coefficient C0 equals a0.\n\nA line spectrum represents the harmonic components at integer multiples of the fundamental frequency. The magnitude spectrum displays the magnitude of each coefficient, while the phase spectrum displays its angle. Real-valued signals have conjugate-symmetric exponential Fourier coefficients.\n\nParseval's theorem relates the average power of a periodic signal in the time domain to its Fourier coefficients. For the exponential representation, average power is the sum of |Cn|² over all integer n. In the trigonometric representation, the same result can be expressed using the DC, cosine and sine coefficients.\n\nParseval's theorem is useful when calculating signal power from harmonic components without directly integrating the square of the waveform. It also helps explain how signal energy or power is distributed across frequencies.",
+            "keyPoints": [
+              "Exponential Fourier series uses complex exponential functions.",
+              "Cn contains the magnitude and phase information of a harmonic.",
+              "The exponential representation is compact for mathematical analysis.",
+              "Real-valued signals have conjugate-symmetric Fourier coefficients.",
+              "The magnitude spectrum shows harmonic strengths.",
+              "The phase spectrum shows harmonic phase angles.",
+              "Parseval's theorem relates time-domain power to Fourier coefficients.",
+              "Fourier coefficients are calculated over one complete period."
+            ],
+            "exampleCode": "Consider the exponential Fourier series:\nx(t) = sum Cn e^(jnω0t).\n\nSuppose the non-zero coefficients are:\nC0 = 2, C1 = 1 + j, C(-1) = 1 - j.\n\nAverage power using Parseval's theorem:\nP = sum |Cn|².\n\n|C0|² = 4.\n|C1|² = |1 + j|² = 2.\n|C(-1)|² = |1 - j|² = 2.\n\nTotal average power = 4 + 2 + 2 = 8.\n\nThe result is obtained directly from the frequency-domain coefficients.",
+            "quiz": [
+              {
+                "question": "The exponential Fourier series uses:",
+                "options": [
+                  "Only polynomial functions",
+                  "Complex exponential functions",
+                  "Only constant signals",
+                  "Random variables only"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The exponential Fourier series expresses a periodic signal as a sum of complex exponentials."
+              },
+              {
+                "question": "Parseval's theorem connects:",
+                "options": [
+                  "Time-domain power and frequency-domain coefficients",
+                  "Voltage and resistance only",
+                  "Sampling and quantisation only",
+                  "Causality and time invariance only"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Parseval's theorem allows average power to be calculated from the Fourier series coefficients."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Fourier Transform and Frequency-Domain Analysis",
+        "description": "Fourier transform, inverse transform, transform properties, spectra and frequency response.",
+        "pages": [
+          {
+            "title": "Continuous-Time Fourier Transform",
+            "content": "The Fourier transform is used to analyse the frequency components of a signal. Fourier series is mainly used for periodic signals, whereas the Fourier transform provides a continuous frequency representation for suitable aperiodic signals.\n\nThe continuous-time Fourier transform is X(ω) = integral from negative infinity to positive infinity of x(t)e^(-jωt)dt. The inverse Fourier transform reconstructs the time-domain signal using x(t) = (1/2π) integral from negative infinity to positive infinity of X(ω)e^(jωt)dω.\n\nThe Fourier transform is generally complex-valued. Its magnitude |X(ω)| indicates the strength of frequency components, and its phase angle indicates their relative phase. For real-valued signals, the transform has conjugate symmetry: X(-ω) = X*(ω). Consequently, its magnitude is even and its phase has odd symmetry, subject to phase representation conventions.\n\nThe Fourier transform exists in the ordinary integral sense for a range of absolutely integrable signals. More general signals, including some periodic signals and ideal impulses, can be handled using generalised functions or distributions.\n\nImportant transform pairs include an impulse and a constant spectrum, a decaying exponential and a rational spectrum, and a rectangular pulse and a sinc-shaped spectrum. The time-frequency relationship explains why a signal concentrated in a short time interval generally has a wider frequency spectrum.\n\nFourier analysis is used in audio equalisation, image processing, wireless communication, radar, medical imaging and vibration analysis.",
+            "keyPoints": [
+              "Fourier transform converts a time-domain signal into a frequency-domain representation.",
+              "The transform is X(ω) = integral x(t)e^(-jωt)dt.",
+              "The inverse transform reconstructs the original signal.",
+              "Magnitude indicates frequency-component strength.",
+              "Phase represents frequency-component phase.",
+              "Real signals have conjugate-symmetric Fourier transforms.",
+              "A rectangular pulse has a sinc-shaped spectrum.",
+              "Short time duration generally corresponds to wider frequency content."
+            ],
+            "exampleCode": "For x(t) = e^(-at)u(t), where a is positive:\n\nX(ω) = integral from 0 to infinity of e^(-at)e^(-jωt)dt.\n\nCombine the exponentials:\nX(ω) = integral from 0 to infinity of e^[-(a + jω)t]dt.\n\nIntegrating gives:\nX(ω) = 1/(a + jω).\n\nMagnitude:\n|X(ω)| = 1/√(a² + ω²).\n\nPhase:\n∠X(ω) = -tan^(-1)(ω/a).\n\nThe magnitude decreases as the absolute frequency increases. This is a low-pass-shaped spectrum.",
+            "quiz": [
+              {
+                "question": "The Fourier transform is primarily used to study:",
+                "options": [
+                  "Frequency components of signals",
+                  "Only physical dimensions",
+                  "Resistance of a conductor",
+                  "Mechanical weight"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The Fourier transform describes the frequency-domain content of a signal."
+              },
+              {
+                "question": "The Fourier transform of δ(t) is:",
+                "options": [
+                  "Zero",
+                  "One",
+                  "δ(ω)",
+                  "ω²"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A unit impulse in time has a constant frequency spectrum equal to one under the standard Fourier transform convention."
+              }
+            ]
+          },
+          {
+            "title": "Properties and Applications of the Fourier Transform",
+            "content": "The Fourier transform has several properties that simplify signal analysis. Linearity states that the transform of a weighted sum of signals equals the same weighted sum of their transforms. Time shifting states that delaying a signal by t0 multiplies its spectrum by e^(-jωt0). This changes phase but does not change the magnitude spectrum.\n\nFrequency shifting occurs when a signal is multiplied by a complex exponential in the time domain. The spectrum is shifted along the frequency axis. This property is important in modulation and communication systems. Time scaling changes the width of the spectrum: compressing a signal in time expands its frequency representation.\n\nDifferentiation in time corresponds to multiplication by jω in the frequency domain, subject to suitable mathematical conditions. Integration corresponds to division by jω together with possible treatment of the DC component. Convolution in time corresponds to multiplication in frequency, while multiplication in time corresponds to convolution in frequency with the appropriate scaling factor.\n\nThe convolution theorem is particularly useful for filtering. If y(t) = x(t) * h(t), then Y(ω) = X(ω)H(ω). Therefore, a system can be analysed by multiplying the input spectrum by its frequency response.\n\nEnergy spectral density describes how the energy of a finite-energy signal is distributed across frequency. For power signals, power spectral density is used instead. These representations are important for noise analysis and communication system design.\n\nIn practical applications, the Fourier transform helps engineers identify unwanted harmonics, evaluate bandwidth, study noise and design filters that preserve desired frequency components.",
+            "keyPoints": [
+              "Time shifting changes phase but not magnitude.",
+              "Frequency shifting is used in modulation.",
+              "Time compression expands frequency content.",
+              "Differentiation in time corresponds to multiplication by jω.",
+              "Convolution in time becomes multiplication in frequency.",
+              "Multiplication in time becomes convolution in frequency.",
+              "Frequency response is used to analyse LTI systems.",
+              "Power spectral density is used for power signals and random processes."
+            ],
+            "exampleCode": "Suppose the input spectrum is:\nX(ω) = 1/(1 + jω).\n\nAn LTI system has frequency response:\nH(ω) = 2/(2 + jω).\n\nThe output spectrum is:\nY(ω) = X(ω)H(ω).\n\nTherefore:\nY(ω) = 2/[(1 + jω)(2 + jω)].\n\nThe output time-domain signal can be found by applying the inverse Fourier transform or partial-fraction methods where appropriate.\n\nThis approach is useful because a convolution operation in time is replaced by simple multiplication in the frequency domain.",
+            "quiz": [
+              {
+                "question": "Time shifting a signal produces which Fourier-domain change?",
+                "options": [
+                  "Only amplitude doubling",
+                  "A phase factor",
+                  "Complete removal of frequencies",
+                  "Conversion into a constant"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A time delay multiplies the Fourier transform by a complex exponential phase factor."
+              },
+              {
+                "question": "Convolution in the time domain corresponds to:",
+                "options": [
+                  "Multiplication in the frequency domain",
+                  "Differentiation in the time domain",
+                  "Time reversal only",
+                  "Sampling in the frequency domain"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The convolution theorem states that time-domain convolution becomes frequency-domain multiplication."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Discrete-Time Fourier Analysis",
+        "description": "Discrete-time Fourier transform, discrete Fourier transform, FFT and digital spectral analysis.",
+        "pages": [
+          {
+            "title": "Discrete-Time Fourier Transform",
+            "content": "The discrete-time Fourier transform, or DTFT, represents a discrete-time sequence in terms of continuous frequency. For a sequence x[n], the DTFT is X(e^jω) = sum from n = negative infinity to positive infinity of x[n]e^(-jωn). Its inverse is x[n] = (1/2π) integral over a 2π interval of X(e^jω)e^(jωn)dω.\n\nThe DTFT is periodic in frequency with period 2π. This is a fundamental difference from the ordinary continuous-time Fourier transform. The variable ω is digital angular frequency in radians per sample.\n\nFor an absolutely summable sequence, the DTFT exists as a bounded continuous function. Other sequences may require a generalised interpretation. The DTFT is useful for studying the frequency response of discrete-time systems and the behaviour of digital filters.\n\nFor a discrete-time LTI system, the frequency response is the DTFT of its impulse response when the transform exists. If the input is a complex sinusoid at a particular frequency, the output is the same frequency multiplied by the complex frequency response at that frequency. This makes complex exponentials eigenfunctions of LTI systems.\n\nThe DTFT is theoretically continuous in frequency, but numerical computers cannot evaluate every possible frequency. In practical digital analysis, a finite set of frequency samples is used. This leads to the discrete Fourier transform.",
+            "keyPoints": [
+              "DTFT analyses discrete-time sequences in frequency.",
+              "The DTFT is periodic with period 2π.",
+              "Digital angular frequency is measured in radians per sample.",
+              "The frequency response of a discrete-time LTI system is the DTFT of h[n].",
+              "Complex exponentials are eigenfunctions of LTI systems.",
+              "The DTFT is continuous in frequency even though the time sequence is discrete.",
+              "The DFT samples the frequency representation at a finite number of points."
+            ],
+            "exampleCode": "For x[n] = a^n u[n], where |a| is less than 1:\n\nX(e^jω) = sum from n = 0 to infinity of a^n e^(-jωn).\n\nThis is a geometric series:\nX(e^jω) = sum [ae^(-jω)]^n.\n\nUsing the geometric series formula:\nX(e^jω) = 1/[1 - ae^(-jω)].\n\nThe condition |a| < 1 ensures convergence.\n\nThe expression gives the frequency response of the sequence for all digital frequencies.",
+            "quiz": [
+              {
+                "question": "The DTFT is periodic in digital angular frequency with period:",
+                "options": [
+                  "π",
+                  "2π",
+                  "4π",
+                  "Zero"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The discrete-time Fourier transform repeats every 2π radians per sample."
+              },
+              {
+                "question": "The DTFT frequency variable is commonly measured in:",
+                "options": [
+                  "Radians per sample",
+                  "Volts per metre",
+                  "Seconds per volt",
+                  "Hertz per metre"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The digital angular frequency variable is expressed in radians per sample."
+              }
+            ]
+          },
+          {
+            "title": "Discrete Fourier Transform and Spectral Leakage",
+            "content": "The discrete Fourier transform converts a finite sequence of N samples into N frequency-domain values. It is used extensively in digital signal processing, spectrum analysers, audio processing, vibration monitoring and communication systems.\n\nFor a sequence x[n], the N-point DFT is X[k] = sum from n = 0 to N - 1 of x[n]e^(-j2πkn/N), for k from 0 to N - 1. The inverse DFT is x[n] = (1/N) sum from k = 0 to N - 1 of X[k]e^(j2πkn/N).\n\nThe DFT treats the finite input block as one period of a periodic sequence. This assumption is responsible for circular convolution in the DFT domain. Linear convolution can be obtained using DFT multiplication when sufficient zero-padding is applied.\n\nThe frequency spacing of an N-point DFT is Δf = fs/N, where fs is the sampling frequency. Increasing N gives a denser set of frequency samples when the sampling rate is unchanged. Zero-padding increases the number of displayed spectral samples, but does not create new information or improve the fundamental resolving power of the original observation interval.\n\nSpectral leakage occurs when the observed finite record does not contain an integer number of cycles of a sinusoidal component. The abrupt boundaries of the sampled record spread energy across multiple DFT bins. Window functions such as Hann, Hamming and Blackman reduce sidelobes and leakage, although they also affect main-lobe width and amplitude estimates.\n\nThe choice of window depends on the application. Engineers must consider frequency resolution, amplitude accuracy and the ability to detect weak signals near strong signals.",
+            "keyPoints": [
+              "The DFT converts N time samples into N frequency samples.",
+              "The DFT is computed using finite summations.",
+              "The inverse DFT reconstructs the original sequence.",
+              "DFT frequency spacing is fs/N.",
+              "The DFT assumes periodic extension of the finite data block.",
+              "Spectral leakage spreads energy across frequency bins.",
+              "Window functions reduce sidelobes and leakage.",
+              "Zero-padding makes the spectrum appear more densely sampled but adds no new signal information."
+            ],
+            "exampleCode": "Suppose a signal is sampled at fs = 8000 Hz and an N-point DFT uses N = 256 samples.\n\nFrequency spacing:\nΔf = fs/N.\nΔf = 8000/256.\nΔf = 31.25 Hz.\n\nThe DFT bins occur at:\nfk = k × 31.25 Hz.\n\nFor k = 16:\nf16 = 16 × 31.25 = 500 Hz.\n\nTherefore, the 16th DFT bin corresponds to 500 Hz.",
+            "quiz": [
+              {
+                "question": "The number of output samples in an N-point DFT is:",
+                "options": [
+                  "N",
+                  "2N",
+                  "N²",
+                  "N/2 only"
+                ],
+                "correctAnswer": 0,
+                "explanation": "An N-point DFT produces N frequency-domain values."
+              },
+              {
+                "question": "Spectral leakage is commonly reduced using:",
+                "options": [
+                  "Window functions",
+                  "Voltage amplifiers only",
+                  "Random sampling only",
+                  "Time reversal only"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Window functions reduce the sidelobes caused by finite observation intervals."
+              }
+            ]
+          },
+          {
+            "title": "Fast Fourier Transform Algorithms",
+            "content": "The Fast Fourier Transform, or FFT, is a family of efficient algorithms used to calculate the DFT. The direct DFT requires approximately N² complex arithmetic operations, whereas common radix-2 FFT algorithms require an operation count proportional to N log2 N. This difference becomes significant for large data blocks.\n\nThe radix-2 decimation-in-time FFT divides the input sequence into even-indexed and odd-indexed subsequences. The smaller DFTs are combined using twiddle factors. The process is repeated recursively until the calculation reaches small transform blocks.\n\nA twiddle factor is WN^k = e^(-j2πk/N). It represents a complex rotation used to combine partial transform results. In a radix-2 algorithm, the input length is commonly a power of two, although other FFT algorithms support different lengths.\n\nDecimation-in-frequency FFT is another implementation approach. It divides the computation by frequency-related groups rather than separating the input sequence in the same way as decimation-in-time. The mathematical DFT result is the same, although data ordering and intermediate operations differ.\n\nFFT algorithms are widely used in audio spectrum analysis, digital communications, radar, image processing, vibration monitoring and real-time embedded systems. Practical implementations must consider memory, numerical precision, fixed-point overflow, latency and computational hardware.\n\nFFT multiplication can also be used to perform long convolutions efficiently. For linear convolution, the transform size must be large enough to prevent circular aliasing. Engineers often select a transform size at least as large as Lx + Lh - 1.",
+            "keyPoints": [
+              "FFT is an efficient algorithm for computing the DFT.",
+              "A direct DFT has approximately quadratic computational complexity.",
+              "A radix-2 FFT has complexity proportional to N log2 N.",
+              "Twiddle factors are complex exponential rotation factors.",
+              "Decimation-in-time and decimation-in-frequency are common FFT structures.",
+              "FFT algorithms are important in real-time digital signal processing.",
+              "Zero-padding is required for FFT-based linear convolution.",
+              "Numerical precision and memory are practical implementation considerations."
+            ],
+            "exampleCode": "For N = 1024 samples:\n\nApproximate direct DFT operation count:\nN² = 1024² = 1,048,576.\n\nApproximate radix-2 FFT complexity factor:\nN log2 N = 1024 × 10 = 10,240.\n\nThese expressions are simplified complexity comparisons rather than exact counts of every addition and multiplication.\n\nThe FFT therefore offers a major computational advantage for large transforms.\n\nA practical application is analysing an audio recording to identify dominant frequencies using a windowed FFT.",
+            "quiz": [
+              {
+                "question": "The main advantage of FFT over direct DFT calculation is:",
+                "options": [
+                  "Lower computational complexity",
+                  "Removal of all noise",
+                  "Automatic signal amplification",
+                  "Elimination of sampling"
+                ],
+                "correctAnswer": 0,
+                "explanation": "FFT algorithms reduce the number of operations required to calculate the DFT."
+              },
+              {
+                "question": "A twiddle factor is:",
+                "options": [
+                  "A complex exponential factor",
+                  "A type of resistor",
+                  "A sampling switch",
+                  "A DC voltage source"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Twiddle factors are complex rotations used to combine FFT stages."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Laplace Transform and Continuous-Time System Analysis",
+        "description": "Laplace transform, regions of convergence, poles, zeros, transfer functions and system stability.",
+        "pages": [
+          {
+            "title": "Laplace Transform Fundamentals",
+            "content": "The Laplace transform is an important mathematical tool used to analyse continuous-time signals and systems. It extends the Fourier transform by introducing a complex variable s = σ + jω. This allows exponential growth and decay to be represented along with oscillatory behaviour.\n\nThe bilateral Laplace transform is X(s) = integral from negative infinity to positive infinity of x(t)e^(-st)dt. The unilateral or one-sided Laplace transform uses integration from zero minus to infinity and is useful for solving differential equations with initial conditions.\n\nThe region of convergence, or ROC, is the set of values of s for which the Laplace integral converges. The algebraic expression alone is not always enough to identify the original time-domain signal. The ROC helps distinguish right-sided, left-sided and two-sided signals.\n\nCommon transform pairs include the unit step, exponential, ramp and delayed signals. The transform of e^(-at)u(t) is 1/(s + a), with ROC Re(s) greater than -a. The transform of a delayed signal includes an exponential factor e^(-st0).\n\nThe Laplace transform converts differentiation and integration operations into algebraic operations in the s-domain. This makes it easier to solve linear differential equations and analyse electrical circuits containing resistors, capacitors and inductors.\n\nIn control engineering, the Laplace transform is used to obtain transfer functions, calculate transient responses and study stability through pole locations.",
+            "keyPoints": [
+              "The Laplace transform uses the complex variable s = σ + jω.",
+              "The bilateral transform integrates over all time.",
+              "The unilateral transform is useful for initial-value problems.",
+              "The ROC identifies where the transform converges.",
+              "Differential equations can be converted into algebraic equations.",
+              "Poles and zeros help describe system behaviour.",
+              "The Laplace transform is widely used in circuit and control analysis.",
+              "A transform expression should be interpreted together with its ROC."
+            ],
+            "exampleCode": "Find the Laplace transform of x(t) = 5e^(-3t)u(t).\n\nBy definition:\nX(s) = integral from 0 to infinity of 5e^(-3t)e^(-st)dt.\n\nCombine exponentials:\nX(s) = 5 integral from 0 to infinity of e^[-(s + 3)t]dt.\n\nIntegrating:\nX(s) = 5/(s + 3).\n\nROC:\nRe(s) > -3.\n\nThe pole is located at s = -3.",
+            "quiz": [
+              {
+                "question": "The complex variable used in the Laplace transform is:",
+                "options": [
+                  "s = σ + jω",
+                  "s = R + L",
+                  "s = t + n",
+                  "s = V/I"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The Laplace transform uses a complex frequency variable containing real and imaginary parts."
+              },
+              {
+                "question": "The ROC of a Laplace transform identifies:",
+                "options": [
+                  "The convergence region",
+                  "The physical size of a circuit",
+                  "The sampling voltage",
+                  "The number of resistors"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The ROC is the set of complex values for which the Laplace transform converges."
+              }
+            ]
+          },
+          {
+            "title": "Poles, Zeros and Transfer Functions",
+            "content": "A transfer function describes the relationship between the output and input of a linear time-invariant system under zero initial conditions. For a continuous-time system, H(s) = Y(s)/X(s). It is often expressed as a ratio of polynomials in s.\n\nThe zeros of a transfer function are the values of s that make its numerator zero. The poles are the values that make its denominator zero after common factors have been cancelled. Poles and zeros strongly influence the response of a system.\n\nThe pole locations in the complex s-plane determine the natural modes of a finite-dimensional continuous-time LTI system. For a causal rational system with no pole-zero cancellation hiding internal modes, poles in the left half-plane correspond to decaying modes. Poles in the right half-plane correspond to growing modes. Simple poles on the imaginary axis can produce sustained oscillations and prevent asymptotic decay.\n\nA system's transfer function can be obtained from a differential equation by taking the Laplace transform under zero initial conditions. For an electrical circuit, the transfer function may represent the ratio of output voltage to input voltage. For a motor, it may represent angular speed divided by applied voltage.\n\nPole-zero plots provide a visual way to understand system behaviour. The distance of poles from the imaginary axis influences the speed of exponential decay or growth. Complex conjugate poles produce oscillatory components, while real poles produce non-oscillatory exponential modes.\n\nTransfer functions are used in filter design, feedback control, communication circuits and system simulation.",
+            "keyPoints": [
+              "Transfer function is the output-to-input ratio in the transform domain under zero initial conditions.",
+              "Zeros are roots of the numerator.",
+              "Poles are roots of the denominator after cancellation.",
+              "Left-half-plane poles correspond to decaying natural modes.",
+              "Right-half-plane poles correspond to growing modes.",
+              "Complex poles can produce oscillatory responses.",
+              "Pole-zero plots visualise system dynamics.",
+              "Transfer functions are central to circuit and control analysis."
+            ],
+            "exampleCode": "Consider:\nH(s) = (s + 2)/[(s + 1)(s + 4)].\n\nNumerator:\ns + 2 = 0.\nZero: s = -2.\n\nDenominator:\n(s + 1)(s + 4) = 0.\nPoles: s = -1 and s = -4.\n\nBoth poles lie in the left half of the s-plane.\n\nFor this causal rational system, the natural modes decay with time. The pole at -1 decays more slowly than the pole at -4 because its magnitude is closer to the imaginary axis.",
+            "quiz": [
+              {
+                "question": "Zeros of a transfer function are obtained from:",
+                "options": [
+                  "Roots of the numerator",
+                  "Roots of the denominator",
+                  "The sampling period only",
+                  "The input amplitude"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Zeros are values of s that make the numerator polynomial equal to zero."
+              },
+              {
+                "question": "A pole in the right half of the s-plane generally indicates:",
+                "options": [
+                  "A growing natural mode",
+                  "A guaranteed stable response",
+                  "Zero system output",
+                  "Only a DC response"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A right-half-plane pole produces an exponentially growing natural response."
+              }
+            ]
+          },
+          {
+            "title": "Inverse Laplace Transform and Differential Equations",
+            "content": "The inverse Laplace transform converts an algebraic expression in the s-domain into its corresponding time-domain signal. It is essential when solving differential equations and finding the response of electrical and control systems.\n\nCommon inverse transform techniques include the use of standard transform tables, partial-fraction expansion, completing the square and convolution. Partial fractions are particularly useful when the rational expression can be decomposed into simpler terms.\n\nFor a proper rational function with distinct linear factors, the expression can be written as a sum of terms such as A/(s + a). Each term can then be converted into a corresponding exponential time function. Repeated poles require terms such as A/(s + a) + B/(s + a)².\n\nThe unilateral Laplace transform includes initial-condition terms. For example, the transform of a derivative contains the initial value of the original function. This makes the unilateral transform useful for solving physical systems where initial voltage, current, position or velocity is known.\n\nThe response of a system is commonly divided into natural response and forced response. Natural response is associated with the system's internal modes and initial conditions. Forced response is caused by the external input. The total response is the sum of these components for linear systems.\n\nInverse Laplace methods are applied in transient circuit analysis, control-system response, mechanical vibration and electrical machine modelling.",
+            "keyPoints": [
+              "Inverse Laplace transform returns a signal to the time domain.",
+              "Partial fractions simplify rational expressions.",
+              "Repeated poles produce higher-order denominator terms.",
+              "The unilateral transform includes initial-condition information.",
+              "Natural response is associated with system modes.",
+              "Forced response is caused by the external input.",
+              "Total response is the sum of natural and forced components in a linear system.",
+              "Inverse transforms are used to solve differential equations."
+            ],
+            "exampleCode": "Find the inverse Laplace transform of:\nX(s) = 6/[s(s + 3)].\n\nUse partial fractions:\n6/[s(s + 3)] = A/s + B/(s + 3).\n\n6 = A(s + 3) + Bs.\n\nSet s = 0:\n6 = 3A, so A = 2.\n\nSet s = -3:\n6 = -3B, so B = -2.\n\nTherefore:\nX(s) = 2/s - 2/(s + 3).\n\nTaking inverse Laplace transform:\nx(t) = 2u(t) - 2e^(-3t)u(t).\n\nThis can also be written as x(t) = 2[1 - e^(-3t)]u(t).",
+            "quiz": [
+              {
+                "question": "Which method is commonly used to simplify rational Laplace expressions?",
+                "options": [
+                  "Partial-fraction expansion",
+                  "Time reversal only",
+                  "Quantisation",
+                  "Amplitude clipping"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Partial fractions separate a rational expression into standard transform terms."
+              },
+              {
+                "question": "The total response of a linear system is commonly described as:",
+                "options": [
+                  "Natural response plus forced response",
+                  "Voltage plus resistance",
+                  "Sampling plus aliasing",
+                  "Magnitude minus phase"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The total response contains contributions from the system's natural modes and external input."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Z-Transform and Discrete-Time System Analysis",
+        "description": "Z-transform, region of convergence, inverse Z-transform, poles, zeros and digital system stability.",
+        "pages": [
+          {
+            "title": "Z-Transform Fundamentals",
+            "content": "The Z-transform is a mathematical tool used to analyse discrete-time signals and digital systems. It plays a role similar to that of the Laplace transform in continuous-time analysis. It converts a sequence into an algebraic expression in the complex variable z.\n\nThe bilateral Z-transform is X(z) = sum from n = negative infinity to positive infinity of x[n]z^(-n). The unilateral Z-transform begins at n = 0 and is useful for solving difference equations with initial conditions.\n\nThe region of convergence, or ROC, is the set of values of z for which the summation converges. For a right-sided sequence, the ROC is generally outside the outermost pole. For a left-sided sequence, it is generally inside the innermost pole. For a two-sided sequence, the ROC is an annular region between poles.\n\nA sequence and its algebraic Z-transform must be considered together with the ROC. For example, the expression z/(z - a) can represent different time-domain sequences depending on whether the ROC is outside or inside the pole.\n\nThe Z-transform converts difference equations into algebraic equations. This is useful in the analysis of digital filters, digital controllers, communication receivers and embedded signal-processing systems.\n\nThe unit circle is especially important. The discrete-time Fourier transform can be obtained by evaluating the Z-transform on the unit circle z = e^(jω), provided the unit circle lies within the ROC.",
+            "keyPoints": [
+              "The Z-transform analyses discrete-time sequences.",
+              "The complex variable is z.",
+              "The bilateral transform includes positive and negative indices.",
+              "The unilateral transform is useful for initial-value problems.",
+              "The ROC determines convergence and helps identify the sequence.",
+              "The unit circle connects the Z-transform with the DTFT.",
+              "Difference equations become algebraic expressions in the Z-domain.",
+              "Digital filter stability depends on pole locations and the ROC."
+            ],
+            "exampleCode": "Find the Z-transform of x[n] = a^n u[n].\n\nX(z) = sum from n = 0 to infinity of a^n z^(-n).\n\nX(z) = sum [az^(-1)]^n.\n\nUsing the geometric series formula:\nX(z) = 1/[1 - az^(-1)].\n\nMultiplying numerator and denominator by z:\nX(z) = z/(z - a).\n\nROC:\n|z| > |a|.\n\nThe pole is at z = a.",
+            "quiz": [
+              {
+                "question": "The Z-transform is mainly associated with:",
+                "options": [
+                  "Discrete-time signals",
+                  "Only continuous mechanical motion",
+                  "Static resistance",
+                  "Physical temperature units"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The Z-transform is used to analyse discrete-time sequences and digital systems."
+              },
+              {
+                "question": "The unit circle in the Z-plane is represented by:",
+                "options": [
+                  "|z| = 1",
+                  "|z| = 0",
+                  "z = 0 only",
+                  "z = infinity only"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The unit circle consists of complex values whose magnitude is one."
+              }
+            ]
+          },
+          {
+            "title": "Inverse Z-Transform and Digital System Stability",
+            "content": "The inverse Z-transform converts an algebraic expression in the z-domain into a discrete-time sequence. Common techniques include inspection using standard transform pairs, partial-fraction expansion, power-series expansion and contour integration.\n\nPartial-fraction expansion is commonly used for rational Z-transforms. After decomposing the expression, each term is converted into a standard sequence using the appropriate ROC. The ROC must be retained because it determines whether the corresponding sequence is right-sided or left-sided.\n\nA discrete-time system can be described using a difference equation. For example, y[n] - ay[n - 1] = x[n] represents a first-order recursive system. Taking the Z-transform under zero initial conditions gives a transfer function relating Y(z) and X(z).\n\nThe transfer function of a discrete-time LTI system is H(z) = Y(z)/X(z). Its poles and zeros determine the system's frequency response and dynamic behaviour. For a causal rational system with no hidden unstable internal modes, BIBO stability requires all poles to lie strictly inside the unit circle.\n\nThe unit-circle condition is related to the fact that discrete-time natural modes have the form p^n. If |p| is less than one, the mode decays as n increases. If |p| is greater than one, the mode grows. If |p| equals one, the mode does not decay, and ordinary BIBO stability is not achieved for a pole on the unit circle.\n\nThe Z-transform is used extensively in digital filter design, sampled-data control, digital communication and embedded systems.",
+            "keyPoints": [
+              "Inverse Z-transform recovers the original sequence.",
+              "Common methods include partial fractions and power-series expansion.",
+              "The ROC is essential for selecting the correct sequence.",
+              "Difference equations describe recursive digital systems.",
+              "Transfer function is H(z) = Y(z)/X(z) under zero initial conditions.",
+              "Causal rational systems are BIBO stable when all poles are strictly inside the unit circle.",
+              "Poles outside the unit circle create growing natural modes.",
+              "The Z-transform supports digital filter and controller design."
+            ],
+            "exampleCode": "Consider:\nH(z) = z/(z - 0.5).\n\nRewrite:\nH(z) = 1/[1 - 0.5z^(-1)].\n\nFor a causal system:\nh[n] = (0.5)^n u[n].\n\nPole:\nz = 0.5.\n\nSince |0.5| is less than one, the pole lies inside the unit circle.\n\nThe impulse response is absolutely summable:\nsum from n = 0 to infinity of (0.5)^n = 1/(1 - 0.5) = 2.\n\nTherefore, the causal system is BIBO stable.",
+            "quiz": [
+              {
+                "question": "A causal rational discrete-time system is BIBO stable when:",
+                "options": [
+                  "All poles are strictly inside the unit circle",
+                  "All poles are outside the unit circle",
+                  "All poles are at infinity",
+                  "All zeros are on the real axis"
+                ],
+                "correctAnswer": 0,
+                "explanation": "For a causal rational discrete-time system, all poles must lie strictly inside the unit circle for BIBO stability."
+              },
+              {
+                "question": "Which operation converts a difference equation into an algebraic equation?",
+                "options": [
+                  "Z-transform",
+                  "Only time reversal",
+                  "Amplitude clipping",
+                  "Quantisation"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The Z-transform converts time shifts and difference operations into algebraic expressions in z."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Sampling and Reconstruction",
+        "description": "Sampling theorem, aliasing, practical sampling systems, reconstruction and quantisation fundamentals.",
+        "pages": [
+          {
+            "title": "Sampling Theorem and Aliasing",
+            "content": "Sampling converts a continuous-time signal into a discrete-time sequence by measuring its amplitude at regularly spaced time instants. It is a fundamental stage in analog-to-digital conversion and digital signal processing.\n\nAn ideal uniform sampler produces x[n] = x(nTs), where Ts is the sampling period. The sampling frequency is fs = 1/Ts. The Nyquist-Shannon sampling theorem states that a band-limited signal with no frequency components above fm can be reconstructed ideally when the sampling frequency is greater than twice the highest frequency, under the standard ideal reconstruction assumptions.\n\nThe Nyquist rate is 2fm. The Nyquist frequency for a given sampling frequency is fs/2. These terms are related but should not be confused. The Nyquist rate describes the minimum theoretical sampling rate for a band-limited signal, whereas the Nyquist frequency is half the actual sampling frequency.\n\nSampling in time creates repeated spectral copies separated by the sampling frequency. If the sampling frequency is too low, these spectral copies overlap. This causes aliasing, where different continuous-time frequencies become indistinguishable after sampling.\n\nAn anti-aliasing low-pass filter is placed before the sampler to limit the input bandwidth. In practical systems, engineers use a guard band because real filters do not have ideal sharp cut-offs. Sampling above the theoretical minimum is common to allow for filter transition bands and practical implementation limitations.\n\nAliasing is important in audio recording, digital cameras, communication receivers, medical instruments and measurement systems. It can cause incorrect frequency measurements and visual artefacts.",
+            "keyPoints": [
+              "Sampling converts continuous-time signals into discrete-time sequences.",
+              "Sampling period is Ts = 1/fs.",
+              "Nyquist rate is twice the highest signal frequency.",
+              "Nyquist frequency is half the sampling frequency.",
+              "Aliasing occurs when spectral copies overlap.",
+              "An anti-aliasing filter limits the input bandwidth.",
+              "Practical sampling systems use guard bands.",
+              "Sampling above the theoretical minimum can simplify real-world implementation."
+            ],
+            "exampleCode": "Consider a band-limited signal with maximum frequency fm = 4 kHz.\n\nNyquist rate = 2fm.\n= 2 × 4 kHz.\n= 8 kHz.\n\nA sampling frequency of 8 kHz is the theoretical boundary under ideal conditions.\n\nSuppose the sampling frequency is 6 kHz. The Nyquist frequency is 3 kHz. A 4 kHz component exceeds this limit and can alias into the sampled frequency range.\n\nFor a 4 kHz sinusoid sampled at 6 kHz, the observed alias frequency is |4 - 6| = 2 kHz.\n\nAn appropriate anti-aliasing filter should remove or sufficiently attenuate components above the usable input bandwidth before sampling.",
+            "quiz": [
+              {
+                "question": "The Nyquist rate for a signal with maximum frequency 5 kHz is:",
+                "options": [
+                  "2.5 kHz",
+                  "5 kHz",
+                  "10 kHz",
+                  "20 kHz"
+                ],
+                "correctAnswer": 2,
+                "explanation": "The Nyquist rate is twice the maximum frequency, giving 10 kHz."
+              },
+              {
+                "question": "An anti-aliasing filter is generally placed:",
+                "options": [
+                  "Before the sampler",
+                  "Only after the digital processor",
+                  "Inside the display",
+                  "After the speaker"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The anti-aliasing filter limits the analog input bandwidth before sampling."
+              }
+            ]
+          },
+          {
+            "title": "Signal Reconstruction and Practical Sampling",
+            "content": "Reconstruction is the process of recovering a continuous-time signal from its samples. Under ideal band-limited sampling conditions, the original signal can be reconstructed using sinc interpolation. Each sample contributes a shifted and scaled sinc function, and the sum of these functions reproduces the original waveform.\n\nThe ideal reconstruction formula is x(t) = sum over all integer n of x[n] sinc[(t - nTs)/Ts], where sinc is defined using the normalised convention sinc(u) = sin(πu)/(πu). This formula assumes ideal sampling and an appropriate band-limited signal.\n\nIn practical digital-to-analog conversion, reconstruction filters smooth the output of the digital-to-analog converter. A zero-order hold keeps each converted sample value constant until the next sample arrives. The resulting staircase waveform contains high-frequency images that can be attenuated using a low-pass reconstruction filter.\n\nSampling systems may use uniform or non-uniform sampling. Uniform sampling uses equally spaced sample times and is widely used in digital audio and communication. Non-uniform sampling can be used in specialised event-based systems and some measurement applications.\n\nQuantisation is a separate stage from sampling. Sampling discretises time, while quantisation maps continuous amplitude values to a finite set of numerical levels. An analog-to-digital converter generally performs sampling, quantisation and binary encoding.\n\nQuantisation introduces an error between the original amplitude and its represented value. For an ideal uniform quantiser with step size Δ, the quantisation error is often modelled as lying between -Δ/2 and +Δ/2, excluding overload and assuming an appropriate rounding convention. Increasing the number of bits generally increases the number of available levels and reduces the quantisation step for a fixed input range.",
+            "keyPoints": [
+              "Ideal reconstruction uses sinc interpolation.",
+              "Each sample contributes a shifted sinc function.",
+              "A zero-order hold maintains each sample value until the next sample.",
+              "Reconstruction filters suppress unwanted spectral images.",
+              "Sampling discretises time.",
+              "Quantisation discretises amplitude.",
+              "ADC systems perform sampling, quantisation and encoding.",
+              "More quantisation bits generally provide finer amplitude resolution."
+            ],
+            "exampleCode": "An ideal uniform ADC has an input range from -5 V to +5 V and uses 8 bits.\n\nNumber of quantisation levels:\nL = 2^8 = 256.\n\nInput range:\n10 V.\n\nApproximate step size:\nΔ = 10/256 = 0.0390625 V.\n\nFor an ideal rounding quantiser without overload, the maximum absolute quantisation error is approximately:\nΔ/2 = 0.01953125 V.\n\nThis is about 19.53 mV.\n\nThe actual ADC performance also depends on offset error, gain error, nonlinearity, noise and other hardware characteristics.",
+            "quiz": [
+              {
+                "question": "Which technique is associated with ideal band-limited signal reconstruction?",
+                "options": [
+                  "Sinc interpolation",
+                  "Frequency clipping",
+                  "Random amplification",
+                  "Time reversal"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The ideal reconstruction formula uses shifted and scaled sinc functions."
+              },
+              {
+                "question": "Quantisation converts:",
+                "options": [
+                  "Continuous amplitude into discrete levels",
+                  "Frequency into resistance",
+                  "Time into voltage only",
+                  "Digital data into an analog clock"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Quantisation maps signal amplitudes to a finite set of representable values."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Digital Filters and Frequency Response",
+        "description": "Filter fundamentals, ideal frequency responses, FIR and IIR structures, filter characteristics and applications.",
+        "pages": [
+          {
+            "title": "Introduction to Digital Filters",
+            "content": "A filter is a system designed to modify the frequency content of a signal. Digital filters process sampled data using numerical operations. They are used to remove noise, isolate useful information, shape communication signals and improve measurement accuracy.\n\nA low-pass filter allows low-frequency components to pass while attenuating higher frequencies. A high-pass filter attenuates low frequencies and passes higher frequencies. A band-pass filter passes a selected range of frequencies, while a band-stop filter attenuates a selected frequency range.\n\nA digital filter can be described by its impulse response, difference equation or transfer function. The frequency response describes how the filter changes the amplitude and phase of each frequency component.\n\nImportant filter specifications include passband, stopband, cutoff frequency, transition width, passband ripple and stopband attenuation. The cutoff frequency is defined according to the chosen filter convention, and it is commonly associated with a specified attenuation relative to the passband.\n\nIdeal filters have perfectly sharp transitions between passband and stopband, but they generally require infinite-duration impulse responses and cannot be realised exactly as causal finite systems. Practical filters approximate the ideal response using finite computational resources.\n\nDigital filtering is used in noise cancellation, audio equalisation, ECG signal processing, image enhancement, radar, wireless receivers and industrial monitoring.",
+            "keyPoints": [
+              "Filters modify the frequency content of signals.",
+              "Low-pass filters pass low frequencies.",
+              "High-pass filters pass high frequencies.",
+              "Band-pass filters select a frequency range.",
+              "Band-stop filters attenuate a frequency range.",
+              "Filter specifications include ripple and stopband attenuation.",
+              "Ideal sharp-transition filters are not exactly realisable as causal finite systems.",
+              "Digital filters are widely used in audio, medical and communication applications."
+            ],
+            "exampleCode": "Suppose a sensor produces useful signals up to 100 Hz and unwanted high-frequency noise above 500 Hz.\n\nA low-pass filter can be designed with:\nPassband edge = 100 Hz.\nStopband edge = 500 Hz.\n\nThe transition band is 100 Hz to 500 Hz.\n\nThe filter should preserve the required sensor information while attenuating unwanted high-frequency noise.\n\nThe actual design must also specify allowable passband ripple and required stopband attenuation.",
+            "quiz": [
+              {
+                "question": "Which filter is suitable for suppressing high-frequency noise while retaining low-frequency information?",
+                "options": [
+                  "Low-pass filter",
+                  "High-pass filter",
+                  "Band-stop filter only",
+                  "All-pass filter"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A low-pass filter passes lower frequencies and attenuates higher frequencies."
+              },
+              {
+                "question": "Stopband attenuation describes:",
+                "options": [
+                  "How strongly unwanted frequencies are reduced",
+                  "The physical size of a filter",
+                  "The ADC clock voltage",
+                  "The number of input wires"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Stopband attenuation measures the suppression of frequency components in the stopband."
+              }
+            ]
+          },
+          {
+            "title": "FIR and IIR Digital Filters",
+            "content": "Digital filters are commonly classified as finite impulse response filters and infinite impulse response filters. FIR filters have an impulse response that becomes zero after a finite number of samples. Their general difference equation depends only on present and past input samples.\n\nAn FIR filter can be represented as y[n] = b0x[n] + b1x[n-1] + ... + bMx[n-M]. Its transfer function is a polynomial in z^-1. FIR filters are inherently BIBO stable when their coefficients are finite because the impulse response contains only a finite number of non-zero values.\n\nIIR filters use feedback and generally have impulse responses that continue indefinitely. Their difference equations include previous output samples as well as input samples. A common first-order form is y[n] = b0x[n] - a1y[n-1], with the exact sign convention depending on how the equation is arranged.\n\nIIR filters can often achieve a desired magnitude response with fewer coefficients than an FIR filter, but their design and implementation require careful stability analysis. A poorly designed or quantised IIR filter may become unstable.\n\nLinear phase is an important FIR advantage. A symmetric or antisymmetric FIR impulse response can produce exact linear phase over its frequency response. This is useful when waveform shape must be preserved. Standard IIR filters generally do not provide exact linear phase.\n\nFilter implementation also involves considerations such as computational complexity, coefficient precision, delay, memory usage and processor capability. Embedded systems often balance these requirements when choosing a filter structure.",
+            "keyPoints": [
+              "FIR filters have finite-duration impulse responses.",
+              "IIR filters generally have infinite-duration impulse responses.",
+              "FIR filters are non-recursive in their standard direct form.",
+              "IIR filters use feedback.",
+              "Finite-coefficient FIR filters are BIBO stable.",
+              "IIR filters require pole-based stability analysis.",
+              "Symmetric FIR coefficients can provide linear phase.",
+              "Filter choice depends on complexity, phase, precision and stability requirements."
+            ],
+            "exampleCode": "Consider a three-tap moving-average FIR filter:\ny[n] = (1/3)[x[n] + x[n-1] + x[n-2]].\n\nIts coefficients are:\nb0 = 1/3, b1 = 1/3, b2 = 1/3.\n\nIts transfer function is:\nH(z) = (1/3)(1 + z^(-1) + z^(-2)).\n\nThe impulse response is:\nh[n] = {1/3, 1/3, 1/3}.\n\nThe filter averages three consecutive input samples. It smooths rapid sample-to-sample changes and can reduce some high-frequency noise.",
+            "quiz": [
+              {
+                "question": "Which type of filter uses feedback in its usual recursive implementation?",
+                "options": [
+                  "IIR",
+                  "FIR",
+                  "Moving average only",
+                  "Ideal sampler"
+                ],
+                "correctAnswer": 0,
+                "explanation": "IIR filters use previous output values in their recursive difference equations."
+              },
+              {
+                "question": "A major advantage of symmetric FIR filters is:",
+                "options": [
+                  "Ability to achieve exact linear phase",
+                  "Guaranteed zero computational cost",
+                  "No need for sampling",
+                  "Automatic elimination of every noise source"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Symmetric or antisymmetric FIR impulse responses can provide exact linear phase."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Random Signals, Noise and Spectral Density",
+        "description": "Random processes, probability concepts, statistical signal measures, noise and power spectral density.",
+        "pages": [
+          {
+            "title": "Random Variables and Random Processes",
+            "content": "A random signal is a signal whose value cannot be predicted exactly at every instant. It is described using probability and statistical measures. Random signals occur naturally in communication systems, electronic circuits, sensors, biomedical measurements and environmental monitoring.\n\nA random variable represents a numerical outcome of a random experiment. It may be discrete or continuous. A probability mass function describes a discrete random variable, while a probability density function describes a continuous random variable.\n\nThe expected value or mean gives the statistical average of a random variable. Variance measures the spread around the mean, and standard deviation is the square root of variance. These measures are useful for characterising noise and measurement uncertainty.\n\nA random process is a collection of random variables indexed by time. A particular outcome of the process is called a sample function or realisation. A noise waveform recorded from a circuit is one realisation of an underlying random process.\n\nA random process is stationary in the strict sense if its joint probability distributions are unchanged by time shifts. Wide-sense stationarity is a less restrictive condition requiring a constant mean and an autocorrelation function that depends only on time difference. These concepts are important in communication and noise analysis.\n\nErgodicity is a property that allows certain time averages of a single sufficiently long realisation to represent ensemble averages. Stationarity and ergodicity are distinct concepts and should not be treated as interchangeable.",
+            "keyPoints": [
+              "Random signals are described statistically.",
+              "A random variable may be discrete or continuous.",
+              "Mean measures the expected value.",
+              "Variance measures statistical spread.",
+              "A random process is a time-indexed collection of random variables.",
+              "A sample function is one realisation of a random process.",
+              "Wide-sense stationarity requires constant mean and time-difference-dependent autocorrelation.",
+              "Ergodicity relates time averages to ensemble averages under specified conditions."
+            ],
+            "exampleCode": "Consider a discrete random variable X with outcomes:\nX = 0 with probability 0.2.\nX = 1 with probability 0.5.\nX = 2 with probability 0.3.\n\nMean:\nE[X] = 0(0.2) + 1(0.5) + 2(0.3).\n= 1.1.\n\nSecond moment:\nE[X²] = 0²(0.2) + 1²(0.5) + 2²(0.3).\n= 1.7.\n\nVariance:\nVar(X) = E[X²] - [E(X)]².\n= 1.7 - 1.21.\n= 0.49.\n\nStandard deviation = √0.49 = 0.7.",
+            "quiz": [
+              {
+                "question": "Variance measures:",
+                "options": [
+                  "Spread around the mean",
+                  "Only the highest frequency",
+                  "The sampling clock period",
+                  "The number of signal samples"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Variance quantifies how widely values are distributed around the expected value."
+              },
+              {
+                "question": "A random process is wide-sense stationary when it has:",
+                "options": [
+                  "Constant mean and autocorrelation dependent only on time difference",
+                  "Only zero-valued samples",
+                  "A continuously increasing mean",
+                  "No statistical properties"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Wide-sense stationarity requires a constant mean and an autocorrelation function depending only on the time separation."
+              }
+            ]
+          },
+          {
+            "title": "Noise and Power Spectral Density",
+            "content": "Noise is an unwanted random disturbance that affects a signal. It may originate from electronic components, external electromagnetic interference, transmission channels, switching circuits or measurement equipment. Noise limits the accuracy and reliability of electronic systems.\n\nThermal noise is generated by the random motion of charge carriers in resistive materials. Shot noise is associated with the discrete nature of electric charge and current flow. Flicker noise is commonly observed at low frequencies and is often described by an approximate inverse-frequency dependence over a specified operating range. External noise may arise from atmospheric, industrial and other environmental sources.\n\nSignal-to-noise ratio, or SNR, compares signal power with noise power. In linear form, SNR = Ps/Pn. In decibels, SNR(dB) = 10log10(Ps/Pn). A larger SNR generally indicates that the desired signal is stronger relative to the noise.\n\nPower spectral density describes how the average power of a random or power signal is distributed over frequency. For a wide-sense stationary process, the power spectral density is related to the Fourier transform of its autocorrelation function through the Wiener-Khinchin relationship.\n\nWhite noise is an idealised process with constant power spectral density over frequency. Perfect white noise has infinite total power over unlimited bandwidth, so physical noise processes are only approximately white over a finite frequency range.\n\nNoise analysis is important in low-noise amplifier design, receiver sensitivity, sensor circuits, communication links and biomedical instrumentation.",
+            "keyPoints": [
+              "Noise is an unwanted random disturbance.",
+              "Thermal noise originates from random charge-carrier motion.",
+              "Shot noise is related to the discrete nature of electric charge.",
+              "Flicker noise is important at low frequencies.",
+              "SNR compares signal power with noise power.",
+              "SNR in decibels uses 10log10 of the power ratio.",
+              "Power spectral density describes power distribution over frequency.",
+              "White noise is an idealised constant spectral-density model."
+            ],
+            "exampleCode": "A receiver has signal power Ps = 10 mW and noise power Pn = 0.1 mW.\n\nLinear SNR:\nSNR = Ps/Pn.\n= 10/0.1.\n= 100.\n\nSNR in decibels:\nSNR(dB) = 10log10(100).\n= 20 dB.\n\nIf the noise power increases to 1 mW while signal power remains 10 mW:\nSNR = 10/1 = 10.\nSNR(dB) = 10log10(10) = 10 dB.\n\nThe higher noise level reduces the signal-to-noise ratio.",
+            "quiz": [
+              {
+                "question": "Thermal noise is mainly associated with:",
+                "options": [
+                  "Random motion of charge carriers",
+                  "Only digital encoding",
+                  "A perfectly noiseless resistor",
+                  "Ideal time shifting"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Thermal noise is caused by random thermal motion of charge carriers in resistive materials."
+              },
+              {
+                "question": "If signal power is 100 times noise power, the SNR is:",
+                "options": [
+                  "10 dB",
+                  "20 dB",
+                  "100 dB",
+                  "2 dB"
+                ],
+                "correctAnswer": 1,
+                "explanation": "SNR in decibels is 10log10(100), which equals 20 dB."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Practical Applications and Signal Processing Workflows",
+        "description": "Real-world ECE applications, signal acquisition, digital processing, simulation and engineering measurement.",
+        "pages": [
+          {
+            "title": "Signals and Systems in Communication and Electronics",
+            "content": "Signals and Systems concepts form the mathematical foundation of modern electronics and communication engineering. In a communication transmitter, information is represented by a baseband signal. Modulation shifts or changes the signal characteristics to make transmission through a physical channel possible. At the receiver, filtering, frequency conversion, synchronisation and demodulation help recover the original information.\n\nIn audio processing, microphones convert acoustic pressure variations into electrical signals. These signals are sampled, digitally filtered and processed to remove unwanted noise, adjust frequency response or identify speech. Fourier analysis is used to inspect audio frequency content and identify spectral components.\n\nIn biomedical engineering, ECG and EEG instruments acquire physiological signals. Filtering can reduce power-line interference and baseline drift, while digital analysis can identify useful waveform features. Careful signal processing is necessary because excessive filtering may remove medically relevant information.\n\nIn radar systems, transmitted signals are reflected by objects. Correlation and matched filtering help identify echoes and estimate delay. The time delay can be used to estimate distance, while frequency shifts may provide information about relative motion.\n\nIn industrial automation, sensors measure quantities such as temperature, vibration, pressure and motor speed. Signal conditioning, analog filtering, sampling and digital analysis improve measurement quality. Control systems then use these measurements to adjust actuators.\n\nThe same core ideas appear in image processing, wireless communication, satellite systems, instrumentation, robotics and embedded devices. Understanding the signal model and the system response is essential before choosing a processing algorithm.",
+            "keyPoints": [
+              "Communication systems use signal representation, modulation and filtering.",
+              "Audio systems use sampling, filtering and spectral analysis.",
+              "Biomedical signals require careful noise reduction.",
+              "Radar uses correlation to detect echoes and estimate delay.",
+              "Industrial systems use signal conditioning and digital measurement.",
+              "Sensors convert physical quantities into electrical signals.",
+              "Signal processing is widely used in robotics and embedded systems.",
+              "The processing method must preserve the information relevant to the application."
+            ],
+            "exampleCode": "Example: Digital temperature monitoring system.\n\n1. A temperature sensor produces an analog voltage proportional to temperature.\n2. An analog conditioning circuit scales the voltage to the ADC input range.\n3. An anti-aliasing low-pass filter limits high-frequency noise.\n4. The ADC samples the signal at a suitable sampling frequency.\n5. A digital moving-average filter smooths measurement fluctuations.\n6. The processor converts the filtered voltage into temperature units.\n7. The display shows the measurement.\n8. If the temperature exceeds a configured threshold, the controller can activate an alarm or cooling actuator.\n\nThis workflow combines sensing, signal conditioning, sampling, digital filtering and system output.",
+            "quiz": [
+              {
+                "question": "Which operation is used to reduce unwanted frequency components before sampling?",
+                "options": [
+                  "Anti-aliasing filtering",
+                  "Binary display",
+                  "Time reversal",
+                  "Mechanical rotation"
+                ],
+                "correctAnswer": 0,
+                "explanation": "An anti-aliasing filter limits the analog signal bandwidth before sampling."
+              },
+              {
+                "question": "Correlation is especially useful in radar for:",
+                "options": [
+                  "Detecting reflected signal patterns",
+                  "Increasing antenna size automatically",
+                  "Changing resistance into capacitance",
+                  "Removing the need for a transmitter"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Correlation and matched filtering help identify echoes and estimate their relative delays."
+              }
+            ]
+          },
+          {
+            "title": "Simulation Tools and Laboratory Experiments",
+            "content": "Simulation tools help students and engineers visualise signals and verify mathematical results before implementing a circuit or algorithm. MATLAB, Simulink, GNU Octave and Python libraries such as NumPy, SciPy and Matplotlib are commonly used for signal generation, transform analysis, convolution, filtering and system simulation.\n\nA signal-generation experiment can create sinusoidal, square, triangular and random waveforms. Students can change amplitude, frequency, phase and sampling rate to observe how the waveform changes. Plotting the signal in both time and frequency domains helps connect mathematical theory with practical behaviour.\n\nConvolution experiments can use short discrete sequences and compare manual calculations with software output. Fourier experiments can examine the harmonic content of periodic waveforms and demonstrate how adding harmonics changes the waveform shape. Sampling experiments can demonstrate aliasing by changing the sampling frequency while observing the reconstructed waveform.\n\nDigital filter experiments can compare moving-average, FIR and IIR responses. Students can inspect magnitude response, phase response, impulse response and step response. They can also test how filter order and coefficient choices affect attenuation and transition width.\n\nLaboratory measurements introduce practical limitations. Oscilloscopes display voltage against time, while spectrum analysers display signal magnitude across frequency. Sampling instruments have limited bandwidth, finite resolution and measurement noise. Probe selection, grounding and proper instrument settings are important for reliable results.\n\nA good laboratory report should document the objective, circuit or algorithm, parameter values, procedure, observations, calculations, plots and conclusions. Simulation results should be compared with theoretical expectations and, where possible, practical measurements.",
+            "keyPoints": [
+              "MATLAB and Python can simulate signal-processing operations.",
+              "Time-domain and frequency-domain plots provide complementary information.",
+              "Software can verify convolution and transform calculations.",
+              "Sampling experiments demonstrate aliasing.",
+              "Filter experiments compare impulse, step and frequency responses.",
+              "Oscilloscopes display time-domain waveforms.",
+              "Spectrum analysers display frequency-domain information.",
+              "Practical measurements are affected by bandwidth, resolution and noise."
+            ],
+            "exampleCode": "Python example using NumPy and Matplotlib:\n\nimport numpy as np\nimport matplotlib.pyplot as plt\n\nfs = 1000\nT = 1\nn = np.arange(0, fs*T)\nt = n/fs\n\nx = np.sin(2*np.pi*50*t) + 0.5*np.sin(2*np.pi*120*t)\n\nX = np.fft.rfft(x)\nfreq = np.fft.rfftfreq(len(x), d=1/fs)\n\nplt.figure()\nplt.plot(t, x)\nplt.xlabel('Time (seconds)')\nplt.ylabel('Amplitude')\nplt.title('Time-Domain Signal')\nplt.grid(True)\n\nplt.figure()\nplt.plot(freq, np.abs(X))\nplt.xlabel('Frequency (Hz)')\nplt.ylabel('Magnitude')\nplt.title('Frequency Spectrum')\nplt.grid(True)\nplt.show()\n\nThe signal contains 50 Hz and 120 Hz components. The FFT plot shows peaks near these frequencies.",
+            "quiz": [
+              {
+                "question": "Which instrument is commonly used to observe voltage against time?",
+                "options": [
+                  "Oscilloscope",
+                  "Spectrum analyser only",
+                  "Ammeter only",
+                  "Frequency counter only"
+                ],
+                "correctAnswer": 0,
+                "explanation": "An oscilloscope displays electrical waveforms in the time domain."
+              },
+              {
+                "question": "Which Python function computes the one-dimensional discrete Fourier transform efficiently?",
+                "options": [
+                  "numpy.fft.fft",
+                  "numpy.mean only",
+                  "numpy.zeros only",
+                  "numpy.reshape only"
+                ],
+                "correctAnswer": 0,
+                "explanation": "numpy.fft.fft computes the discrete Fourier transform using an FFT algorithm."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      {
+        "question": "What is a signal in electrical and electronics engineering?",
+        "answer": "A signal is a mathematical or physical representation of information that varies with one or more independent variables. Examples include voltage, current, sound, temperature and digital data.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between continuous-time and discrete-time signals?",
+        "answer": "A continuous-time signal is defined at every instant of time and is represented as x(t). A discrete-time signal is defined only at specific time instants and is represented as x[n].",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is a periodic signal?",
+        "answer": "A periodic signal repeats after a fixed interval. For continuous time, x(t) = x(t + T), where T is its fundamental period.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between even and odd signals?",
+        "answer": "An even signal satisfies x(-t) = x(t), while an odd signal satisfies x(-t) = -x(t). Even signals have vertical-axis symmetry, and odd signals have origin symmetry.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "How can any signal be decomposed into even and odd components?",
+        "answer": "The even component is x_e(t) = [x(t) + x(-t)]/2. The odd component is x_o(t) = [x(t) - x(-t)]/2. Their sum gives the original signal.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between an energy signal and a power signal?",
+        "answer": "An energy signal has finite total energy and zero average power. A power signal has finite, non-zero average power and generally infinite total energy.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the unit impulse signal?",
+        "answer": "The unit impulse is an idealised signal with unit area concentrated at a single instant. It has the sifting property, allowing a signal value at a selected time to be extracted.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is time scaling?",
+        "answer": "Time scaling changes the speed of a signal. In x(at), an absolute scaling factor greater than one compresses the signal, while a factor between zero and one expands it. A negative factor also reverses time.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a system in Signals and Systems?",
+        "answer": "A system is a physical device or mathematical operation that transforms an input signal into an output signal. Examples include amplifiers, filters and communication channels.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the principle of superposition?",
+        "answer": "Superposition means that the response to a weighted sum of inputs equals the same weighted sum of the individual responses. It is the defining property of a linear system.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a time-invariant system?",
+        "answer": "A time-invariant system has behaviour that does not change with time. If the input is shifted by a certain amount, the output is shifted by the same amount without any other change.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a causal system?",
+        "answer": "A causal system produces an output based only on present and past input values. It cannot depend on future inputs.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is BIBO stability?",
+        "answer": "Bounded-input bounded-output stability means every bounded input produces a bounded output. For a continuous-time LTI system, the impulse response must be absolutely integrable.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is an impulse response?",
+        "answer": "The impulse response is the output of a system when its input is a unit impulse. It completely characterises an LTI system under the standard zero-state assumptions.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is convolution?",
+        "answer": "Convolution is a mathematical operation used to calculate the output of an LTI system from its input and impulse response. It involves shifting, multiplying and integrating or summing signal values.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between convolution and correlation?",
+        "answer": "Convolution calculates the output of an LTI system. Correlation measures the similarity between signals as one is shifted relative to another.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is autocorrelation?",
+        "answer": "Autocorrelation measures the similarity between a signal and a shifted version of itself. It is used to identify periodicity and statistical signal structure.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the purpose of Fourier series?",
+        "answer": "Fourier series represents a periodic signal as a sum of harmonically related sine and cosine components. It is used to analyse harmonic content and periodic waveform behaviour.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the fundamental frequency?",
+        "answer": "The fundamental frequency is the lowest positive frequency of a non-constant periodic signal. It is the reciprocal of the fundamental period.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is Parseval's theorem?",
+        "answer": "Parseval's theorem relates the average power of a periodic signal in the time domain to the squared magnitudes of its Fourier series coefficients.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the Gibbs phenomenon?",
+        "answer": "The Gibbs phenomenon is the overshoot and oscillation observed near a discontinuity when a periodic signal is approximated using a finite number of Fourier series harmonics.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the Fourier transform?",
+        "answer": "The Fourier transform converts a time-domain signal into its frequency-domain representation. It helps identify the frequency components present in a signal.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the convolution theorem?",
+        "answer": "The convolution theorem states that convolution in the time domain corresponds to multiplication in the frequency domain. It simplifies the analysis of LTI systems and filters.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between the Fourier transform and Laplace transform?",
+        "answer": "The Fourier transform describes frequency content along the imaginary frequency axis. The Laplace transform uses a complex frequency variable and includes exponential growth and decay, making it useful for differential equations and stability analysis.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the region of convergence in the Laplace transform?",
+        "answer": "The ROC is the region in the complex s-plane where the Laplace integral converges. It helps identify the original signal and its causal or anti-causal nature.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What are poles and zeros of a transfer function?",
+        "answer": "Zeros are the roots of the numerator, while poles are the roots of the denominator after common factors are cancelled. They influence the system's dynamic and frequency response.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a transfer function?",
+        "answer": "A transfer function is the ratio of the output transform to the input transform under zero initial conditions. It represents the input-output relationship of an LTI system.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the Z-transform?",
+        "answer": "The Z-transform converts a discrete-time sequence into an algebraic expression in the complex variable z. It is used to analyse digital filters and discrete-time systems.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why is the ROC important in the Z-transform?",
+        "answer": "The ROC identifies the convergence region and helps distinguish different sequences that may share the same algebraic transform expression. It is also important for stability analysis.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the relationship between the Z-transform and DTFT?",
+        "answer": "The DTFT is obtained by evaluating the Z-transform on the unit circle z = e^(jω), provided that the unit circle lies within the Z-transform ROC.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the sampling theorem?",
+        "answer": "The Nyquist-Shannon sampling theorem states that a band-limited signal can be ideally reconstructed when the sampling frequency is greater than twice its highest frequency component, subject to the theorem's assumptions.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is aliasing?",
+        "answer": "Aliasing occurs when a signal is sampled too slowly and different frequency components become indistinguishable in the sampled data. It can be prevented by limiting bandwidth and choosing an adequate sampling rate.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is an anti-aliasing filter?",
+        "answer": "An anti-aliasing filter is an analog low-pass filter placed before the sampler to attenuate frequency components that could cause aliasing.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between sampling and quantisation?",
+        "answer": "Sampling discretises the time axis, while quantisation maps signal amplitude values to a finite set of levels. Both are important stages in analog-to-digital conversion.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the DFT?",
+        "answer": "The discrete Fourier transform converts a finite sequence of N samples into N frequency-domain values. It is used for numerical frequency analysis.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is spectral leakage?",
+        "answer": "Spectral leakage occurs when the finite observation interval does not contain an integer number of cycles of a frequency component. Its energy spreads across multiple DFT bins.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the advantage of FFT over direct DFT?",
+        "answer": "FFT algorithms reduce the computational complexity of calculating the DFT. Common radix-2 algorithms require work proportional to N log2 N instead of approximately N².",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a digital filter?",
+        "answer": "A digital filter is an algorithm or system that processes discrete-time samples to modify selected frequency components. It is used for noise reduction, signal shaping and information extraction.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between FIR and IIR filters?",
+        "answer": "FIR filters have finite impulse responses and usually do not use feedback. IIR filters use feedback and generally have impulse responses that continue indefinitely.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why are FIR filters useful when phase preservation is important?",
+        "answer": "Symmetric or antisymmetric FIR filters can provide exact linear phase, which preserves the relative timing of frequency components within the passband.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is signal-to-noise ratio?",
+        "answer": "SNR is the ratio of desired signal power to noise power. It is commonly expressed in decibels using 10log10 of the linear power ratio.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is power spectral density?",
+        "answer": "Power spectral density describes how the average power of a signal or random process is distributed across frequency. It is useful in noise and communication analysis.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is white noise?",
+        "answer": "White noise is an idealised random process with constant power spectral density across frequency. Physical noise sources can approximate this behaviour over limited bandwidths.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a wide-sense stationary random process?",
+        "answer": "A wide-sense stationary process has a constant mean and an autocorrelation function that depends only on the time difference between observations.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "How are Signals and Systems concepts used in radar?",
+        "answer": "Radar uses signal generation, transmission, reflection, correlation and filtering. The delay between transmitted and received signals helps estimate target distance.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "How are Signals and Systems concepts used in biomedical engineering?",
+        "answer": "Biomedical instruments acquire signals such as ECG and EEG. Filtering, sampling, spectral analysis and feature extraction help improve measurements and identify relevant patterns.",
+        "difficulty": "intermediate"
+      }
+    ]
+  }
+}

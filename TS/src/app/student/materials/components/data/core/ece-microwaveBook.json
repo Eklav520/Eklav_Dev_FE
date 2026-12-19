@@ -1,0 +1,1219 @@
+
+{
+  "ece-microwave": {
+    "subtitle": "Microwave Engineering, Waveguides, Radar and Satellite Communication",
+    "chapters": [
+      {
+        "title": "Introduction to Microwave Engineering",
+        "description": "Microwave frequency ranges, characteristics and applications",
+        "pages": [
+          {
+            "title": "Microwave Frequency Spectrum",
+            "content": "Microwave engineering deals with electromagnetic waves operating approximately from 300 MHz to 300 GHz, corresponding to wavelengths from 1 m to 1 mm. The exact frequency boundaries vary by application and classification. Microwave frequencies are widely used in radar, satellite communication, wireless networks, navigation, industrial heating and remote sensing.\n\nFrequency bands include UHF, L, S, C, X, Ku, K and Ka bands. Common applications include S-band radar, X-band tracking radar, Ku-band satellite television and Ka-band high-capacity satellite links.\n\nAs frequency increases, wavelength decreases according to λ = c/f. Microwave systems require careful consideration of transmission-line losses, impedance matching, radiation, dielectric properties and component dimensions. At these frequencies, conventional lumped circuit assumptions may become inaccurate because physical dimensions can become comparable to wavelength.",
+            "keyPoints": [
+              "Microwave engineering commonly covers approximately 300 MHz to 300 GHz",
+              "Wavelength is inversely proportional to frequency",
+              "Microwave signals support radar and high-capacity communication",
+              "Waveguides and transmission lines are common microwave structures",
+              "Component dimensions become important at high frequencies"
+            ],
+            "exampleCode": "Calculate wavelength at 10 GHz:\n\nc = 3 × 10^8 m/s\nf = 10 × 10^9 Hz\nλ = c/f\nλ = (3 × 10^8)/(10 × 10^9)\nλ = 0.03 m = 3 cm",
+            "quiz": [
+              {
+                "question": "What is the wavelength of a 10 GHz signal in free space?",
+                "options": [
+                  "30 cm",
+                  "3 cm",
+                  "3 m",
+                  "0.3 mm"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Using λ = c/f, the wavelength is 3 × 10^8 / 10 × 10^9 = 0.03 m or 3 cm."
+              },
+              {
+                "question": "Which application commonly uses microwave frequencies?",
+                "options": [
+                  "Satellite communication",
+                  "DC battery charging",
+                  "Low-frequency audio recording",
+                  "Mechanical gear transmission"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Microwave frequencies are widely used in satellite communication and radar systems."
+              }
+            ]
+          },
+          {
+            "title": "Microwave Characteristics and Applications",
+            "content": "Microwave signals have several characteristics that make them useful for modern communication and sensing. Their relatively short wavelengths allow compact antennas with high directivity. Directional antennas can concentrate energy toward a desired receiver, improving link performance and reducing interference in other directions.\n\nMicrowave communication commonly uses line-of-sight propagation. Buildings, terrain and atmospheric conditions can obstruct or attenuate the signal. Rain attenuation becomes particularly important at higher frequencies, especially in some Ku-band and Ka-band links.\n\nMicrowave systems are used in point-to-point terrestrial links, satellite communication, automotive radar, weather radar, airport surveillance, industrial measurement and medical applications. Microwave circuits often use waveguides, coaxial lines, microstrip lines and planar transmission structures.",
+            "keyPoints": [
+              "Short wavelengths support compact directional antennas",
+              "Many microwave links require line-of-sight paths",
+              "Rain attenuation can affect high-frequency satellite links",
+              "Microwave systems are used in radar and wireless communication",
+              "Microstrip and waveguide structures are common RF components"
+            ],
+            "exampleCode": "Antenna beamwidth comparison:\n\nAntenna A: beamwidth = 60 degrees\nAntenna B: beamwidth = 10 degrees\n\nA narrower beam generally concentrates radiation into a smaller angular region.\nAntenna B can provide greater directivity when other conditions are comparable.",
+            "quiz": [
+              {
+                "question": "Why are directional antennas useful in microwave communication?",
+                "options": [
+                  "They eliminate all atmospheric losses",
+                  "They concentrate energy in a desired direction",
+                  "They convert AC into DC",
+                  "They remove the need for a receiver"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Directional antennas concentrate transmitted or received energy into a selected angular region."
+              },
+              {
+                "question": "Which condition commonly affects microwave line-of-sight links?",
+                "options": [
+                  "Terrain obstruction",
+                  "Battery chemistry",
+                  "Mechanical friction",
+                  "Digital font size"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Buildings, hills and other obstacles can block or weaken microwave line-of-sight signals."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Transmission Lines and Microwave Components",
+        "description": "Microwave transmission structures, impedance and scattering parameters",
+        "pages": [
+          {
+            "title": "Microwave Transmission Lines",
+            "content": "Transmission lines carry high-frequency electromagnetic energy between microwave components. Common structures include coaxial cables, rectangular waveguides, circular waveguides, microstrip lines and stripline structures.\n\nA coaxial cable consists of a central conductor, dielectric material and an outer conducting shield. It supports TEM propagation over its normal operating range and provides shielding against external interference.\n\nMicrostrip consists of a conducting strip placed over a dielectric substrate with a ground plane below. It is compact, inexpensive and suitable for printed microwave circuits. Its propagation is generally quasi-TEM because fields exist partly in the substrate and partly in the surrounding air.\n\nAt microwave frequencies, conductor loss, dielectric loss, radiation loss and discontinuity effects must be considered. The characteristic impedance and physical dimensions must be selected to achieve the desired electrical performance.",
+            "keyPoints": [
+              "Coaxial cable normally supports TEM propagation",
+              "Microstrip is widely used in printed RF circuits",
+              "Conductor and dielectric losses affect transmission",
+              "Impedance matching reduces signal reflections",
+              "Transmission-line dimensions depend on frequency and substrate properties"
+            ],
+            "exampleCode": "For a lossless transmission line:\n\nZ0 = sqrt(L/C)\n\nL = 250 nH/m\nC = 100 pF/m\n\nZ0 = sqrt(250 × 10^-9 / 100 × 10^-12)\nZ0 = sqrt(2500)\nZ0 = 50 ohms",
+            "quiz": [
+              {
+                "question": "Which transmission structure is widely used in printed microwave circuits?",
+                "options": [
+                  "Microstrip",
+                  "Twisted mechanical shaft",
+                  "Hydraulic pipe",
+                  "Optical lens"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Microstrip is a compact planar structure commonly fabricated on printed circuit substrates."
+              },
+              {
+                "question": "What is the purpose of impedance matching?",
+                "options": [
+                  "To increase cable length",
+                  "To reduce unwanted reflections",
+                  "To change the signal into sound",
+                  "To remove the carrier frequency"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Matching the load to the line impedance minimizes reflections and improves power transfer."
+              }
+            ]
+          },
+          {
+            "title": "Scattering Parameters",
+            "content": "Scattering parameters, commonly called S-parameters, describe how microwave signals are reflected and transmitted through a network. They are particularly useful because measuring voltage and current directly at microwave frequencies can be difficult.\n\nFor a two-port network, S11 represents the input reflection coefficient, S21 represents forward transmission, S12 represents reverse transmission and S22 represents output reflection. These parameters are normally measured using a vector network analyzer.\n\nS11 indicates how much of an incident signal is reflected at port 1. A lower magnitude of S11 generally indicates better input matching. S21 describes signal transmission from port 1 to port 2. In decibels, transmission gain is calculated as 20 log10 of the magnitude of S21.\n\nS-parameters depend on the chosen reference impedance and measurement conditions. Calibration is essential to obtain reliable measurements.",
+            "keyPoints": [
+              "S11 represents input reflection",
+              "S21 represents forward transmission",
+              "S12 represents reverse transmission",
+              "S22 represents output reflection",
+              "A VNA measures microwave network parameters"
+            ],
+            "exampleCode": "Given:\n\n|S21| = 0.5\n\nTransmission gain in dB:\n20 log10(0.5) = -6.02 dB\n\nThe network has approximately 6 dB of insertion loss.",
+            "quiz": [
+              {
+                "question": "Which S-parameter represents forward transmission?",
+                "options": [
+                  "S11",
+                  "S12",
+                  "S21",
+                  "S22"
+                ],
+                "correctAnswer": 2,
+                "explanation": "S21 describes the signal transmitted from port 1 to port 2."
+              },
+              {
+                "question": "Which instrument is commonly used to measure S-parameters?",
+                "options": [
+                  "Vector network analyzer",
+                  "Digital thermometer",
+                  "Oscilloscope probe alone",
+                  "Frequency-independent voltmeter"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A vector network analyzer measures reflected and transmitted waves in RF and microwave networks."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Waveguides",
+        "description": "Rectangular and circular waveguides, modes and cutoff frequency",
+        "pages": [
+          {
+            "title": "Rectangular Waveguides",
+            "content": "A waveguide is a hollow conducting structure used to guide electromagnetic energy, particularly at microwave frequencies. A rectangular waveguide has broad dimension a and narrow dimension b, with a greater than b.\n\nUnlike a coaxial cable, a hollow rectangular waveguide does not support a TEM mode. It supports transverse electric (TE) and transverse magnetic (TM) modes. In a TE mode, the electric field has no longitudinal component. In a TM mode, the magnetic field has no longitudinal component.\n\nThe dominant mode of a standard rectangular waveguide is TE10. It has the lowest cutoff frequency among the supported modes for the usual dimensions. Below cutoff, electromagnetic energy does not propagate as a travelling wave through the ideal guide.\n\nWaveguides provide low-loss transmission at suitable microwave frequencies and are used in radar systems, microwave test benches and satellite equipment.",
+            "keyPoints": [
+              "Rectangular waveguides support TE and TM modes",
+              "A hollow rectangular waveguide does not support TEM mode",
+              "TE10 is the dominant rectangular-waveguide mode",
+              "Propagation requires operation above cutoff",
+              "Waveguides are used in high-frequency microwave systems"
+            ],
+            "exampleCode": "For a rectangular waveguide in air:\n\nfc10 = c/(2a)\n\nLet a = 2.286 cm = 0.02286 m\n\nfc10 = 3 × 10^8 / (2 × 0.02286)\nfc10 ≈ 6.56 GHz",
+            "quiz": [
+              {
+                "question": "What is the dominant mode in a standard rectangular waveguide?",
+                "options": [
+                  "TE10",
+                  "TM11",
+                  "TEM",
+                  "TE22"
+                ],
+                "correctAnswer": 0,
+                "explanation": "TE10 is the dominant mode because it has the lowest cutoff frequency in a standard rectangular waveguide."
+              },
+              {
+                "question": "A hollow rectangular waveguide supports which propagation modes?",
+                "options": [
+                  "Only TEM",
+                  "TE and TM",
+                  "Only DC",
+                  "Only optical modes"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Rectangular hollow conducting waveguides support transverse electric and transverse magnetic modes."
+              }
+            ]
+          },
+          {
+            "title": "Cutoff Frequency and Guide Wavelength",
+            "content": "Cutoff frequency is the minimum frequency at which a particular waveguide mode can propagate. For a rectangular waveguide filled with a dielectric of relative permittivity epsilon_r, the cutoff frequency is fc(mn) = c/(2 sqrt(epsilon_r)) × sqrt((m/a)^2 + (n/b)^2), where m and n identify the mode.\n\nFor the TE10 mode, fc10 = c/(2a sqrt(epsilon_r)). The free-space wavelength is lambda0 = c/f. Above cutoff, the guide wavelength is lambda_g = lambda0 / sqrt(1 - (fc/f)^2). The guide wavelength is longer than the free-space wavelength at the same frequency for a propagating mode.\n\nThe phase velocity along the guide can exceed the speed of light in vacuum, but this does not mean that information or energy travels faster than light. Group velocity is below the speed of light in an ordinary lossless waveguide filled with air.",
+            "keyPoints": [
+              "Cutoff frequency depends on waveguide dimensions and dielectric",
+              "TE10 cutoff frequency is c/(2a) for an air-filled guide",
+              "Guide wavelength exceeds free-space wavelength above cutoff",
+              "Phase velocity and group velocity are different",
+              "Waveguide operation must be selected above cutoff"
+            ],
+            "exampleCode": "Given:\nf = 10 GHz\nfc = 6 GHz\nlambda0 = c/f = 0.03 m\n\nlambda_g = lambda0 / sqrt(1 - (fc/f)^2)\nlambda_g = 0.03 / sqrt(1 - 0.36)\nlambda_g = 0.03 / 0.8\nlambda_g = 0.0375 m = 3.75 cm",
+            "quiz": [
+              {
+                "question": "What happens when the operating frequency is below a waveguide mode's cutoff frequency?",
+                "options": [
+                  "The mode propagates normally",
+                  "The mode is evanescent",
+                  "The guide becomes an antenna array",
+                  "The wavelength becomes zero"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Below cutoff, the field decays along the guide rather than propagating as a travelling mode."
+              },
+              {
+                "question": "For a propagating mode, guide wavelength is generally:",
+                "options": [
+                  "Smaller than free-space wavelength",
+                  "Equal to zero",
+                  "Greater than free-space wavelength",
+                  "Independent of frequency"
+                ],
+                "correctAnswer": 2,
+                "explanation": "The guide wavelength is lambda0 divided by sqrt(1 - (fc/f)^2), which is greater than lambda0 above cutoff."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Microwave Passive Components",
+        "description": "Attenuators, couplers, circulators, isolators and phase shifters",
+        "pages": [
+          {
+            "title": "Attenuators and Directional Couplers",
+            "content": "Microwave passive components control or distribute electromagnetic power without providing active amplification. An attenuator reduces signal power by a specified amount, normally expressed in decibels. Fixed attenuators provide a constant reduction, while variable attenuators allow adjustment.\n\nA directional coupler samples a portion of the power travelling along a transmission line. It has four ports in a typical configuration: input, through, coupled and isolated. Coupling factor describes the ratio of input power to sampled power in decibels. Directivity describes the coupler's ability to distinguish between forward and reverse travelling waves.\n\nDirectional couplers are used for power monitoring, reflected-power measurement and signal sampling. Proper termination of unused ports is important to avoid unwanted reflections.",
+            "keyPoints": [
+              "Attenuators reduce signal power",
+              "Directional couplers sample travelling-wave power",
+              "Coupling factor is expressed in decibels",
+              "Directivity measures forward and reverse wave discrimination",
+              "Unused ports should be correctly terminated"
+            ],
+            "exampleCode": "Input power = 100 mW\nAttenuation = 10 dB\n\nPout = Pin × 10^(-A/10)\nPout = 100 × 10^(-1)\nPout = 10 mW",
+            "quiz": [
+              {
+                "question": "What is the primary purpose of an attenuator?",
+                "options": [
+                  "Increase frequency",
+                  "Reduce signal power",
+                  "Generate digital addresses",
+                  "Convert microwave energy into magnetic storage"
+                ],
+                "correctAnswer": 1,
+                "explanation": "An attenuator reduces the power level of a signal by a specified amount."
+              },
+              {
+                "question": "What does a directional coupler do?",
+                "options": [
+                  "Samples a portion of travelling-wave power",
+                  "Stores digital information",
+                  "Generates a clock signal",
+                  "Converts AC into mechanical motion"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A directional coupler samples a controlled fraction of the forward or reverse travelling power."
+              }
+            ]
+          },
+          {
+            "title": "Isolators, Circulators and Phase Shifters",
+            "content": "An isolator is a non-reciprocal two-port microwave device that allows energy to pass primarily in one direction and attenuates energy travelling in the reverse direction. It protects sensitive sources such as microwave amplifiers from reflected power.\n\nA circulator is a non-reciprocal multiport device that routes energy sequentially between ports. In a three-port circulator, power entering port 1 is directed to port 2, power entering port 2 is directed to port 3, and power entering port 3 is directed to port 1 under the specified circulation convention.\n\nA phase shifter changes the phase of a microwave signal while ideally maintaining its amplitude. Phase shifters are important in phased-array antennas, where controlled phase differences steer the radiation beam electronically.",
+            "keyPoints": [
+              "An isolator protects microwave sources from reflected power",
+              "A circulator routes energy between ports in sequence",
+              "These devices are non-reciprocal",
+              "A phase shifter controls signal phase",
+              "Phased arrays use phase control for beam steering"
+            ],
+            "exampleCode": "Three-port circulator:\n\nInput at port 1 → output port 2\nInput at port 2 → output port 3\nInput at port 3 → output port 1\n\nThe actual port sequence depends on the device's specified circulation direction.",
+            "quiz": [
+              {
+                "question": "Which component protects a microwave source from reflected power?",
+                "options": [
+                  "Isolator",
+                  "Mixer",
+                  "Oscillator",
+                  "Detector"
+                ],
+                "correctAnswer": 0,
+                "explanation": "An isolator attenuates reverse-travelling energy and protects the source."
+              },
+              {
+                "question": "Where are phase shifters commonly used?",
+                "options": [
+                  "Phased-array antennas",
+                  "Mechanical gearboxes",
+                  "Battery charging circuits only",
+                  "Audio loudspeakers only"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Phased-array systems use phase shifters to control relative antenna-element phases and steer beams."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Microwave Active Devices",
+        "description": "Microwave generation and amplification using specialised devices",
+        "pages": [
+          {
+            "title": "Gunn Diode and IMPATT Diode",
+            "content": "Microwave semiconductor devices are designed to generate or amplify signals at frequencies where conventional low-frequency circuit techniques may become less effective. The Gunn diode is a transferred-electron device made from suitable compound semiconductors. Under appropriate operating conditions, it exhibits negative differential resistance and can generate microwave oscillations in a resonant circuit.\n\nThe IMPATT diode operates using avalanche multiplication and carrier transit-time effects. It can generate microwave power but generally has relatively high noise. Its operation requires suitable reverse bias and thermal management.\n\nThese devices are used in microwave oscillators, local signal sources, laboratory demonstrations and specialised sensing systems. Their performance depends on bias, resonator design, frequency, temperature and device construction.",
+            "keyPoints": [
+              "Gunn diode uses transferred-electron effects",
+              "Gunn devices exhibit negative differential resistance in suitable regions",
+              "IMPATT operation involves avalanche and transit-time effects",
+              "Microwave diodes can be used as oscillators",
+              "Bias and thermal control are important"
+            ],
+            "exampleCode": "Microwave oscillator concept:\n\nDC bias supply\n      ↓\nNegative-resistance device\n      ↓\nResonant cavity or circuit\n      ↓\nMicrowave oscillation\n      ↓\nOutput coupling network",
+            "quiz": [
+              {
+                "question": "The Gunn diode operates based on:",
+                "options": [
+                  "Transferred-electron effect",
+                  "Photovoltaic effect",
+                  "Thermoelectric effect",
+                  "Piezoelectric effect"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The Gunn diode uses transferred-electron effects in suitable semiconductor materials."
+              },
+              {
+                "question": "Which effects are associated with an IMPATT diode?",
+                "options": [
+                  "Avalanche and transit-time effects",
+                  "Only optical reflection",
+                  "Magnetic storage",
+                  "Electrostatic shielding"
+                ],
+                "correctAnswer": 0,
+                "explanation": "IMPATT stands for impact-ionization avalanche transit-time and describes its microwave operating mechanism."
+              }
+            ]
+          },
+          {
+            "title": "Klystron and Magnetron",
+            "content": "Vacuum electronic devices have historically played an important role in high-power microwave generation and amplification. A klystron uses electron-beam velocity modulation and bunching to transfer energy from an electron beam to a microwave field. Reflex klystrons were historically used as low-power microwave oscillators, while multi-cavity klystrons are used as amplifiers.\n\nA magnetron is a crossed-field microwave oscillator. It uses electric and magnetic fields to control electron motion and generate microwave energy in resonant cavities. Magnetrons are widely associated with microwave heating equipment and certain radar systems.\n\nThese devices operate at high voltages and require specialised shielding, thermal control and safety procedures. Modern solid-state technology is increasingly used in many applications, although vacuum devices remain useful where high power is required.",
+            "keyPoints": [
+              "Klystron uses velocity modulation and electron bunching",
+              "Multi-cavity klystrons can amplify microwave signals",
+              "Magnetron is a crossed-field oscillator",
+              "Magnetrons use resonant cavities",
+              "High-voltage microwave equipment requires safety precautions"
+            ],
+            "exampleCode": "Klystron operating concept:\n\nElectron gun → Velocity modulation\n→ Electron bunching → Energy transfer to cavity\n→ Microwave output\n\nMagnetron concept:\nElectron interaction with crossed electric and magnetic fields\n→ Resonant cavity excitation\n→ Microwave oscillation",
+            "quiz": [
+              {
+                "question": "Which device is a crossed-field microwave oscillator?",
+                "options": [
+                  "Magnetron",
+                  "Klystron amplifier",
+                  "Photodiode",
+                  "Bridge rectifier"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A magnetron uses crossed electric and magnetic fields to generate microwave oscillations."
+              },
+              {
+                "question": "What is electron bunching used for in a klystron?",
+                "options": [
+                  "Energy transfer between the electron beam and RF field",
+                  "Increasing optical brightness",
+                  "Reducing semiconductor doping",
+                  "Generating a DC reference voltage"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Electron bunching enables efficient interaction between the electron beam and microwave cavity fields."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Microwave Measurement Techniques",
+        "description": "Power measurement, frequency measurement and impedance testing",
+        "pages": [
+          {
+            "title": "Microwave Power and Frequency Measurement",
+            "content": "Microwave measurement requires instruments designed for high-frequency signals and appropriate connectors, cables and calibration procedures. A microwave power meter measures signal power using a compatible sensor. Depending on the sensor, it can measure average power, peak power or modulated signals.\n\nA spectrum analyzer displays signal amplitude against frequency. It is used to identify carrier frequencies, harmonics, spurious emissions, occupied bandwidth and unwanted interference. A frequency counter can measure frequency when a suitable signal is available and within its input specifications.\n\nMeasurement accuracy depends on calibration, sensor frequency range, connector condition, impedance matching and cable loss. Instrument input limits must be observed to prevent damage.",
+            "keyPoints": [
+              "Power meters measure RF and microwave power",
+              "Spectrum analyzers display amplitude versus frequency",
+              "Frequency counters measure signal frequency",
+              "Cable loss and calibration affect measurement accuracy",
+              "Instrument maximum input ratings must be respected"
+            ],
+            "exampleCode": "Power conversion:\n\nP = 10 mW\nP(dBm) = 10 log10(P in mW)\nP(dBm) = 10 log10(10)\nP(dBm) = 10 dBm",
+            "quiz": [
+              {
+                "question": "Which instrument displays signal amplitude versus frequency?",
+                "options": [
+                  "Spectrum analyzer",
+                  "Digital weighing scale",
+                  "Temperature controller",
+                  "Logic gate tester"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A spectrum analyzer displays the frequency-domain characteristics of a signal."
+              },
+              {
+                "question": "What is 10 mW expressed in dBm?",
+                "options": [
+                  "0 dBm",
+                  "10 dBm",
+                  "20 dBm",
+                  "-10 dBm"
+                ],
+                "correctAnswer": 1,
+                "explanation": "P(dBm) = 10 log10(10) = 10 dBm."
+              }
+            ]
+          },
+          {
+            "title": "Vector Network Analyzer and Impedance Measurement",
+            "content": "A vector network analyzer measures the magnitude and phase of signals reflected from and transmitted through a device under test. It is used to characterize filters, amplifiers, antennas, cables, connectors and microwave components.\n\nCalibration removes systematic measurement errors associated with cables, adapters and test fixtures. Common calibration methods include SOLT (short, open, load, through) and TRL (through, reflect, line). The correct method depends on the measurement structure and frequency range.\n\nThe reflection coefficient is related to impedance by Gamma = (ZL - Z0)/(ZL + Z0). Return loss is RL = -20 log10(|Gamma|). A larger positive return-loss value indicates a smaller reflected wave and better matching.",
+            "keyPoints": [
+              "VNA measures magnitude and phase of reflected and transmitted waves",
+              "SOLT and TRL are common calibration methods",
+              "Return loss measures input matching quality",
+              "A matched load has zero ideal reflection",
+              "Calibration planes must be selected correctly"
+            ],
+            "exampleCode": "Given:\nZ0 = 50 ohms\nZL = 50 ohms\n\nGamma = (ZL - Z0)/(ZL + Z0)\nGamma = 0/100 = 0\n\nIdeal return loss tends to infinity because no power is reflected.",
+            "quiz": [
+              {
+                "question": "What does a VNA primarily measure?",
+                "options": [
+                  "S-parameters",
+                  "Mechanical torque",
+                  "Battery capacity only",
+                  "Room temperature"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A vector network analyzer measures reflection and transmission parameters of RF and microwave networks."
+              },
+              {
+                "question": "What is the ideal reflection coefficient for a perfectly matched load?",
+                "options": [
+                  "1",
+                  "0",
+                  "-1",
+                  "10"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A perfectly matched load has no reflected wave, so its reflection coefficient is zero."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Radar Fundamentals",
+        "description": "Radar principles, range measurement and radar performance",
+        "pages": [
+          {
+            "title": "Introduction to Radar",
+            "content": "Radar stands for Radio Detection and Ranging. It uses electromagnetic waves to detect objects and estimate properties such as range, direction and radial velocity. A radar transmitter generates a radio-frequency signal and radiates it through an antenna. Objects reflect some of the transmitted energy, and a receiver processes the returned echo.\n\nRadar systems can be classified as pulsed radar and continuous-wave radar. Pulsed radar transmits short pulses and measures the time taken for the echo to return. Continuous-wave radar transmits continuously and can measure Doppler frequency shifts. Frequency-modulated continuous-wave radar can estimate range and velocity using beat-frequency processing.\n\nRadar applications include air traffic control, weather monitoring, navigation, automotive sensing, maritime surveillance and defence. Radar performance depends on transmitter power, antenna gain, target properties, propagation losses and receiver sensitivity.",
+            "keyPoints": [
+              "Radar detects objects using reflected electromagnetic energy",
+              "Pulsed radar estimates range from echo delay",
+              "CW radar can measure radial velocity using Doppler shift",
+              "FMCW radar estimates range using beat frequency",
+              "Radar performance depends on target and system parameters"
+            ],
+            "exampleCode": "Radar range calculation:\n\nEcho round-trip time = 20 microseconds\nc = 3 × 10^8 m/s\n\nR = c × t / 2\nR = (3 × 10^8 × 20 × 10^-6)/2\nR = 3000 m = 3 km",
+            "quiz": [
+              {
+                "question": "What does radar use to detect objects?",
+                "options": [
+                  "Reflected electromagnetic waves",
+                  "Only audible sound",
+                  "Mechanical pressure",
+                  "Chemical reactions"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Radar transmits electromagnetic waves and processes the energy reflected by targets."
+              },
+              {
+                "question": "Why is the round-trip time divided by two in radar range calculation?",
+                "options": [
+                  "The signal travels to the target and back",
+                  "The antenna has two connectors",
+                  "The receiver halves the frequency",
+                  "The pulse has two amplitudes"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The measured delay includes travel from the radar to the target and back to the radar."
+              }
+            ]
+          },
+          {
+            "title": "Radar Range Equation",
+            "content": "The radar range equation relates received echo power to transmitter power, antenna gain, target radar cross-section, wavelength and target distance. For a simplified monostatic radar in free space, Pr = Pt G² lambda² sigma / ((4 pi)³ R⁴ L), where Pt is transmitted power, G is antenna gain, sigma is radar cross-section, R is target range and L represents system losses.\n\nThe R to the fourth power dependence occurs because the signal experiences spreading loss on the outward path and again on the return path. Consequently, the received echo power can become very small at long distances.\n\nRadar cross-section describes how strongly a target reflects energy toward the radar. It depends on target shape, material, frequency, orientation and polarization. It is not necessarily equal to the target's physical area.",
+            "keyPoints": [
+              "Monostatic radar uses a shared transmitting and receiving location",
+              "Received echo power varies approximately as 1/R^4",
+              "Radar cross-section describes target scattering strength",
+              "Antenna gain improves transmitted and received signal strength",
+              "System losses reduce the available received power"
+            ],
+            "exampleCode": "Simplified radar range relationship:\n\nPr ∝ Pt × G² × lambda² × sigma / R⁴\n\nIf target range doubles:\nPr_new / Pr_old = 1/2⁴ = 1/16\n\nReceived echo power decreases by approximately 12 dB.",
+            "quiz": [
+              {
+                "question": "In the ideal monostatic radar equation, received power varies approximately as:",
+                "options": [
+                  "1/R",
+                  "1/R^2",
+                  "1/R^3",
+                  "1/R^4"
+                ],
+                "correctAnswer": 3,
+                "explanation": "The outward and return propagation paths together produce an approximate inverse fourth-power range dependence."
+              },
+              {
+                "question": "What does radar cross-section represent?",
+                "options": [
+                  "Target's effective electromagnetic scattering strength",
+                  "The physical length of the radar cable",
+                  "The transmitter battery voltage",
+                  "The number of display pixels"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Radar cross-section quantifies how strongly a target scatters electromagnetic energy toward the radar."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Radar Signal Processing",
+        "description": "Pulse compression, Doppler processing and target detection",
+        "pages": [
+          {
+            "title": "Range and Doppler Processing",
+            "content": "Radar receivers process returned signals to determine target range and motion. Range processing identifies echo delays, while Doppler processing estimates radial velocity from the frequency shift caused by relative motion.\n\nFor a monostatic radar, Doppler shift is fd = 2v/lambda, where v is radial velocity. The factor of two occurs because the wave travels from the radar to the target and back. A moving target approaching the radar generally produces a positive frequency shift under the usual sign convention, while a receding target produces a negative shift.\n\nA range-Doppler map displays target information across range and Doppler frequency. It is generated by processing multiple transmitted pulses and is commonly used in surveillance and automotive radar.",
+            "keyPoints": [
+              "Range is estimated from echo time delay",
+              "Doppler shift indicates radial target motion",
+              "Monostatic Doppler shift is 2v/lambda",
+              "Range-Doppler maps combine range and velocity information",
+              "Multiple pulses improve Doppler estimation"
+            ],
+            "exampleCode": "Radar Doppler calculation:\n\nf = 10 GHz\nlambda = 0.03 m\nv = 30 m/s\n\nfd = 2v/lambda\nfd = 60/0.03\nfd = 2000 Hz",
+            "quiz": [
+              {
+                "question": "What does Doppler processing help estimate in radar?",
+                "options": [
+                  "Radial velocity",
+                  "Target colour",
+                  "Battery chemistry",
+                  "Antenna connector size"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The Doppler frequency shift is related to the target's radial velocity."
+              },
+              {
+                "question": "For a monostatic radar, Doppler shift is:",
+                "options": [
+                  "v/lambda",
+                  "2v/lambda",
+                  "lambda/v",
+                  "2lambda/v"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The transmitted and reflected paths produce a Doppler shift of approximately 2v/lambda."
+              }
+            ]
+          },
+          {
+            "title": "Pulse Compression and Detection",
+            "content": "Radar pulse compression allows a radar to transmit a relatively long pulse with a large time-bandwidth product and then process the echo to obtain a narrow compressed response. This combines the energy advantage of a long pulse with improved range resolution.\n\nLinear frequency modulation, often called chirp modulation, changes the transmitted frequency across the pulse. A matched filter is designed to maximize the output signal-to-noise ratio for a known transmitted waveform in additive white Gaussian noise.\n\nTarget detection compares processed signal levels with a threshold. A fixed threshold may be insufficient when background noise changes. Constant false alarm rate processing estimates local background statistics and adjusts the threshold to maintain a desired false-alarm probability.",
+            "keyPoints": [
+              "Pulse compression improves range resolution while retaining pulse energy",
+              "Chirp signals use changing frequency across a pulse",
+              "Matched filters maximize output SNR under standard assumptions",
+              "Detection thresholds distinguish targets from noise",
+              "CFAR adapts the threshold to local background conditions"
+            ],
+            "exampleCode": "Approximate compressed-pulse range resolution:\n\nBandwidth B = 20 MHz\nc = 3 × 10^8 m/s\n\nDelta R = c/(2B)\nDelta R = 3 × 10^8/(40 × 10^6)\nDelta R = 7.5 m",
+            "quiz": [
+              {
+                "question": "What is the main purpose of pulse compression?",
+                "options": [
+                  "Improve range resolution while retaining pulse energy",
+                  "Remove the need for an antenna",
+                  "Convert radar into a wired network",
+                  "Eliminate all propagation losses"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Pulse compression uses waveform bandwidth to achieve a narrow compressed response from a longer transmitted pulse."
+              },
+              {
+                "question": "What does CFAR processing attempt to maintain?",
+                "options": [
+                  "A desired false-alarm probability",
+                  "A constant antenna length",
+                  "A fixed target speed",
+                  "A constant carrier wavelength"
+                ],
+                "correctAnswer": 0,
+                "explanation": "CFAR adapts detection thresholds to local background conditions to control false-alarm probability."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Satellite Communication",
+        "description": "Satellite orbits, link budgets and communication subsystems",
+        "pages": [
+          {
+            "title": "Satellite Orbits and Communication Links",
+            "content": "Satellite communication uses spacecraft as relay stations between geographically separated ground locations. Satellites receive signals through an uplink, process or translate them, and transmit signals back through a downlink.\n\nGeostationary Earth orbit satellites move in a circular equatorial orbit with an orbital period equal to Earth's rotation period. They appear stationary relative to a ground observer and provide broad coverage, but have relatively high propagation delay. Medium Earth orbit and low Earth orbit systems operate closer to Earth and can provide lower latency, although they require different constellation and tracking arrangements.\n\nSatellite links use frequency bands such as L, S, C, Ku and Ka. The selection depends on service requirements, available spectrum, antenna size, atmospheric effects and regulatory conditions.",
+            "keyPoints": [
+              "Uplink carries signals from ground station to satellite",
+              "Downlink carries signals from satellite to ground station",
+              "GEO satellites appear stationary from Earth",
+              "LEO systems can offer lower propagation delay",
+              "Frequency-band selection affects link performance"
+            ],
+            "exampleCode": "Satellite communication flow:\n\nGround transmitter\n       ↓ Uplink\nSatellite receiving antenna\n       ↓\nTransponder or onboard processor\n       ↓\nSatellite transmitting antenna\n       ↓ Downlink\nGround receiving station",
+            "quiz": [
+              {
+                "question": "Which orbit allows a satellite to appear stationary relative to a point on Earth?",
+                "options": [
+                  "Geostationary orbit",
+                  "Polar low orbit",
+                  "Random elliptical orbit",
+                  "Suborbital path"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A geostationary satellite follows an equatorial orbit with a period matching Earth's rotation."
+              },
+              {
+                "question": "What is the uplink in satellite communication?",
+                "options": [
+                  "Ground station to satellite",
+                  "Satellite to ground station",
+                  "Satellite to satellite only",
+                  "A local Ethernet cable"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The uplink carries a signal from the transmitting earth station to the satellite."
+              }
+            ]
+          },
+          {
+            "title": "Satellite Link Budget",
+            "content": "A satellite link budget estimates the received signal power by accounting for transmitter power, antenna gains, free-space path loss, atmospheric attenuation, cable loss and other impairments. It is used to determine whether a communication link has sufficient margin for reliable operation.\n\nThe effective isotropic radiated power is EIRP = Pt × Gt when gain is expressed as a linear ratio, or EIRP(dBW) = Pt(dBW) + Gt(dBi) when power is in dBW. Received power in decibels can be estimated by adding transmitter power and gains and subtracting the relevant path and system losses.\n\nThe link budget also considers receiver noise temperature, noise figure, bandwidth, carrier-to-noise ratio and energy per bit to noise spectral density. Rain fade and pointing errors may require additional link margin, particularly at higher frequencies.",
+            "keyPoints": [
+              "EIRP combines transmitter power and antenna gain",
+              "Free-space path loss increases with distance and frequency",
+              "Receiver noise affects link quality",
+              "C/N and Eb/N0 are important link performance measures",
+              "Link margin accounts for expected impairments"
+            ],
+            "exampleCode": "Simplified link budget:\n\nTransmitter power = 20 dBW\nTransmit antenna gain = 30 dBi\nPath loss = 190 dB\nReceive antenna gain = 25 dBi\nOther losses = 3 dB\n\nReceived power = 20 + 30 - 190 + 25 - 3\nReceived power = -118 dBW",
+            "quiz": [
+              {
+                "question": "What does EIRP represent?",
+                "options": [
+                  "Equivalent isotropic radiated power",
+                  "Electrical input resistance parameter",
+                  "Effective internal receiver phase",
+                  "Earth's incident radiation period"
+                ],
+                "correctAnswer": 0,
+                "explanation": "EIRP combines transmitter output power with antenna gain relative to an isotropic radiator."
+              },
+              {
+                "question": "Why is link margin included in a satellite link budget?",
+                "options": [
+                  "To account for additional losses and variations",
+                  "To remove the carrier frequency",
+                  "To reduce the satellite's orbital speed",
+                  "To eliminate antenna gain"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Link margin provides allowance for fading, atmospheric attenuation, pointing errors and other variations."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Satellite and Wireless System Components",
+        "description": "Transponders, antennas and ground stations",
+        "pages": [
+          {
+            "title": "Satellite Transponders",
+            "content": "A satellite transponder receives an uplink signal, filters and amplifies it, and retransmits it through a downlink. A conventional bent-pipe transponder primarily performs frequency translation, filtering and amplification without decoding the user information. Regenerative payloads can demodulate, process, switch or regenerate data onboard.\n\nThe low-noise amplifier at the receive side is designed to amplify weak signals while introducing minimal additional noise. A frequency converter shifts the received signal to a different frequency range. A high-power amplifier raises the downlink signal to a level suitable for transmission.\n\nTransponder design must address bandwidth, output power, intermodulation, thermal limits, gain stability and frequency coordination.",
+            "keyPoints": [
+              "Bent-pipe transponders relay signals without full information decoding",
+              "Regenerative payloads can process data onboard",
+              "Low-noise amplifiers preserve weak received signals",
+              "Frequency converters shift uplink and downlink frequencies",
+              "High-power amplifiers provide downlink transmit power"
+            ],
+            "exampleCode": "Simplified bent-pipe transponder:\n\nReceive antenna\n→ Low-noise amplifier\n→ Input filter\n→ Frequency converter\n→ High-power amplifier\n→ Transmit antenna",
+            "quiz": [
+              {
+                "question": "What is the primary function of a satellite transponder?",
+                "options": [
+                  "Receive, process or translate, and retransmit signals",
+                  "Measure ocean depth mechanically",
+                  "Generate Earth's magnetic field",
+                  "Store electrical energy for household use"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A transponder receives uplink signals and prepares them for downlink transmission."
+              },
+              {
+                "question": "Why is a low-noise amplifier used in the satellite receive chain?",
+                "options": [
+                  "To amplify weak signals with low added noise",
+                  "To intentionally distort the received signal",
+                  "To block all incoming frequencies",
+                  "To replace the antenna"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A low-noise amplifier boosts weak received signals while minimizing degradation of the signal-to-noise ratio."
+              }
+            ]
+          },
+          {
+            "title": "Ground Stations and Satellite Antennas",
+            "content": "A satellite ground station provides the equipment needed to communicate with satellites. It commonly includes a dish antenna, feed assembly, low-noise receive electronics, transmit amplifiers, frequency converters, modems, tracking equipment and monitoring systems.\n\nParabolic reflector antennas are widely used because they can provide high gain and narrow beamwidth. The feed illuminates the reflector, which focuses the electromagnetic energy into a directional beam. Antenna diameter, wavelength, aperture efficiency and reflector accuracy influence performance.\n\nGround stations may use tracking systems to maintain alignment with moving satellites. Geostationary antennas usually require fixed pointing after installation, while LEO tracking stations need to follow satellites as they move across the sky.",
+            "keyPoints": [
+              "Ground stations transmit and receive satellite signals",
+              "Parabolic antennas provide high directional gain",
+              "Feed systems illuminate the reflector",
+              "LEO stations often require satellite tracking",
+              "Antenna pointing accuracy affects received signal quality"
+            ],
+            "exampleCode": "Approximate parabolic antenna gain:\n\nG = eta × (pi D/lambda)^2\n\nD = 1.2 m\nlambda = 0.03 m\neta = 0.6\n\nG = 0.6 × (pi × 1.2/0.03)^2\nG ≈ 9475 (linear)\nGain ≈ 39.8 dBi",
+            "quiz": [
+              {
+                "question": "Which antenna is commonly used at satellite ground stations?",
+                "options": [
+                  "Parabolic reflector",
+                  "Small loop only",
+                  "Random wire",
+                  "Dipole without a feed system"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Parabolic reflector antennas provide high gain and narrow beams for satellite links."
+              },
+              {
+                "question": "What is the purpose of a satellite tracking system?",
+                "options": [
+                  "Maintain antenna alignment with a moving satellite",
+                  "Change the satellite's orbital period",
+                  "Remove atmospheric pressure",
+                  "Increase the speed of light"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Tracking keeps the ground antenna pointed toward satellites that move across the sky."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Microwave Filters and Oscillators",
+        "description": "Frequency selection and microwave signal generation",
+        "pages": [
+          {
+            "title": "Microwave Filter Design",
+            "content": "A microwave filter allows selected frequency components to pass while attenuating unwanted frequencies. Common filter types include low-pass, high-pass, band-pass and band-stop filters. Filters are used in transmitters, receivers, radar front ends, satellite equipment and wireless communication systems.\n\nFilter specifications include passband, stopband, insertion loss, return loss, ripple, transition bandwidth and group delay. A filter's quality factor indicates how selective a resonant structure is. Higher-Q resonators can provide narrower bandwidth, although practical losses and coupling must be considered.\n\nMicrowave filters may be constructed using waveguide cavities, microstrip resonators, dielectric resonators or other distributed structures. Filter design must account for manufacturing tolerances and the frequency dependence of materials.",
+            "keyPoints": [
+              "Band-pass filters select a desired frequency band",
+              "Stopband attenuation suppresses unwanted signals",
+              "Insertion loss measures signal reduction through the passband",
+              "Quality factor is related to resonator selectivity",
+              "Physical tolerances can shift microwave filter response"
+            ],
+            "exampleCode": "Filter bandwidth:\n\nUpper cutoff = 2.45 GHz\nLower cutoff = 2.35 GHz\n\nBandwidth = 2.45 - 2.35\nBandwidth = 0.10 GHz = 100 MHz\n\nCenter frequency = (2.45 + 2.35)/2 = 2.40 GHz",
+            "quiz": [
+              {
+                "question": "Which filter passes a selected range of frequencies?",
+                "options": [
+                  "Band-pass filter",
+                  "All-stop filter",
+                  "DC short only",
+                  "Mechanical low-pass gear"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A band-pass filter passes frequencies within its specified passband and attenuates frequencies outside it."
+              },
+              {
+                "question": "What does insertion loss describe?",
+                "options": [
+                  "Signal power reduction through a network",
+                  "Antenna physical height",
+                  "The number of data packets",
+                  "The satellite's altitude"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Insertion loss measures the reduction in signal power caused by inserting a network into a transmission path."
+              }
+            ]
+          },
+          {
+            "title": "Microwave Oscillators and Phase-Locked Loops",
+            "content": "A microwave oscillator generates a periodic RF signal without requiring a periodic input signal. Oscillators are used as local oscillators in transmitters and receivers, frequency references and radar signal sources.\n\nImportant oscillator specifications include output frequency, frequency stability, phase noise, tuning range and output power. Phase noise represents short-term random phase fluctuations around the carrier and can degrade communication and radar performance.\n\nA phase-locked loop is a feedback system that controls an oscillator so its phase and frequency track a reference signal. A typical PLL contains a phase detector, loop filter and voltage-controlled oscillator. Frequency synthesizers use PLLs to generate selectable frequencies from a stable reference.",
+            "keyPoints": [
+              "Oscillators generate RF and microwave carriers",
+              "Phase noise affects receiver and radar performance",
+              "A PLL locks oscillator phase to a reference",
+              "Loop filters determine important dynamic behaviour",
+              "Frequency synthesizers generate selectable RF frequencies"
+            ],
+            "exampleCode": "Simplified PLL structure:\n\nReference oscillator\n       ↓\nPhase detector ← Feedback divider\n       ↓\nLoop filter\n       ↓\nVoltage-controlled oscillator\n       ↓\nOutput frequency",
+            "quiz": [
+              {
+                "question": "What is the main function of a PLL?",
+                "options": [
+                  "Lock an oscillator to a reference signal",
+                  "Measure physical temperature",
+                  "Remove all harmonics from any signal",
+                  "Convert digital data into mechanical force"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A phase-locked loop uses feedback to control oscillator phase and frequency relative to a reference."
+              },
+              {
+                "question": "Which parameter describes short-term random phase fluctuations of a carrier?",
+                "options": [
+                  "Phase noise",
+                  "Antenna height",
+                  "DC resistance",
+                  "Bit count"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Phase noise characterizes random phase fluctuations around an oscillator's carrier frequency."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Radar Antennas and Modern Applications",
+        "description": "Radar antenna patterns, phased arrays and automotive radar",
+        "pages": [
+          {
+            "title": "Radar Antennas and Beamwidth",
+            "content": "Radar antennas transmit electromagnetic energy toward a region of interest and collect the returned echoes. Antenna gain, beamwidth, sidelobe level, polarization and scan speed influence radar performance.\n\nA narrow beam can improve angular resolution and concentrate energy, while sidelobe control helps reduce unwanted responses from objects outside the main beam. Parabolic reflector antennas provide high gain and are used in many tracking and surveillance systems.\n\nPhased-array antennas contain multiple radiating elements whose relative phases are controlled to direct the beam. Electronic steering can be much faster than mechanically rotating an antenna. Active electronically scanned arrays use individual transmit/receive modules or groups of modules to support flexible beam control.",
+            "keyPoints": [
+              "Radar antenna gain influences transmitted and received signal strength",
+              "Beamwidth affects angular coverage and resolution",
+              "Sidelobes can produce unwanted responses",
+              "Phased arrays steer beams using controlled phase differences",
+              "Electronic scanning enables rapid beam repositioning"
+            ],
+            "exampleCode": "Broadside array concept:\n\nElement 1: phase 0 degrees\nElement 2: phase 0 degrees\nElement 3: phase 0 degrees\nElement 4: phase 0 degrees\n\nEqual-phase excitation in a uniform linear array produces a broadside main beam under the usual element and spacing assumptions.",
+            "quiz": [
+              {
+                "question": "How does a phased-array antenna steer its beam?",
+                "options": [
+                  "By controlling relative phases of antenna elements",
+                  "By changing the colour of the reflector",
+                  "By removing all antenna elements",
+                  "By changing the receiver's display size"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Relative phase control changes the direction of constructive interference and steers the beam."
+              },
+              {
+                "question": "What is a sidelobe?",
+                "options": [
+                  "A secondary radiation maximum outside the main beam",
+                  "The main antenna connector",
+                  "A type of DC power supply",
+                  "A satellite orbital station"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Sidelobes are secondary maxima in an antenna radiation pattern outside the main lobe."
+              }
+            ]
+          },
+          {
+            "title": "Automotive Radar and Remote Sensing",
+            "content": "Automotive radar uses radio-frequency signals to estimate the distance and relative velocity of surrounding objects. Common applications include adaptive cruise control, blind-spot monitoring, collision warning, parking assistance and automatic emergency braking.\n\nFrequency-modulated continuous-wave radar is widely used because it can estimate target range from beat frequency and velocity from Doppler processing. Multiple antenna channels can estimate angle of arrival and distinguish targets in different directions.\n\nRemote sensing uses electromagnetic measurements to observe the Earth's surface and atmosphere. Radar remote sensing can operate in darkness and, at suitable frequencies, through many cloud conditions. Synthetic aperture radar combines measurements collected along a moving platform's path to produce high-resolution images.",
+            "keyPoints": [
+              "Automotive radar estimates range and relative velocity",
+              "FMCW radar uses beat-frequency processing",
+              "Multiple antenna channels support angle estimation",
+              "Radar remote sensing can operate without sunlight",
+              "Synthetic aperture radar creates high-resolution images using platform motion"
+            ],
+            "exampleCode": "FMCW range concept:\n\nTransmit chirp → Target reflection → Receive chirp\n\nThe frequency difference between transmitted and received chirps is the beat frequency.\n\nFor a fixed chirp slope S:\nRange R = c × fb/(2S)\n\nwhere fb is beat frequency and S is chirp bandwidth divided by chirp duration.",
+            "quiz": [
+              {
+                "question": "Which radar type is widely used in automotive distance measurement?",
+                "options": [
+                  "FMCW radar",
+                  "Mechanical-only radar",
+                  "DC resistance radar",
+                  "Audio-frequency radar"
+                ],
+                "correctAnswer": 0,
+                "explanation": "FMCW radar estimates target distance using the beat frequency between transmitted and received chirps."
+              },
+              {
+                "question": "What is an important feature of radar remote sensing?",
+                "options": [
+                  "It can operate without sunlight",
+                  "It requires visible light at all times",
+                  "It works only indoors",
+                  "It cannot observe moving platforms"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Radar is an active sensing technique and does not depend on sunlight for illumination."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Microwave Safety and Practical Design",
+        "description": "RF exposure, EMC, losses and microwave system troubleshooting",
+        "pages": [
+          {
+            "title": "Microwave Radiation Safety",
+            "content": "Microwave systems must be designed and operated with appropriate controls to protect people and equipment. RF exposure can cause tissue heating, and the potential risk depends on frequency, field strength, exposure duration and other conditions. Safety requirements are defined by applicable national and international exposure standards.\n\nMicrowave equipment should use suitable shielding, interlocks, warning labels, controlled access and regular inspection. Waveguide flanges, coaxial connectors and enclosure seams should be checked for damage. High-power microwave sources require additional precautions because hazardous fields may exist near open or damaged transmission paths.\n\nMeasurements should be performed using calibrated instruments and suitable RF probes. Operators must follow the equipment manufacturer's instructions and applicable workplace safety requirements.",
+            "keyPoints": [
+              "RF exposure limits depend on frequency and exposure conditions",
+              "Shielding reduces unwanted radiation leakage",
+              "Interlocks help prevent access during hazardous operation",
+              "Damaged connectors and enclosures should be inspected",
+              "High-power microwave equipment requires controlled procedures"
+            ],
+            "exampleCode": "Microwave safety inspection checklist:\n\n1. Inspect enclosure and shielding.\n2. Check connectors and waveguide joints.\n3. Verify interlock operation.\n4. Confirm warning labels are visible.\n5. Check instrument calibration.\n6. Follow the approved operating procedure.",
+            "quiz": [
+              {
+                "question": "Why is shielding used in microwave equipment?",
+                "options": [
+                  "To reduce unwanted electromagnetic leakage",
+                  "To increase mechanical vibration",
+                  "To eliminate the need for grounding",
+                  "To change a signal into sound"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Proper shielding helps contain electromagnetic energy and reduce unwanted radiation leakage."
+              },
+              {
+                "question": "What should be done before operating high-power microwave equipment?",
+                "options": [
+                  "Verify safety controls and operating procedures",
+                  "Remove all protective covers",
+                  "Disable interlocks",
+                  "Ignore connector condition"
+                ],
+                "correctAnswer": 0,
+                "explanation": "High-power equipment must be operated with verified protection systems and approved safety procedures."
+              }
+            ]
+          },
+          {
+            "title": "Microwave System Troubleshooting",
+            "content": "Microwave systems can experience reduced output power, poor impedance matching, unexpected frequency shifts, unstable oscillation and excessive insertion loss. Troubleshooting begins by checking the signal source, power supply, cables, connectors, terminations and measurement setup.\n\nA spectrum analyzer can identify frequency errors, harmonics and unwanted emissions. A VNA can reveal impedance mismatches, resonances and transmission loss. A power meter can verify actual power levels. Cable replacement, connector inspection and recalibration may resolve measurement or hardware problems.\n\nA structured troubleshooting process should change one variable at a time, document instrument settings and compare measured results with the expected specification. This reduces the risk of misdiagnosing the system.",
+            "keyPoints": [
+              "Check the source and power supply first",
+              "Inspect cables, connectors and terminations",
+              "Use a spectrum analyzer for frequency-domain diagnosis",
+              "Use a VNA to investigate matching and transmission",
+              "Document measurements and change one variable at a time"
+            ],
+            "exampleCode": "Troubleshooting sequence:\n\nSymptom: Low microwave output power\n\n1. Verify source output.\n2. Check cable and connector loss.\n3. Measure insertion loss.\n4. Inspect impedance matching.\n5. Verify amplifier bias and temperature.\n6. Compare results with equipment specifications.",
+            "quiz": [
+              {
+                "question": "Which instrument helps identify unwanted harmonics?",
+                "options": [
+                  "Spectrum analyzer",
+                  "Digital weighing scale",
+                  "Mechanical tachometer",
+                  "Room thermostat"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A spectrum analyzer displays signal components across frequency and can identify harmonics."
+              },
+              {
+                "question": "What is a good troubleshooting practice?",
+                "options": [
+                  "Change one variable at a time and record results",
+                  "Change every component simultaneously",
+                  "Ignore measurement calibration",
+                  "Disconnect all safety systems"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Changing one variable at a time makes it easier to identify the cause of a fault."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      {
+        "question": "What is microwave engineering?",
+        "answer": "Microwave engineering is the study and application of electromagnetic signals at microwave frequencies, commonly used in radar, satellite communication, wireless systems and sensing.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the relationship between frequency and wavelength?",
+        "answer": "For propagation in free space, wavelength is lambda = c/f. As frequency increases, wavelength decreases.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is a waveguide?",
+        "answer": "A waveguide is a conducting or dielectric structure that guides electromagnetic energy. Hollow metallic waveguides commonly support TE and TM modes.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why does a hollow rectangular waveguide not support TEM mode?",
+        "answer": "A hollow single-conductor waveguide does not have the two separate conductors required for a TEM mode. It supports TE and TM modes instead.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the dominant mode of a rectangular waveguide?",
+        "answer": "The TE10 mode is the dominant mode because it has the lowest cutoff frequency for a standard rectangular waveguide.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is cutoff frequency?",
+        "answer": "Cutoff frequency is the minimum frequency at which a particular waveguide mode can propagate. Below cutoff, the mode becomes evanescent.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is guide wavelength?",
+        "answer": "Guide wavelength is the distance along a waveguide over which the phase changes by 2 pi. For a propagating mode, it is lambda0 divided by sqrt(1 - (fc/f)^2).",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between phase velocity and group velocity?",
+        "answer": "Phase velocity describes the movement of a constant phase point, while group velocity describes the propagation of a signal envelope under suitable conditions. In a lossless hollow waveguide, phase velocity can exceed c while group velocity remains below c.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What are S-parameters?",
+        "answer": "S-parameters describe reflected and transmitted waves in RF and microwave networks. S11 and S22 describe port reflections, while S21 and S12 describe forward and reverse transmission.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between S11 and S21?",
+        "answer": "S11 measures the input reflection coefficient, while S21 measures forward transmission from port 1 to port 2.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is return loss?",
+        "answer": "Return loss is RL = -20 log10 of the magnitude of the reflection coefficient. A larger positive return-loss value indicates better impedance matching.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the purpose of a vector network analyzer?",
+        "answer": "A VNA measures the magnitude and phase of reflected and transmitted signals and is used to characterize microwave components, antennas and transmission networks.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the purpose of an attenuator?",
+        "answer": "An attenuator reduces the power of a microwave signal by a specified amount, helping control signal levels and protect measurement equipment.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is a directional coupler?",
+        "answer": "A directional coupler samples a fraction of travelling-wave power and can be used to monitor forward and reflected power.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is an isolator?",
+        "answer": "An isolator is a non-reciprocal microwave device that allows signals to pass mainly in one direction and attenuates reverse power.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is a circulator?",
+        "answer": "A circulator is a non-reciprocal multiport microwave component that directs energy from one port to the next in a defined sequence.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "How does a Gunn diode generate microwave oscillations?",
+        "answer": "A Gunn diode uses transferred-electron effects in suitable semiconductor material. Under appropriate bias conditions, negative differential resistance can sustain microwave oscillations in a resonant circuit.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the difference between a Gunn diode and an IMPATT diode?",
+        "answer": "A Gunn diode uses transferred-electron effects, while an IMPATT diode uses avalanche multiplication and carrier transit-time effects to produce microwave negative resistance.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the operating principle of a magnetron?",
+        "answer": "A magnetron is a crossed-field microwave oscillator in which electron motion interacts with resonant cavities to generate microwave energy.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "How does a klystron work?",
+        "answer": "A klystron uses velocity modulation and electron bunching to transfer energy between an electron beam and microwave cavity fields. Multi-cavity versions are commonly used as amplifiers.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is radar?",
+        "answer": "Radar is a system that transmits electromagnetic waves and processes reflected signals to detect targets and estimate range, direction or velocity.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "How is target range calculated in pulsed radar?",
+        "answer": "Range is calculated using R = c times the round-trip echo time divided by two, because the transmitted signal travels to the target and returns.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why does monostatic radar received power vary approximately as 1/R to the fourth power?",
+        "answer": "The transmitted signal experiences spreading loss on the path to the target and the reflected signal experiences spreading loss again on the return path, producing an approximate fourth-power range dependence.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is radar cross-section?",
+        "answer": "Radar cross-section is a measure of a target's effective electromagnetic scattering strength toward the radar. It depends on shape, material, frequency, orientation and polarization.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is Doppler shift in radar?",
+        "answer": "Doppler shift is the frequency change caused by relative motion between radar and target. For a monostatic radar, the shift magnitude is approximately 2v divided by wavelength.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is pulse compression?",
+        "answer": "Pulse compression processes a long coded or frequency-modulated radar pulse to obtain a narrow response, improving range resolution while retaining much of the transmitted pulse energy.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is a matched filter?",
+        "answer": "A matched filter is designed for a known signal waveform and maximizes output signal-to-noise ratio in additive white Gaussian noise under standard assumptions.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is CFAR in radar?",
+        "answer": "Constant false alarm rate processing adapts detection thresholds to local noise and clutter conditions to maintain a desired false-alarm probability.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the difference between GEO and LEO satellites?",
+        "answer": "GEO satellites orbit at a high altitude and appear stationary relative to Earth, providing broad coverage but higher propagation delay. LEO satellites orbit closer to Earth, generally offering lower delay but requiring constellation management and tracking.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between uplink and downlink?",
+        "answer": "Uplink is the communication path from a ground station to a satellite, while downlink is the path from the satellite to a ground station.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is EIRP?",
+        "answer": "Equivalent isotropic radiated power combines transmitter output power and antenna gain relative to an isotropic radiator. In decibel units, EIRP in dBW equals transmitter power in dBW plus antenna gain in dBi, minus relevant feeder losses.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a satellite transponder?",
+        "answer": "A satellite transponder receives an uplink, filters and amplifies or processes it, shifts its frequency when required, and retransmits it through a downlink.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why are parabolic antennas used in satellite communication?",
+        "answer": "Parabolic antennas provide high directional gain and narrow beamwidth, enabling efficient transmission and reception of weak satellite signals.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a microwave link budget?",
+        "answer": "A link budget calculates expected received power by accounting for transmitter power, antenna gains, propagation loss, cable loss, atmospheric attenuation and other system losses.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is phase noise?",
+        "answer": "Phase noise describes random short-term phase fluctuations around an oscillator's carrier frequency. It can affect communication quality, spectral purity and radar detection.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is a phase-locked loop?",
+        "answer": "A PLL is a feedback system that controls an oscillator so its phase and frequency track a reference signal. It is widely used in frequency synthesis and carrier recovery.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why is shielding important in microwave systems?",
+        "answer": "Shielding reduces unwanted electromagnetic leakage, limits interference and helps protect people and nearby electronic equipment from unintended RF exposure.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between insertion loss and return loss?",
+        "answer": "Insertion loss describes signal power reduction through a device, while return loss describes the amount of signal reflected because of impedance mismatch.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What are the main applications of microwave engineering?",
+        "answer": "Major applications include radar, satellite communication, point-to-point wireless links, navigation, automotive sensing, remote sensing, industrial heating and microwave instrumentation.",
+        "difficulty": "beginner"
+      }
+    ]
+  }
+}

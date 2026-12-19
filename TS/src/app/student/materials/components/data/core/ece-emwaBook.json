@@ -1,0 +1,1284 @@
+
+{
+  "ece-emwa": {
+    "subtitle": "Electromagnetic Fields, Wave Propagation and Antennas",
+    "chapters": [
+      {
+        "title": "Vector Analysis and Coordinate Systems",
+        "description": "Mathematical foundations required for electromagnetic field analysis",
+        "pages": [
+          {
+            "title": "Vector Fundamentals",
+            "content": "Electromagnetic field theory uses scalar and vector quantities to describe electric and magnetic fields. A scalar has magnitude only, whereas a vector has both magnitude and direction. Electric field intensity E, magnetic field intensity H, electric flux density D and magnetic flux density B are vector quantities. Charge density and electric potential are scalar quantities.\nThe main vector operations are gradient, divergence and curl. Gradient describes the spatial rate of change of a scalar field. Divergence measures the net outward flow of a vector field from a small region. Curl measures the rotational behavior of a vector field. These operations are fundamental to Maxwell's equations.",
+            "keyPoints": [
+              "Scalar quantities have magnitude only.",
+              "Vector quantities have magnitude and direction.",
+              "Gradient operates on scalar fields.",
+              "Divergence measures outward field flow.",
+              "Curl describes the rotation of a vector field."
+            ],
+            "exampleCode": "Given scalar potential V = x² + y² + z²\nGradient of V:\n∇V = (∂V/∂x)ax + (∂V/∂y)ay + (∂V/∂z)az\n∇V = 2x ax + 2y ay + 2z az\n\nAt point (1, 2, 3):\n∇V = 2ax + 4ay + 6az",
+            "quiz": [
+              {
+                "question": "Which vector operation measures the outward flow of a vector field?",
+                "options": ["Gradient", "Divergence", "Curl", "Cross product"],
+                "correctAnswer": 1,
+                "explanation": "Divergence measures the net outward flow of a vector field from a small volume."
+              },
+              {
+                "question": "Which operation gives the spatial rate of change of a scalar field?",
+                "options": ["Gradient", "Divergence", "Curl", "Dot product"],
+                "correctAnswer": 0,
+                "explanation": "The gradient of a scalar field gives its direction and rate of maximum spatial increase."
+              }
+            ]
+          },
+          {
+            "title": "Cartesian, Cylindrical and Spherical Coordinates",
+            "content": "Electromagnetic problems are solved using coordinate systems suited to the geometry. Cartesian coordinates use x, y and z axes and are useful for rectangular structures. Cylindrical coordinates use radial distance ρ, angular coordinate φ and height z. They are suitable for wires, coaxial cables and cylindrical structures. Spherical coordinates use radial distance r, polar angle θ and azimuth angle φ. They are useful for point charges, spherical conductors and radiation problems.\nA vector field must be expressed using the appropriate unit vectors in each coordinate system. Correct coordinate selection simplifies the calculation of gradients, divergences, curls and surface integrals.",
+            "keyPoints": [
+              "Cartesian coordinates use x, y and z.",
+              "Cylindrical coordinates use ρ, φ and z.",
+              "Spherical coordinates use r, θ and φ.",
+              "Cylindrical coordinates are useful for coaxial structures.",
+              "Spherical coordinates are useful for point-source and radiation problems."
+            ],
+            "exampleCode": "Cartesian to cylindrical conversion:\nρ = √(x² + y²)\nφ = tan⁻¹(y/x)\nz = z\n\nFor x = 3, y = 4, z = 5:\nρ = √(9 + 16) = 5\nφ = tan⁻¹(4/3) ≈ 53.13°\nz = 5",
+            "quiz": [
+              {
+                "question": "Which coordinate system is suitable for analysing a coaxial cable?",
+                "options": ["Cartesian", "Cylindrical", "Spherical", "Oblique"],
+                "correctAnswer": 1,
+                "explanation": "A coaxial cable has cylindrical symmetry, making cylindrical coordinates convenient."
+              },
+              {
+                "question": "Which coordinate system uses r, theta and phi?",
+                "options": ["Cartesian", "Cylindrical", "Spherical", "Rectangular"],
+                "correctAnswer": 2,
+                "explanation": "Spherical coordinates describe a point using radial distance and two angular coordinates."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Electrostatic Fields",
+        "description": "Electric charges, Coulomb's law, electric field and potential",
+        "pages": [
+          {
+            "title": "Coulomb's Law and Electric Field Intensity",
+            "content": "Electrostatics studies electric charges at rest and the electric fields they produce. Coulomb's law states that the force between two point charges is directly proportional to the product of their charges and inversely proportional to the square of the distance between them. Like charges repel and unlike charges attract.\nThe electric field intensity E is defined as the force experienced by a unit positive test charge. Its SI unit is newton per coulomb or volt per metre. The electric field due to a point charge is directed radially outward for a positive charge and inward for a negative charge. For multiple charges, the total electric field is calculated using the principle of superposition.",
+            "keyPoints": [
+              "Coulomb's law describes the force between electric charges.",
+              "Like charges repel and unlike charges attract.",
+              "Electric field intensity is force per unit positive charge.",
+              "Electric field unit is N/C or V/m.",
+              "The superposition principle applies to multiple charges."
+            ],
+            "exampleCode": "Coulomb's law:\nF = (1 / 4πε) × |q1q2| / r²\n\nGiven:\nq1 = 2 µC\nq2 = 3 µC\nr = 0.1 m\n\nIn free space:\nF = 9×10^9 × (2×10^-6 × 3×10^-6) / 0.01\nF = 5.4 N",
+            "quiz": [
+              {
+                "question": "What is the SI unit of electric field intensity?",
+                "options": ["Tesla", "Volt per metre", "Weber", "Ampere per metre"],
+                "correctAnswer": 1,
+                "explanation": "Electric field intensity can be expressed in newtons per coulomb or equivalently volts per metre."
+              },
+              {
+                "question": "What happens when two positive point charges are brought close together?",
+                "options": ["They attract", "They repel", "They become neutral", "No force acts"],
+                "correctAnswer": 1,
+                "explanation": "Like electric charges repel each other according to Coulomb's law."
+              }
+            ]
+          },
+          {
+            "title": "Electric Potential and Gauss's Law",
+            "content": "Electric potential is the work done per unit positive charge in bringing a test charge from a reference point to a specified location without changing its kinetic energy. Potential is a scalar quantity measured in volts. The potential difference between two points is related to the electric field by the line integral of the field.\nGauss's law states that the total electric flux through a closed surface equals the enclosed charge divided by the permittivity of the medium. It is particularly useful for calculating electric fields in symmetric charge distributions such as spherical, cylindrical and planar arrangements. Electric flux density D is related to electric field intensity by D = εE in a linear isotropic medium.",
+            "keyPoints": [
+              "Electric potential is measured in volts.",
+              "Electric field is related to the negative spatial gradient of potential.",
+              "Gauss's law relates enclosed charge to electric flux.",
+              "D = εE in a linear isotropic medium.",
+              "Gauss's law is especially useful for symmetric charge distributions."
+            ],
+            "exampleCode": "Gauss's law:\n∮ D · dS = Qenclosed\n\nFor a point charge in free space:\nE = Q / (4πε0r²)\n\nGiven Q = 1 µC and r = 1 m:\nE = 9×10^9 × 1×10^-6 / 1²\nE = 9000 V/m",
+            "quiz": [
+              {
+                "question": "What does Gauss's law relate to electric flux?",
+                "options": ["Enclosed electric charge", "Magnetic resistance", "Frequency only", "Antenna gain"],
+                "correctAnswer": 0,
+                "explanation": "Gauss's law states that the net electric flux through a closed surface is proportional to the charge enclosed."
+              },
+              {
+                "question": "Electric potential is a:",
+                "options": ["Vector quantity", "Scalar quantity", "Tensor only", "Magnetic quantity"],
+                "correctAnswer": 1,
+                "explanation": "Electric potential has magnitude but no direction, so it is a scalar quantity."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Magnetostatic Fields",
+        "description": "Magnetic field intensity, magnetic flux and magnetic forces",
+        "pages": [
+          {
+            "title": "Magnetic Field and Biot-Savart Law",
+            "content": "Magnetostatics studies magnetic fields produced by steady currents. Magnetic field intensity H describes the magnetic field produced by current distributions, while magnetic flux density B represents the magnetic flux per unit area. In a linear isotropic medium, B = μH, where μ is the permeability.\nThe Biot-Savart law calculates the magnetic field contribution due to a small current element. The total field is obtained by integrating contributions from the complete conductor. For a long straight conductor carrying current I, the magnetic field intensity at radial distance r is H = I/(2πr). The magnetic field forms concentric circles around the conductor.",
+            "keyPoints": [
+              "Magnetostatic fields are produced by steady currents.",
+              "B = μH in a linear isotropic medium.",
+              "Biot-Savart law calculates fields due to current elements.",
+              "The field around a long straight wire forms concentric circles.",
+              "Magnetic flux density is measured in tesla."
+            ],
+            "exampleCode": "Magnetic field intensity around a long straight wire:\nH = I / (2πr)\n\nGiven:\nI = 10 A\nr = 0.05 m\n\nH = 10 / (2π × 0.05)\nH ≈ 31.83 A/m",
+            "quiz": [
+              {
+                "question": "What is the SI unit of magnetic flux density B?",
+                "options": ["Tesla", "Volt", "Ohm", "Coulomb"],
+                "correctAnswer": 0,
+                "explanation": "Magnetic flux density is measured in tesla."
+              },
+              {
+                "question": "Which law is used to calculate the magnetic field due to a current element?",
+                "options": ["Coulomb's law", "Biot-Savart law", "Ohm's law", "Kirchhoff's law"],
+                "correctAnswer": 1,
+                "explanation": "The Biot-Savart law determines the magnetic field contribution produced by a current element."
+              }
+            ]
+          },
+          {
+            "title": "Ampere's Circuital Law and Magnetic Forces",
+            "content": "Ampere's circuital law states that the line integral of magnetic field intensity around a closed path equals the total current enclosed by that path for magnetostatic conditions. It is especially useful for calculating fields in highly symmetric current distributions such as long wires, solenoids and toroids.\nA current-carrying conductor placed in a magnetic field experiences a force. The force on a straight conductor is F = BIL sin θ, where θ is the angle between current direction and magnetic field. A moving charged particle also experiences magnetic force described by the Lorentz force equation. These principles are used in motors, generators, relays and electromagnetic actuators.",
+            "keyPoints": [
+              "Ampere's law relates magnetic circulation to enclosed current.",
+              "The law is useful for wires, solenoids and toroids.",
+              "A current-carrying conductor experiences magnetic force.",
+              "Force depends on current, magnetic field and conductor length.",
+              "Lorentz force acts on moving electric charges."
+            ],
+            "exampleCode": "Force on a straight conductor:\nF = BIL sin θ\n\nGiven:\nB = 0.5 T\nI = 4 A\nL = 0.2 m\nθ = 90°\n\nF = 0.5 × 4 × 0.2 × 1\nF = 0.4 N",
+            "quiz": [
+              {
+                "question": "Which law relates the closed line integral of H to enclosed current?",
+                "options": ["Gauss's law", "Ampere's circuital law", "Faraday's law", "Coulomb's law"],
+                "correctAnswer": 1,
+                "explanation": "Ampere's circuital law relates the circulation of magnetic field intensity to the current enclosed by the path."
+              },
+              {
+                "question": "A conductor experiences maximum magnetic force when the angle between current and magnetic field is:",
+                "options": ["0°", "30°", "45°", "90°"],
+                "correctAnswer": 3,
+                "explanation": "The force is proportional to sin θ, which is maximum when θ equals 90 degrees."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Maxwell's Equations",
+        "description": "The foundation of electromagnetic theory",
+        "pages": [
+          {
+            "title": "Maxwell's Four Equations",
+            "content": "Maxwell's four equations describe classical electromagnetic phenomena. Gauss's law for electricity states that the divergence of electric flux density equals volume charge density: ∇·D = ρv. Gauss's law for magnetism states ∇·B = 0, indicating that isolated magnetic monopoles are not observed in classical electromagnetic theory. Faraday's law states that a time-varying magnetic field produces a circulating electric field: ∇×E = −∂B/∂t. The Ampere-Maxwell law states that conduction current density and changing electric flux density produce a magnetic field: ∇×H = J + ∂D/∂t.\nMaxwell's addition of displacement current density ∂D/∂t completed the field equations and predicted the existence of electromagnetic waves.",
+            "keyPoints": [
+              "Gauss's law: ∇·D = ρv.",
+              "Gauss's law for magnetism: ∇·B = 0.",
+              "Faraday's law: ∇×E = −∂B/∂t.",
+              "Ampere-Maxwell law: ∇×H = J + ∂D/∂t.",
+              "Displacement current is important in time-varying electromagnetic fields."
+            ],
+            "exampleCode": "Speed of electromagnetic waves in free space:\nc = 1 / √(µ0 ε0)\n\nµ0 = 4π × 10^-7 H/m\nε0 = 8.854 × 10^-12 F/m\n\nc ≈ 3 × 10^8 m/s",
+            "quiz": [
+              {
+                "question": "Which equation states that magnetic monopoles do not exist in classical electromagnetic theory?",
+                "options": ["∇·D = ρv", "∇·B = 0", "∇×E = −∂B/∂t", "∇×H = J"],
+                "correctAnswer": 1,
+                "explanation": "The divergence of magnetic flux density is zero, meaning magnetic field lines have no isolated beginning or ending points."
+              },
+              {
+                "question": "Which term was added by Maxwell to Ampere's law?",
+                "options": ["Conduction resistance", "Displacement current density", "Magnetic charge density", "Electric potential"],
+                "correctAnswer": 1,
+                "explanation": "Maxwell added the displacement current density term ∂D/∂t to account for time-varying electric fields."
+              }
+            ]
+          },
+          {
+            "title": "Displacement Current and Electromagnetic Wave Equation",
+            "content": "Displacement current is associated with a time-varying electric flux density. Its density is given by Jd = ∂D/∂t. It does not require the physical movement of free charges through a dielectric, but it contributes to the magnetic field in Maxwell's equations. A charging capacitor is a familiar example: conduction current flows through the connecting wires, while changing electric flux exists in the dielectric region.\nCombining Faraday's law and the Ampere-Maxwell law produces electromagnetic wave equations. In a source-free, homogeneous and lossless medium, electric and magnetic fields propagate with speed v = 1/√(με). In free space this speed is approximately 3×10^8 m/s.",
+            "keyPoints": [
+              "Displacement current density is Jd = ∂D/∂t.",
+              "A changing electric field contributes to magnetic field generation.",
+              "A charging capacitor illustrates displacement current.",
+              "Maxwell's equations lead to electromagnetic wave equations.",
+              "Wave speed in a lossless medium is v = 1/√(με)."
+            ],
+            "exampleCode": "Wave velocity in a dielectric:\nv = 1 / √(µε)\n\nFor a medium with:\nµr = 1\nεr = 4\n\nv = c / √(µr εr)\nv = 3×10^8 / √4\nv = 1.5×10^8 m/s",
+            "quiz": [
+              {
+                "question": "What is the main physical significance of displacement current?",
+                "options": ["It describes only resistive heating", "It accounts for time-varying electric fields in Ampere's law", "It eliminates magnetic fields", "It represents stored mechanical energy"],
+                "correctAnswer": 1,
+                "explanation": "Displacement current accounts for the magnetic-field contribution of a changing electric flux density."
+              },
+              {
+                "question": "What is the wave velocity in a lossless medium?",
+                "options": ["√(με)", "1/√(με)", "με", "µ/ε"],
+                "correctAnswer": 1,
+                "explanation": "The electromagnetic wave velocity in a homogeneous lossless medium is 1 divided by the square root of µε."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Uniform Plane Waves",
+        "description": "Wave propagation, intrinsic impedance, power flow and polarization",
+        "pages": [
+          {
+            "title": "Uniform Plane Wave Fundamentals",
+            "content": "A uniform plane wave is an electromagnetic wave whose field values are uniform over any plane perpendicular to its direction of propagation. In a homogeneous source-free medium, the electric field E, magnetic field H and propagation direction are mutually perpendicular for a transverse electromagnetic plane wave. The ratio of electric field magnitude to magnetic field magnitude is the intrinsic impedance η of the medium.\nFor a lossless medium, intrinsic impedance is η = √(µ/ε), and phase velocity is v = 1/√(µε). In free space, intrinsic impedance is approximately 377 ohms. The electric and magnetic fields are in phase in a uniform plane wave travelling through an ideal lossless medium.",
+            "keyPoints": [
+              "E, H and propagation direction are mutually perpendicular.",
+              "Intrinsic impedance is η = √(µ/ε) for a lossless medium.",
+              "Free-space intrinsic impedance is approximately 377 Ω.",
+              "Phase velocity is v = 1/√(µε).",
+              "Electric and magnetic fields are in phase in an ideal lossless medium."
+            ],
+            "exampleCode": "Free-space intrinsic impedance:\nη0 = √(µ0 / ε0)\nη0 ≈ 120π Ω\nη0 ≈ 377 Ω\n\nWave velocity:\nc = 1 / √(µ0 ε0)\n  ≈ 3 × 10^8 m/s",
+            "quiz": [
+              {
+                "question": "The intrinsic impedance of free space is approximately:",
+                "options": ["50 Ω", "75 Ω", "377 Ω", "600 Ω"],
+                "correctAnswer": 2,
+                "explanation": "The free-space intrinsic impedance is approximately 120π ohms or 377 ohms."
+              },
+              {
+                "question": "In a uniform plane wave, the electric and magnetic fields are:",
+                "options": ["Parallel to each other", "Perpendicular to each other", "Always zero", "Unrelated to propagation"],
+                "correctAnswer": 1,
+                "explanation": "For a transverse electromagnetic plane wave, E and H are perpendicular to each other and to the direction of propagation."
+              }
+            ]
+          },
+          {
+            "title": "Poynting Vector and Power Flow",
+            "content": "The Poynting vector describes electromagnetic power flow per unit area. Its instantaneous value is P = E × H, and its unit is watts per square metre. The direction of the Poynting vector indicates the direction of electromagnetic energy propagation. For sinusoidal fields, average power density is calculated using the time-average Poynting vector, commonly written as one-half the real part of E crossed with the complex conjugate of H when peak-value phasors are used.\nPower density is important in antenna radiation, wireless communication, electromagnetic exposure analysis and transmission systems. It connects field intensity with the energy transported by a wave.",
+            "keyPoints": [
+              "Poynting vector is P = E × H.",
+              "Its unit is W/m².",
+              "Its direction represents electromagnetic energy flow.",
+              "Average power density is used for sinusoidal waves.",
+              "Power flow is important in antenna and wireless link analysis."
+            ],
+            "exampleCode": "For a uniform plane wave in free space:\nE = 10 V/m\nη0 = 377 Ω\n\nH = E / η0\nH = 10 / 377\nH ≈ 0.0265 A/m\n\nAverage power density:\nSavg = E² / (2η0)\nSavg = 100 / 754\nSavg ≈ 0.1326 W/m²\n\nHere E is the peak electric-field magnitude.",
+            "quiz": [
+              {
+                "question": "What does the Poynting vector represent?",
+                "options": ["Electric charge", "Electromagnetic power flow per unit area", "Magnetic resistance", "Frequency shift"],
+                "correctAnswer": 1,
+                "explanation": "The Poynting vector gives the direction and magnitude of electromagnetic energy flow per unit area."
+              },
+              {
+                "question": "What is the SI unit of power density?",
+                "options": ["W/m²", "V/m", "A/m", "T/m"],
+                "correctAnswer": 0,
+                "explanation": "Power density is power per unit area and is measured in watts per square metre."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Wave Propagation in Different Media",
+        "description": "Lossless media, lossy media, conductors and skin effect",
+        "pages": [
+          {
+            "title": "Lossless and Lossy Dielectric Media",
+            "content": "Electromagnetic waves behave differently depending on the electrical properties of the medium. A lossless dielectric has negligible conductivity and does not dissipate significant electromagnetic energy as heat. A lossy dielectric has finite conductivity and causes attenuation as the wave propagates. The propagation constant is γ = α + jβ, where α is the attenuation constant and β is the phase constant.\nThe attenuation constant describes the reduction in wave amplitude with distance. The phase constant describes the change in phase per unit distance. Permittivity, permeability, conductivity and operating frequency determine the propagation behavior. Real materials such as soil, concrete and biological tissue may exhibit frequency-dependent losses.",
+            "keyPoints": [
+              "Lossless media have negligible conductivity-related attenuation.",
+              "Lossy media dissipate electromagnetic energy.",
+              "Propagation constant is γ = α + jβ.",
+              "α represents attenuation per unit distance.",
+              "β represents phase change per unit distance."
+            ],
+            "exampleCode": "Wave amplitude in a lossy medium:\nE(z) = E0 e^(-αz)\n\nGiven:\nE0 = 10 V/m\nα = 0.2 Np/m\nz = 5 m\n\nE(5) = 10e^(-0.2×5)\nE(5) = 10e^-1\nE(5) ≈ 3.68 V/m",
+            "quiz": [
+              {
+                "question": "Which part of the propagation constant represents attenuation?",
+                "options": ["α", "β", "ω", "ε"],
+                "correctAnswer": 0,
+                "explanation": "The real part α of the propagation constant represents attenuation per unit distance."
+              },
+              {
+                "question": "What happens to wave amplitude as it travels through a lossy medium?",
+                "options": ["It always increases", "It decreases due to attenuation", "It becomes infinite", "It remains unchanged in all cases"],
+                "correctAnswer": 1,
+                "explanation": "Energy loss in the medium causes the wave amplitude to decrease with propagation distance."
+              }
+            ]
+          },
+          {
+            "title": "Skin Effect and Skin Depth",
+            "content": "Skin effect is the tendency of alternating current to concentrate near the surface of a conductor as frequency increases. The changing electromagnetic field induces current distributions that reduce current penetration into the conductor. Skin depth δ is the distance at which the field amplitude falls to 1/e of its surface value in a good conductor.\nFor a good conductor, skin depth is δ = √(2/(ωµσ)) or equivalently δ = 1/√(πfµσ). It decreases when frequency, permeability or conductivity increases. Skin effect is important in high-frequency cables, RF conductors, waveguides and electromagnetic shielding.",
+            "keyPoints": [
+              "Skin effect concentrates AC current near the conductor surface.",
+              "Skin depth is the 1/e field-amplitude penetration distance.",
+              "δ = 1/√(πfµσ) for a good conductor.",
+              "Skin depth decreases as frequency increases.",
+              "Skin effect influences RF conductor resistance and losses."
+            ],
+            "exampleCode": "Skin depth of copper at 1 MHz:\nσ = 5.8 × 10^7 S/m\nµ ≈ 4π × 10^-7 H/m\nf = 10^6 Hz\n\nδ = 1 / √(πfµσ)\nδ ≈ 66 µm",
+            "quiz": [
+              {
+                "question": "What happens to skin depth when frequency increases?",
+                "options": ["It increases", "It decreases", "It becomes zero immediately", "It remains constant"],
+                "correctAnswer": 1,
+                "explanation": "Skin depth is inversely proportional to the square root of frequency."
+              },
+              {
+                "question": "Skin effect is most significant in which condition?",
+                "options": ["DC operation only", "High-frequency AC operation", "Static charge only", "Zero conductivity"],
+                "correctAnswer": 1,
+                "explanation": "At high frequencies, alternating current is concentrated closer to the conductor surface."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Electromagnetic Wave Reflection and Refraction",
+        "description": "Boundary conditions, reflection, transmission and polarization",
+        "pages": [
+          {
+            "title": "Reflection and Refraction at Boundaries",
+            "content": "When an electromagnetic wave reaches the boundary between two media, part of the wave may be reflected and part may be transmitted. The behavior depends on the material properties, incident angle, polarization and wave impedance. Boundary conditions require continuity of tangential electric field and appropriate relationships between tangential magnetic fields and surface current. Normal components are related to surface charge and magnetic flux conditions.\nSnell's law describes the relationship between incident and transmitted angles in two dielectric media. The angle of reflection equals the angle of incidence for a planar boundary. At normal incidence, reflection depends on the impedance mismatch between the media.",
+            "keyPoints": [
+              "A boundary can produce reflected and transmitted waves.",
+              "Angle of reflection equals angle of incidence.",
+              "Snell's law relates incident and transmitted angles.",
+              "Reflection depends on impedance mismatch.",
+              "Boundary conditions describe field behavior at interfaces."
+            ],
+            "exampleCode": "Normal-incidence electric-field reflection coefficient:\nΓ = (η2 - η1) / (η2 + η1)\n\nGiven:\nη1 = 377 Ω\nη2 = 188.5 Ω\n\nΓ = (188.5 - 377) / (188.5 + 377)\nΓ = -0.333\n\nThe negative sign indicates a 180° phase reversal of the reflected electric field.",
+            "quiz": [
+              {
+                "question": "At a planar boundary, the angle of reflection is equal to:",
+                "options": ["The refracted angle", "The incident angle", "Twice the incident angle", "Zero in all cases"],
+                "correctAnswer": 1,
+                "explanation": "The law of reflection states that the angle of reflection equals the angle of incidence."
+              },
+              {
+                "question": "What primarily causes reflection at a normal-incidence dielectric boundary?",
+                "options": ["Impedance mismatch", "Antenna rotation", "Battery voltage", "Sampling frequency"],
+                "correctAnswer": 0,
+                "explanation": "A difference in intrinsic impedance between the two media causes part of the incident wave to reflect."
+              }
+            ]
+          },
+          {
+            "title": "Polarization of Electromagnetic Waves",
+            "content": "Polarization describes the orientation and time variation of the electric field vector of an electromagnetic wave. Linear polarization occurs when the electric field remains along a fixed direction. Circular polarization occurs when two perpendicular electric-field components have equal amplitudes and a phase difference of plus or minus 90 degrees. Elliptical polarization is the general case in which the electric-field tip traces an ellipse.\nAntenna polarization should be compatible with the receiving antenna to maximize received signal power. Mismatch between transmit and receive polarization can cause polarization loss. Polarization is important in satellite communication, radar, wireless communication and antenna design.",
+            "keyPoints": [
+              "Polarization describes the electric-field orientation.",
+              "Linear polarization has a fixed field direction.",
+              "Circular polarization uses equal orthogonal components with a 90° phase difference.",
+              "Elliptical polarization is the general polarization form.",
+              "Polarization mismatch reduces received power."
+            ],
+            "exampleCode": "Two perpendicular electric-field components:\nEx = E0 cos(ωt)\nEy = E0 sin(ωt)\n\nEqual amplitudes and a 90° phase difference produce circular polarization for a suitable propagation convention.",
+            "quiz": [
+              {
+                "question": "Which polarization is produced by two equal orthogonal components with a 90° phase difference?",
+                "options": ["Linear", "Circular", "Unpolarized only", "No polarization"],
+                "correctAnswer": 1,
+                "explanation": "Equal-amplitude perpendicular electric-field components in quadrature produce circular polarization."
+              },
+              {
+                "question": "What can happen when transmitting and receiving antenna polarizations are mismatched?",
+                "options": ["Received power may decrease", "Frequency becomes zero", "The cable becomes shorter", "The signal becomes DC"],
+                "correctAnswer": 0,
+                "explanation": "Polarization mismatch causes polarization loss and reduces the received signal power."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Transmission Lines",
+        "description": "Line parameters, propagation and reflection theory",
+        "pages": [
+          {
+            "title": "Transmission Line Theory",
+            "content": "A transmission line carries electrical signals between a source and a load. At high frequencies or when the physical line length is significant compared with wavelength, voltage and current vary along the line and distributed-parameter analysis is required. A transmission line is represented by resistance R, inductance L, conductance G and capacitance C per unit length.\nThe characteristic impedance of a general line is Z0 = √((R+jωL)/(G+jωC)). For a lossless line, Z0 = √(L/C). The propagation constant is γ = √((R+jωL)(G+jωC)). The line can be described using its input impedance, voltage, current and propagation characteristics.",
+            "keyPoints": [
+              "Transmission lines use distributed R, L, G and C parameters.",
+              "Characteristic impedance depends on line parameters.",
+              "For a lossless line, Z0 = √(L/C).",
+              "Propagation constant describes attenuation and phase.",
+              "Line length becomes important at high frequencies."
+            ],
+            "exampleCode": "Lossless transmission line:\nL = 250 nH/m\nC = 100 pF/m\n\nZ0 = √(L/C)\nZ0 = √(250×10^-9 / 100×10^-12)\nZ0 = √2500\nZ0 = 50 Ω",
+            "quiz": [
+              {
+                "question": "For a lossless transmission line, characteristic impedance is:",
+                "options": ["√(L/C)", "√(C/L)", "L × C", "R × G"],
+                "correctAnswer": 0,
+                "explanation": "For a lossless line, the characteristic impedance is the square root of inductance per unit length divided by capacitance per unit length."
+              },
+              {
+                "question": "Which set represents the distributed transmission line parameters?",
+                "options": ["R, L, G and C", "A, B, C and D only", "V, I, P and Q", "X, Y, Z and W"],
+                "correctAnswer": 0,
+                "explanation": "Resistance, inductance, conductance and capacitance describe the distributed electrical properties of a transmission line."
+              }
+            ]
+          },
+          {
+            "title": "Reflection Coefficient and VSWR",
+            "content": "A reflection occurs when the load impedance differs from the characteristic impedance of a transmission line. The voltage reflection coefficient at the load is Γ = (ZL − Z0)/(ZL + Z0). A matched line has ZL = Z0 and therefore Γ = 0. An open circuit or short circuit produces a reflection coefficient magnitude of one for an ideal lossless line.\nThe voltage standing wave ratio is VSWR = (1 + |Γ|)/(1 − |Γ|). A VSWR of one indicates a perfect match. A higher VSWR indicates a larger standing-wave variation and greater mismatch. The reflected power ratio for a lossless line is |Γ|².",
+            "keyPoints": [
+              "Γ = (ZL − Z0)/(ZL + Z0).",
+              "A matched line has zero reflection.",
+              "VSWR = (1 + |Γ|)/(1 − |Γ|).",
+              "VSWR = 1 represents a perfect match.",
+              "Reflected power ratio is |Γ|² for a lossless line."
+            ],
+            "exampleCode": "Given:\nZ0 = 50 Ω\nZL = 100 Ω\n\nΓ = (100 - 50) / (100 + 50)\nΓ = 0.333\n\nVSWR = (1 + 0.333) / (1 - 0.333)\nVSWR ≈ 2\n\nReflected power ratio = |Γ|² ≈ 0.111 or 11.1%",
+            "quiz": [
+              {
+                "question": "For a perfectly matched transmission line, VSWR is:",
+                "options": ["0", "1", "2", "Infinity"],
+                "correctAnswer": 1,
+                "explanation": "A matched line has zero reflection coefficient, resulting in VSWR equal to one."
+              },
+              {
+                "question": "What is the reflection coefficient when ZL equals Z0?",
+                "options": ["-1", "0", "0.5", "1"],
+                "correctAnswer": 1,
+                "explanation": "When load impedance equals characteristic impedance, the numerator of the reflection coefficient becomes zero."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Transmission Line Matching and Smith Chart",
+        "description": "Impedance matching techniques and graphical analysis",
+        "pages": [
+          {
+            "title": "Impedance Matching Techniques",
+            "content": "Impedance matching is used to reduce reflections and improve power transfer between a transmission line and its load. Common methods include quarter-wave transformers, single-stub matching, double-stub matching and lumped-element L-networks. A quarter-wave transformer uses a section of transmission line with length equal to one-quarter wavelength at the design frequency.\nFor a real positive load resistance and a lossless line, the required quarter-wave transformer impedance is Z1 = √(Z0ZL). Stub matching uses short-circuited or open-circuited line sections to introduce a suitable reactive impedance or admittance. Matching networks are frequency-dependent and must be designed for the operating band.",
+            "keyPoints": [
+              "Impedance matching reduces reflections.",
+              "Quarter-wave transformers use a λ/4 section.",
+              "Z1 = √(Z0ZL) for a real positive load.",
+              "Stub matching introduces compensating reactance or susceptance.",
+              "Matching networks have frequency-dependent behavior."
+            ],
+            "exampleCode": "Match 100 Ω load to a 50 Ω line:\nZ1 = √(Z0 × ZL)\nZ1 = √(50 × 100)\nZ1 ≈ 70.7 Ω\n\nA quarter-wave section with characteristic impedance about 70.7 Ω provides the match at its design frequency.",
+            "quiz": [
+              {
+                "question": "What is the electrical length of a quarter-wave transformer?",
+                "options": ["λ/2", "λ/4", "λ", "2λ"],
+                "correctAnswer": 1,
+                "explanation": "A quarter-wave transformer has an electrical length of one-quarter wavelength."
+              },
+              {
+                "question": "What is the required transformer impedance to match 25 Ω to 100 Ω?",
+                "options": ["25 Ω", "50 Ω", "62.5 Ω", "75 Ω"],
+                "correctAnswer": 1,
+                "explanation": "The transformer impedance is the square root of the product of the two resistances: √(25×100) = 50 Ω."
+              }
+            ]
+          },
+          {
+            "title": "Smith Chart Analysis",
+            "content": "The Smith chart is a graphical tool used to analyse transmission line impedance, admittance and reflection coefficients. It maps normalized impedance onto the reflection-coefficient plane. Normalized impedance is z = Z/Z0. The chart contains constant-resistance circles and constant-reactance arcs. The centre represents a normalized impedance of one with zero reactance, corresponding to a matched load.\nMoving along a lossless transmission line changes the phase of the reflection coefficient and corresponds to rotating around the centre of the Smith chart. One full revolution corresponds to a movement of one-half wavelength along the line. The Smith chart can be used to find input impedance, VSWR and matching network values.",
+            "keyPoints": [
+              "Normalized impedance is z = Z/Z0.",
+              "The chart represents reflection coefficient graphically.",
+              "The centre represents a matched condition.",
+              "Constant resistance and reactance curves are shown.",
+              "Half-wavelength movement corresponds to one full chart rotation."
+            ],
+            "exampleCode": "Given:\nZ0 = 50 Ω\nZL = 100 + j50 Ω\n\nNormalized impedance:\nz = ZL / Z0\nz = (100 + j50) / 50\nz = 2 + j1\n\nThis normalized impedance can be plotted on the Smith chart.",
+            "quiz": [
+              {
+                "question": "What is the normalized impedance of a 100 Ω load on a 50 Ω line?",
+                "options": ["0.5", "1", "2", "4"],
+                "correctAnswer": 2,
+                "explanation": "Normalized impedance is Z divided by Z0, so 100/50 equals 2."
+              },
+              {
+                "question": "Which point on the Smith chart represents a matched load?",
+                "options": ["Centre", "Extreme left", "Extreme right", "Top edge only"],
+                "correctAnswer": 0,
+                "explanation": "The centre represents normalized impedance 1 + j0 and zero reflection."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Waveguides and Microwave Propagation",
+        "description": "Rectangular waveguides, modes and cutoff frequency",
+        "pages": [
+          {
+            "title": "Waveguide Fundamentals",
+            "content": "A waveguide is a structure that guides electromagnetic waves, commonly used at microwave frequencies. A hollow metallic rectangular waveguide supports transverse electric (TE) and transverse magnetic (TM) modes. An ideal hollow single-conductor waveguide does not support a TEM mode because it lacks the required two-conductor structure.\nThe dominant mode in a rectangular waveguide is usually TE10. It has the lowest cutoff frequency among the commonly supported modes. Below cutoff, a mode does not propagate power along the waveguide in the normal travelling-wave sense. Above cutoff, the wave propagates with a frequency-dependent phase velocity and guide wavelength.",
+            "keyPoints": [
+              "Waveguides guide electromagnetic energy at microwave frequencies.",
+              "Rectangular hollow waveguides support TE and TM modes.",
+              "TE10 is the dominant rectangular waveguide mode.",
+              "A mode propagates only above its cutoff frequency.",
+              "A hollow single-conductor waveguide does not support TEM mode."
+            ],
+            "exampleCode": "Cutoff frequency for rectangular waveguide TE10:\nfc = c / (2a)\n\nGiven:\na = 2.286 cm = 0.02286 m\nc = 3×10^8 m/s\n\nfc = 3×10^8 / (2×0.02286)\nfc ≈ 6.56 GHz",
+            "quiz": [
+              {
+                "question": "Which is the dominant mode in a standard rectangular waveguide?",
+                "options": ["TE10", "TM11", "TEM", "TE00"],
+                "correctAnswer": 0,
+                "explanation": "TE10 is the dominant mode in a conventional rectangular waveguide."
+              },
+              {
+                "question": "What happens below a waveguide mode's cutoff frequency?",
+                "options": ["Normal propagation occurs", "The mode is evanescent", "Gain becomes infinite", "The wave becomes DC"],
+                "correctAnswer": 1,
+                "explanation": "Below cutoff, the field decays exponentially along the waveguide rather than propagating as a travelling mode."
+              }
+            ]
+          },
+          {
+            "title": "Waveguide Modes and Applications",
+            "content": "Waveguide modes describe the field configurations that can exist inside a guiding structure. TE modes have no electric-field component along the direction of propagation, while TM modes have no magnetic-field component along that direction. The cutoff frequency depends on waveguide dimensions and mode indices. The guide wavelength differs from the free-space wavelength and becomes very large near cutoff.\nWaveguides are used in radar systems, satellite ground stations, microwave ovens, high-power microwave links and laboratory measurement systems. Their low-loss characteristics at microwave frequencies can make them preferable to ordinary coaxial cables for some high-frequency, high-power applications.",
+            "keyPoints": [
+              "TE means transverse electric field.",
+              "TM means transverse magnetic field.",
+              "Cutoff frequency depends on guide dimensions and mode.",
+              "Guide wavelength differs from free-space wavelength.",
+              "Waveguides are widely used in microwave systems."
+            ],
+            "exampleCode": "Guide wavelength:\nλg = λ / √(1 - (fc/f)²)\n\nGiven:\nλ = 0.05 m\nfc = 5 GHz\nf = 10 GHz\n\nλg = 0.05 / √(1 - 0.25)\nλg ≈ 0.0577 m",
+            "quiz": [
+              {
+                "question": "In a TE mode, which field component along the propagation direction is zero?",
+                "options": ["Electric field", "Magnetic field", "Both fields always", "Neither field"],
+                "correctAnswer": 0,
+                "explanation": "TE means transverse electric, so the longitudinal electric-field component is zero."
+              },
+              {
+                "question": "Which application commonly uses waveguides?",
+                "options": ["Microwave radar", "Paper printing only", "Mechanical gears", "DC battery storage"],
+                "correctAnswer": 0,
+                "explanation": "Waveguides are commonly used to guide microwave energy in radar and communication systems."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Antenna Fundamentals and Parameters",
+        "description": "Radiation, gain, directivity, efficiency and bandwidth",
+        "pages": [
+          {
+            "title": "Antenna Parameters",
+            "content": "An antenna converts guided electromagnetic energy into radiated electromagnetic waves and performs the reverse operation during reception. Important antenna parameters include radiation pattern, directivity, gain, beamwidth, radiation resistance, efficiency, bandwidth, polarization and input impedance.\nThe radiation pattern describes how power is distributed with direction. Directivity compares maximum radiation intensity with the average radiation intensity. Gain includes directivity and antenna efficiency. Antenna efficiency accounts for losses such as conductor and dielectric losses. Half-power beamwidth is the angular separation between directions where radiated power falls to half its maximum value.",
+            "keyPoints": [
+              "An antenna converts guided waves into radiated waves and vice versa.",
+              "Directivity describes directional concentration of radiation.",
+              "Gain includes antenna efficiency.",
+              "HPBW is measured between half-power directions.",
+              "Bandwidth describes the frequency range over which specified performance is maintained."
+            ],
+            "exampleCode": "Antenna gain:\nG = ηr D\n\nGiven:\nRadiation efficiency ηr = 0.8\nDirectivity D = 10\n\nG = 0.8 × 10\nG = 8\n\nGain in dBi = 10 log10(8)\n            ≈ 9.03 dBi",
+            "quiz": [
+              {
+                "question": "What is the directivity of an ideal isotropic radiator?",
+                "options": ["0", "1", "1.64", "10"],
+                "correctAnswer": 1,
+                "explanation": "An isotropic radiator radiates equally in all directions, so its directivity is one or 0 dBi."
+              },
+              {
+                "question": "Which parameter includes antenna radiation efficiency?",
+                "options": ["Gain", "Wavelength only", "Frequency only", "Polarization angle only"],
+                "correctAnswer": 0,
+                "explanation": "Antenna gain is the product of radiation efficiency and directivity."
+              }
+            ]
+          },
+          {
+            "title": "Effective Aperture and Friis Transmission Equation",
+            "content": "The effective aperture of a receiving antenna describes its ability to capture incident electromagnetic power. It is related to antenna gain by Ae = Gλ²/(4π), where G is the linear gain and λ is wavelength. The Friis transmission equation estimates received power under ideal free-space far-field conditions with suitable polarization and impedance matching.\nThe Friis equation is Pr = PtGtGr(λ/(4πR))². Here Pt is transmitted power, Gt and Gr are linear antenna gains and R is separation distance. The equation is widely used in wireless link budget calculations. Practical links must also consider cable loss, polarization mismatch, atmospheric effects, fading and other losses.",
+            "keyPoints": [
+              "Effective aperture is Ae = Gλ²/(4π).",
+              "Friis equation estimates free-space received power.",
+              "Antenna gains must be used in linear form.",
+              "Received power decreases as distance increases.",
+              "Practical link budgets include additional losses."
+            ],
+            "exampleCode": "Free-space link at 2.4 GHz:\nλ = 0.125 m\nR = 1000 m\nPt = 1 W\nGt = Gr = 10\n\nPr = Pt Gt Gr (λ / 4πR)²\nPr ≈ 9.9 × 10^-9 W\nPr ≈ 9.9 nW\n\nThis is an ideal free-space estimate.",
+            "quiz": [
+              {
+                "question": "Which equation relates effective aperture to antenna gain?",
+                "options": ["Ae = Gλ²/(4π)", "Ae = 4πG/λ", "Ae = Gλ", "Ae = λ/G"],
+                "correctAnswer": 0,
+                "explanation": "Effective aperture is related to linear gain and wavelength through Ae = Gλ²/(4π)."
+              },
+              {
+                "question": "Which equation is commonly used to estimate received power in an ideal free-space link?",
+                "options": ["Coulomb equation", "Friis transmission equation", "Ohm's law", "Gauss's law"],
+                "correctAnswer": 1,
+                "explanation": "The Friis transmission equation relates transmitted power, antenna gains, wavelength and separation distance."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Wire Antennas and Antenna Arrays",
+        "description": "Dipoles, monopoles, loops and array radiation patterns",
+        "pages": [
+          {
+            "title": "Dipole and Monopole Antennas",
+            "content": "The half-wave dipole is a fundamental practical antenna consisting of two conducting arms, each approximately one-quarter wavelength long. Its total physical length is close to half a wavelength, with practical resonant length often slightly shorter due to end effects and conductor diameter. A thin half-wave dipole has radiation resistance of approximately 73 Ω and directivity of about 1.64, equivalent to 2.15 dBi.\nA quarter-wave monopole is commonly mounted over a conducting ground plane. An ideal quarter-wave monopole has radiation resistance of approximately 36.5 Ω and directivity of about 3.28, or 5.15 dBi, in the upper half-space. Dipoles and monopoles are used in broadcasting, mobile devices and wireless communication.",
+            "keyPoints": [
+              "A half-wave dipole has a total length close to λ/2.",
+              "A thin half-wave dipole has radiation resistance around 73 Ω.",
+              "A quarter-wave monopole is used with a ground plane.",
+              "Ideal quarter-wave monopole radiation resistance is around 36.5 Ω.",
+              "Practical antenna dimensions depend on construction and surroundings."
+            ],
+            "exampleCode": "Approximate half-wave dipole length:\nλ = c/f\n\nFor f = 100 MHz:\nλ = 3×10^8 / 10^8\nλ = 3 m\n\nIdeal half-wave length:\nL = λ/2 = 1.5 m\n\nPractical resonant length is usually slightly shorter.",
+            "quiz": [
+              {
+                "question": "What is the approximate radiation resistance of a thin half-wave dipole?",
+                "options": ["36.5 Ω", "50 Ω", "73 Ω", "300 Ω"],
+                "correctAnswer": 2,
+                "explanation": "The radiation resistance of a thin half-wave dipole in free space is approximately 73 ohms."
+              },
+              {
+                "question": "What is the approximate electrical length of a quarter-wave monopole?",
+                "options": ["λ/8", "λ/4", "λ/2", "λ"],
+                "correctAnswer": 1,
+                "explanation": "A monopole over an ideal ground plane is approximately one-quarter wavelength long."
+              }
+            ]
+          },
+          {
+            "title": "Antenna Arrays and Radiation Pattern Control",
+            "content": "An antenna array consists of multiple radiating elements arranged in a specific geometry and fed with controlled amplitudes and phases. Combining the radiation from the elements can increase directivity and shape the radiation pattern. The total pattern is related to the individual element pattern and array factor.\nA broadside array radiates maximum power perpendicular to the array axis, while an end-fire array radiates maximum power along the array axis. Phased arrays electronically change element phase to steer the beam without mechanically rotating the entire antenna. Arrays are used in radar, satellite communication, base stations and modern wireless systems.",
+            "keyPoints": [
+              "An array combines multiple radiating elements.",
+              "Array factor depends on element spacing and excitation.",
+              "Broadside arrays radiate perpendicular to the array axis.",
+              "End-fire arrays radiate along the array axis.",
+              "Phased arrays steer beams by controlling element phase."
+            ],
+            "exampleCode": "Array phase difference:\nβ = 2π/λ\n\nFor adjacent element spacing d:\nProgressive phase shift = α\n\nThe main beam direction depends on:\nβd cosθ + α = 0\n\nThis relation is used to estimate the direction of maximum radiation for a uniform linear array.",
+            "quiz": [
+              {
+                "question": "A broadside array radiates maximum power:",
+                "options": ["Along the array axis", "Perpendicular to the array axis", "Only downward", "Equally in all directions"],
+                "correctAnswer": 1,
+                "explanation": "A broadside array has its maximum radiation direction perpendicular to the axis of the array."
+              },
+              {
+                "question": "How does a phased array steer its beam?",
+                "options": ["By changing element phase", "By removing all elements", "By changing the speed of light", "By eliminating the feed network"],
+                "correctAnswer": 0,
+                "explanation": "Changing the relative phase of the antenna elements changes the direction of constructive interference."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Specialized Antennas",
+        "description": "Yagi-Uda, horn, reflector, helical and microstrip antennas",
+        "pages": [
+          {
+            "title": "Yagi-Uda, Horn and Reflector Antennas",
+            "content": "The Yagi-Uda antenna is a directional antenna made from a driven element and parasitic elements called a reflector and directors. It is widely used in television reception and point-to-point radio links. A horn antenna is a flared waveguide structure that provides a gradual transition between a waveguide and free space. Horn antennas are used as microwave antennas and measurement standards.\nA parabolic reflector antenna uses a curved reflecting surface to focus or collimate electromagnetic waves. A feed antenna is placed near the focal point. Parabolic antennas provide high gain and narrow beamwidth, making them suitable for satellite communication, radar and radio astronomy.",
+            "keyPoints": [
+              "Yagi-Uda antennas use driven and parasitic elements.",
+              "A reflector and directors shape the Yagi radiation pattern.",
+              "Horn antennas are commonly used at microwave frequencies.",
+              "Parabolic reflectors provide high directional gain.",
+              "Reflector antenna performance depends on aperture and illumination."
+            ],
+            "exampleCode": "Parabolic antenna approximate gain:\nG = η(πD/λ)²\n\nGiven:\nD = 1 m\nλ = 0.1 m\nη = 0.6\n\nG = 0.6 × (π × 1 / 0.1)²\nG ≈ 592\n\nGain in dBi = 10 log10(592)\n            ≈ 27.7 dBi",
+            "quiz": [
+              {
+                "question": "Which antenna uses a driven element, reflector and directors?",
+                "options": ["Yagi-Uda", "Loop only", "Patch only", "Isotropic radiator"],
+                "correctAnswer": 0,
+                "explanation": "The Yagi-Uda antenna uses a driven element and parasitic reflector and director elements."
+              },
+              {
+                "question": "What is a major advantage of a parabolic reflector antenna?",
+                "options": ["Very low directionality", "High directional gain", "No need for a feed", "Operation without electromagnetic waves"],
+                "correctAnswer": 1,
+                "explanation": "A parabolic reflector can concentrate radiation into a narrow beam and provide high gain."
+              }
+            ]
+          },
+          {
+            "title": "Microstrip Patch and Helical Antennas",
+            "content": "A microstrip patch antenna consists of a conducting patch printed on a dielectric substrate with a ground plane on the opposite side. It is compact, lightweight and suitable for integration with printed circuit boards. Patch antennas are widely used in GPS receivers, Wi-Fi devices, mobile equipment and satellite terminals. Their bandwidth and efficiency depend on substrate properties, patch geometry and feeding technique.\nA helical antenna consists of a conducting wire wound in a helix. Depending on its dimensions and operating mode, it can provide different radiation characteristics. Axial-mode helical antennas can produce circular polarization and directional radiation. They are used in satellite communication and space applications.",
+            "keyPoints": [
+              "Patch antennas are compact and PCB-compatible.",
+              "A patch antenna uses a substrate and ground plane.",
+              "Patch bandwidth depends on geometry and substrate.",
+              "Helical antennas can support circular polarization.",
+              "Axial-mode helical antennas provide directional radiation."
+            ],
+            "exampleCode": "Approximate half-wavelength in a dielectric:\nλd = λ0 / √εeff\n\nGiven:\nλ0 = 0.1 m\nεeff = 2.25\n\nλd = 0.1 / √2.25\nλd ≈ 0.0667 m",
+            "quiz": [
+              {
+                "question": "Which antenna is commonly printed on a dielectric substrate?",
+                "options": ["Microstrip patch", "Parabolic reflector", "Waveguide horn only", "Long-wire antenna"],
+                "correctAnswer": 0,
+                "explanation": "A microstrip patch antenna is fabricated using a conducting patch on a dielectric substrate."
+              },
+              {
+                "question": "Which antenna can provide circular polarization in axial mode?",
+                "options": ["Helical antenna", "Straight monopole only", "Basic resistor", "Open-ended cable"],
+                "correctAnswer": 0,
+                "explanation": "An axial-mode helical antenna can produce circularly polarized directional radiation."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Antenna Radiation and Measurement",
+        "description": "Radiation patterns, antenna testing and measurement techniques",
+        "pages": [
+          {
+            "title": "Radiation Patterns and Beamwidth",
+            "content": "An antenna radiation pattern represents the variation of radiated field strength or power with direction. Patterns are commonly displayed in two-dimensional principal planes or as a three-dimensional spatial distribution. A main lobe represents the direction of maximum radiation, while side lobes and back lobes represent radiation in other directions.\nHalf-power beamwidth is the angular separation between points where power falls to half the maximum value. First-null beamwidth is measured between the first nulls around the main lobe. Narrower beams generally indicate greater directivity for comparable radiation conditions. Radiation patterns are used to evaluate antenna coverage and directional performance.",
+            "keyPoints": [
+              "Radiation patterns show directional field or power distribution.",
+              "The main lobe contains the maximum radiation direction.",
+              "Side lobes represent secondary radiation maxima.",
+              "HPBW is measured between half-power points.",
+              "Narrower main beams generally correspond to higher directivity."
+            ],
+            "exampleCode": "Half-power level:\nPower ratio = 0.5\n\nIn decibels:\n10 log10(0.5) ≈ -3.01 dB\n\nHPBW is the angular width between the two directions where the radiation level is 3 dB below the peak.",
+            "quiz": [
+              {
+                "question": "At what level is the half-power beamwidth measured?",
+                "options": ["-1 dB", "-3 dB", "-10 dB", "-20 dB"],
+                "correctAnswer": 1,
+                "explanation": "Half power corresponds to approximately -3 dB relative to the peak power level."
+              },
+              {
+                "question": "What does the main lobe represent?",
+                "options": ["The maximum radiation direction", "The minimum input impedance", "The cable loss", "The antenna ground connection"],
+                "correctAnswer": 0,
+                "explanation": "The main lobe is the principal region of the radiation pattern containing the maximum radiation."
+              }
+            ]
+          },
+          {
+            "title": "Antenna Measurement Techniques",
+            "content": "Antenna performance is measured using suitable test equipment and controlled environments. Common measurements include input impedance, return loss, VSWR, radiation pattern, gain, polarization and bandwidth. A vector network analyzer measures reflection and transmission characteristics such as S11. An anechoic chamber reduces unwanted reflections so that antenna radiation patterns can be measured accurately.\nAntenna gain can be measured using comparison methods with a calibrated reference antenna. Outdoor range measurements require suitable separation, alignment and control of reflections. Measurement uncertainty, cable losses and connector quality must be considered when interpreting results.",
+            "keyPoints": [
+              "A vector network analyzer measures antenna S-parameters.",
+              "S11 indicates input reflection behavior.",
+              "Anechoic chambers reduce unwanted reflections.",
+              "Gain measurements may use calibrated reference antennas.",
+              "Cable loss and measurement uncertainty affect results."
+            ],
+            "exampleCode": "Return loss:\nRL = -20 log10(|Γ|)\n\nGiven:\n|Γ| = 0.1\n\nRL = -20 log10(0.1)\nRL = 20 dB\n\nA larger positive return-loss value generally indicates a better input match.",
+            "quiz": [
+              {
+                "question": "Which instrument is commonly used to measure antenna S11?",
+                "options": ["Vector network analyzer", "Thermometer", "Frequency divider only", "Power supply"],
+                "correctAnswer": 0,
+                "explanation": "A vector network analyzer measures reflection and transmission parameters, including S11."
+              },
+              {
+                "question": "Why is an anechoic chamber used for antenna testing?",
+                "options": ["To increase room reflections", "To reduce unwanted electromagnetic reflections", "To generate DC current", "To store antenna programs"],
+                "correctAnswer": 1,
+                "explanation": "Anechoic chambers absorb electromagnetic reflections and create a controlled environment for antenna measurements."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Wireless Wave Propagation",
+        "description": "Ground waves, sky waves, space waves and atmospheric effects",
+        "pages": [
+          {
+            "title": "Ground Wave and Sky Wave Propagation",
+            "content": "Radio waves can propagate through different mechanisms depending on frequency, antenna configuration and the environment. Ground-wave propagation follows the surface of the Earth and is important at low and medium frequencies. Its behavior depends on ground conductivity, terrain and frequency.\nSky-wave propagation uses refraction in the ionosphere to return radio waves toward Earth. It is commonly associated with high-frequency communication over long distances. Ionospheric conditions vary with time of day, season, solar activity and frequency. The maximum usable frequency and skip distance are important concepts in sky-wave communication.",
+            "keyPoints": [
+              "Ground waves follow the Earth's surface.",
+              "Ground-wave performance depends on frequency and ground conductivity.",
+              "Sky waves interact with ionospheric regions.",
+              "HF communication can support long-distance sky-wave links.",
+              "Ionospheric conditions vary with solar and atmospheric conditions."
+            ],
+            "exampleCode": "Wavelength calculation:\nλ = c/f\n\nFor f = 1 MHz:\nλ = 3×10^8 / 10^6\nλ = 300 m\n\nLong wavelengths are commonly associated with lower-frequency radio propagation.",
+            "quiz": [
+              {
+                "question": "Which propagation method uses the ionosphere for long-distance communication?",
+                "options": ["Ground wave", "Sky wave", "Only line-of-sight", "Guided wave"],
+                "correctAnswer": 1,
+                "explanation": "Sky-wave propagation uses ionospheric refraction to support long-distance radio communication."
+              },
+              {
+                "question": "Ground-wave propagation is strongly affected by:",
+                "options": ["Ground conductivity", "Screen resolution", "Processor clock", "Keyboard layout"],
+                "correctAnswer": 0,
+                "explanation": "Ground conductivity affects attenuation and propagation of radio waves along the Earth's surface."
+              }
+            ]
+          },
+          {
+            "title": "Space Wave and Atmospheric Propagation",
+            "content": "Space-wave propagation includes direct and ground-reflected components between transmitting and receiving antennas. It is commonly used for VHF, UHF and microwave communication. Because these frequencies usually propagate approximately along line-of-sight paths, antenna height and terrain are important. The radio horizon can extend beyond the optical horizon because of atmospheric refraction.\nAtmospheric effects include reflection, refraction, diffraction, scattering, absorption and fading. Rain attenuation is particularly important at higher microwave and millimetre-wave frequencies. Multipath propagation occurs when several copies of a signal arrive through different paths, potentially causing constructive or destructive interference.",
+            "keyPoints": [
+              "Space-wave propagation includes direct and ground-reflected waves.",
+              "VHF, UHF and microwave systems commonly use line-of-sight propagation.",
+              "Antenna height affects radio coverage.",
+              "Rain attenuation becomes important at higher frequencies.",
+              "Multipath can cause fading and signal distortion."
+            ],
+            "exampleCode": "Approximate radio horizon:\nd ≈ 3.57(√ht + √hr) km\n\nwhere heights are in metres.\n\nGiven:\nht = 25 m\nhr = 4 m\n\nd ≈ 3.57(5 + 2)\nd ≈ 25 km\n\nThis is an approximate geometric horizon estimate.",
+            "quiz": [
+              {
+                "question": "Which propagation mechanism is common for microwave links?",
+                "options": ["Space wave", "Only ground wave", "Only sky wave", "Conduction through soil"],
+                "correctAnswer": 0,
+                "explanation": "Microwave communication commonly uses direct line-of-sight space-wave propagation."
+              },
+              {
+                "question": "What is multipath propagation?",
+                "options": ["Signal arriving through multiple paths", "A single DC path", "A change in battery voltage", "A type of memory addressing"],
+                "correctAnswer": 0,
+                "explanation": "Multipath occurs when reflected, scattered or diffracted versions of a signal reach the receiver through different paths."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Microwave and Radar Applications",
+        "description": "Microwave systems, radar fundamentals and electromagnetic sensing",
+        "pages": [
+          {
+            "title": "Microwave Communication Systems",
+            "content": "Microwave communication uses electromagnetic waves at relatively high radio frequencies. Microwave systems can provide high bandwidth and are used in point-to-point links, satellite communication, radar, cellular backhaul and sensing. Components include microwave sources, filters, mixers, amplifiers, waveguides, antennas and detectors.\nMicrowave circuits must account for transmission line behavior, impedance matching, insertion loss, return loss and electromagnetic interference. At microwave frequencies, physical dimensions and parasitic effects become important. Network analyzers and spectrum analyzers are commonly used for characterization and troubleshooting.",
+            "keyPoints": [
+              "Microwave systems support high-frequency communication.",
+              "Waveguides and specialized transmission lines are common.",
+              "Impedance matching is important for efficient power transfer.",
+              "Microwave systems are used in radar and satellite links.",
+              "Parasitic effects become important at high frequencies."
+            ],
+            "exampleCode": "Frequency and wavelength:\nλ = c/f\n\nFor f = 10 GHz:\nλ = 3×10^8 / 10×10^9\nλ = 0.03 m\nλ = 3 cm\n\nMicrowave circuit dimensions can therefore be comparable to a few centimetres.",
+            "quiz": [
+              {
+                "question": "Which instrument is commonly used to observe the frequency spectrum of a microwave signal?",
+                "options": ["Spectrum analyzer", "Thermometer", "Digital weighing scale", "Mechanical tachometer"],
+                "correctAnswer": 0,
+                "explanation": "A spectrum analyzer displays signal power as a function of frequency."
+              },
+              {
+                "question": "Why are parasitic effects important in microwave circuits?",
+                "options": ["Electrical dimensions become significant relative to wavelength", "Signals are always DC", "There is no current flow", "Frequency is always zero"],
+                "correctAnswer": 0,
+                "explanation": "At microwave frequencies, small physical structures can have significant electrical effects."
+              }
+            ]
+          },
+          {
+            "title": "Radar Fundamentals",
+            "content": "Radar stands for Radio Detection and Ranging. It transmits electromagnetic energy and receives reflected signals from objects to estimate their range, direction and sometimes velocity. A basic pulsed radar system contains a transmitter, antenna, duplexer, receiver, signal processor and display. Range is estimated from the round-trip travel time of the transmitted pulse.\nDoppler radar uses the frequency shift caused by relative motion between radar and target to estimate radial velocity. Radar systems are used in aircraft navigation, weather monitoring, defence, automotive sensing and remote measurement.",
+            "keyPoints": [
+              "Radar uses transmitted and reflected electromagnetic waves.",
+              "Range is estimated using round-trip propagation time.",
+              "Doppler shift provides information about radial velocity.",
+              "The antenna transmits and receives electromagnetic energy.",
+              "Radar is used in weather, aviation and automotive applications."
+            ],
+            "exampleCode": "Radar range equation for pulse timing:\nR = cΔt / 2\n\nGiven round-trip time:\nΔt = 20 µs\nc = 3×10^8 m/s\n\nR = (3×10^8 × 20×10^-6) / 2\nR = 3000 m\n\nEstimated target range = 3 km.",
+            "quiz": [
+              {
+                "question": "Why is the round-trip time divided by two in radar range calculation?",
+                "options": ["The signal travels to the target and back", "The radar has two batteries", "The frequency is doubled", "The antenna is half length"],
+                "correctAnswer": 0,
+                "explanation": "The measured time includes both the outward and return journeys, so the one-way range uses half the total travel distance."
+              },
+              {
+                "question": "Which radar technique is used to estimate radial target velocity?",
+                "options": ["Doppler processing", "Impedance matching only", "DC conversion", "Memory mapping"],
+                "correctAnswer": 0,
+                "explanation": "Doppler processing uses the frequency shift caused by relative radial motion."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Electromagnetic Compatibility and Applications",
+        "description": "EMI, EMC, shielding, grounding and practical design",
+        "pages": [
+          {
+            "title": "Electromagnetic Interference and Compatibility",
+            "content": "Electromagnetic interference occurs when unwanted electromagnetic energy affects the operation of electronic equipment. Interference may be conducted through cables and power lines or radiated through space. Sources include switching power supplies, motors, transmitters, digital clocks and electrostatic discharge.\nElectromagnetic compatibility means equipment can operate correctly in its electromagnetic environment without causing unacceptable interference to other equipment. Design methods include proper grounding, shielding, filtering, cable routing, decoupling capacitors and suitable PCB layout. EMC testing evaluates emissions and immunity against applicable standards.",
+            "keyPoints": [
+              "EMI may be conducted or radiated.",
+              "EMC concerns both emissions and immunity.",
+              "Shielding reduces unwanted electromagnetic coupling.",
+              "Filtering suppresses unwanted frequency components.",
+              "Grounding and PCB layout influence electromagnetic behavior."
+            ],
+            "exampleCode": "Shielding effectiveness:\nSE = 20 log10(Eincident / Etransmitted)\n\nGiven:\nEincident = 10 V/m\nEtransmitted = 0.1 V/m\n\nSE = 20 log10(10 / 0.1)\nSE = 20 log10(100)\nSE = 40 dB",
+            "quiz": [
+              {
+                "question": "What does EMC stand for?",
+                "options": ["Electromagnetic Compatibility", "Electrical Memory Control", "Electronic Motor Calculation", "Energy Management Circuit"],
+                "correctAnswer": 0,
+                "explanation": "Electromagnetic compatibility describes the ability of equipment to function properly in its electromagnetic environment."
+              },
+              {
+                "question": "Which technique can reduce radiated electromagnetic interference?",
+                "options": ["Shielding", "Increasing cable loops", "Removing ground connections", "Leaving inputs floating"],
+                "correctAnswer": 0,
+                "explanation": "Appropriate conductive or magnetic shielding can reduce electromagnetic coupling and radiated interference."
+              }
+            ]
+          },
+          {
+            "title": "Grounding, Shielding and Practical EMC Design",
+            "content": "Good EMC design begins during circuit planning and PCB layout. High-frequency current loops should be kept small, return paths should be continuous and sensitive analog circuits should be separated from noisy switching circuits where appropriate. Decoupling capacitors should be placed close to integrated circuit supply pins. Cable shields and chassis connections must be designed according to the frequency range and safety requirements.\nGrounding arrangements may include chassis ground, protective earth, signal ground and reference ground. These terms have different purposes and should not be connected without considering current paths and system design. EMC solutions must be validated through measurements rather than assumptions alone.",
+            "keyPoints": [
+              "Keep high-frequency current loops small.",
+              "Maintain suitable signal return paths.",
+              "Place decoupling capacitors close to IC supply pins.",
+              "Distinguish signal ground from protective earth and chassis ground.",
+              "Validate EMC performance through testing."
+            ],
+            "exampleCode": "Practical EMC checklist:\n1. Identify the interference source.\n2. Identify the coupling path.\n3. Identify the affected circuit.\n4. Reduce emissions or interrupt the coupling path.\n5. Improve receiver immunity where needed.\n6. Verify the result with measurements.",
+            "quiz": [
+              {
+                "question": "Where should a decoupling capacitor normally be placed?",
+                "options": ["Close to the IC supply pins", "At the opposite end of the building", "Only near the antenna tower", "Disconnected from the circuit"],
+                "correctAnswer": 0,
+                "explanation": "Placing the capacitor close to the IC supply pins helps provide a short, low-inductance path for transient current."
+              },
+              {
+                "question": "What are the three basic parts of an EMI problem?",
+                "options": ["Source, coupling path and victim", "Battery, screen and keyboard", "Input, display and printer", "Clock, memory and stack"],
+                "correctAnswer": 0,
+                "explanation": "EMI analysis identifies the source of interference, the path through which it couples and the affected equipment."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "EMWA Laboratory and Simulation",
+        "description": "Field visualization, transmission line experiments and antenna measurements",
+        "pages": [
+          {
+            "title": "Electromagnetic Field Simulation",
+            "content": "Electromagnetic field simulation allows engineers to visualize electric fields, magnetic fields, wave propagation and current distributions. Numerical techniques such as the finite element method, finite-difference time-domain method and method of moments are used to solve electromagnetic problems. Simulation tools can model antennas, waveguides, transmission lines, shielding structures and microwave components.\nA typical simulation workflow includes geometry creation, material assignment, boundary condition selection, meshing, excitation definition, solver execution and result visualization. Engineers should inspect field plots, current distributions, S-parameters, radiation patterns and convergence behavior.",
+            "keyPoints": [
+              "Simulation visualizes electromagnetic fields and currents.",
+              "FEM is commonly used for field-based numerical analysis.",
+              "FDTD is useful for time-domain electromagnetic simulation.",
+              "Method of moments is widely used in antenna and scattering analysis.",
+              "Mesh quality and boundary conditions influence simulation accuracy."
+            ],
+            "exampleCode": "Typical simulation workflow:\n1. Create a conductor or antenna geometry.\n2. Assign material properties.\n3. Define the excitation source.\n4. Set boundary conditions.\n5. Generate the computational mesh.\n6. Run the electromagnetic solver.\n7. Inspect fields, S-parameters and radiation patterns.",
+            "quiz": [
+              {
+                "question": "Which numerical method is commonly used for time-domain electromagnetic simulation?",
+                "options": ["FDTD", "Sorting", "Binary search", "Linear regression only"],
+                "correctAnswer": 0,
+                "explanation": "The finite-difference time-domain method directly advances electromagnetic fields through time and space."
+              },
+              {
+                "question": "What can be visualized in an electromagnetic simulation?",
+                "options": ["Electric and magnetic fields", "Current distributions", "Radiation patterns", "All of the above"],
+                "correctAnswer": 3,
+                "explanation": "Electromagnetic simulators can visualize fields, currents, radiation patterns and other derived results."
+              }
+            ]
+          },
+          {
+            "title": "Transmission Line and Antenna Laboratory",
+            "content": "Transmission line laboratory experiments help students measure characteristic impedance, reflection coefficient, VSWR and impedance matching. Students can use a slotted line, directional coupler, signal generator, power meter or vector network analyzer depending on the laboratory setup. Smith chart exercises help determine load impedance and matching network parameters.\nAntenna laboratory experiments include measuring radiation patterns, gain, polarization, resonant frequency, bandwidth and return loss. Students should record equipment calibration, antenna orientation, measurement distance and environmental conditions. Practical results may differ from ideal calculations because of losses, reflections, manufacturing tolerances and measurement uncertainty.",
+            "keyPoints": [
+              "Transmission line experiments measure reflections and VSWR.",
+              "A Smith chart supports impedance analysis and matching.",
+              "A VNA measures antenna input reflection and S-parameters.",
+              "Radiation pattern testing measures directional behavior.",
+              "Calibration and measurement setup affect accuracy."
+            ],
+            "exampleCode": "Example VSWR measurement:\nForward power = 10 W\nReflected power = 1 W\n\n|Γ| = √(Preflected / Pforward)\n|Γ| = √(1/10)\n|Γ| ≈ 0.316\n\nVSWR = (1 + 0.316) / (1 - 0.316)\nVSWR ≈ 1.92",
+            "quiz": [
+              {
+                "question": "Which instrument is commonly used to measure antenna input reflection?",
+                "options": ["Vector network analyzer", "Oscillator only", "Thermocouple", "Ammeter only"],
+                "correctAnswer": 0,
+                "explanation": "A vector network analyzer measures S-parameters such as S11, which characterize antenna input reflection."
+              },
+              {
+                "question": "What does a VSWR measurement help identify?",
+                "options": ["Transmission line impedance mismatch", "Processor temperature", "Memory capacity", "Battery chemistry"],
+                "correctAnswer": 0,
+                "explanation": "VSWR indicates the degree of mismatch between a transmission line and its load."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      {
+        "question": "What are Maxwell's equations?",
+        "answer": "Maxwell's equations are four fundamental equations describing the relationship between electric fields, magnetic fields, electric charges and currents. They are Gauss's law for electricity, Gauss's law for magnetism, Faraday's law and the Ampere-Maxwell law.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is displacement current?",
+        "answer": "Displacement current density is the time derivative of electric flux density, ∂D/∂t. Maxwell added it to Ampere's law to account for time-varying electric fields, such as the field between the plates of a charging capacitor.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What does Gauss's law for magnetism indicate?",
+        "answer": "It states that the divergence of magnetic flux density is zero, ∇·B = 0. In classical electromagnetic theory, this means there are no isolated magnetic monopoles and magnetic field lines form closed paths.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between electric field intensity and electric flux density?",
+        "answer": "Electric field intensity E describes the electric force per unit positive charge and is measured in V/m. Electric flux density D is related to the electric field and material permittivity through D = εE in a linear isotropic medium.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between magnetic field intensity and magnetic flux density?",
+        "answer": "Magnetic field intensity H describes the magnetic field strength and is measured in A/m. Magnetic flux density B describes magnetic flux per unit area and is measured in tesla. In a linear isotropic medium, B = μH.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the speed of electromagnetic waves in free space?",
+        "answer": "The speed is approximately 3×10^8 metres per second. It is given by c = 1/√(μ0ε0), where μ0 is free-space permeability and ε0 is free-space permittivity.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is intrinsic impedance?",
+        "answer": "Intrinsic impedance is the ratio of electric field magnitude to magnetic field magnitude in a travelling plane wave. For a lossless medium it is η = √(μ/ε). Its free-space value is approximately 377 ohms.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the Poynting vector?",
+        "answer": "The Poynting vector is the cross product of electric and magnetic field intensities, P = E×H. It describes the direction and magnitude of electromagnetic power flow per unit area.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is skin effect?",
+        "answer": "Skin effect is the tendency of alternating current to concentrate near the surface of a conductor as frequency increases. It reduces current penetration and increases effective conductor resistance at high frequencies.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is skin depth?",
+        "answer": "Skin depth is the distance inside a conductor at which the electromagnetic field amplitude decreases to 1/e of its surface value. For a good conductor, δ = 1/√(πfμσ).",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between a lossless and lossy medium?",
+        "answer": "A lossless medium has negligible attenuation due to conductivity, while a lossy medium dissipates electromagnetic energy as the wave propagates. The propagation constant in a general medium is γ = α + jβ.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is polarization of an electromagnetic wave?",
+        "answer": "Polarization describes the orientation and time variation of the electric field vector. Common types include linear, circular and elliptical polarization.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between linear and circular polarization?",
+        "answer": "In linear polarization, the electric field remains along a fixed direction. In circular polarization, two perpendicular components of equal amplitude have a phase difference of plus or minus 90 degrees, causing the field direction to rotate.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a transmission line?",
+        "answer": "A transmission line is a structure that carries electrical signals between a source and a load. At high frequencies it is described using distributed resistance, inductance, conductance and capacitance.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is characteristic impedance?",
+        "answer": "Characteristic impedance is the ratio of voltage to current for a travelling wave on a transmission line. For a lossless line it is Z0 = √(L/C).",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is reflection coefficient?",
+        "answer": "The voltage reflection coefficient at a load is Γ = (ZL−Z0)/(ZL+Z0). It describes the amplitude and phase of the reflected voltage wave relative to the incident wave.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What does VSWR indicate?",
+        "answer": "VSWR indicates the degree of impedance mismatch on a transmission line. VSWR = 1 represents a perfect match with no reflected wave. Higher values indicate greater mismatch.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the purpose of a quarter-wave transformer?",
+        "answer": "A quarter-wave transformer is a transmission line section of electrical length λ/4 used to match a real load impedance to a line at a selected frequency. Its characteristic impedance is the square root of the product of the line and load resistances.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a Smith chart?",
+        "answer": "A Smith chart is a graphical tool used to analyse normalized impedance, admittance, reflection coefficient, VSWR and transmission line matching.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the significance of the centre of the Smith chart?",
+        "answer": "The centre represents normalized impedance 1+j0, corresponding to a load impedance equal to the characteristic impedance and a reflection coefficient of zero.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a waveguide?",
+        "answer": "A waveguide is a structure that guides electromagnetic waves, especially at microwave frequencies. Hollow metallic rectangular waveguides support TE and TM modes.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the dominant mode in a rectangular waveguide?",
+        "answer": "The dominant mode is generally TE10. It has the lowest cutoff frequency among the commonly supported modes in a conventional rectangular waveguide.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between TE and TM modes?",
+        "answer": "In a TE mode, the electric-field component along the direction of propagation is zero. In a TM mode, the magnetic-field component along the direction of propagation is zero.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is an antenna?",
+        "answer": "An antenna is a device that converts guided electromagnetic energy into radiated electromagnetic waves during transmission and converts received electromagnetic waves into guided electrical signals during reception.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between antenna gain and directivity?",
+        "answer": "Directivity compares maximum radiation intensity with average radiation intensity. Gain also accounts for antenna radiation efficiency and therefore includes losses.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the directivity of an isotropic radiator?",
+        "answer": "An ideal isotropic radiator has directivity equal to one, which is 0 dBi. It radiates equally in every direction.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is effective aperture?",
+        "answer": "Effective aperture describes how effectively a receiving antenna captures incident electromagnetic power. It is related to antenna gain by Ae = Gλ²/(4π).",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the Friis transmission equation?",
+        "answer": "The Friis equation estimates received power in an ideal free-space far-field link: Pr = PtGtGr(λ/(4πR))². It assumes suitable polarization and impedance matching and does not include additional practical losses.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why are antennas commonly designed with half-wave or quarter-wave dimensions?",
+        "answer": "These electrical lengths can provide useful resonant behavior and practical input impedance characteristics. A half-wave dipole and quarter-wave monopole are common examples.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the approximate radiation resistance of a half-wave dipole?",
+        "answer": "A thin half-wave dipole in free space has a radiation resistance of approximately 73 ohms, although practical values depend on geometry and surroundings.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is an antenna array?",
+        "answer": "An antenna array consists of multiple radiating elements arranged and excited with controlled amplitudes and phases to shape the radiation pattern, improve directivity or steer the main beam.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between broadside and end-fire arrays?",
+        "answer": "A broadside array radiates maximum power perpendicular to the array axis, while an end-fire array radiates maximum power along the array axis.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a Yagi-Uda antenna?",
+        "answer": "A Yagi-Uda antenna is a directional antenna consisting of a driven element and parasitic elements, typically a reflector and one or more directors. It is commonly used for television reception and point-to-point links.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the purpose of a parabolic reflector antenna?",
+        "answer": "A parabolic reflector focuses or collimates electromagnetic waves to produce a narrow beam and high gain. It is widely used in satellite communication, radar and radio astronomy.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is a microstrip patch antenna?",
+        "answer": "A microstrip patch antenna is a printed antenna consisting of a conducting patch on a dielectric substrate with a ground plane. It is compact and suitable for PCB integration.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is half-power beamwidth?",
+        "answer": "Half-power beamwidth is the angular separation between the two directions where radiation power falls to half of its maximum value, approximately 3 dB below the peak.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between ground-wave and sky-wave propagation?",
+        "answer": "Ground-wave propagation follows the Earth's surface and is affected by ground conductivity. Sky-wave propagation uses interaction with the ionosphere to support long-distance communication.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is multipath propagation?",
+        "answer": "Multipath propagation occurs when several versions of a signal reach the receiver through different paths due to reflection, scattering or diffraction. These components can combine constructively or destructively and cause fading.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is radar?",
+        "answer": "Radar is a system that transmits electromagnetic waves and processes reflected signals to estimate target range, direction and sometimes velocity. It is used in aviation, weather monitoring, defence and automotive sensing.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "How is target range calculated in pulsed radar?",
+        "answer": "Range is calculated using R = cΔt/2, where c is the propagation speed and Δt is the measured round-trip time. The division by two accounts for the outward and return journeys.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is Doppler shift in radar?",
+        "answer": "Doppler shift is the change in received frequency caused by relative motion between the radar and target. It can be processed to estimate the target's radial velocity.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is electromagnetic interference?",
+        "answer": "Electromagnetic interference is unwanted electromagnetic energy that disrupts the normal operation of electronic equipment. It may be conducted through cables or radiated through space.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is electromagnetic compatibility?",
+        "answer": "Electromagnetic compatibility is the ability of equipment to operate correctly in its electromagnetic environment without causing unacceptable interference to other equipment.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why is shielding used in electronic circuits?",
+        "answer": "Shielding reduces unwanted electromagnetic coupling between circuits and their environment. Proper shielding can reduce radiated emissions and improve immunity to external interference.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the purpose of a vector network analyzer?",
+        "answer": "A vector network analyzer measures the reflection and transmission characteristics of RF and microwave components using S-parameters. It is commonly used to measure antenna input matching through S11.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the purpose of an anechoic chamber?",
+        "answer": "An anechoic chamber absorbs electromagnetic reflections from its walls and provides a controlled environment for antenna radiation pattern and related measurements.",
+        "difficulty": "intermediate"
+      }
+    ]
+  }
+}

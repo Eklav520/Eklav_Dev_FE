@@ -1,0 +1,1094 @@
+
+{
+  "ece-dsp": {
+    "subtitle": "DFT, FFT and Digital Filter Design",
+    "chapters": [
+      {
+        "title": "Discrete-Time Signals and Systems",
+        "description": "Fundamentals of digital signals, sequences and discrete-time systems",
+        "pages": [
+          {
+            "title": "Discrete-Time Signals",
+            "content": "A discrete-time signal x[n] is a sequence of values obtained by sampling a continuous-time signal. The independent variable n represents an integer sample index. Common elementary sequences include the unit impulse δ[n], unit step u[n], exponential sequence a^n and sinusoidal sequence cos(ω0n + φ). The unit impulse is one at n = 0 and zero elsewhere. The unit step is zero for n < 0 and one for n ≥ 0.\nA discrete-time sinusoid is periodic only when ω0/(2π) is rational. Digital frequency is measured in radians per sample and is related to analog frequency by ω = 2πf/fs. Digital frequencies repeat every 2π.",
+            "keyPoints": [
+              "Digital frequency ω = 2πf/fs",
+              "A discrete-time signal is indexed by integer n",
+              "Sinusoidal periodicity requires ω0/(2π) to be rational",
+              "Frequencies separated by 2π are equivalent",
+              "Any sequence can be represented using shifted impulses"
+            ],
+            "exampleCode": "Analog tone = 1 kHz\nSampling frequency fs = 8 kHz\nω = 2π × 1000/8000 = π/4 rad/sample\nPeriod N = 2π/(π/4) = 8 samples",
+            "quiz": [
+              {
+                "question": "A 2 kHz signal sampled at 8 kHz has digital frequency:",
+                "options": ["π/4", "π/2", "π", "2π"],
+                "correctAnswer": 1,
+                "explanation": "ω = 2πf/fs = 2π × 2000/8000 = π/2 radians per sample."
+              },
+              {
+                "question": "The unit impulse δ[n] has a value of one at:",
+                "options": ["n = 1 only", "n = 0 only", "All negative n", "All values of n"],
+                "correctAnswer": 1,
+                "explanation": "The discrete-time unit impulse is one at n = 0 and zero at all other integer indices."
+              }
+            ]
+          },
+          {
+            "title": "Classification of Signals and Systems",
+            "content": "Signals can be classified as periodic or aperiodic, deterministic or random, even or odd, and energy or power signals. An even signal satisfies x[n] = x[−n], while an odd signal satisfies x[n] = −x[−n]. Any signal can be decomposed into even and odd components.\nA discrete-time system processes an input sequence to produce an output sequence. Systems are classified by linearity, time invariance, causality and stability. A linear system satisfies superposition. A time-invariant system responds identically to a shifted input, with the output shifted by the same amount.",
+            "keyPoints": [
+              "Even signal: x[n] = x[−n]",
+              "Odd signal: x[n] = −x[−n]",
+              "Linearity requires additivity and homogeneity",
+              "Causal systems do not depend on future inputs",
+              "BIBO stability means bounded input produces bounded output"
+            ],
+            "exampleCode": "Even component:\nxe[n] = (x[n] + x[-n])/2\n\nOdd component:\nxo[n] = (x[n] - x[-n])/2\n\nOriginal signal:\nx[n] = xe[n] + xo[n]",
+            "quiz": [
+              {
+                "question": "A system is linear when it satisfies:",
+                "options": ["Periodicity", "Superposition", "Quantisation", "Sampling"],
+                "correctAnswer": 1,
+                "explanation": "Linearity requires both additivity and homogeneity, collectively called the superposition principle."
+              },
+              {
+                "question": "Which system property prevents dependence on future input samples?",
+                "options": ["Stability", "Causality", "Periodicity", "Memorylessness"],
+                "correctAnswer": 1,
+                "explanation": "A causal system depends only on present and past inputs."
+              }
+            ]
+          },
+          {
+            "title": "Linear Convolution",
+            "content": "Convolution describes the output of a linear time-invariant system when an input signal is applied. For discrete-time sequences, the output is y[n] = x[n] * h[n] = Σ x[k]h[n−k], where h[n] is the impulse response. Convolution combines the input sequence with the system response.\nFor finite sequences with lengths N1 and N2, the output length is N1 + N2 − 1. Convolution is commutative, associative and distributive. It is used in digital filtering, signal processing and communication systems.",
+            "keyPoints": [
+              "Output y[n] = x[n] * h[n]",
+              "Impulse response determines an LTI system",
+              "Output length = N1 + N2 − 1",
+              "Convolution is commutative and associative",
+              "Convolution represents filtering in the time domain"
+            ],
+            "exampleCode": "x[n] = {1, 2}\nh[n] = {1, 1}\n\nLinear convolution:\ny[0] = 1 × 1 = 1\ny[1] = 1 × 1 + 2 × 1 = 3\ny[2] = 2 × 1 = 2\n\nOutput = {1, 3, 2}",
+            "quiz": [
+              {
+                "question": "The convolution output length for sequences of lengths 4 and 3 is:",
+                "options": ["5", "6", "7", "12"],
+                "correctAnswer": 1,
+                "explanation": "The output length is N1 + N2 − 1 = 4 + 3 − 1 = 6."
+              },
+              {
+                "question": "The impulse response of an LTI system is:",
+                "options": ["Output for a unit impulse input", "Output for a constant input only", "Input frequency", "Sampling period"],
+                "correctAnswer": 0,
+                "explanation": "The impulse response is the output obtained when the system is excited by a unit impulse."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Sampling and Quantisation",
+        "description": "Analog-to-digital conversion and sampling theory",
+        "pages": [
+          {
+            "title": "Sampling Theorem",
+            "content": "Sampling converts a continuous-time signal into a discrete-time sequence by measuring its amplitude at regular intervals. The sampling theorem states that a band-limited signal with maximum frequency fm can be reconstructed without aliasing when the sampling frequency fs is greater than twice fm.\nThe minimum theoretical sampling rate is called the Nyquist rate. If the sampling rate is insufficient, different analog frequencies can appear as the same digital frequency. This phenomenon is called aliasing. An analog anti-aliasing low-pass filter is generally placed before the ADC.",
+            "keyPoints": [
+              "Nyquist rate = 2fm",
+              "Sampling interval Ts = 1/fs",
+              "Aliasing occurs when sampling is insufficient",
+              "Anti-aliasing filters limit input bandwidth",
+              "Practical systems use a margin above the Nyquist rate"
+            ],
+            "exampleCode": "Maximum input frequency = 4 kHz\nNyquist rate = 2 × 4 = 8 kHz\nSelected sampling frequency = 10 kHz\nSampling interval = 1/10000 = 100 microseconds",
+            "quiz": [
+              {
+                "question": "For a signal with maximum frequency 5 kHz, the minimum theoretical sampling rate is:",
+                "options": ["2.5 kHz", "5 kHz", "10 kHz", "20 kHz"],
+                "correctAnswer": 2,
+                "explanation": "The Nyquist rate is twice the maximum signal frequency, giving 10 kHz."
+              },
+              {
+                "question": "Which filter is used before an ADC to prevent aliasing?",
+                "options": ["High-pass filter", "Anti-aliasing low-pass filter", "Band-stop filter", "Notch filter"],
+                "correctAnswer": 1,
+                "explanation": "An analog low-pass filter removes frequency components above the permitted input bandwidth."
+              }
+            ]
+          },
+          {
+            "title": "Quantisation and ADC",
+            "content": "Quantisation maps continuous amplitude values into a finite number of digital levels. An N-bit uniform quantiser has 2^N possible output levels. The quantisation step size is approximately the input range divided by 2^N. Quantisation introduces an error between the actual input and the represented value.\nAn analog-to-digital converter performs sampling, quantisation and binary encoding. The signal-to-quantisation-noise ratio for an ideal full-scale sinusoid and uniform quantiser is approximately 6.02N + 1.76 dB.",
+            "keyPoints": [
+              "An N-bit ADC provides 2^N levels",
+              "Quantisation introduces amplitude error",
+              "Higher resolution reduces quantisation step size",
+              "Ideal SQNR ≈ 6.02N + 1.76 dB",
+              "ADC performs sampling, quantisation and encoding"
+            ],
+            "exampleCode": "ADC resolution = 8 bits\nNumber of levels = 2^8 = 256\nInput range = 0 to 5 V\nStep size = 5/256 = 19.53 mV approximately\nIdeal SQNR = 6.02 × 8 + 1.76 = 49.92 dB",
+            "quiz": [
+              {
+                "question": "A 10-bit ADC has how many quantisation levels?",
+                "options": ["10", "100", "512", "1024"],
+                "correctAnswer": 3,
+                "explanation": "The number of levels is 2^N = 2^10 = 1024."
+              },
+              {
+                "question": "Increasing ADC resolution generally:",
+                "options": ["Increases quantisation error", "Reduces quantisation step size", "Stops sampling", "Removes all noise"],
+                "correctAnswer": 1,
+                "explanation": "More bits provide more representation levels, reducing the quantisation step size."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Discrete-Time Fourier Transform and DFT",
+        "description": "Frequency-domain representation and DFT properties",
+        "pages": [
+          {
+            "title": "Discrete-Time Fourier Transform",
+            "content": "The discrete-time Fourier transform (DTFT) converts a discrete-time sequence into a continuous function of digital frequency. It is defined as X(e^jω) = Σ x[n]e^(−jωn), for all integer n. The inverse DTFT reconstructs the time sequence by integrating the spectrum over a 2π interval.\nThe DTFT is periodic in frequency with a period of 2π. It is useful for analysing frequency response, spectral characteristics and digital filter behaviour. Unlike the DFT, its frequency variable is continuous.",
+            "keyPoints": [
+              "DTFT produces a continuous frequency spectrum",
+              "DTFT is periodic with period 2π",
+              "The inverse DTFT reconstructs the sequence",
+              "Frequency response is obtained from the transform of an impulse response",
+              "DTFT is useful for theoretical frequency analysis"
+            ],
+            "exampleCode": "For x[n] = {1, 1} at n = 0 and 1:\nX(e^jω) = 1 + e^(−jω)\nAt ω = 0:\nX(e^j0) = 2",
+            "quiz": [
+              {
+                "question": "The DTFT is continuous with respect to:",
+                "options": ["Time index", "Digital frequency", "Bit depth", "Sampling count"],
+                "correctAnswer": 1,
+                "explanation": "The DTFT is a continuous function of digital frequency ω."
+              },
+              {
+                "question": "The frequency periodicity of the DTFT is:",
+                "options": ["π", "2π", "4π", "Nπ"],
+                "correctAnswer": 1,
+                "explanation": "The DTFT repeats every 2π radians per sample."
+              }
+            ]
+          },
+          {
+            "title": "Discrete Fourier Transform (DFT)",
+            "content": "The N-point DFT converts N time-domain samples into N frequency-domain samples. It is defined as X[k] = Σ from n = 0 to N−1 of x[n]e^(−j2πkn/N), where k = 0 to N−1. The inverse DFT reconstructs the original sequence using a positive exponential and a factor of 1/N.\nThe DFT samples the DTFT at N equally spaced frequency points. Its frequency resolution is Δf = fs/N. DFT multiplication corresponds to circular convolution in the time domain. Zero-padding allows linear convolution to be calculated using a sufficiently large DFT size.",
+            "keyPoints": [
+              "DFT converts N samples into N frequency bins",
+              "Frequency resolution Δf = fs/N",
+              "Direct DFT complexity is O(N²)",
+              "DFT multiplication corresponds to circular convolution",
+              "Zero-padding helps obtain linear convolution"
+            ],
+            "exampleCode": "4-point DFT of x[n] = {1, 1, 0, 0}\nX[0] = 2\nX[1] = 1 − j\nX[2] = 0\nX[3] = 1 + j\n\nFor fs = 1000 Hz and N = 500:\nΔf = 1000/500 = 2 Hz",
+            "quiz": [
+              {
+                "question": "With fs = 1 kHz and N = 500, the DFT frequency resolution is:",
+                "options": ["0.5 Hz", "1 Hz", "2 Hz", "500 Hz"],
+                "correctAnswer": 2,
+                "explanation": "Δf = fs/N = 1000/500 = 2 Hz."
+              },
+              {
+                "question": "The direct computational complexity of an N-point DFT is:",
+                "options": ["O(N)", "O(log N)", "O(N²)", "O(1)"],
+                "correctAnswer": 2,
+                "explanation": "The direct DFT evaluates N frequency bins, each requiring a sum of N terms."
+              }
+            ]
+          },
+          {
+            "title": "DFT Properties and Circular Convolution",
+            "content": "The DFT has important properties that simplify frequency-domain analysis. Linearity states that the transform of a weighted sum is the corresponding weighted sum of transforms. Circular time shifting introduces a phase factor in the frequency domain. Multiplication of two DFT spectra corresponds to circular convolution of their sequences.\nCircular convolution treats sequences as periodic with period N. If linear convolution is required, the input sequences must be zero-padded to a transform length of at least N1 + N2 − 1.",
+            "keyPoints": [
+              "DFT satisfies linearity",
+              "Circular shifting introduces phase changes",
+              "Frequency-domain multiplication gives circular convolution",
+              "Zero-padding prevents time-domain wraparound",
+              "Conjugate symmetry occurs for real-valued input sequences"
+            ],
+            "exampleCode": "Sequence lengths:\nN1 = 5, N2 = 4\nRequired linear convolution length:\nN = N1 + N2 − 1\nN = 5 + 4 − 1 = 8\nChoose an FFT size of 8 or the next supported larger size.",
+            "quiz": [
+              {
+                "question": "DFT multiplication of two spectra produces:",
+                "options": ["Linear convolution directly", "Circular convolution", "Differentiation", "Integration"],
+                "correctAnswer": 1,
+                "explanation": "The DFT multiplication property corresponds to circular convolution."
+              },
+              {
+                "question": "To obtain linear convolution using an N-point DFT, the transform length must be at least:",
+                "options": ["N1 + N2 − 1", "N1 × N2", "N1 − N2", "N1 + N2 + 1"],
+                "correctAnswer": 0,
+                "explanation": "Zero-padding to at least N1 + N2 − 1 prevents circular overlap from changing the linear convolution result."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Fast Fourier Transform",
+        "description": "Efficient DFT computation and FFT algorithms",
+        "pages": [
+          {
+            "title": "Radix-2 FFT",
+            "content": "The Fast Fourier Transform is an efficient algorithm for calculating the DFT. A radix-2 FFT requires the transform length to be a power of two. In decimation-in-time FFT, the input sequence is separated into even-indexed and odd-indexed samples, and smaller DFTs are computed recursively.\nThe butterfly operation combines two intermediate values using the twiddle factor WN^k = e^(−j2πk/N). A radix-2 FFT has log2 N stages, each containing N/2 butterflies. In the common iterative DIT implementation, the input is arranged in bit-reversed order and the output is in natural order.",
+            "keyPoints": [
+              "Radix-2 FFT requires N = 2^m",
+              "Number of stages = log2 N",
+              "Each stage contains N/2 butterflies",
+              "DIT uses bit-reversed input in the common iterative implementation",
+              "Twiddle factors rotate complex values"
+            ],
+            "exampleCode": "N = 1024\nNumber of stages = log2(1024) = 10\nButterflies per stage = 1024/2 = 512\nTotal butterflies = 512 × 10 = 5120\nComplexity is O(N log2 N).",
+            "quiz": [
+              {
+                "question": "How many stages are required for a 64-point radix-2 FFT?",
+                "options": ["4", "6", "8", "32"],
+                "correctAnswer": 1,
+                "explanation": "The number of stages is log2(64) = 6."
+              },
+              {
+                "question": "The twiddle factor in an FFT is:",
+                "options": ["WN^k = e^(−j2πk/N)", "N²", "1/N only", "e^(jN)"],
+                "correctAnswer": 0,
+                "explanation": "The twiddle factor is a complex exponential used to combine FFT butterfly outputs."
+              }
+            ]
+          },
+          {
+            "title": "Decimation-in-Frequency FFT",
+            "content": "The decimation-in-frequency FFT algorithm divides the frequency-domain calculation into smaller groups. Unlike decimation-in-time, DIF starts with the input in natural order and produces bit-reversed output in a common iterative radix-2 implementation.\nBoth DIT and DIF calculate the same DFT and have similar computational complexity. The choice depends on memory organisation, data flow and implementation requirements. FFT structures are commonly used in real-time processors, spectrum analysers and communication systems.",
+            "keyPoints": [
+              "DIF separates frequency-domain calculations",
+              "Common iterative DIF uses natural-order input",
+              "Common iterative DIF produces bit-reversed output",
+              "DIT and DIF produce identical DFT results",
+              "Both radix-2 algorithms have O(N log N) complexity"
+            ],
+            "exampleCode": "For N = 256:\nNumber of stages = log2(256) = 8\nButterflies per stage = 256/2 = 128\nTotal butterflies = 8 × 128 = 1024",
+            "quiz": [
+              {
+                "question": "In a common iterative radix-2 DIF FFT, the output order is:",
+                "options": ["Bit-reversed", "Always random", "Input order only", "Analog order"],
+                "correctAnswer": 0,
+                "explanation": "The common iterative DIF implementation uses natural-order input and bit-reversed output."
+              },
+              {
+                "question": "DIT and DIF algorithms calculate:",
+                "options": ["Different transforms", "The same DFT", "Only the inverse DFT", "Only real values"],
+                "correctAnswer": 1,
+                "explanation": "They are alternative computational structures for evaluating the same DFT."
+              }
+            ]
+          },
+          {
+            "title": "Applications of FFT",
+            "content": "FFT is widely used in spectrum analysis, digital filtering, correlation, image processing and communication systems. In OFDM, the IFFT converts frequency-domain subcarrier data into a time-domain signal for transmission. The receiver uses the FFT to recover the subcarrier information.\nFast convolution uses FFT processing to perform long filtering operations efficiently. Overlap-add divides the input into blocks, processes each block and adds overlapping output sections. Overlap-save discards the corrupted initial samples of each circularly convolved block.",
+            "keyPoints": [
+              "FFT supports fast spectrum analysis",
+              "IFFT is used in OFDM transmission",
+              "Overlap-add combines overlapping output blocks",
+              "Overlap-save removes circularly corrupted samples",
+              "FFT is useful for long convolution operations"
+            ],
+            "exampleCode": "Overlap-add example:\nFilter length M = 64\nInput block length L = 193\nRequired FFT size N ≥ L + M − 1\nN ≥ 193 + 64 − 1 = 256\nOverlap between output blocks = M − 1 = 63 samples",
+            "quiz": [
+              {
+                "question": "Which transform is commonly used at the OFDM transmitter?",
+                "options": ["DFT only", "IFFT", "Z-transform only", "Hilbert transform"],
+                "correctAnswer": 1,
+                "explanation": "The IFFT converts subcarrier data into a time-domain OFDM waveform."
+              },
+              {
+                "question": "Windowing a signal before DFT analysis mainly reduces:",
+                "options": ["Aliasing", "Spectral leakage", "Sampling frequency", "ADC resolution"],
+                "correctAnswer": 1,
+                "explanation": "A window reduces abrupt truncation effects that cause energy to spread into neighbouring frequency bins."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Z-Transform and System Analysis",
+        "description": "Transform-domain representation of discrete-time systems",
+        "pages": [
+          {
+            "title": "Z-Transform Fundamentals",
+            "content": "The Z-transform represents a discrete-time sequence in the complex frequency domain. It is defined as X(z) = Σ x[n]z^(−n). The region of convergence (ROC) identifies the values of z for which the transform converges.\nThe Z-transform is useful for solving difference equations, analysing poles and zeros, and determining system stability. The bilateral Z-transform includes positive and negative time indices, while the unilateral form is commonly used for causal systems with initial conditions.",
+            "keyPoints": [
+              "Z-transform: X(z) = Σ x[n]z^(−n)",
+              "ROC determines convergence",
+              "Poles make the transform unbounded",
+              "Zeros are roots of the numerator",
+              "The unit circle is important for frequency response"
+            ],
+            "exampleCode": "For x[n] = a^n u[n]:\nX(z) = Σ from n=0 to infinity of a^n z^(−n)\nX(z) = 1/(1 − az^(−1))\nROC: |z| > |a|",
+            "quiz": [
+              {
+                "question": "The Z-transform is mainly used to analyse:",
+                "options": ["Discrete-time sequences and systems", "Mechanical dimensions only", "Analog temperature only", "Binary arithmetic only"],
+                "correctAnswer": 0,
+                "explanation": "The Z-transform is a complex-domain representation used for discrete-time signal and system analysis."
+              },
+              {
+                "question": "What does ROC represent?",
+                "options": ["Range of clock", "Region of convergence", "Rate of coding", "Resolution of channel"],
+                "correctAnswer": 1,
+                "explanation": "The region of convergence specifies the values of z for which the Z-transform converges."
+              }
+            ]
+          },
+          {
+            "title": "Poles, Zeros and Stability",
+            "content": "The transfer function of a discrete-time system is H(z) = Y(z)/X(z) under zero initial conditions. Its zeros are values of z that make the numerator zero, while its poles make the denominator zero. Pole locations determine important system properties such as stability and transient response.\nFor a causal rational LTI system, BIBO stability requires all poles to lie strictly inside the unit circle. The frequency response is obtained by evaluating H(z) on the unit circle, provided the unit circle is within the ROC.",
+            "keyPoints": [
+              "Transfer function H(z) = Y(z)/X(z)",
+              "Zeros are numerator roots",
+              "Poles are denominator roots",
+              "Causal rational system stability requires poles inside the unit circle",
+              "Frequency response is evaluated at z = e^jω"
+            ],
+            "exampleCode": "H(z) = 1/(1 − 0.5z^−1)\nPole: z = 0.5\nSince |0.5| < 1, the causal system is stable.\n\nA pole at z = 1.2 would be outside the unit circle and unstable for a causal system.",
+            "quiz": [
+              {
+                "question": "For a causal rational discrete-time system to be stable, its poles must lie:",
+                "options": ["Outside the unit circle", "On the real axis only", "Inside the unit circle", "At infinity"],
+                "correctAnswer": 2,
+                "explanation": "All poles of a causal rational BIBO-stable system must be strictly inside the unit circle."
+              },
+              {
+                "question": "The frequency response is obtained by evaluating H(z) at:",
+                "options": ["z = 0", "z = e^jω", "z = −1 only", "z = infinity"],
+                "correctAnswer": 1,
+                "explanation": "The unit-circle substitution z = e^jω gives the discrete-time frequency response when the ROC includes the unit circle."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Digital Filter Fundamentals",
+        "description": "Filter characteristics, classification and frequency response",
+        "pages": [
+          {
+            "title": "Introduction to Digital Filters",
+            "content": "A digital filter processes sampled signals to modify their frequency content. It can remove unwanted noise, isolate useful frequency bands, suppress interference or shape a signal before further processing. Filters are commonly classified as low-pass, high-pass, band-pass and band-stop filters.\nImportant filter specifications include passband, stopband, cutoff frequency, transition width, passband ripple and stopband attenuation. The frequency response describes how the filter changes the amplitude and phase of each frequency component.",
+            "keyPoints": [
+              "Low-pass filters pass low frequencies",
+              "High-pass filters pass high frequencies",
+              "Band-pass filters pass a selected frequency band",
+              "Band-stop filters reject a selected frequency band",
+              "Transition width and stopband attenuation affect design complexity"
+            ],
+            "exampleCode": "Example low-pass filter specification:\nSampling frequency = 8000 Hz\nPassband edge = 1000 Hz\nStopband edge = 1500 Hz\nTransition width = 1500 − 1000 = 500 Hz\nThe filter should preserve the passband and attenuate frequencies in the stopband.",
+            "quiz": [
+              {
+                "question": "Which filter passes low-frequency components and attenuates high-frequency components?",
+                "options": ["High-pass", "Low-pass", "Band-stop", "Notch only"],
+                "correctAnswer": 1,
+                "explanation": "A low-pass filter passes frequencies below its cutoff or passband edge."
+              },
+              {
+                "question": "Stopband attenuation indicates:",
+                "options": ["The amount of unwanted signal suppression", "Sampling interval", "ADC bit count", "Clock frequency"],
+                "correctAnswer": 0,
+                "explanation": "Stopband attenuation measures how strongly a filter suppresses frequencies in the stopband."
+              }
+            ]
+          },
+          {
+            "title": "Frequency Response and Filter Specifications",
+            "content": "A digital filter is characterised by its magnitude and phase responses. Magnitude response indicates the gain applied to each frequency, while phase response indicates the phase shift introduced. The passband is the frequency region intended to be retained, and the stopband is the region intended to be suppressed.\nFilter design involves balancing transition width, ripple, attenuation, filter order, computational cost and delay. A narrower transition band or stronger stopband attenuation generally requires a higher-order filter.",
+            "keyPoints": [
+              "Magnitude response represents frequency-dependent gain",
+              "Phase response describes phase shift",
+              "Passband ripple measures gain variation",
+              "Stopband attenuation measures rejection",
+              "Higher filter order can improve selectivity"
+            ],
+            "exampleCode": "Passband ripple = 1 dB\nStopband attenuation = 40 dB\nPassband edge = 1 kHz\nStopband edge = 1.5 kHz\nTransition width = 500 Hz\nThese values define an example low-pass filter design target.",
+            "quiz": [
+              {
+                "question": "Which specification describes variation in the passband gain?",
+                "options": ["Passband ripple", "Sampling period", "Bit rate", "Clock skew"],
+                "correctAnswer": 0,
+                "explanation": "Passband ripple measures the allowed amplitude variation within the passband."
+              },
+              {
+                "question": "Reducing transition width generally requires:",
+                "options": ["A lower filter order in every case", "A more selective and often higher-order filter", "No filter coefficients", "Removing the sampling process"],
+                "correctAnswer": 1,
+                "explanation": "A narrow transition band generally increases filter design complexity and required order."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "IIR Digital Filter Design",
+        "description": "Infinite impulse response filters and analog prototype transformations",
+        "pages": [
+          {
+            "title": "IIR Filter Characteristics",
+            "content": "Infinite Impulse Response filters use feedback, so their impulse response can theoretically continue indefinitely. Their transfer functions contain poles and zeros. IIR filters can achieve sharp frequency responses with relatively few coefficients compared with many FIR designs.\nCommon analog prototype families include Butterworth, Chebyshev Type I, Chebyshev Type II and elliptic filters. Butterworth provides a maximally flat passband, Chebyshev Type I permits passband ripple, Chebyshev Type II permits stopband ripple, and elliptic filters have ripple in both regions.",
+            "keyPoints": [
+              "IIR filters use feedback",
+              "IIR filters can use fewer coefficients",
+              "Butterworth has a maximally flat magnitude response",
+              "Chebyshev and elliptic designs allow ripple",
+              "IIR phase response is generally nonlinear"
+            ],
+            "exampleCode": "A first-order IIR low-pass filter:\ny[n] = 0.5x[n] + 0.5y[n−1]\n\nThe previous output contributes to the present output.\nThis feedback creates an infinite-duration impulse response.",
+            "quiz": [
+              {
+                "question": "Which filter prototype has a maximally flat passband?",
+                "options": ["Butterworth", "Chebyshev Type I", "Elliptic", "Notch"],
+                "correctAnswer": 0,
+                "explanation": "The Butterworth filter has a maximally flat magnitude response in the passband."
+              },
+              {
+                "question": "Why can IIR filters achieve sharp responses with fewer coefficients?",
+                "options": ["They use feedback", "They do not process samples", "They contain no poles", "They use only analog signals"],
+                "correctAnswer": 0,
+                "explanation": "Feedback allows IIR filters to achieve high selectivity with comparatively low order."
+              }
+            ]
+          },
+          {
+            "title": "Bilinear Transformation and Impulse Invariance",
+            "content": "Analog filter prototypes can be converted into digital IIR filters using transformation methods. Impulse invariance samples the analog impulse response and can introduce aliasing in the frequency domain. The bilinear transformation maps the analog frequency axis to the digital unit circle and avoids aliasing, but causes nonlinear frequency warping.\nThe bilinear transformation is s = (2/T)(z−1)/(z+1). Pre-warping is applied to critical analog frequencies so that the required digital cutoff frequency is preserved after transformation.",
+            "keyPoints": [
+              "Impulse invariance can cause frequency-domain aliasing",
+              "Bilinear transformation avoids aliasing",
+              "Bilinear transformation introduces frequency warping",
+              "Pre-warping compensates at specified frequencies",
+              "T represents the sampling interval"
+            ],
+            "exampleCode": "Pre-warping example:\nDigital cutoff ωc = 0.25π rad/sample\nSampling interval T = 1 s\nΩc = (2/T)tan(ωc/2)\nΩc = 2tan(0.125π)\nΩc ≈ 0.828 rad/s",
+            "quiz": [
+              {
+                "question": "The bilinear transformation avoids:",
+                "options": ["Frequency warping", "Aliasing", "All phase distortion", "Quantisation"],
+                "correctAnswer": 1,
+                "explanation": "It maps the analog frequency axis onto the digital unit circle without frequency-domain aliasing."
+              },
+              {
+                "question": "Pre-warping is used to compensate for:",
+                "options": ["Frequency warping", "Quantisation error", "Clock jitter", "Signal clipping"],
+                "correctAnswer": 0,
+                "explanation": "Pre-warping adjusts analog critical frequencies to preserve selected digital frequency specifications."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "FIR Digital Filter Design",
+        "description": "Finite impulse response filters and linear-phase design",
+        "pages": [
+          {
+            "title": "FIR Filter Characteristics",
+            "content": "Finite Impulse Response filters have no recursive feedback and produce outputs using a finite number of present and past input samples. Their impulse responses have a finite duration. FIR filters are always BIBO stable when their coefficients are finite because the impulse response is absolutely summable.\nSymmetric or antisymmetric FIR coefficients can provide exact linear phase. Linear phase is important in applications where preserving the relative timing of signal components is necessary, such as audio and data transmission.",
+            "keyPoints": [
+              "FIR filters have finite impulse responses",
+              "FIR filters are non-recursive in their standard form",
+              "Finite-coefficient FIR filters are BIBO stable",
+              "Symmetric or antisymmetric coefficients can provide linear phase",
+              "Linear-phase FIR group delay is constant"
+            ],
+            "exampleCode": "Four-point moving-average FIR:\ny[n] = (x[n] + x[n−1] + x[n−2] + x[n−3])/4\nh[n] = {0.25, 0.25, 0.25, 0.25}\nGroup delay = (N−1)/2 = 1.5 samples",
+            "quiz": [
+              {
+                "question": "Which filter type can provide exact linear phase?",
+                "options": ["IIR Butterworth", "FIR with symmetric coefficients", "IIR Chebyshev", "Analog RC filter"],
+                "correctAnswer": 1,
+                "explanation": "Symmetric FIR coefficients produce an exactly linear phase response under the appropriate FIR conditions."
+              },
+              {
+                "question": "A standard FIR filter is:",
+                "options": ["Always recursive", "Non-recursive", "Always unstable", "An analog-only circuit"],
+                "correctAnswer": 1,
+                "explanation": "A standard FIR structure uses a finite number of input samples without output feedback."
+              }
+            ]
+          },
+          {
+            "title": "Window-Based FIR Filter Design",
+            "content": "The window method designs FIR filters by truncating an ideal infinite-duration impulse response. A window function is multiplied by the ideal response to create a finite sequence of coefficients. Common windows include rectangular, Hann, Hamming and Blackman.\nThe choice of window affects main-lobe width and side-lobe level. A Hamming window generally provides lower side lobes than a rectangular window, while a Blackman window offers stronger side-lobe suppression at the cost of a wider main lobe.",
+            "keyPoints": [
+              "Window method truncates an ideal impulse response",
+              "Hann and Hamming windows taper sequence endpoints",
+              "Blackman windows provide stronger side-lobe suppression",
+              "Rectangular windows have relatively high side lobes",
+              "Window selection balances transition width and leakage"
+            ],
+            "exampleCode": "Ideal impulse response: hd[n]\nSelected window: w[n]\nDesigned FIR coefficients:\nh[n] = hd[n] × w[n]\n\nThe resulting finite coefficient sequence is used in the FIR difference equation.",
+            "quiz": [
+              {
+                "question": "The window method is used to:",
+                "options": ["Truncate an ideal impulse response", "Increase ADC resolution", "Remove the sampling clock", "Create analog voltage"],
+                "correctAnswer": 0,
+                "explanation": "The window method creates a finite-length approximation of an ideal impulse response."
+              },
+              {
+                "question": "Which window generally offers stronger side-lobe suppression than Hamming?",
+                "options": ["Rectangular", "Blackman", "No window", "Unit step"],
+                "correctAnswer": 1,
+                "explanation": "The Blackman window generally reduces side lobes more strongly, with a wider main lobe."
+              }
+            ]
+          },
+          {
+            "title": "Optimal FIR Filter Design",
+            "content": "Optimal FIR filter design aims to minimise the maximum weighted approximation error between a desired frequency response and the designed filter. The Parks–McClellan algorithm uses the Remez exchange method to produce equiripple FIR filters.\nFrequency-sampling design specifies desired frequency response samples and derives coefficients using an inverse DFT. The appropriate design method depends on filter specifications, available computation and whether a particular ripple or transition response is required.",
+            "keyPoints": [
+              "Parks–McClellan uses the Remez exchange algorithm",
+              "Equiripple design minimises maximum weighted error",
+              "Frequency-sampling uses specified frequency response samples",
+              "Filter order affects computational complexity",
+              "Weighting controls relative approximation importance"
+            ],
+            "exampleCode": "Desired low-pass response:\nPassband: 0 to 1 kHz\nStopband: 1.5 to 4 kHz\nPassband ripple: 1 dB\nStopband attenuation: 50 dB\nAn equiripple FIR design can be selected to satisfy these specifications.",
+            "quiz": [
+              {
+                "question": "The Parks–McClellan algorithm is associated with:",
+                "options": ["Optimal equiripple FIR design", "ADC conversion", "Analog modulation", "Sampling clock generation"],
+                "correctAnswer": 0,
+                "explanation": "Parks–McClellan uses the Remez exchange algorithm to design minimax equiripple FIR filters."
+              },
+              {
+                "question": "The frequency-sampling method starts by specifying:",
+                "options": ["Frequency response samples", "Only transistor widths", "Clock pulses", "ADC pin assignments"],
+                "correctAnswer": 0,
+                "explanation": "The desired response is specified at selected frequency points and converted into filter coefficients."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Real-Time Digital Signal Processing",
+        "description": "DSP processors, implementation and real-time constraints",
+        "pages": [
+          {
+            "title": "DSP Processor Architecture",
+            "content": "Digital Signal Processors are specialised processors designed to execute numerical signal-processing operations efficiently. They commonly support multiply-accumulate operations, efficient address generation, circular buffers and parallel data movement.\nA multiply-accumulate operation performs a multiplication and adds the result to an accumulator. This is a core operation in FIR filtering, convolution and many transform algorithms. DSP architectures may use fixed-point or floating-point arithmetic depending on accuracy, cost and performance requirements.",
+            "keyPoints": [
+              "MAC means multiply-accumulate",
+              "Circular buffers support efficient sample storage",
+              "DSP processors are optimised for numerical operations",
+              "Fixed-point processing can reduce hardware cost",
+              "Floating-point processing offers a wider dynamic range"
+            ],
+            "exampleCode": "FIR calculation:\ny[n] = Σ from k=0 to M−1 of h[k]x[n−k]\n\nFor each output sample:\n1. Multiply each input sample by its coefficient.\n2. Accumulate the products.\n3. Store the final result.",
+            "quiz": [
+              {
+                "question": "Which operation is fundamental to FIR filtering?",
+                "options": ["Multiply-accumulate", "Division only", "File compression", "Image rendering"],
+                "correctAnswer": 0,
+                "explanation": "FIR filtering requires repeated multiplication of samples by coefficients and accumulation of the results."
+              },
+              {
+                "question": "A circular buffer is useful because it:",
+                "options": ["Efficiently reuses memory for sample storage", "Increases analog frequency", "Eliminates all arithmetic", "Converts voltage to current"],
+                "correctAnswer": 0,
+                "explanation": "Circular buffering reuses a fixed memory region for continuously arriving samples."
+              }
+            ]
+          },
+          {
+            "title": "Fixed-Point and Floating-Point Implementation",
+            "content": "Fixed-point DSP represents numbers using a predetermined number of integer and fractional bits. It can be efficient on low-cost hardware, but scaling and overflow must be managed carefully. Floating-point DSP represents a wider range of magnitudes using a mantissa and exponent and is generally easier to use for algorithms with large dynamic ranges.\nQuantisation, rounding, saturation and finite word length can affect filter accuracy and stability. IIR implementations require particular care because coefficient quantisation can shift pole locations.",
+            "keyPoints": [
+              "Fixed-point arithmetic requires scaling",
+              "Floating-point supports a wider dynamic range",
+              "Finite word length introduces numerical errors",
+              "Saturation prevents arithmetic wraparound",
+              "IIR pole locations can change due to coefficient quantisation"
+            ],
+            "exampleCode": "Q15 representation:\nA signed 16-bit Q15 number has 15 fractional bits.\nRepresentable range is approximately −1 to 1 − 2^−15.\nValue 0.5 is represented by:\n0.5 × 32768 = 16384",
+            "quiz": [
+              {
+                "question": "Which arithmetic format provides a wider dynamic range in typical DSP implementations?",
+                "options": ["Floating-point", "Fixed-point only", "Binary integer only", "Unscaled integer"],
+                "correctAnswer": 0,
+                "explanation": "Floating-point representation supports a wide range of magnitudes through its exponent."
+              },
+              {
+                "question": "Why is coefficient quantisation important in IIR filters?",
+                "options": ["It can move poles and affect stability", "It removes all poles", "It changes the sampling theorem", "It makes every filter linear phase"],
+                "correctAnswer": 0,
+                "explanation": "Quantised coefficients change the denominator polynomial and can move poles outside the unit circle."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Multirate Digital Signal Processing",
+        "description": "Decimation, interpolation and sample-rate conversion",
+        "pages": [
+          {
+            "title": "Decimation and Interpolation",
+            "content": "Multirate DSP processes signals at different sampling rates to improve efficiency and support communication and audio systems. Decimation reduces the sampling rate by an integer factor M. Before downsampling, a low-pass anti-aliasing filter is applied to remove frequency components that could alias into the reduced bandwidth.\nInterpolation increases the sampling rate by an integer factor L. It inserts L−1 zero samples between original samples and then uses an interpolation low-pass filter to reconstruct the desired sequence and suppress spectral images.",
+            "keyPoints": [
+              "Decimation reduces sampling rate",
+              "Interpolation increases sampling rate",
+              "Downsampling requires anti-aliasing filtering",
+              "Upsampling requires interpolation filtering",
+              "Rational conversion combines interpolation and decimation"
+            ],
+            "exampleCode": "Input sampling rate = 48 kHz\nDecimation factor M = 3\nOutput sampling rate = 48/3 = 16 kHz\n\nFor interpolation factor L = 2:\nOutput rate = 16 × 2 = 32 kHz",
+            "quiz": [
+              {
+                "question": "Decimation by a factor of 4 changes a 48 kHz signal to:",
+                "options": ["192 kHz", "96 kHz", "12 kHz", "4 kHz"],
+                "correctAnswer": 2,
+                "explanation": "The new sampling rate is 48/4 = 12 kHz."
+              },
+              {
+                "question": "What is inserted during ideal interpolation by factor L?",
+                "options": ["L−1 zeros between samples", "L−1 random values", "Only one final sample", "No additional samples"],
+                "correctAnswer": 0,
+                "explanation": "Upsampling by L inserts L−1 zero-valued samples between successive original samples before filtering."
+              }
+            ]
+          },
+          {
+            "title": "Polyphase Filters and Sample Rate Conversion",
+            "content": "Polyphase decomposition reorganises filter coefficients into multiple branches. It allows filtering and rate conversion to be implemented efficiently by avoiding calculations that would later be discarded. Polyphase structures are especially useful in interpolation and decimation systems.\nA rational sample-rate converter changes the sampling rate by a ratio L/M, where L is the interpolation factor and M is the decimation factor. Such converters are used in audio interfaces, digital communication receivers and multimedia processing.",
+            "keyPoints": [
+              "Polyphase structures reduce unnecessary computations",
+              "L/M represents rational rate conversion",
+              "Interpolation occurs before decimation in a conceptual converter",
+              "Efficient implementation avoids processing discarded samples",
+              "Sample-rate conversion supports different system clock rates"
+            ],
+            "exampleCode": "Input sampling rate = 44.1 kHz\nInterpolation factor L = 160\nDecimation factor M = 147\nOutput rate = 44.1 × 160/147\nOutput rate = 48 kHz",
+            "quiz": [
+              {
+                "question": "A rational sample-rate converter changes the rate using:",
+                "options": ["L/M", "L + M only", "L × M only", "M − L only"],
+                "correctAnswer": 0,
+                "explanation": "The output-to-input sampling-rate ratio is L/M."
+              },
+              {
+                "question": "The main benefit of polyphase filtering is:",
+                "options": ["Reduced unnecessary computation", "Increased aliasing", "Removal of all coefficients", "Elimination of sampling"],
+                "correctAnswer": 0,
+                "explanation": "Polyphase implementations avoid calculations that would otherwise be discarded during rate conversion."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Correlation and Spectral Estimation",
+        "description": "Signal similarity, power spectra and frequency estimation",
+        "pages": [
+          {
+            "title": "Autocorrelation and Cross-Correlation",
+            "content": "Correlation measures the similarity between signals as one sequence is shifted relative to another. Autocorrelation compares a signal with a delayed version of itself. Cross-correlation compares two different signals. Correlation is used for signal detection, synchronisation, time-delay estimation and pattern recognition.\nFor deterministic sequences, cross-correlation can be defined as rxy[l] = Σ x[n]y*[n−l], where the star represents complex conjugation. Autocorrelation provides information about periodicity and signal structure.",
+            "keyPoints": [
+              "Autocorrelation compares a sequence with itself",
+              "Cross-correlation compares two sequences",
+              "Correlation helps estimate time delay",
+              "Autocorrelation is useful for periodicity detection",
+              "Complex correlation uses conjugation"
+            ],
+            "exampleCode": "x[n] = {1, 2, 1}\n\nAutocorrelation at zero lag:\nrxx[0] = 1² + 2² + 1²\nrxx[0] = 1 + 4 + 1 = 6",
+            "quiz": [
+              {
+                "question": "Autocorrelation compares:",
+                "options": ["A signal with a shifted version of itself", "Two unrelated clocks", "Only two frequencies", "An input with a random number"],
+                "correctAnswer": 0,
+                "explanation": "Autocorrelation measures similarity between a sequence and its delayed versions."
+              },
+              {
+                "question": "Cross-correlation is useful for:",
+                "options": ["Estimating relative time delay", "Increasing ADC bit depth", "Creating a sampling clock", "Removing all frequency components"],
+                "correctAnswer": 0,
+                "explanation": "The correlation peak can indicate the relative delay between two signals."
+              }
+            ]
+          },
+          {
+            "title": "Power Spectral Density",
+            "content": "Power spectral density (PSD) describes how the average power of a random or power signal is distributed across frequency. It is important in noise analysis, communication systems and sensor processing. For a wide-sense stationary random process, the PSD is related to its autocorrelation through the Wiener–Khinchin theorem.\nPractical PSD estimates can be obtained using periodogram and Welch methods. Welch estimation divides the signal into overlapping segments, applies a window and averages the individual periodograms to reduce estimate variability.",
+            "keyPoints": [
+              "PSD describes power distribution over frequency",
+              "PSD is related to autocorrelation",
+              "Periodogram estimates spectral power",
+              "Welch method averages windowed segment estimates",
+              "PSD is useful in noise and interference analysis"
+            ],
+            "exampleCode": "For a measured noise signal:\n1. Divide samples into overlapping blocks.\n2. Apply a Hann window to each block.\n3. Calculate the FFT of each block.\n4. Square the magnitude and scale appropriately.\n5. Average the periodograms to obtain a Welch PSD estimate.",
+            "quiz": [
+              {
+                "question": "The Wiener–Khinchin theorem relates PSD to:",
+                "options": ["Autocorrelation", "ADC resolution", "Clock jitter only", "Filter order only"],
+                "correctAnswer": 0,
+                "explanation": "The PSD is the Fourier transform of the autocorrelation function for a wide-sense stationary process."
+              },
+              {
+                "question": "Welch's method improves PSD estimates by:",
+                "options": ["Averaging segment periodograms", "Removing the sampling process", "Using one unwindowed sample", "Reducing the signal to one bit"],
+                "correctAnswer": 0,
+                "explanation": "Welch's method averages estimates from overlapping windowed segments to reduce variance."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Adaptive Digital Filters",
+        "description": "Adaptive algorithms and noise cancellation",
+        "pages": [
+          {
+            "title": "Adaptive Filter Fundamentals",
+            "content": "An adaptive filter automatically adjusts its coefficients according to an error signal or changing operating conditions. Unlike a fixed filter, it can learn an appropriate response from incoming data. Adaptive filters are used in echo cancellation, noise reduction, channel equalisation and system identification.\nThe general adaptive structure contains an input, adjustable filter, desired response, error calculation and coefficient update algorithm. The objective is usually to minimise a cost function such as mean squared error.",
+            "keyPoints": [
+              "Adaptive filters update coefficients automatically",
+              "Error signal guides coefficient adjustment",
+              "Mean squared error is a common optimisation objective",
+              "Applications include echo and noise cancellation",
+              "Convergence speed and stability are important design factors"
+            ],
+            "exampleCode": "Adaptive filtering concept:\nInput x[n] → Adaptive filter → y[n]\nDesired signal d[n]\nError e[n] = d[n] − y[n]\nCoefficient update uses e[n] and input samples.",
+            "quiz": [
+              {
+                "question": "What guides coefficient updates in a typical adaptive filter?",
+                "options": ["Error signal", "Display brightness", "File name", "Sampling label"],
+                "correctAnswer": 0,
+                "explanation": "The error between desired and actual outputs is used to adjust the filter coefficients."
+              },
+              {
+                "question": "Which is a common application of adaptive filtering?",
+                "options": ["Echo cancellation", "Static resistor manufacturing", "Memory addressing only", "Clock display"],
+                "correctAnswer": 0,
+                "explanation": "Adaptive filters can estimate and remove echoes in communication and audio systems."
+              }
+            ]
+          },
+          {
+            "title": "LMS and RLS Algorithms",
+            "content": "The Least Mean Squares algorithm updates filter coefficients using an estimate of the gradient of the mean squared error. It is simple and computationally efficient, but its convergence rate depends on the input signal statistics and step size. An excessively large step size can cause instability, while a very small value can produce slow convergence.\nRecursive Least Squares uses a recursive estimation procedure and typically converges faster than LMS, but requires greater computational resources. RLS is useful when rapid adaptation is important.",
+            "keyPoints": [
+              "LMS is simple and computationally efficient",
+              "Step size controls LMS adaptation behaviour",
+              "Large LMS step size can cause instability",
+              "RLS generally converges faster than LMS",
+              "RLS requires more computation and memory"
+            ],
+            "exampleCode": "LMS update:\nw[n+1] = w[n] + μe[n]x[n]\n\nWhere:\nw = coefficient vector\nμ = step size\ne[n] = desired output − actual output\nx[n] = input vector",
+            "quiz": [
+              {
+                "question": "Which algorithm is generally simpler to implement?",
+                "options": ["LMS", "RLS", "FFT only", "DFT only"],
+                "correctAnswer": 0,
+                "explanation": "LMS uses a relatively simple gradient-based coefficient update."
+              },
+              {
+                "question": "An excessively large LMS step size can lead to:",
+                "options": ["Instability", "Guaranteed perfect convergence", "Zero computation", "Infinite ADC resolution"],
+                "correctAnswer": 0,
+                "explanation": "A large adaptation step can cause coefficient oscillation or divergence."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "DSP Applications and Practical Laboratory",
+        "description": "Real-world applications and signal-processing experiments",
+        "pages": [
+          {
+            "title": "DSP in Audio and Speech Processing",
+            "content": "Digital signal processing is widely used in audio recording, speech enhancement, noise suppression, equalisation and voice communication. Audio signals are sampled, quantised and processed using digital filters and transform algorithms. Spectral analysis helps identify frequency components associated with speech and music.\nSpeech processing applications include voice activity detection, feature extraction, speech recognition and noise reduction. Short-time Fourier transform (STFT) analysis examines how the spectrum changes over time by applying the DFT to overlapping windowed frames.",
+            "keyPoints": [
+              "DSP supports audio enhancement and equalisation",
+              "Speech recognition uses extracted signal features",
+              "STFT provides time-frequency analysis",
+              "Noise reduction can use adaptive and spectral methods",
+              "Windowed frames help analyse changing signals"
+            ],
+            "exampleCode": "Audio analysis workflow:\n1. Record speech at 16 kHz.\n2. Divide audio into short overlapping frames.\n3. Apply a Hann window.\n4. Calculate the FFT of each frame.\n5. Display the spectrogram to inspect speech frequencies.",
+            "quiz": [
+              {
+                "question": "Which transform is commonly used to study changing frequency content over time?",
+                "options": ["STFT", "DC conversion", "Binary addition", "Only the inverse Z-transform"],
+                "correctAnswer": 0,
+                "explanation": "The short-time Fourier transform calculates spectra over successive signal frames."
+              },
+              {
+                "question": "Which application uses DSP to suppress unwanted environmental sounds?",
+                "options": ["Noise reduction", "Memory allocation", "Voltage regulation only", "Image printing"],
+                "correctAnswer": 0,
+                "explanation": "Digital filtering and adaptive algorithms are commonly used for noise reduction."
+              }
+            ]
+          },
+          {
+            "title": "DSP in Communication and Biomedical Systems",
+            "content": "Communication systems use DSP for modulation, demodulation, channel equalisation, synchronisation and error detection. OFDM uses FFT and IFFT processing to support multicarrier transmission. Digital receivers use filtering and spectral estimation to recover information from noisy received signals.\nBiomedical DSP processes signals such as ECG, EEG and EMG. Filters remove baseline drift and unwanted interference, while feature extraction supports analysis of heart activity, brain signals and muscle activity. DSP is also used in medical imaging and patient monitoring.",
+            "keyPoints": [
+              "DSP supports digital modulation and demodulation",
+              "OFDM uses FFT and IFFT operations",
+              "Equalisation compensates for channel distortion",
+              "ECG and EEG signals require noise filtering",
+              "Biomedical DSP supports monitoring and analysis"
+            ],
+            "exampleCode": "ECG signal processing workflow:\n1. Acquire ECG samples using an ADC.\n2. Apply a suitable band-pass filter.\n3. Suppress power-line interference using a notch filter if required.\n4. Detect candidate R peaks.\n5. Calculate intervals for heart-rate analysis.",
+            "quiz": [
+              {
+                "question": "Which DSP algorithm is widely used in OFDM systems?",
+                "options": ["FFT", "Only moving average", "Binary search", "Sorting"],
+                "correctAnswer": 0,
+                "explanation": "FFT and IFFT operations perform efficient conversion between time-domain and subcarrier-domain representations."
+              },
+              {
+                "question": "Which signal is commonly processed in biomedical DSP?",
+                "options": ["ECG", "Only supply voltage", "Clock pulse", "Printer signal"],
+                "correctAnswer": 0,
+                "explanation": "ECG is a biomedical signal used to monitor electrical activity of the heart."
+              }
+            ]
+          },
+          {
+            "title": "Practical DSP Experiments Using Python",
+            "content": "Python provides a convenient environment for learning DSP using NumPy, SciPy and Matplotlib. Students can generate sampled signals, calculate FFTs, visualise spectra, design digital filters and compare their responses. These experiments connect mathematical concepts with practical signal-processing behaviour.\nA useful laboratory workflow includes generating test signals, adding noise, applying filters, measuring the output and comparing time-domain and frequency-domain plots. Students should also examine sampling frequency, FFT length, filter order and numerical precision.",
+            "keyPoints": [
+              "NumPy supports numerical signal processing",
+              "SciPy provides digital filter design functions",
+              "Matplotlib displays waveforms and spectra",
+              "FFT plots help identify frequency components",
+              "Experiments help verify filter specifications"
+            ],
+            "exampleCode": "import numpy as np\nfrom scipy.signal import butter, filtfilt\n\nfs = 1000\n t = np.arange(0, 1, 1/fs)\nx = np.sin(2*np.pi*50*t) + 0.5*np.sin(2*np.pi*200*t)\n\nb, a = butter(4, 100, fs=fs, btype='low')\ny = filtfilt(b, a, x)\n\nspectrum = np.fft.rfft(y)\nfrequencies = np.fft.rfftfreq(len(y), 1/fs)\nprint(frequencies[np.argmax(np.abs(spectrum))])",
+            "quiz": [
+              {
+                "question": "Which Python library provides common digital filter design functions?",
+                "options": ["SciPy", "Tkinter only", "Pygame only", "Requests"],
+                "correctAnswer": 0,
+                "explanation": "SciPy's signal module provides functions for digital filter design and signal processing."
+              },
+              {
+                "question": "Which NumPy function calculates the real-input one-dimensional FFT?",
+                "options": ["numpy.rfft", "numpy.sort", "numpy.mean", "numpy.zeros"],
+                "correctAnswer": 0,
+                "explanation": "numpy.fft.rfft computes the FFT for real-valued input and returns the non-redundant frequency components."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      {
+        "question": "What is Digital Signal Processing?",
+        "answer": "Digital Signal Processing is the mathematical and computational processing of sampled signals using algorithms and digital hardware to analyse, modify, filter or extract useful information.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between an analog and a digital signal?",
+        "answer": "An analog signal is continuous in time and amplitude, whereas a digital signal is represented by discrete-time samples with quantised amplitude values.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the sampling theorem?",
+        "answer": "A band-limited signal with maximum frequency fm can be reconstructed theoretically when sampled at a rate greater than twice fm, provided the required reconstruction conditions are met.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is aliasing?",
+        "answer": "Aliasing occurs when a signal is sampled below the required Nyquist rate, causing different analog frequencies to become indistinguishable in the sampled signal.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between sampling and quantisation?",
+        "answer": "Sampling discretises the time axis by measuring a signal at regular intervals. Quantisation maps the measured amplitudes to a finite set of digital levels.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between DTFT and DFT?",
+        "answer": "The DTFT gives a continuous periodic spectrum for a discrete-time sequence. The DFT provides a finite number of equally spaced frequency samples and can be computed efficiently using an FFT.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between DFT and FFT?",
+        "answer": "The DFT is a mathematical transform that converts a sequence into frequency-domain samples. The FFT is an efficient algorithm for calculating the DFT, reducing computational complexity from O(N²) to O(N log N).",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why is the FFT faster than the direct DFT?",
+        "answer": "The FFT exploits symmetry and periodicity in complex exponentials and reuses intermediate calculations by dividing a large transform into smaller transforms.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is a twiddle factor?",
+        "answer": "A twiddle factor is a complex exponential WN^k = e^(−j2πk/N) used in FFT butterfly computations to combine intermediate results.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between radix-2 DIT and DIF FFT?",
+        "answer": "In a common iterative radix-2 implementation, DIT uses bit-reversed input and natural-order output, whereas DIF uses natural-order input and bit-reversed output.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is spectral leakage?",
+        "answer": "Spectral leakage is the spreading of signal energy into neighbouring frequency bins when a finite observation window does not contain an integer number of signal periods. Applying an appropriate window reduces leakage.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why is zero-padding used in DFT analysis?",
+        "answer": "Zero-padding increases the number of evaluated frequency points and provides a denser sampled spectrum. It does not increase the true resolving power determined by the observation duration.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is circular convolution?",
+        "answer": "Circular convolution treats finite sequences as periodic and wraps samples around at the transform length. It is the time-domain operation corresponding to multiplication of DFT spectra.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "How can linear convolution be calculated using the DFT?",
+        "answer": "Zero-pad the input sequences to a transform length of at least N1 + N2 − 1, multiply their DFTs and apply the inverse DFT.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the Z-transform?",
+        "answer": "The Z-transform maps a discrete-time sequence into a complex variable domain and is useful for analysing difference equations, transfer functions, poles, zeros and stability.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the region of convergence?",
+        "answer": "The region of convergence is the set of complex z values for which the Z-transform summation converges.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What are poles and zeros of a digital filter?",
+        "answer": "Zeros are roots of the transfer-function numerator and poles are roots of its denominator. Their locations determine the frequency response and important stability characteristics.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between FIR and IIR filters?",
+        "answer": "FIR filters have finite impulse responses and generally use no feedback. IIR filters use feedback and have theoretically infinite impulse responses.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "When would you choose an FIR filter over an IIR filter?",
+        "answer": "Choose an FIR filter when exact linear phase, predictable stability and straightforward implementation are important, particularly when additional computation and delay are acceptable.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why are IIR filters computationally efficient?",
+        "answer": "IIR filters use feedback, allowing sharp frequency responses to be achieved with relatively low filter order and fewer coefficients than many comparable FIR designs.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why is a Butterworth filter used?",
+        "answer": "A Butterworth filter provides a maximally flat magnitude response in the passband and is useful when a smooth amplitude response is required.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the bilinear transformation?",
+        "answer": "The bilinear transformation converts an analog transfer function into a digital transfer function using s = (2/T)(z−1)/(z+1). It avoids aliasing but introduces nonlinear frequency warping.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is pre-warping?",
+        "answer": "Pre-warping adjusts selected analog critical frequencies before applying the bilinear transformation so that specified digital cutoff frequencies are preserved.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "Why can an FIR filter provide linear phase?",
+        "answer": "Symmetric or antisymmetric FIR coefficients produce a frequency response with linear phase under the appropriate FIR design conditions.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the Parks–McClellan algorithm?",
+        "answer": "It is an optimal FIR filter design algorithm based on the Remez exchange method that produces a minimax weighted equiripple approximation to a desired frequency response.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is group delay?",
+        "answer": "Group delay is the negative derivative of phase with respect to angular frequency. It describes the delay of the signal envelope or narrowband components through a system.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is a DSP processor?",
+        "answer": "A DSP processor is a specialised processor optimised for numerical operations such as multiply-accumulate, filtering, convolution and transform calculations.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between fixed-point and floating-point DSP?",
+        "answer": "Fixed-point DSP uses a predetermined binary scaling and can be efficient in low-cost hardware. Floating-point DSP supports a wider dynamic range and simplifies many numerical calculations.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is decimation?",
+        "answer": "Decimation reduces a signal's sampling rate by an integer factor, usually after low-pass filtering to prevent aliasing.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is interpolation?",
+        "answer": "Interpolation increases the sampling rate by inserting additional samples, typically zeros, followed by low-pass filtering to reconstruct the desired signal.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a polyphase filter?",
+        "answer": "A polyphase filter is a rearranged filter structure that separates coefficients into branches to reduce unnecessary computations, especially in multirate signal processing.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the LMS algorithm?",
+        "answer": "Least Mean Squares is an adaptive filtering algorithm that updates filter coefficients using the estimated gradient of the mean squared error between the desired and actual outputs.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between LMS and RLS?",
+        "answer": "LMS uses a computationally simple gradient-based update, while RLS uses recursive least-squares estimation and generally converges faster at a higher computational and memory cost.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is autocorrelation?",
+        "answer": "Autocorrelation measures the similarity of a signal with a delayed version of itself and is useful for periodicity detection and spectral estimation.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is power spectral density?",
+        "answer": "Power spectral density describes how the average power of a signal or random process is distributed across frequency.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the Welch method?",
+        "answer": "Welch's method estimates power spectral density by dividing a signal into overlapping windowed segments, calculating their periodograms and averaging the results.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the STFT?",
+        "answer": "The short-time Fourier transform calculates Fourier transforms over successive windowed signal frames, allowing time-varying frequency content to be analysed.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "How is DSP used in biomedical applications?",
+        "answer": "DSP is used to filter and analyse ECG, EEG and EMG signals, detect signal features, suppress interference and support medical monitoring and diagnostic workflows.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "How is FFT used in OFDM communication?",
+        "answer": "The transmitter uses IFFT to generate a time-domain multicarrier signal from subcarrier symbols, while the receiver uses FFT to recover the individual subcarrier values.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What are finite word-length effects?",
+        "answer": "Finite word-length effects are numerical errors caused by limited precision in digital hardware, including quantisation, rounding, overflow and coefficient representation errors.",
+        "difficulty": "advanced"
+      }
+    ]
+  }
+}

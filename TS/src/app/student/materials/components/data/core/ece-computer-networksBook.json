@@ -1,0 +1,2562 @@
+
+{
+  "ece-computer-networks": {
+    "subtitle": "Layers, Protocols and the Internet",
+    "chapters": [
+      {
+        "title": "Network Models and Architecture",
+        "description": "Fundamentals of network communication, OSI architecture and TCP/IP models",
+        "pages": [
+          {
+            "title": "Introduction to Computer Networks",
+            "content": "A computer network is a collection of interconnected devices that communicate and share information through communication links. Devices such as computers, servers, smartphones, printers and routers exchange data using standard communication protocols. Networks support resource sharing, communication, distributed computing and access to online services.\nA network consists of end devices, intermediate devices, transmission media and protocols. End devices generate or consume information. Intermediate devices forward data between network segments. Transmission media may be wired, such as twisted-pair cable and optical fibre, or wireless, such as radio waves. Protocols define the rules for communication.\nNetworks can be classified by geographical coverage. A Personal Area Network (PAN) connects devices within a small personal area. A Local Area Network (LAN) connects devices within a building or campus. A Metropolitan Area Network (MAN) spans a city or metropolitan region. A Wide Area Network (WAN) connects geographically separated networks.",
+            "keyPoints": [
+              "A network enables communication and resource sharing",
+              "End devices generate and receive data",
+              "Routers and switches are intermediate networking devices",
+              "LAN generally covers a limited geographical area",
+              "WAN connects networks over large geographical distances",
+              "Protocols establish common communication rules"
+            ],
+            "exampleCode": "Example: College computer network\n\nStudent PCs → Access Switch → Core Switch\n                              ↓\n                         Router/Firewall\n                              ↓\n                           Internet\n\nThe access switch connects student computers.\nThe core switch aggregates campus traffic.\nThe router connects the campus to external networks.",
+            "quiz": [
+              {
+                "question": "Which network generally connects devices within a building?",
+                "options": [
+                  "WAN",
+                  "LAN",
+                  "MAN",
+                  "Satellite network"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A Local Area Network connects devices within a limited geographical area such as a building, office or campus."
+              },
+              {
+                "question": "Which component forwards packets between different IP networks?",
+                "options": [
+                  "Hub",
+                  "Repeater",
+                  "Router",
+                  "Network cable"
+                ],
+                "correctAnswer": 2,
+                "explanation": "A router uses network-layer addressing and routing information to forward packets between networks."
+              }
+            ]
+          },
+          {
+            "title": "The OSI Reference Model",
+            "content": "The Open Systems Interconnection model divides network communication into seven layers. Each layer performs specific functions and provides services to the layer above it. This layered architecture simplifies network design, troubleshooting and interoperability.\nLayer 1 - Physical: Transmits raw bits through a communication medium. It defines electrical, optical and radio characteristics, connectors and signalling.\nLayer 2 - Data Link: Provides framing, MAC addressing, medium access and error detection. Ethernet and Wi-Fi contain data-link functionality.\nLayer 3 - Network: Provides logical addressing and routing. IP is the primary network-layer protocol.\nLayer 4 - Transport: Provides end-to-end communication, segmentation, reliability and flow control. TCP and UDP operate here.\nLayer 5 - Session: Establishes, manages and terminates communication sessions.\nLayer 6 - Presentation: Handles data representation, encoding, compression and encryption-related transformations.\nLayer 7 - Application: Provides network services used by applications, such as web browsing, email and file transfer.",
+            "keyPoints": [
+              "The OSI model contains seven layers",
+              "Physical layer transmits raw bits",
+              "Data Link layer uses frames and MAC addresses",
+              "Network layer uses logical addressing and routing",
+              "Transport layer supports end-to-end communication",
+              "Application layer provides services to user applications"
+            ],
+            "exampleCode": "OSI layers from top to bottom:\n\n7. Application  - HTTP, DNS, SMTP\n6. Presentation - Encoding and data representation\n5. Session      - Session management\n4. Transport    - TCP, UDP\n3. Network      - IP and routing\n2. Data Link    - Ethernet frames and MAC\n1. Physical     - Electrical, optical and radio signals\n\nTypical data units:\nTransport: Segment or datagram\nNetwork: Packet\nData Link: Frame\nPhysical: Bits",
+            "quiz": [
+              {
+                "question": "Routing is primarily performed at which OSI layer?",
+                "options": [
+                  "Data Link",
+                  "Network",
+                  "Transport",
+                  "Session"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The network layer performs logical addressing and selects routes for packets."
+              },
+              {
+                "question": "Which OSI layer is responsible for transmitting raw bits?",
+                "options": [
+                  "Physical",
+                  "Application",
+                  "Transport",
+                  "Presentation"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The physical layer transmits bits through the physical communication medium."
+              }
+            ]
+          },
+          {
+            "title": "TCP/IP Model and Encapsulation",
+            "content": "The TCP/IP model is the practical networking architecture used by the Internet. It is commonly represented using four layers: Link, Internet, Transport and Application. The Link layer handles communication over the local network. The Internet layer provides IP addressing and packet forwarding. The Transport layer provides communication between application processes. The Application layer provides services such as web access, name resolution and email.\nEncapsulation occurs when data moves down the protocol stack. Each layer adds information required by its corresponding protocol. For example, an HTTP message may be placed inside a TCP segment, which is placed inside an IP packet, which is carried inside an Ethernet frame. At the destination, decapsulation removes the corresponding headers.\nThe TCP/IP model combines several functions represented separately in the OSI model. The OSI model is useful for learning and troubleshooting, while TCP/IP describes the architecture used in real Internet communication.",
+            "keyPoints": [
+              "TCP/IP commonly uses four conceptual layers",
+              "IP operates at the Internet layer",
+              "TCP and UDP operate at the Transport layer",
+              "Ethernet and Wi-Fi provide Link-layer functions",
+              "Encapsulation adds protocol information",
+              "Decapsulation removes protocol headers at the receiver"
+            ],
+            "exampleCode": "HTTP request encapsulation:\n\nHTTP message\n     ↓\nTCP segment\n     ↓\nIP packet\n     ↓\nEthernet frame\n     ↓\nPhysical transmission\n\nAt the receiver:\nEthernet frame → IP packet → TCP segment → HTTP message",
+            "quiz": [
+              {
+                "question": "Which protocol operates at the Internet layer of TCP/IP?",
+                "options": [
+                  "HTTP",
+                  "IP",
+                  "SMTP",
+                  "FTP"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Internet Protocol provides logical addressing and packet delivery at the Internet layer."
+              },
+              {
+                "question": "What happens during encapsulation?",
+                "options": [
+                  "Headers are added as data moves down the stack",
+                  "All network addresses are removed",
+                  "The physical cable is disconnected",
+                  "Data is converted into an analog-only format"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Each protocol layer adds its own control information to prepare data for transmission."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Physical Layer and Transmission Media",
+        "description": "Communication channels, signals, bandwidth and physical networking technologies",
+        "pages": [
+          {
+            "title": "Transmission Media",
+            "content": "Transmission media provide the physical path through which information travels between networking devices. They are classified into guided and unguided media. Guided media use a physical cable, while unguided media transmit signals through free space.\nTwisted-pair cables contain insulated copper conductors twisted together to reduce electromagnetic interference. UTP is widely used in Ethernet LANs, while shielded twisted-pair cable provides additional protection against interference. Coaxial cable contains a central conductor, insulation, shielding and an outer jacket. Optical fibre transmits information using light through a glass or plastic core.\nUnguided media include radio waves, microwaves, infrared and satellite communication. Wireless technologies provide mobility but may experience interference, fading and signal attenuation.",
+            "keyPoints": [
+              "Guided media use a physical transmission path",
+              "Unguided media transmit through free space",
+              "Twisted-pair cable is widely used in Ethernet",
+              "Coaxial cable includes electromagnetic shielding",
+              "Optical fibre provides high bandwidth",
+              "Wireless links are affected by interference and fading"
+            ],
+            "exampleCode": "Transmission media comparison:\n\nUTP Cable:\nCopper signals → Low-cost LAN connectivity\n\nCoaxial Cable:\nCentral conductor → Insulation → Shield\n\nOptical Fibre:\nElectrical data → Optical transmitter\nLight through fibre → Optical receiver\n\nWireless:\nAntenna → Radio propagation → Receiving antenna",
+            "quiz": [
+              {
+                "question": "Which medium transmits information using light?",
+                "options": [
+                  "UTP cable",
+                  "Coaxial cable",
+                  "Optical fibre",
+                  "Telephone copper pair"
+                ],
+                "correctAnswer": 2,
+                "explanation": "Optical fibre carries information using light pulses travelling through its core."
+              },
+              {
+                "question": "Why are conductors twisted in twisted-pair cables?",
+                "options": [
+                  "To increase cable weight",
+                  "To reduce electromagnetic interference",
+                  "To eliminate IP addresses",
+                  "To convert Ethernet into Wi-Fi"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Twisting helps reduce electromagnetic interference and crosstalk between wire pairs."
+              }
+            ]
+          },
+          {
+            "title": "Signals, Bandwidth and Data Rate",
+            "content": "Information is transmitted using electrical, optical or electromagnetic signals. A signal may be analog or digital. Analog signals vary continuously, while digital signals represent information using discrete levels. Important signal characteristics include amplitude, frequency, phase and wavelength.\nBandwidth describes the range of frequencies a channel can carry. Data rate measures the number of bits transmitted per second. These are related but not identical quantities. A channel's achievable data rate depends on bandwidth, signal-to-noise ratio, modulation and coding.\nThe Nyquist formula for an ideal noiseless channel gives the maximum signalling rate in terms of bandwidth and the number of discrete signal levels. Shannon capacity provides a theoretical upper bound for a noisy channel using bandwidth and signal-to-noise ratio.",
+            "keyPoints": [
+              "Amplitude represents signal strength",
+              "Frequency is measured in hertz",
+              "Bandwidth is a frequency range",
+              "Data rate is measured in bits per second",
+              "Noise reduces achievable channel capacity",
+              "Signal-to-noise ratio affects communication performance"
+            ],
+            "exampleCode": "Shannon capacity:\nC = B log2(1 + S/N)\n\nBandwidth B = 1 MHz\nSignal-to-noise ratio S/N = 15\n\nC = 1,000,000 × log2(16)\nC = 4,000,000 bits/second\nC = 4 Mbps",
+            "quiz": [
+              {
+                "question": "The unit of data transmission rate is:",
+                "options": [
+                  "Hertz",
+                  "Bits per second",
+                  "Ohms",
+                  "Volts per metre"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Data rate measures the number of bits transmitted per second."
+              },
+              {
+                "question": "Which formula estimates the theoretical capacity of a noisy channel?",
+                "options": [
+                  "Ohm's law",
+                  "Shannon capacity formula",
+                  "Newton's law",
+                  "Kirchhoff's current law"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Shannon capacity relates bandwidth and signal-to-noise ratio to the maximum theoretical channel data rate."
+              }
+            ]
+          },
+          {
+            "title": "Multiplexing Techniques",
+            "content": "Multiplexing allows multiple communication channels or information streams to share a common transmission medium. Frequency Division Multiplexing allocates different frequency bands to separate signals. Time Division Multiplexing assigns different time slots to users. Wavelength Division Multiplexing uses different optical wavelengths in fibre communication.\nCode Division Multiple Access allows multiple users to share a channel using distinguishable spreading codes. Orthogonal Frequency Division Multiplexing divides a high-rate data stream among multiple orthogonal subcarriers. Multiplexing improves medium utilisation and supports large-scale communication systems.",
+            "keyPoints": [
+              "FDM separates channels by frequency",
+              "TDM separates channels by time",
+              "WDM uses different optical wavelengths",
+              "CDMA uses spreading codes",
+              "OFDM uses multiple orthogonal subcarriers",
+              "Multiplexing improves shared-channel utilisation"
+            ],
+            "exampleCode": "TDM illustration:\n\nFrame 1: | User A | User B | User C |\nFrame 2: | User A | User B | User C |\nFrame 3: | User A | User B | User C |\n\nEach user receives an assigned time slot.",
+            "quiz": [
+              {
+                "question": "Which multiplexing method uses different frequency bands?",
+                "options": [
+                  "TDM",
+                  "FDM",
+                  "WDM",
+                  "Packet switching"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Frequency Division Multiplexing assigns separate frequency bands to different signals."
+              },
+              {
+                "question": "Which technique is commonly used to combine multiple optical channels in a fibre?",
+                "options": [
+                  "WDM",
+                  "CSMA/CD",
+                  "ARP",
+                  "DHCP"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Wavelength Division Multiplexing carries multiple optical channels using different wavelengths."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Data Link Layer and Ethernet",
+        "description": "Framing, MAC addressing, Ethernet switching and error detection",
+        "pages": [
+          {
+            "title": "Data Link Layer Fundamentals",
+            "content": "The data link layer provides node-to-node delivery across a local communication link. It organises network-layer packets into frames and uses physical or MAC addresses to identify devices on a local network. Its responsibilities include framing, medium access, error detection and, in some technologies, flow control.\nA frame generally contains a header, payload and trailer. The header contains control fields and addressing information. The payload carries upper-layer data. The trailer may contain an error-detection field such as a Frame Check Sequence. Ethernet uses a Cyclic Redundancy Check to detect transmission errors.\nThe data link layer is often divided into Logical Link Control and Media Access Control sublayers in traditional IEEE descriptions. MAC controls access to the shared medium and identifies interfaces using MAC addresses.",
+            "keyPoints": [
+              "Data link layer provides local link delivery",
+              "Frames are the data units of this layer",
+              "MAC addresses identify network interfaces",
+              "Ethernet uses a Frame Check Sequence",
+              "Framing separates one data unit from another",
+              "Error detection identifies corrupted frames"
+            ],
+            "exampleCode": "Simplified Ethernet frame:\n\n| Destination MAC | Source MAC | Type/Length |\n| Payload | Frame Check Sequence |\n\nDestination MAC identifies the receiving interface.\nSource MAC identifies the sending interface.\nFCS helps detect transmission errors.",
+            "quiz": [
+              {
+                "question": "What is the data unit of the data link layer?",
+                "options": [
+                  "Bit",
+                  "Frame",
+                  "Segment",
+                  "Application message"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The data link layer organises data into frames for transmission across a local link."
+              },
+              {
+                "question": "What does an Ethernet MAC address identify?",
+                "options": [
+                  "A network interface",
+                  "A DNS server name",
+                  "A TCP connection",
+                  "A web page"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A MAC address is used to identify a network interface at the data link layer."
+              }
+            ]
+          },
+          {
+            "title": "Ethernet Technology and Switching",
+            "content": "Ethernet is a widely used family of wired LAN technologies defined by IEEE 802.3. It supports different speeds and physical media, including copper and optical fibre. Ethernet frames contain source and destination MAC addresses, a type or length field, payload and an error-checking field.\nAn Ethernet switch learns source MAC addresses by examining incoming frames and associating addresses with switch ports. When a frame arrives, the switch checks its destination MAC address. If the destination is known, the frame is forwarded to the corresponding port. If the destination is unknown, the switch generally floods the frame within the relevant VLAN, excluding the incoming port. Broadcast frames are also forwarded within the broadcast domain.\nModern switched Ethernet commonly operates in full-duplex mode, allowing simultaneous transmission and reception. Traditional shared half-duplex Ethernet used CSMA/CD, but this is not required for normal full-duplex switched links.",
+            "keyPoints": [
+              "Ethernet is specified by IEEE 802.3",
+              "Switches learn source MAC addresses",
+              "Known unicast frames are forwarded to a selected port",
+              "Unknown destinations may be flooded within a VLAN",
+              "Full-duplex Ethernet supports simultaneous send and receive",
+              "Traditional half-duplex Ethernet used CSMA/CD"
+            ],
+            "exampleCode": "Switch MAC learning:\n\nPC-A sends a frame from MAC AA:AA\nSwitch receives the frame on Port 1\nSwitch learns:\nAA:AA → Port 1\n\nPC-B sends a frame from MAC BB:BB\nSwitch learns:\nBB:BB → Port 2\n\nThe switch can now forward known unicast traffic to the correct port.",
+            "quiz": [
+              {
+                "question": "Which IEEE standard family defines Ethernet?",
+                "options": [
+                  "IEEE 802.3",
+                  "IEEE 802.11",
+                  "IEEE 802.15",
+                  "IEEE 802.16"
+                ],
+                "correctAnswer": 0,
+                "explanation": "IEEE 802.3 defines Ethernet wired LAN technologies."
+              },
+              {
+                "question": "How does an Ethernet switch learn MAC addresses?",
+                "options": [
+                  "By reading source MAC addresses of incoming frames",
+                  "By reading only DNS records",
+                  "By checking website URLs",
+                  "By assigning TCP ports"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A switch records the source MAC address and the port on which the frame arrived."
+              }
+            ]
+          },
+          {
+            "title": "Error Detection and Correction",
+            "content": "Data transmission may be affected by noise, interference and physical link problems. Error detection techniques help identify corrupted data. Parity adds a bit to make the number of ones even or odd. A checksum adds groups of data and transmits a complement of the result. Cyclic Redundancy Check treats data as a polynomial and calculates a remainder using a generator polynomial.\nError correction techniques add enough redundancy to identify and correct certain errors without retransmission. Hamming codes can correct single-bit errors under suitable coding conditions. Forward Error Correction is useful in wireless and satellite systems where retransmission may be expensive or delayed.\nAutomatic Repeat reQuest combines error detection with acknowledgement and retransmission. Stop-and-Wait ARQ sends one frame and waits for acknowledgement, while sliding-window protocols allow multiple frames to be in transit.",
+            "keyPoints": [
+              "Parity provides simple error detection",
+              "CRC is effective for detecting burst errors",
+              "Hamming codes can correct single-bit errors",
+              "ARQ uses acknowledgements and retransmissions",
+              "Stop-and-Wait allows one outstanding frame",
+              "Sliding-window protocols improve link utilisation"
+            ],
+            "exampleCode": "Hamming code parity-bit calculation:\n\nData bits m = 4\nParity bits r must satisfy:\n2^r ≥ m + r + 1\n\nFor r = 3:\n2^3 = 8\n4 + 3 + 1 = 8\n\nTherefore 3 parity bits are sufficient.\nThe resulting code is Hamming(7,4).",
+            "quiz": [
+              {
+                "question": "Which technique is widely used for Ethernet frame error detection?",
+                "options": [
+                  "CRC",
+                  "DNS",
+                  "DHCP",
+                  "NAT"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Ethernet uses a CRC-based Frame Check Sequence to detect corrupted frames."
+              },
+              {
+                "question": "Which technique can correct a single-bit error in a suitable Hamming code?",
+                "options": [
+                  "Hamming coding",
+                  "Simple routing",
+                  "MAC learning",
+                  "Port forwarding"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Hamming codes add structured redundancy that can identify and correct single-bit errors."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "IP Addressing and Subnetting",
+        "description": "IPv4, IPv6, subnet masks, CIDR and address planning",
+        "pages": [
+          {
+            "title": "IPv4 Addressing",
+            "content": "Internet Protocol version 4 uses 32-bit logical addresses. An IPv4 address is usually represented in dotted-decimal notation as four octets. Each octet contains eight bits and has a decimal range from 0 to 255. An IP address identifies a network-layer interface and supports packet delivery across interconnected networks.\nAn IPv4 address is divided into network and host portions. The subnet mask or prefix length determines which bits identify the network. For example, 192.168.10.0/24 uses 24 network bits and eight host bits. Private IPv4 address ranges are commonly used within organisations and homes, while public addresses are globally routed subject to Internet allocation policies.\nSome IPv4 addresses have special purposes. The loopback range is used for local host communication. The link-local range supports local-link addressing. Network and broadcast addresses have special meanings in traditional IPv4 subnets.",
+            "keyPoints": [
+              "IPv4 uses 32-bit addresses",
+              "Dotted-decimal notation contains four octets",
+              "Each octet ranges from 0 to 255",
+              "A prefix identifies the network portion",
+              "Private addresses are commonly used in internal networks",
+              "Loopback addresses support local host testing"
+            ],
+            "exampleCode": "IPv4 address: 192.168.10.25/24\n\nBinary address:\n11000000.10101000.00001010.00011001\n\nPrefix length: 24\nNetwork address: 192.168.10.0\nHost portion: 8 bits\nTraditional usable host range:\n192.168.10.1 to 192.168.10.254",
+            "quiz": [
+              {
+                "question": "How many bits are present in an IPv4 address?",
+                "options": [
+                  "16",
+                  "32",
+                  "64",
+                  "128"
+                ],
+                "correctAnswer": 1,
+                "explanation": "IPv4 addresses contain 32 bits, commonly displayed as four decimal octets."
+              },
+              {
+                "question": "Which IPv4 address is used for loopback testing?",
+                "options": [
+                  "127.0.0.1",
+                  "192.168.1.1",
+                  "8.8.8.8",
+                  "255.255.255.255"
+                ],
+                "correctAnswer": 0,
+                "explanation": "127.0.0.1 is the commonly used IPv4 loopback address."
+              }
+            ]
+          },
+          {
+            "title": "Subnetting and CIDR",
+            "content": "Subnetting divides a larger IP network into smaller logical networks. It improves address management, separates broadcast domains and supports network planning. Classless Inter-Domain Routing represents network prefixes using slash notation, such as /24. The number after the slash indicates how many leading bits belong to the network prefix.\nThe number of addresses in a conventional IPv4 subnet is 2 raised to the number of host bits. In a typical subnet with more than two addresses, the network and directed broadcast addresses are not assigned to ordinary hosts. Therefore, the conventional usable host count is 2^(32−prefix) − 2. Special-purpose prefixes such as /31 and /32 have different usage rules.\nSubnet masks convert prefix lengths into dotted-decimal form. A /24 prefix corresponds to 255.255.255.0, while a /26 prefix corresponds to 255.255.255.192.",
+            "keyPoints": [
+              "CIDR uses slash-prefix notation",
+              "Host bits = 32 − prefix length",
+              "Subnet size = 2 raised to the number of host bits",
+              "Conventional usable hosts = subnet size − 2",
+              "Subnetting creates separate logical networks",
+              "Variable Length Subnet Masking supports different subnet sizes"
+            ],
+            "exampleCode": "Network: 192.168.1.0/26\n\nHost bits = 32 − 26 = 6\nTotal addresses = 2^6 = 64\nUsable hosts = 64 − 2 = 62\n\nSubnet mask:\n255.255.255.192\n\nNetwork address: 192.168.1.0\nBroadcast address: 192.168.1.63\nUsable range: 192.168.1.1 to 192.168.1.62",
+            "quiz": [
+              {
+                "question": "How many conventional usable host addresses are available in a /28 IPv4 subnet?",
+                "options": [
+                  "14",
+                  "16",
+                  "30",
+                  "6"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A /28 subnet has four host bits, giving 16 total addresses and 14 conventional usable host addresses."
+              },
+              {
+                "question": "What is the subnet mask for a /24 network?",
+                "options": [
+                  "255.255.0.0",
+                  "255.255.255.0",
+                  "255.255.255.192",
+                  "255.0.0.0"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A /24 prefix contains 24 one bits, corresponding to 255.255.255.0."
+              }
+            ]
+          },
+          {
+            "title": "IPv6 Addressing",
+            "content": "IPv6 was developed to provide a much larger address space and support modern Internet growth. It uses 128-bit addresses represented as eight groups of hexadecimal values separated by colons. Leading zeros in a group may be omitted, and one continuous sequence of zero groups may be compressed using a double colon.\nIPv6 supports unicast, multicast and anycast addressing. Unlike IPv4, IPv6 does not use broadcast addresses. Link-local addresses support communication on the local link, while global unicast addresses can be routed across networks. IPv6 supports Stateless Address Autoconfiguration and can also use DHCPv6.\nIPv6 uses a simplified fixed base header and supports extension headers for additional functions. IPv6 does not eliminate the need for routing, firewalls, address management or security controls.",
+            "keyPoints": [
+              "IPv6 addresses contain 128 bits",
+              "Addresses use hexadecimal notation",
+              "IPv6 supports unicast, multicast and anycast",
+              "IPv6 does not use broadcast addressing",
+              "Link-local addresses support local-link communication",
+              "SLAAC supports automatic address configuration"
+            ],
+            "exampleCode": "Expanded IPv6 address:\n2001:0db8:0000:0000:0000:0000:0000:0010\n\nCompressed representation:\n2001:db8::10\n\nExample link-local prefix:\nfe80::/10\n\nExample documentation prefix:\n2001:db8::/32",
+            "quiz": [
+              {
+                "question": "How many bits are used in an IPv6 address?",
+                "options": [
+                  "32",
+                  "48",
+                  "64",
+                  "128"
+                ],
+                "correctAnswer": 3,
+                "explanation": "IPv6 uses a 128-bit address space."
+              },
+              {
+                "question": "Which address type is not used in IPv6?",
+                "options": [
+                  "Unicast",
+                  "Multicast",
+                  "Anycast",
+                  "Broadcast"
+                ],
+                "correctAnswer": 3,
+                "explanation": "IPv6 uses multicast and other addressing methods rather than broadcast."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Network Layer and Routing",
+        "description": "Packet forwarding, routing algorithms and routing protocols",
+        "pages": [
+          {
+            "title": "Network Layer Operations",
+            "content": "The network layer provides logical addressing and packet forwarding between different networks. Its main protocol, IP, offers a connectionless, best-effort delivery service. IP does not guarantee packet delivery, ordering or retransmission. Higher-layer protocols or applications handle additional reliability where required.\nRouters examine destination IP addresses and consult routing tables to determine the next hop or outgoing interface. A routing table can contain connected routes, static routes and dynamically learned routes. When multiple routes match a destination, routers generally use longest-prefix matching to select the most specific route.\nThe Time to Live field in IPv4, and Hop Limit field in IPv6, prevents packets from circulating indefinitely. Each router decreases the value before forwarding. When the value reaches zero, the packet is discarded and an ICMP message may be returned.",
+            "keyPoints": [
+              "IP provides best-effort packet delivery",
+              "Routers forward packets between networks",
+              "Routing tables determine next-hop information",
+              "Longest-prefix matching selects the most specific route",
+              "TTL or Hop Limit prevents indefinite circulation",
+              "IP itself does not guarantee delivery or ordering"
+            ],
+            "exampleCode": "Simplified routing table:\n\nDestination       Next Hop\n192.168.1.0/24    Directly connected\n192.168.2.0/24    10.0.0.2\n10.0.0.0/8        Directly connected\n0.0.0.0/0         10.0.0.1\n\nA packet with an unmatched destination may use the default route if one exists.",
+            "quiz": [
+              {
+                "question": "Which service model is provided by IP?",
+                "options": [
+                  "Guaranteed delivery",
+                  "Best-effort delivery",
+                  "Guaranteed ordering",
+                  "Guaranteed retransmission"
+                ],
+                "correctAnswer": 1,
+                "explanation": "IP provides best-effort packet delivery without guaranteeing successful delivery or ordering."
+              },
+              {
+                "question": "Which routing-table rule selects the most specific matching prefix?",
+                "options": [
+                  "Round-robin",
+                  "Longest-prefix matching",
+                  "Random selection",
+                  "Shortest Ethernet frame"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Longest-prefix matching selects the matching route with the greatest number of prefix bits."
+              }
+            ]
+          },
+          {
+            "title": "Distance Vector Routing",
+            "content": "Distance vector routing is a dynamic routing approach in which routers share route information with neighbouring routers. Each router maintains an estimate of the distance to reachable destinations and the next hop used to reach them. The Bellman-Ford principle is commonly associated with distance vector calculations.\nRIP is a traditional distance vector routing protocol. It uses hop count as its routing metric and supports a maximum usable distance of 15 hops. A route metric of 16 represents an unreachable destination. Periodic updates and triggered updates help routers share changes.\nDistance vector protocols can experience routing loops and slow convergence in some situations. Techniques such as split horizon, route poisoning and hold-down timers help reduce these problems.",
+            "keyPoints": [
+              "Distance vector routers exchange information with neighbours",
+              "Bellman-Ford principles support route calculations",
+              "RIP uses hop count as its metric",
+              "RIP supports a maximum usable distance of 15 hops",
+              "Split horizon helps prevent routing loops",
+              "Convergence describes how routers reach a consistent routing state"
+            ],
+            "exampleCode": "Example RIP route:\n\nRouter A → Router B → Router C → Network X\n\nHop count from A to X = 3\n\nRIP route metric:\n1 to 15 = Reachable\n16 = Unreachable",
+            "quiz": [
+              {
+                "question": "Which metric is traditionally used by RIP?",
+                "options": [
+                  "Bandwidth only",
+                  "Hop count",
+                  "CPU temperature",
+                  "MAC address length"
+                ],
+                "correctAnswer": 1,
+                "explanation": "RIP calculates route preference using hop count."
+              },
+              {
+                "question": "What is the RIP metric used to indicate an unreachable destination?",
+                "options": [
+                  "1",
+                  "5",
+                  "15",
+                  "16"
+                ],
+                "correctAnswer": 3,
+                "explanation": "RIP uses a metric of 16 to represent an unreachable destination."
+              }
+            ]
+          },
+          {
+            "title": "Link State Routing and OSPF",
+            "content": "Link state routing allows routers to build a topology database representing the network. Routers exchange link-state information so that participating devices can construct a consistent view of network connectivity. Each router then calculates shortest paths using an algorithm such as Dijkstra's algorithm.\nOSPF is a link-state interior gateway routing protocol. It uses cost as its routing metric, commonly based on reference bandwidth and interface bandwidth. OSPF supports hierarchical network design using areas. Area 0 is the backbone area, and other areas normally connect to the backbone through appropriate area border routers.\nCompared with traditional distance vector routing, link-state routing generally provides faster convergence in well-designed networks, but requires additional memory and processing for topology databases and shortest-path calculations.",
+            "keyPoints": [
+              "Link-state routers build a topology database",
+              "OSPF uses a link-state routing approach",
+              "Dijkstra's algorithm calculates shortest paths",
+              "OSPF uses cost as a route metric",
+              "Area 0 is the OSPF backbone",
+              "OSPF supports hierarchical routing design"
+            ],
+            "exampleCode": "Example topology:\n\n       Router A\n       /      \\\n   Cost 10   Cost 5\n     /          \\\n Router B ---- Router C\n          Cost 2\n\nPath A to C directly = 5\nPath A to B to C = 10 + 2 = 12\n\nThe lower-cost path is preferred.",
+            "quiz": [
+              {
+                "question": "Which algorithm is used by OSPF to calculate shortest paths?",
+                "options": [
+                  "Dijkstra",
+                  "Bubble sort",
+                  "Round-robin",
+                  "Binary search"
+                ],
+                "correctAnswer": 0,
+                "explanation": "OSPF uses Dijkstra's shortest-path-first algorithm."
+              },
+              {
+                "question": "Which OSPF area is the backbone area?",
+                "options": [
+                  "Area 1",
+                  "Area 10",
+                  "Area 0",
+                  "Area 255"
+                ],
+                "correctAnswer": 2,
+                "explanation": "OSPF uses Area 0 as its backbone for inter-area routing."
+              }
+            ]
+          },
+          {
+            "title": "Border Gateway Protocol",
+            "content": "Border Gateway Protocol is the primary inter-domain routing protocol used to exchange reachability information between autonomous systems on the Internet. An autonomous system is a network or collection of networks administered under a common routing policy and identified by an Autonomous System Number.\nBGP is a path-vector protocol. It exchanges network prefixes and path attributes, including AS_PATH and NEXT_HOP. AS_PATH records the autonomous systems through which a route has passed and helps detect routing loops. BGP route selection considers multiple attributes and local policies.\nExternal BGP exchanges routes between autonomous systems, while Internal BGP distributes BGP information within an autonomous system. BGP is policy-based and does not simply choose the route with the fewest physical hops.",
+            "keyPoints": [
+              "BGP is an inter-domain routing protocol",
+              "An autonomous system has an AS number",
+              "BGP uses a path-vector approach",
+              "AS_PATH helps detect routing loops",
+              "eBGP operates between autonomous systems",
+              "iBGP distributes BGP routes within an autonomous system"
+            ],
+            "exampleCode": "Example AS path:\n\nAS 65010 → AS 65020 → AS 65030\n\nAdvertised prefix: 203.0.113.0/24\nAS_PATH: 65010 65020 65030\n\nA receiving router can inspect the path and apply its routing policy.",
+            "quiz": [
+              {
+                "question": "Which protocol is primarily used for routing between autonomous systems?",
+                "options": [
+                  "RIP",
+                  "BGP",
+                  "ARP",
+                  "DHCP"
+                ],
+                "correctAnswer": 1,
+                "explanation": "BGP exchanges routing information between autonomous systems on the Internet."
+              },
+              {
+                "question": "Which BGP attribute helps identify the autonomous systems traversed by a route?",
+                "options": [
+                  "AS_PATH",
+                  "MAC address",
+                  "DNS TTL",
+                  "TCP window"
+                ],
+                "correctAnswer": 0,
+                "explanation": "AS_PATH records the autonomous systems through which a BGP route advertisement has passed."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Address Resolution and Network Control Protocols",
+        "description": "ARP, ICMP, DHCP, NAT and supporting network functions",
+        "pages": [
+          {
+            "title": "ARP and Neighbour Discovery",
+            "content": "Address Resolution Protocol maps an IPv4 address to a link-layer address on a local network. When a host needs to send an IPv4 packet to another device on the same local network, it checks its ARP cache. If the required mapping is not available, it broadcasts an ARP request asking which device owns the target IP address. The owner normally responds with an ARP reply containing its MAC address.\nIf the destination is outside the local subnet, the host resolves the MAC address of its default gateway rather than the remote destination. ARP operates within the local broadcast domain and does not provide end-to-end IP routing.\nIPv6 does not use ARP. It uses the Neighbour Discovery Protocol, which operates through ICMPv6 messages for neighbour address resolution and router discovery.",
+            "keyPoints": [
+              "ARP maps IPv4 addresses to link-layer addresses",
+              "ARP requests are normally broadcast on the local link",
+              "ARP replies provide the relevant MAC address",
+              "ARP caches store learned mappings",
+              "Hosts resolve the gateway MAC for remote destinations",
+              "IPv6 uses Neighbour Discovery instead of ARP"
+            ],
+            "exampleCode": "Host A:\nIP: 192.168.1.10\nMAC: AA:AA:AA:AA:AA:AA\n\nDestination:\n192.168.1.20\n\nHost A broadcasts:\nWho has 192.168.1.20?\n\nHost B responds:\n192.168.1.20 is at BB:BB:BB:BB:BB:BB\n\nHost A stores the mapping in its ARP cache.",
+            "quiz": [
+              {
+                "question": "ARP is used to resolve:",
+                "options": [
+                  "IPv4 address to MAC address",
+                  "Domain name to email address",
+                  "TCP port to process name",
+                  "URL to HTML code"
+                ],
+                "correctAnswer": 0,
+                "explanation": "ARP discovers the link-layer address associated with an IPv4 address on the local network."
+              },
+              {
+                "question": "Which protocol provides neighbour discovery functions for IPv6?",
+                "options": [
+                  "ARP",
+                  "ICMPv6 Neighbour Discovery",
+                  "FTP",
+                  "SMTP"
+                ],
+                "correctAnswer": 1,
+                "explanation": "IPv6 uses ICMPv6-based Neighbour Discovery Protocol for address resolution and router discovery."
+              }
+            ]
+          },
+          {
+            "title": "ICMP and Network Diagnostics",
+            "content": "Internet Control Message Protocol provides error reporting and diagnostic information associated with IP communication. ICMP messages can indicate conditions such as destination unreachable and time exceeded. ICMP does not provide reliable application data transfer; it supports network-layer operation and troubleshooting.\nThe ping utility commonly uses ICMP Echo Request and Echo Reply messages to test reachability and measure round-trip time. Traceroute or tracert discovers the path towards a destination by using packets with progressively increasing TTL or Hop Limit values. Routers that reduce the value to zero may return Time Exceeded messages.\nSome networks filter ICMP traffic for policy or security reasons. Therefore, failure to receive a ping reply does not always prove that a destination host is offline.",
+            "keyPoints": [
+              "ICMP supports network error reporting",
+              "Ping commonly uses Echo Request and Echo Reply",
+              "Traceroute identifies intermediate network hops",
+              "TTL or Hop Limit helps reveal the path",
+              "Destination Unreachable reports forwarding problems",
+              "ICMP filtering can affect diagnostic results"
+            ],
+            "exampleCode": "Windows network diagnostics:\n\nping 8.8.8.8\n\ntracert example.com\n\nipconfig\n\nThese commands can help test connectivity,\ninspect local configuration and identify network paths.",
+            "quiz": [
+              {
+                "question": "Which protocol is commonly used by ping?",
+                "options": [
+                  "ICMP",
+                  "SMTP",
+                  "FTP",
+                  "SSH"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Ping commonly uses ICMP Echo Request and Echo Reply messages."
+              },
+              {
+                "question": "What does traceroute help identify?",
+                "options": [
+                  "The sequence of network hops towards a destination",
+                  "The user's password",
+                  "The size of a hard disk",
+                  "The number of application files"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Traceroute uses TTL or Hop Limit behaviour to reveal intermediate routers on a path."
+              }
+            ]
+          },
+          {
+            "title": "DHCP and Dynamic Address Configuration",
+            "content": "Dynamic Host Configuration Protocol automatically provides network configuration to client devices. A DHCP server can assign an IP address, subnet mask, default gateway, DNS server addresses and lease duration. Dynamic configuration reduces manual administration and helps prevent address conflicts when correctly managed.\nThe common IPv4 DHCP allocation sequence is known as DORA: Discover, Offer, Request and Acknowledge. A client broadcasts a Discover message. A server responds with an Offer. The client requests an offered configuration, and the server sends an Acknowledgement confirming the lease.\nDHCP uses UDP. A client commonly sends from port 68 to server port 67. DHCP relay agents allow clients to obtain configuration from a server on another network.",
+            "keyPoints": [
+              "DHCP automatically provides IP configuration",
+              "DORA means Discover, Offer, Request and Acknowledge",
+              "DHCP uses UDP",
+              "Server port is 67 and client port is 68",
+              "Address assignments commonly use leases",
+              "DHCP relay supports clients across routed networks"
+            ],
+            "exampleCode": "DHCP DORA sequence:\n\nClient → DHCP Discover → Broadcast\nServer → DHCP Offer → Client\nClient → DHCP Request → Server\nServer → DHCP ACK → Client\n\nThe client can now use the leased network configuration.",
+            "quiz": [
+              {
+                "question": "What is the correct order of the DHCP DORA process?",
+                "options": [
+                  "Discover, Offer, Request, Acknowledge",
+                  "Request, Discover, Offer, Acknowledge",
+                  "Offer, Request, Discover, Acknowledge",
+                  "Acknowledge, Discover, Offer, Request"
+                ],
+                "correctAnswer": 0,
+                "explanation": "DORA represents Discover, Offer, Request and Acknowledge."
+              },
+              {
+                "question": "Which UDP port is used by a DHCP server?",
+                "options": [
+                  "53",
+                  "67",
+                  "68",
+                  "443"
+                ],
+                "correctAnswer": 1,
+                "explanation": "DHCP servers listen on UDP port 67, while clients commonly use UDP port 68."
+              }
+            ]
+          },
+          {
+            "title": "Network Address Translation",
+            "content": "Network Address Translation modifies IP address information as packets pass through a router or firewall. It is widely used to allow devices using private IPv4 addresses to communicate with external networks through a public address.\nStatic NAT maps a private address to a fixed public address. Dynamic NAT uses a pool of public addresses. Port Address Translation, also called NAT overload, allows multiple internal devices to share one or a small number of public IP addresses by distinguishing connections using transport-layer port information.\nNAT conserves public IPv4 addresses and changes how addressing information is represented across network boundaries. However, NAT is not a complete security solution. Firewalls and access-control policies are still needed to control traffic.",
+            "keyPoints": [
+              "NAT modifies IP addressing information",
+              "Static NAT provides fixed address mapping",
+              "Dynamic NAT uses an address pool",
+              "PAT allows multiple devices to share a public address",
+              "PAT uses transport-layer port information",
+              "NAT does not replace firewall security"
+            ],
+            "exampleCode": "Private network:\nPC-A: 192.168.1.10:5000\nPC-B: 192.168.1.11:5001\n\nPublic NAT address:\n203.0.113.10\n\nThe NAT device maintains translation entries\nso that return traffic reaches the correct internal device.",
+            "quiz": [
+              {
+                "question": "Which NAT method allows multiple private hosts to share one public IPv4 address using port numbers?",
+                "options": [
+                  "Static routing",
+                  "PAT",
+                  "ARP",
+                  "VLAN"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Port Address Translation distinguishes connections using transport-layer port information."
+              },
+              {
+                "question": "Does NAT replace the need for a firewall?",
+                "options": [
+                  "Yes, always",
+                  "No, NAT is not a complete security solution",
+                  "Only for wireless networks",
+                  "Only for IPv6"
+                ],
+                "correctAnswer": 1,
+                "explanation": "NAT performs address translation but does not provide all the access-control and security capabilities of a firewall."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Transport Layer Protocols",
+        "description": "TCP, UDP, ports, connection management and reliable data transfer",
+        "pages": [
+          {
+            "title": "Transmission Control Protocol",
+            "content": "Transmission Control Protocol is a connection-oriented transport protocol that provides reliable, ordered byte-stream communication. TCP establishes a connection using a three-way handshake. The client sends SYN, the server responds with SYN-ACK, and the client completes the process with ACK.\nTCP numbers bytes using sequence numbers and acknowledges received data. Lost data can be retransmitted. TCP provides flow control using a receive window and congestion control to reduce network overload. It also supports connection termination and manages connection states.\nTCP is used by applications that benefit from reliable ordered delivery, including web traffic, email transfer and secure shell. Its reliability mechanisms can add latency because retransmission and congestion-control behaviour require additional exchanges and state management.",
+            "keyPoints": [
+              "TCP is connection-oriented",
+              "TCP provides reliable and ordered byte-stream delivery",
+              "Three-way handshake establishes a connection",
+              "Sequence numbers track transmitted bytes",
+              "Acknowledgements confirm received data",
+              "Flow control protects the receiver",
+              "Congestion control responds to network conditions"
+            ],
+            "exampleCode": "TCP three-way handshake:\n\nClient                         Server\n  | -------- SYN ------------> |\n  | <------ SYN + ACK -------- |\n  | -------- ACK ------------> |\n\nThe connection is established after the final ACK.",
+            "quiz": [
+              {
+                "question": "Which sequence establishes a normal TCP connection?",
+                "options": [
+                  "ACK, FIN, SYN",
+                  "SYN, SYN-ACK, ACK",
+                  "FIN, ACK, RST",
+                  "GET, POST, PUT"
+                ],
+                "correctAnswer": 1,
+                "explanation": "TCP uses SYN, SYN-ACK and ACK to establish a connection."
+              },
+              {
+                "question": "Which TCP mechanism helps prevent a sender from overwhelming the receiver?",
+                "options": [
+                  "Flow control",
+                  "DNS resolution",
+                  "ARP resolution",
+                  "MAC flooding"
+                ],
+                "correctAnswer": 0,
+                "explanation": "TCP flow control uses the advertised receive window to limit the amount of unacknowledged data."
+              }
+            ]
+          },
+          {
+            "title": "TCP Flow and Congestion Control",
+            "content": "TCP flow control regulates how much data a sender transmits before receiving acknowledgements. The receiver advertises a receive window indicating available buffer capacity. The sender must respect this limit to avoid overwhelming the receiving application or its buffers.\nCongestion control manages the amount of traffic injected into the network. TCP maintains a congestion window and adjusts it based on acknowledgements, losses and other signals. Slow start initially increases the congestion window rapidly, while congestion avoidance generally uses a more gradual increase. Fast retransmit and fast recovery are used in relevant TCP congestion-control algorithms.\nThroughput is affected by the congestion window, receiver window, round-trip time, packet loss and bottleneck capacity. A large round-trip time can limit throughput when the sender cannot keep enough data in flight.",
+            "keyPoints": [
+              "Receive window supports flow control",
+              "Congestion window supports congestion control",
+              "Slow start increases the congestion window rapidly",
+              "Congestion avoidance uses a more cautious increase",
+              "Packet loss may trigger congestion responses",
+              "Round-trip time affects achievable throughput"
+            ],
+            "exampleCode": "Simplified TCP window throughput:\n\nWindow = 64 KB = 65,536 bytes\nRTT = 50 ms = 0.05 seconds\n\nThroughput estimate:\n65,536 × 8 / 0.05\n= 10,485,760 bits/second\n≈ 10.49 Mbps\n\nThis is an idealised window-based estimate.",
+            "quiz": [
+              {
+                "question": "Which TCP mechanism controls the amount of unacknowledged data based on receiver capacity?",
+                "options": [
+                  "Flow control",
+                  "DNS caching",
+                  "IP fragmentation",
+                  "MAC learning"
+                ],
+                "correctAnswer": 0,
+                "explanation": "TCP flow control uses the receiver's advertised window to manage outstanding data."
+              },
+              {
+                "question": "What is the purpose of TCP congestion control?",
+                "options": [
+                  "To reduce network overload",
+                  "To assign MAC addresses",
+                  "To convert domain names",
+                  "To create optical signals"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Congestion control adjusts the sending rate to reduce overload and respond to network conditions."
+              }
+            ]
+          },
+          {
+            "title": "User Datagram Protocol",
+            "content": "User Datagram Protocol is a connectionless transport protocol that provides datagram delivery without TCP-style reliability, sequencing or retransmission. UDP has an eight-byte header containing source port, destination port, length and checksum fields. Its small overhead makes it suitable for applications that prioritise low latency or implement their own reliability mechanisms.\nUDP is used in DNS, voice and video communication, online gaming, streaming and many real-time protocols. A UDP application must tolerate loss, reordering or duplication where those conditions are possible. Some modern protocols, including QUIC, operate over UDP while implementing reliability and security at a higher protocol layer.",
+            "keyPoints": [
+              "UDP is connectionless",
+              "UDP header length is 8 bytes",
+              "UDP does not provide built-in retransmission",
+              "UDP does not guarantee packet ordering",
+              "UDP is suitable for many real-time applications",
+              "Applications may implement their own reliability mechanisms"
+            ],
+            "exampleCode": "UDP header fields:\n\nSource Port      : 16 bits\nDestination Port : 16 bits\nLength           : 16 bits\nChecksum         : 16 bits\n\nTotal UDP header size = 64 bits = 8 bytes",
+            "quiz": [
+              {
+                "question": "What is the size of a basic UDP header?",
+                "options": [
+                  "8 bytes",
+                  "20 bytes",
+                  "40 bytes",
+                  "64 bytes"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The UDP header contains four 16-bit fields, giving a total of eight bytes."
+              },
+              {
+                "question": "Which statement about UDP is correct?",
+                "options": [
+                  "It guarantees ordered delivery",
+                  "It requires a three-way handshake",
+                  "It is connectionless",
+                  "It always retransmits lost packets"
+                ],
+                "correctAnswer": 2,
+                "explanation": "UDP is connectionless and does not provide TCP-style connection establishment or reliable retransmission."
+              }
+            ]
+          },
+          {
+            "title": "Ports and Socket Programming",
+            "content": "A transport-layer port identifies an application endpoint on a host. TCP and UDP each maintain their own port-number spaces. Port numbers range from 0 to 65535. The range 0 to 1023 is commonly called the well-known port range. Registered and dynamic or private ranges are used for other applications and temporary client connections.\nA socket is a programming interface used for network communication. A TCP connection is identified by its protocol and the local and remote IP addresses and port numbers. Client applications commonly use an ephemeral source port when connecting to a server's listening port.\nSocket programming allows developers to create client-server applications. A server typically creates a socket, binds it to an address and port, listens for connections and accepts client connections. A client creates a socket and connects to the server.",
+            "keyPoints": [
+              "Port numbers range from 0 to 65535",
+              "TCP and UDP have separate port spaces",
+              "Servers commonly listen on known ports",
+              "Clients commonly use ephemeral source ports",
+              "Sockets provide an application programming interface",
+              "A TCP connection is identified by endpoint information"
+            ],
+            "exampleCode": "Common service ports:\n\nHTTP  : TCP 80\nHTTPS : TCP 443\nDNS   : UDP/TCP 53\nSSH   : TCP 22\nSMTP  : TCP 25\nDHCP  : UDP 67 and 68\n\nA web browser connects to a web server's TCP port 443 for HTTPS.",
+            "quiz": [
+              {
+                "question": "Which port is commonly used by HTTPS?",
+                "options": [
+                  "21",
+                  "22",
+                  "80",
+                  "443"
+                ],
+                "correctAnswer": 3,
+                "explanation": "HTTPS commonly uses TCP port 443."
+              },
+              {
+                "question": "What is an ephemeral port?",
+                "options": [
+                  "A temporary port commonly selected for a client connection",
+                  "A permanent MAC address",
+                  "A physical switch port only",
+                  "An IP network prefix"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Client operating systems commonly allocate temporary source ports for outgoing connections."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Application Layer Protocols",
+        "description": "Web communication, DNS, email, file transfer and configuration services",
+        "pages": [
+          {
+            "title": "HTTP and HTTPS",
+            "content": "Hypertext Transfer Protocol is an application-layer protocol used for communication between web clients and servers. It follows a request-response model. A client sends an HTTP request containing a method, target, headers and optional body. The server returns a response containing a status code, headers and optional body.\nCommon HTTP methods include GET for retrieving a resource, POST for submitting data, PUT for replacing a resource, PATCH for partial updates and DELETE for removing a resource. Status codes are grouped into informational, successful, redirection, client-error and server-error classes.\nHTTPS protects HTTP communication using Transport Layer Security. TLS provides encryption, integrity protection and server authentication through certificates. Modern web communication commonly uses HTTP/2 or HTTP/3, with HTTP/3 operating over QUIC.",
+            "keyPoints": [
+              "HTTP uses a request-response model",
+              "GET retrieves resources",
+              "POST commonly submits data",
+              "PUT and PATCH update resources",
+              "404 indicates that a requested resource was not found",
+              "HTTPS protects HTTP using TLS",
+              "HTTP/3 operates over QUIC"
+            ],
+            "exampleCode": "Example HTTP request:\n\nGET /index.html HTTP/1.1\nHost: www.example.com\nAccept: text/html\n\nExample response:\n\nHTTP/1.1 200 OK\nContent-Type: text/html\n\n<html>...</html>",
+            "quiz": [
+              {
+                "question": "Which HTTP status code indicates successful processing?",
+                "options": [
+                  "200",
+                  "301",
+                  "404",
+                  "500"
+                ],
+                "correctAnswer": 0,
+                "explanation": "HTTP status code 200 means OK and indicates a successful request."
+              },
+              {
+                "question": "Which technology provides encryption for HTTPS?",
+                "options": [
+                  "ARP",
+                  "TLS",
+                  "DHCP",
+                  "ICMP"
+                ],
+                "correctAnswer": 1,
+                "explanation": "HTTPS uses TLS to provide encryption, integrity and authentication."
+              }
+            ]
+          },
+          {
+            "title": "Domain Name System",
+            "content": "The Domain Name System translates human-readable domain names into resource records used by network applications. It is a distributed hierarchical database. The hierarchy includes root servers, top-level domain servers and authoritative name servers. Recursive resolvers perform lookups on behalf of clients and may cache results according to their time-to-live values.\nDNS supports several record types. A records map names to IPv4 addresses. AAAA records map names to IPv6 addresses. CNAME records identify aliases. MX records identify mail servers, and NS records identify authoritative name servers. TXT records can hold text information used for verification and email security policies.\nDNS commonly uses UDP port 53 for ordinary queries and can use TCP port 53 for cases such as zone transfers and responses requiring TCP. DNS over HTTPS and DNS over TLS provide encrypted transport for DNS queries.",
+            "keyPoints": [
+              "DNS translates domain names into resource records",
+              "DNS uses a hierarchical distributed structure",
+              "A records represent IPv4 addresses",
+              "AAAA records represent IPv6 addresses",
+              "MX records identify mail exchangers",
+              "DNS caching reduces repeated lookups",
+              "DNS commonly uses port 53"
+            ],
+            "exampleCode": "Example DNS records:\n\nexample.com       A      203.0.113.10\nexample.com       AAAA   2001:db8::10\nmail.example.com  MX     10 mail.example.com\nwww.example.com   CNAME  example.com\n\nA resolver queries DNS to obtain the record required by an application.",
+            "quiz": [
+              {
+                "question": "Which DNS record maps a domain name to an IPv4 address?",
+                "options": [
+                  "AAAA",
+                  "MX",
+                  "A",
+                  "NS"
+                ],
+                "correctAnswer": 2,
+                "explanation": "An A record maps a domain name to an IPv4 address."
+              },
+              {
+                "question": "Which DNS record identifies a mail server?",
+                "options": [
+                  "MX",
+                  "CNAME",
+                  "PTR",
+                  "AAAA"
+                ],
+                "correctAnswer": 0,
+                "explanation": "An MX record specifies the mail exchanger responsible for receiving email for a domain."
+              }
+            ]
+          },
+          {
+            "title": "Email Protocols",
+            "content": "Email communication involves message submission, transfer and retrieval. Simple Mail Transfer Protocol is used to send email between clients and mail servers and between mail servers. SMTP commonly uses port 25 for server-to-server relay, while message submission commonly uses ports 587 or 465 depending on the security configuration.\nInternet Message Access Protocol allows clients to access and manage messages stored on a mail server. Post Office Protocol version 3 is another mail retrieval protocol and commonly supports downloading messages to a client. IMAP generally supports server-side folders and synchronisation across multiple devices.\nEmail systems also use DNS MX records to identify receiving mail servers. Security technologies such as SPF, DKIM and DMARC help reduce domain impersonation and improve email authentication.",
+            "keyPoints": [
+              "SMTP sends and relays email",
+              "IMAP manages messages on a mail server",
+              "POP3 retrieves email using a download-oriented model",
+              "DNS MX records identify receiving mail servers",
+              "SPF identifies authorised sending infrastructure",
+              "DKIM uses cryptographic signatures",
+              "DMARC defines domain-level email authentication policy"
+            ],
+            "exampleCode": "Simplified email flow:\n\nSender Mail Client\n       ↓ SMTP\nSender Mail Server\n       ↓ SMTP relay\nReceiver Mail Server\n       ↓ IMAP or POP3\nReceiver Mail Client",
+            "quiz": [
+              {
+                "question": "Which protocol is primarily used to send email between mail servers?",
+                "options": [
+                  "SMTP",
+                  "IMAP",
+                  "ARP",
+                  "ICMP"
+                ],
+                "correctAnswer": 0,
+                "explanation": "SMTP is the standard protocol used for email submission and transfer."
+              },
+              {
+                "question": "Which protocol commonly allows synchronised access to server-stored email?",
+                "options": [
+                  "POP3",
+                  "IMAP",
+                  "FTP",
+                  "DHCP"
+                ],
+                "correctAnswer": 1,
+                "explanation": "IMAP supports managing and synchronising email messages and folders on the server."
+              }
+            ]
+          },
+          {
+            "title": "FTP, SFTP and File Sharing",
+            "content": "File Transfer Protocol is an application-layer protocol used to transfer files between client and server systems. Traditional FTP uses separate control and data connections and does not provide encryption by itself. Its control connection commonly uses TCP port 21. Active and passive modes determine how the data connection is established.\nSFTP is the SSH File Transfer Protocol. It operates through SSH and provides encrypted file transfer, authentication and file-management operations. It is different from FTPS, which adds TLS security to FTP.\nNetwork file sharing can also use protocols such as Server Message Block and Network File System. These protocols allow remote files and directories to be accessed through a network.",
+            "keyPoints": [
+              "Traditional FTP does not encrypt traffic",
+              "FTP control commonly uses TCP port 21",
+              "SFTP operates through SSH",
+              "FTPS uses TLS to protect FTP",
+              "SMB supports network file and printer sharing",
+              "NFS supports network file access"
+            ],
+            "exampleCode": "File transfer options:\n\nFTP:\nClient → FTP server\nTraditional unencrypted file transfer\n\nSFTP:\nClient → SSH connection → SFTP service\nEncrypted file transfer\n\nFTPS:\nFTP protocol protected with TLS",
+            "quiz": [
+              {
+                "question": "Which protocol provides file transfer through SSH?",
+                "options": [
+                  "FTP",
+                  "SFTP",
+                  "TFTP",
+                  "HTTP"
+                ],
+                "correctAnswer": 1,
+                "explanation": "SFTP is the SSH File Transfer Protocol and uses an SSH connection for secure file operations."
+              },
+              {
+                "question": "Which protocol is commonly used for network file sharing in Windows environments?",
+                "options": [
+                  "SMB",
+                  "ARP",
+                  "ICMP",
+                  "RIP"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Server Message Block is widely used for file and printer sharing on Windows networks."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Wireless Networks and Wi-Fi",
+        "description": "Wireless LAN standards, access methods, security and radio communication",
+        "pages": [
+          {
+            "title": "Wireless LAN Architecture",
+            "content": "Wireless Local Area Networks allow devices to communicate using radio-frequency signals instead of a physical data cable. IEEE 802.11 defines the major Wi-Fi technology family. A wireless access point provides connectivity between wireless stations and a distribution network. In infrastructure mode, clients associate with an access point. In ad hoc mode, stations communicate directly without a conventional access point.\nA Basic Service Set consists of an access point and associated stations in infrastructure mode. An Extended Service Set connects multiple access points through a distribution system to provide wider coverage. Wireless clients may roam between access points when network configuration and client behaviour support it.\nWi-Fi performance depends on signal strength, channel width, interference, access-point placement, client capability and the number of active devices.",
+            "keyPoints": [
+              "IEEE 802.11 defines Wi-Fi technologies",
+              "Access points connect wireless clients to a network",
+              "Infrastructure mode uses an access point",
+              "Ad hoc mode allows direct station communication",
+              "An ESS can include multiple access points",
+              "Roaming supports movement between access points"
+            ],
+            "exampleCode": "Typical Wi-Fi infrastructure:\n\nLaptop       Smartphone\n   \\           /\n    Wireless Access Point\n             |\n         Ethernet LAN\n             |\n          Router\n             |\n          Internet",
+            "quiz": [
+              {
+                "question": "Which IEEE standard family defines Wi-Fi?",
+                "options": [
+                  "802.3",
+                  "802.11",
+                  "802.1X only",
+                  "802.15 only"
+                ],
+                "correctAnswer": 1,
+                "explanation": "IEEE 802.11 defines wireless LAN technologies commonly known as Wi-Fi."
+              },
+              {
+                "question": "What is the main role of a wireless access point?",
+                "options": [
+                  "Connect wireless stations to a network",
+                  "Assign every website a domain name",
+                  "Replace all IP protocols",
+                  "Encrypt every file on a hard disk"
+                ],
+                "correctAnswer": 0,
+                "explanation": "An access point provides wireless connectivity between stations and the network infrastructure."
+              }
+            ]
+          },
+          {
+            "title": "Wi-Fi Medium Access and Standards",
+            "content": "Wireless LANs use Carrier Sense Multiple Access with Collision Avoidance. A station senses the channel before transmitting and may use random backoff to reduce the probability of simultaneous transmissions. Wireless devices cannot reliably detect collisions while transmitting in the same way traditional shared Ethernet did, so Wi-Fi uses collision-avoidance techniques.\nWi-Fi generations include 802.11n, 802.11ac, 802.11ax and 802.11be. These generations introduced improvements such as MIMO, wider channels, more efficient spectrum use and improved multi-user operation. The 2.4 GHz band generally provides broader coverage but has fewer non-overlapping channels in many regulatory domains. The 5 GHz and 6 GHz bands offer additional spectrum, subject to local regulations and device support.\nChannel selection and access-point placement are important for reducing co-channel and adjacent-channel interference.",
+            "keyPoints": [
+              "Wi-Fi uses CSMA/CA",
+              "Random backoff reduces collision probability",
+              "802.11n introduced widespread MIMO support",
+              "802.11ax is associated with Wi-Fi 6 and Wi-Fi 6E",
+              "802.11be is associated with Wi-Fi 7",
+              "Channel planning reduces wireless interference"
+            ],
+            "exampleCode": "Simplified wireless access process:\n\n1. Station senses the channel.\n2. If busy, it waits.\n3. Station selects a random backoff interval.\n4. Backoff decreases while the channel is idle.\n5. Station transmits when permitted.\n6. Receiver may send an acknowledgement.",
+            "quiz": [
+              {
+                "question": "Which medium access technique is used by Wi-Fi?",
+                "options": [
+                  "CSMA/CD",
+                  "CSMA/CA",
+                  "Token passing only",
+                  "Circuit switching"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Wi-Fi uses CSMA/CA to reduce the probability of collisions on a shared wireless medium."
+              },
+              {
+                "question": "Which Wi-Fi generation is associated with IEEE 802.11ax?",
+                "options": [
+                  "Wi-Fi 4",
+                  "Wi-Fi 5",
+                  "Wi-Fi 6",
+                  "Wi-Fi 7"
+                ],
+                "correctAnswer": 2,
+                "explanation": "IEEE 802.11ax is marketed as Wi-Fi 6, with the 6 GHz extension commonly called Wi-Fi 6E."
+              }
+            ]
+          },
+          {
+            "title": "Wireless Security",
+            "content": "Wireless security protects access to a wireless network and the confidentiality and integrity of transmitted data. Earlier security methods such as WEP are considered insecure and should not be used. WPA2 commonly uses AES-based CCMP protection. WPA3 introduces stronger security features, including Simultaneous Authentication of Equals for personal networks.\nEnterprise wireless networks commonly use 802.1X authentication with an authentication server such as RADIUS. This allows individual users or devices to authenticate using managed credentials or certificates. Guest networks can be separated from internal networks using VLANs and firewall policies.\nSecure wireless deployment requires strong authentication, updated access-point firmware, protected management interfaces, appropriate segmentation and monitoring of unauthorised access points.",
+            "keyPoints": [
+              "WEP is obsolete and insecure",
+              "WPA2 commonly uses AES-based CCMP",
+              "WPA3 improves wireless security",
+              "802.1X supports enterprise authentication",
+              "RADIUS can provide centralised authentication",
+              "Guest networks should be isolated from sensitive resources"
+            ],
+            "exampleCode": "Example enterprise Wi-Fi authentication:\n\nWireless Client\n      ↓\nAccess Point\n      ↓ 802.1X authentication\nRADIUS Server\n      ↓\nAccess decision\n      ↓\nNetwork access granted or denied",
+            "quiz": [
+              {
+                "question": "Which wireless security method is considered obsolete and insecure?",
+                "options": [
+                  "WPA3",
+                  "WPA2",
+                  "WEP",
+                  "802.1X"
+                ],
+                "correctAnswer": 2,
+                "explanation": "WEP has serious security weaknesses and should not be used in modern networks."
+              },
+              {
+                "question": "Which protocol is commonly used for centralised enterprise network authentication?",
+                "options": [
+                  "RADIUS",
+                  "ARP",
+                  "RIP",
+                  "FTP"
+                ],
+                "correctAnswer": 0,
+                "explanation": "RADIUS provides centralised authentication, authorisation and accounting services."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Network Security and Firewalls",
+        "description": "Security principles, encryption, authentication and network protection",
+        "pages": [
+          {
+            "title": "Network Security Fundamentals",
+            "content": "Network security protects information, systems and communication infrastructure from unauthorised access, modification, disruption and disclosure. The CIA triad describes three important security objectives: confidentiality, integrity and availability. Confidentiality prevents unauthorised disclosure. Integrity protects information against unauthorised modification. Availability ensures authorised users can access systems and information when required.\nAuthentication verifies identity, while authorisation determines which resources an authenticated identity may access. Accounting and auditing record activities for monitoring and investigation. Security controls can be administrative, technical or physical.\nA defence-in-depth strategy uses multiple security layers, including secure configurations, firewalls, encryption, endpoint protection, access control, monitoring, backups and incident response procedures.",
+            "keyPoints": [
+              "Confidentiality protects information from unauthorised disclosure",
+              "Integrity protects information from unauthorised modification",
+              "Availability supports reliable access",
+              "Authentication verifies identity",
+              "Authorisation controls permitted actions",
+              "Defence in depth uses multiple security layers"
+            ],
+            "exampleCode": "CIA security model:\n\nConfidentiality:\nEncrypt sensitive information.\n\nIntegrity:\nUse cryptographic hashes and authenticated protocols.\n\nAvailability:\nUse redundancy, backups and recovery planning.",
+            "quiz": [
+              {
+                "question": "Which security principle protects data from unauthorised modification?",
+                "options": [
+                  "Confidentiality",
+                  "Integrity",
+                  "Availability",
+                  "Routing"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Integrity ensures that information is not modified in an unauthorised or undetected manner."
+              },
+              {
+                "question": "What does authentication verify?",
+                "options": [
+                  "Identity",
+                  "Cable length",
+                  "Packet size",
+                  "Network bandwidth"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Authentication verifies that a user, device or service is the identity it claims to be."
+              }
+            ]
+          },
+          {
+            "title": "Firewalls and Access Control",
+            "content": "A firewall monitors and controls network traffic according to security rules. Packet-filtering firewalls examine fields such as source address, destination address, protocol and port. Stateful firewalls track connection state and can make decisions based on the context of established communication. Application-layer firewalls inspect traffic at higher protocol levels.\nNext-generation firewalls may combine stateful filtering with application identification, intrusion prevention, threat intelligence and other security functions. Network Access Control policies can restrict devices based on identity, security posture or assigned role.\nAccess-control lists are ordered rules that permit or deny selected traffic. Good firewall design follows least privilege, allowing only the traffic necessary for business operations and explicitly restricting unnecessary access.",
+            "keyPoints": [
+              "Firewalls enforce network traffic policies",
+              "Packet filters inspect network and transport fields",
+              "Stateful firewalls track connection state",
+              "Application firewalls inspect application-level traffic",
+              "ACLs contain permit and deny rules",
+              "Least privilege limits unnecessary access"
+            ],
+            "exampleCode": "Example simplified access-control policy:\n\nALLOW TCP from 192.168.1.0/24\nto 10.0.0.10 port 443\n\nDENY TCP from any source\nto 10.0.0.10 port 22\n\nALLOW established and permitted return traffic\naccording to firewall state and policy.",
+            "quiz": [
+              {
+                "question": "What additional information does a stateful firewall track?",
+                "options": [
+                  "Connection state",
+                  "Monitor brightness",
+                  "Keyboard layout",
+                  "File names only"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A stateful firewall tracks active connection information to make context-aware traffic decisions."
+              },
+              {
+                "question": "What does the principle of least privilege mean?",
+                "options": [
+                  "Give every user administrator access",
+                  "Allow only the access necessary for a task",
+                  "Disable all network routing",
+                  "Allow every incoming connection"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Least privilege grants only the permissions needed to perform an authorised task."
+              }
+            ]
+          },
+          {
+            "title": "Cryptography and TLS",
+            "content": "Cryptography protects information using mathematical techniques. Symmetric encryption uses the same secret key for encryption and decryption. Asymmetric cryptography uses a public and private key pair. Hash functions produce fixed-length digests and are used for integrity checks and other security applications. Digital signatures provide authenticity and integrity verification.\nTLS protects application communication over a network. During a TLS handshake, the parties negotiate cryptographic parameters, authenticate the server and establish shared session keys. Modern TLS commonly uses asymmetric cryptographic mechanisms for authentication and key establishment, and efficient symmetric algorithms for bulk data encryption.\nCertificates bind identities to public keys and are issued within a public key infrastructure. Certificate validation includes checks such as trust chain, hostname and validity period.",
+            "keyPoints": [
+              "Symmetric encryption uses a shared secret key",
+              "Asymmetric cryptography uses public and private keys",
+              "Hash functions produce fixed-length digests",
+              "Digital signatures support authenticity and integrity",
+              "TLS protects application communication",
+              "Certificates bind identities to public keys"
+            ],
+            "exampleCode": "Simplified TLS communication:\n\nClient → ClientHello\nServer → ServerHello and certificate\nClient → Validates server identity\nBoth parties → Establish shared session keys\n\nApplication data is then protected using negotiated encryption.",
+            "quiz": [
+              {
+                "question": "Which encryption method uses the same secret key for encryption and decryption?",
+                "options": [
+                  "Symmetric encryption",
+                  "Asymmetric encryption",
+                  "Hashing only",
+                  "Digital signing only"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Symmetric encryption uses a shared secret key for both encryption and decryption."
+              },
+              {
+                "question": "What is the primary purpose of a digital certificate in TLS?",
+                "options": [
+                  "Bind an identity to a public key",
+                  "Increase cable bandwidth",
+                  "Assign DHCP addresses",
+                  "Replace IP routing"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A digital certificate provides a trusted binding between an identity and a public key."
+              }
+            ]
+          },
+          {
+            "title": "Intrusion Detection and Prevention",
+            "content": "An Intrusion Detection System monitors network or host activity to identify suspicious behaviour. An Intrusion Prevention System can additionally block or modify traffic when it identifies activity that violates a security policy. Network-based systems inspect traffic across network segments, while host-based systems monitor activity on individual devices.\nSignature-based detection identifies known attack patterns. Anomaly-based detection compares observed behaviour with an established baseline and may identify previously unknown activity, although it can produce false positives. Security Information and Event Management systems aggregate logs and alerts from multiple sources for correlation and investigation.\nEffective monitoring requires updated detection rules, accurate time synchronisation, appropriate alert thresholds and a defined incident-response process.",
+            "keyPoints": [
+              "IDS detects suspicious activity",
+              "IPS can actively prevent selected threats",
+              "Signature detection matches known patterns",
+              "Anomaly detection identifies unusual behaviour",
+              "SIEM aggregates and correlates security events",
+              "Incident response is required after threat detection"
+            ],
+            "exampleCode": "Security monitoring workflow:\n\nNetwork traffic and device logs\n          ↓\nIDS / IPS sensors\n          ↓\nSecurity event collection\n          ↓\nSIEM correlation and analysis\n          ↓\nAlert investigation\n          ↓\nContainment and recovery",
+            "quiz": [
+              {
+                "question": "Which system can actively block malicious network traffic?",
+                "options": [
+                  "IPS",
+                  "Passive log viewer",
+                  "DNS resolver",
+                  "DHCP client"
+                ],
+                "correctAnswer": 0,
+                "explanation": "An Intrusion Prevention System can block traffic that matches its security rules."
+              },
+              {
+                "question": "Which detection method identifies known attack patterns?",
+                "options": [
+                  "Signature-based detection",
+                  "Random addressing",
+                  "Subnetting",
+                  "Packet fragmentation"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Signature-based detection compares observed activity with known threat patterns."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Network Performance and Quality of Service",
+        "description": "Throughput, latency, jitter, packet loss and traffic prioritisation",
+        "pages": [
+          {
+            "title": "Network Performance Metrics",
+            "content": "Network performance is evaluated using several measurements. Bandwidth describes a link's capacity, while throughput measures the actual data rate achieved. Goodput measures useful application data delivered after accounting for protocol overhead and retransmissions. Latency is the time taken for data to travel between endpoints or through a network path.\nRound-trip time measures the time for a message to travel to a destination and for a response to return. Jitter describes variation in packet delay. Packet loss occurs when transmitted packets fail to reach the destination. These metrics affect applications differently. Real-time voice and video are sensitive to latency and jitter, while file transfer is often more sensitive to sustained throughput and reliability.",
+            "keyPoints": [
+              "Bandwidth represents link capacity",
+              "Throughput measures actual transfer rate",
+              "Goodput measures useful application data",
+              "Latency measures delivery delay",
+              "Jitter measures variation in packet delay",
+              "Packet loss can reduce application quality"
+            ],
+            "exampleCode": "Performance example:\n\nFile size = 100 MB\nTransfer time = 20 seconds\n\nApproximate throughput:\n100 × 8 / 20 = 40 Mbps\n\nThis is a simplified decimal-unit estimate.",
+            "quiz": [
+              {
+                "question": "Which metric measures variation in packet delay?",
+                "options": [
+                  "Jitter",
+                  "Bandwidth",
+                  "Address length",
+                  "Subnet mask"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Jitter describes how packet delay varies over time."
+              },
+              {
+                "question": "What is goodput?",
+                "options": [
+                  "Useful application data delivered per unit time",
+                  "Maximum cable length",
+                  "Number of MAC addresses",
+                  "Total number of routers"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Goodput measures useful application-level data transfer, excluding protocol overhead and retransmitted data."
+              }
+            ]
+          },
+          {
+            "title": "Quality of Service",
+            "content": "Quality of Service mechanisms manage network resources to provide predictable performance for different types of traffic. QoS is important when real-time voice, video, business applications and bulk transfers share the same network. Traffic classification identifies packets or flows, while marking associates them with service classes.\nQueuing and scheduling determine which packets are transmitted first when a link becomes congested. Priority queuing can reduce delay for selected traffic, while weighted scheduling shares resources among classes. Traffic shaping smooths traffic to a configured rate, while policing can drop or remark traffic that exceeds a policy.\nDiffServ uses the Differentiated Services field in IP headers to classify packets into service behaviours. QoS does not create additional physical bandwidth; it manages how available resources are allocated.",
+            "keyPoints": [
+              "QoS manages traffic under resource constraints",
+              "Classification identifies traffic types",
+              "Marking assigns service information",
+              "Queuing and scheduling control packet transmission order",
+              "Shaping smooths traffic rates",
+              "Policing enforces configured traffic limits"
+            ],
+            "exampleCode": "Example QoS policy:\n\nVoice traffic:\nHigh priority queue\n\nVideo conferencing:\nGuaranteed bandwidth class\n\nBusiness applications:\nNormal priority queue\n\nBulk downloads:\nBest-effort queue\n\nThe policy allocates available resources according to organisational requirements.",
+            "quiz": [
+              {
+                "question": "Which QoS technique smooths traffic to a configured rate?",
+                "options": [
+                  "Traffic shaping",
+                  "ARP",
+                  "DNS",
+                  "MAC learning"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Traffic shaping buffers and releases packets to control the traffic transmission rate."
+              },
+              {
+                "question": "What is the main objective of QoS?",
+                "options": [
+                  "Manage network resources for traffic requirements",
+                  "Increase the number of IP address bits",
+                  "Replace all routing protocols",
+                  "Remove the physical network medium"
+                ],
+                "correctAnswer": 0,
+                "explanation": "QoS mechanisms allocate network resources to meet application performance requirements."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Network Topologies and Switching",
+        "description": "Physical and logical topologies, switching methods and VLANs",
+        "pages": [
+          {
+            "title": "Network Topologies",
+            "content": "A network topology describes how devices and links are arranged. In a bus topology, devices share a common communication medium. In a star topology, devices connect to a central switch or hub. In a ring topology, devices form a closed loop. In a mesh topology, devices have multiple interconnections. A tree topology arranges devices hierarchically, while a hybrid topology combines multiple structures.\nStar topology is common in modern LANs because a failure of one access cable usually affects only the connected device. However, failure of the central device can affect many connected systems. Mesh topology can provide redundancy but requires more links and configuration.\nPhysical topology describes actual connections, while logical topology describes how data flows through the network. Topology selection depends on cost, performance, scalability, reliability and operational requirements.",
+            "keyPoints": [
+              "Bus topology uses a shared medium",
+              "Star topology connects devices to a central device",
+              "Ring topology forms a closed communication loop",
+              "Mesh topology provides multiple possible paths",
+              "Tree topology supports hierarchical organisation",
+              "Physical and logical topologies may differ"
+            ],
+            "exampleCode": "Star topology:\n\n        PC-A\n          |\nPC-B — Switch — PC-C\n          |\n        Server\n\nAll devices connect through the central switch.",
+            "quiz": [
+              {
+                "question": "Which topology uses a central switch or hub?",
+                "options": [
+                  "Star",
+                  "Ring",
+                  "Bus",
+                  "Linear chain"
+                ],
+                "correctAnswer": 0,
+                "explanation": "In a star topology, end devices connect to a central networking device."
+              },
+              {
+                "question": "Which topology provides multiple interconnection paths?",
+                "options": [
+                  "Bus",
+                  "Mesh",
+                  "Single ring only",
+                  "Point-to-point only"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Mesh topology provides multiple links between devices and can support redundant paths."
+              }
+            ]
+          },
+          {
+            "title": "VLANs and Trunking",
+            "content": "A Virtual Local Area Network logically divides a physical switched network into separate broadcast domains. VLANs improve network organisation, security segmentation and traffic management. Devices in different VLANs require a Layer 3 device to communicate.\nAccess ports typically carry traffic for one VLAN. Trunk ports carry traffic for multiple VLANs between switches or between a switch and a router or firewall. IEEE 802.1Q defines VLAN tagging by inserting a tag into an Ethernet frame. The tag identifies the VLAN and includes priority-related information.\nVLAN design should consider IP subnet allocation, access-control requirements, broadcast traffic, routing policies and management responsibilities. VLANs provide segmentation but do not independently guarantee security.",
+            "keyPoints": [
+              "VLANs divide a switched network into broadcast domains",
+              "Access ports normally carry one VLAN",
+              "Trunk ports carry multiple VLANs",
+              "IEEE 802.1Q provides VLAN tagging",
+              "Inter-VLAN communication requires Layer 3 routing",
+              "VLANs should be combined with security policies"
+            ],
+            "exampleCode": "Example VLAN design:\n\nVLAN 10 - Administration\nVLAN 20 - Faculty\nVLAN 30 - Students\nVLAN 40 - Servers\n\nAccess switch trunk\n       ↓\nLayer 3 switch\n       ↓\nInter-VLAN routing and access control",
+            "quiz": [
+              {
+                "question": "Which IEEE standard is used for Ethernet VLAN tagging?",
+                "options": [
+                  "802.1Q",
+                  "802.3 only",
+                  "802.11",
+                  "802.15"
+                ],
+                "correctAnswer": 0,
+                "explanation": "IEEE 802.1Q defines VLAN tagging for Ethernet networks."
+              },
+              {
+                "question": "What is required for communication between different VLANs?",
+                "options": [
+                  "Layer 3 routing",
+                  "A longer Ethernet cable",
+                  "A second MAC address only",
+                  "A passive hub"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Traffic between separate VLANs must be routed by a Layer 3 device."
+              }
+            ]
+          },
+          {
+            "title": "Switching Methods and Spanning Tree",
+            "content": "Switching methods determine how a switch forwards frames. Store-and-forward switching receives the complete frame and checks it before forwarding. Cut-through switching starts forwarding after reading enough of the frame to identify the destination. Fragment-free switching checks the initial portion of a frame before forwarding.\nRedundant links improve availability but can create Layer 2 loops. Ethernet frames do not contain a general network-layer TTL field that automatically prevents such loops. Spanning Tree Protocol prevents loops by logically blocking selected redundant paths while maintaining a loop-free active topology.\nRapid Spanning Tree Protocol improves convergence compared with traditional STP. Link aggregation can combine multiple physical links into one logical link, providing increased capacity and resilience when configured correctly.",
+            "keyPoints": [
+              "Store-and-forward receives and checks the complete frame",
+              "Cut-through begins forwarding earlier",
+              "Layer 2 loops can create broadcast storms",
+              "STP prevents switching loops",
+              "RSTP improves convergence",
+              "Link aggregation combines multiple physical links"
+            ],
+            "exampleCode": "Redundant switch topology:\n\nSwitch A -------- Switch B\n    \\              /\n     \\            /\n       Switch C\n\nSTP selects an active loop-free topology.\nA redundant path can remain available as a backup.",
+            "quiz": [
+              {
+                "question": "Which protocol prevents Layer 2 switching loops?",
+                "options": [
+                  "STP",
+                  "HTTP",
+                  "DNS",
+                  "FTP"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Spanning Tree Protocol creates a loop-free logical topology by blocking selected redundant links."
+              },
+              {
+                "question": "Which switching method receives the entire frame before forwarding it?",
+                "options": [
+                  "Store-and-forward",
+                  "Cut-through",
+                  "Circuit switching",
+                  "Packet generation"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Store-and-forward switching receives and checks the complete frame before transmission."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Wide Area Networks and Internet Access",
+        "description": "WAN technologies, leased lines, broadband and service provider networks",
+        "pages": [
+          {
+            "title": "WAN Architecture",
+            "content": "A Wide Area Network connects geographically separated LANs and other networks. Organisations use WAN services to connect branches, data centres, campuses and cloud environments. WAN connectivity may be delivered through leased lines, broadband, cellular networks, satellite services or service-provider managed networks.\nTraditional WAN technologies include point-to-point leased circuits and packet-switched provider networks. Modern WAN design often uses IP-based services, encrypted tunnels and software-defined WAN technologies. WAN performance depends on bandwidth, latency, packet loss, provider routing and the physical distance between locations.\nA WAN edge router connects an organisation's internal network to an external service. Redundant circuits and providers can improve resilience, while monitoring helps detect failures and performance degradation.",
+            "keyPoints": [
+              "WAN connects geographically separated networks",
+              "Leased lines provide dedicated connectivity",
+              "Broadband supports Internet access",
+              "WAN edge routers connect internal and external networks",
+              "Redundant links improve availability",
+              "WAN performance depends on latency and capacity"
+            ],
+            "exampleCode": "Multi-branch WAN:\n\nHead Office LAN\n       |\n    WAN Router\n       |\n Service Provider Network\n       |\n  Branch WAN Router\n       |\n   Branch Office LAN",
+            "quiz": [
+              {
+                "question": "What is the primary purpose of a WAN?",
+                "options": [
+                  "Connect geographically separated networks",
+                  "Connect only devices within one room",
+                  "Replace all application protocols",
+                  "Provide only keyboard communication"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A WAN provides connectivity between networks located over large geographical areas."
+              },
+              {
+                "question": "Which device commonly connects an organisation's LAN to a WAN service?",
+                "options": [
+                  "WAN edge router",
+                  "Keyboard",
+                  "Monitor",
+                  "Passive cable connector"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A WAN edge router provides routing between the internal network and external WAN connectivity."
+              }
+            ]
+          },
+          {
+            "title": "Broadband and Internet Connectivity",
+            "content": "Internet connectivity can be delivered through several access technologies. Digital Subscriber Line uses existing telephone copper infrastructure. Cable broadband uses cable television infrastructure. Fibre-to-the-home provides optical fibre connectivity to customer premises. Fixed wireless access uses radio links, while cellular networks provide mobile broadband.\nThe access technology affects bandwidth, latency, availability and service quality. Fibre generally supports high capacity and low signal attenuation over long distances. Wireless and cellular access can provide flexibility but may be affected by coverage, congestion and radio conditions.\nA customer-premises router commonly connects local devices to an Internet service provider. The provider may use DHCP, PPPoE or other access methods to establish customer connectivity and provide routing information.",
+            "keyPoints": [
+              "DSL uses telephone copper infrastructure",
+              "Cable broadband uses cable television infrastructure",
+              "FTTH provides fibre connectivity to premises",
+              "Fixed wireless uses radio access",
+              "Cellular networks provide mobile broadband",
+              "Access technology influences speed and latency"
+            ],
+            "exampleCode": "Home Internet architecture:\n\nISP Fibre Network\n       ↓\nOptical Network Terminal\n       ↓\nHome Router\n       ↓\nWi-Fi and Ethernet LAN\n       ↓\nLaptops, TVs and Phones",
+            "quiz": [
+              {
+                "question": "Which access technology delivers optical fibre connectivity to a residence?",
+                "options": [
+                  "FTTH",
+                  "Traditional dial-up",
+                  "ARP",
+                  "CSMA/CD"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Fibre-to-the-home provides an optical fibre connection directly to the customer's premises."
+              },
+              {
+                "question": "Which device commonly provides local Wi-Fi and routing in a home network?",
+                "options": [
+                  "Home router",
+                  "Optical connector only",
+                  "Repeater only",
+                  "Passive antenna"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A home router commonly provides local routing, wireless access and connectivity to the ISP."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Cloud Networking and Modern Network Technologies",
+        "description": "Virtual networks, SDN, NFV, VPNs and cloud connectivity",
+        "pages": [
+          {
+            "title": "Virtual Private Networks",
+            "content": "A Virtual Private Network creates a protected communication path across an untrusted network such as the public Internet. VPNs can connect remote users to an organisation or connect separate networks through site-to-site tunnels. They commonly use encryption and authentication to protect traffic.\nIPsec is a widely used network-layer security suite. It can operate in transport or tunnel mode. Transport mode protects the payload of an IP packet, while tunnel mode encapsulates an entire IP packet inside another protected packet. SSL VPN and TLS-based remote-access solutions provide alternative approaches for secure access.\nVPN performance depends on encryption overhead, tunnel endpoints, network capacity, packet size and latency. A VPN does not automatically make a compromised endpoint secure, so endpoint protection and identity controls remain important.",
+            "keyPoints": [
+              "VPN creates protected communication over an untrusted network",
+              "Site-to-site VPN connects separate networks",
+              "Remote-access VPN connects individual users",
+              "IPsec supports transport and tunnel modes",
+              "Encryption protects traffic confidentiality",
+              "VPN access should use strong authentication"
+            ],
+            "exampleCode": "Site-to-site VPN:\n\nOffice A LAN\n    ↓\nVPN Gateway A\n    ║ Encrypted tunnel\nVPN Gateway B\n    ↓\nOffice B LAN\n\nThe gateways protect traffic travelling across the public Internet.",
+            "quiz": [
+              {
+                "question": "What is the purpose of a VPN?",
+                "options": [
+                  "Create protected communication over an untrusted network",
+                  "Increase monitor resolution",
+                  "Replace every MAC address",
+                  "Remove the need for IP routing"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A VPN uses protected tunnels and authentication to secure communication across untrusted networks."
+              },
+              {
+                "question": "Which security suite is commonly used for network-layer VPNs?",
+                "options": [
+                  "IPsec",
+                  "SMTP",
+                  "DHCP",
+                  "ARP"
+                ],
+                "correctAnswer": 0,
+                "explanation": "IPsec provides security services for IP communication and is commonly used for VPN tunnels."
+              }
+            ]
+          },
+          {
+            "title": "Software Defined Networking",
+            "content": "Software Defined Networking separates the control plane from the data plane. The control plane makes decisions about how traffic should be forwarded, while the data plane forwards packets according to installed rules. SDN enables centralised or logically centralised network management through programmable controllers and interfaces.\nAn SDN controller communicates with forwarding devices through suitable southbound interfaces. Applications and management systems interact with the controller through northbound interfaces. OpenFlow is one historically important protocol used for communication between controllers and forwarding switches.\nSDN can simplify network automation, policy enforcement and large-scale traffic management. However, controller availability, security, scalability and integration with existing infrastructure must be considered.",
+            "keyPoints": [
+              "SDN separates control plane and data plane",
+              "Controllers manage forwarding policy",
+              "Forwarding devices execute data-plane rules",
+              "Southbound interfaces connect controllers to devices",
+              "Northbound interfaces support applications",
+              "SDN supports programmable network management"
+            ],
+            "exampleCode": "SDN architecture:\n\nNetwork Applications\n        ↓\nNorthbound Interface\n        ↓\nSDN Controller\n        ↓\nSouthbound Interface\n        ↓\nSwitches and Routers\n        ↓\nNetwork Traffic",
+            "quiz": [
+              {
+                "question": "What is the main architectural principle of SDN?",
+                "options": [
+                  "Separating control plane and data plane",
+                  "Removing all routers",
+                  "Using only wireless links",
+                  "Combining all IP addresses"
+                ],
+                "correctAnswer": 0,
+                "explanation": "SDN separates network control decisions from packet-forwarding functions."
+              },
+              {
+                "question": "Which component manages forwarding policies in a typical SDN architecture?",
+                "options": [
+                  "SDN controller",
+                  "Keyboard driver",
+                  "DNS client only",
+                  "Physical cable"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The SDN controller manages network policy and programs forwarding devices."
+              }
+            ]
+          },
+          {
+            "title": "Network Function Virtualisation",
+            "content": "Network Function Virtualisation moves network functions from dedicated hardware appliances into software running on standard computing infrastructure. Functions such as firewalls, routers, load balancers and intrusion detection systems can be implemented as virtual network functions.\nNFV infrastructure includes compute, storage and networking resources. A virtualised network function runs on that infrastructure, while management and orchestration systems coordinate deployment, scaling and lifecycle operations. Container-based and virtual-machine-based implementations may both be used depending on the function and architecture.\nNFV can improve flexibility and reduce dependence on specialised appliances, but performance, hardware acceleration, resource isolation, availability and operational complexity must be considered.",
+            "keyPoints": [
+              "NFV implements network functions as software",
+              "Virtual network functions can run on standard infrastructure",
+              "NFV infrastructure provides compute, storage and networking",
+              "Orchestration manages deployment and lifecycle",
+              "Virtual routers and firewalls are common examples",
+              "Performance and availability need careful planning"
+            ],
+            "exampleCode": "Example virtual network functions:\n\nPhysical Server Cluster\n        ↓\nVirtualisation Platform\n        ↓\nVirtual Router\nVirtual Firewall\nVirtual Load Balancer\nVirtual Intrusion Detection\n        ↓\nVirtual Network Services",
+            "quiz": [
+              {
+                "question": "What does NFV primarily virtualise?",
+                "options": [
+                  "Network functions",
+                  "Physical sunlight",
+                  "Keyboard buttons",
+                  "Optical wavelengths only"
+                ],
+                "correctAnswer": 0,
+                "explanation": "NFV implements network services such as routing and firewalling as software functions."
+              },
+              {
+                "question": "Which is an example of a virtual network function?",
+                "options": [
+                  "Virtual firewall",
+                  "Passive monitor",
+                  "Copper connector",
+                  "Printer paper"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A virtual firewall is a software-based network security function running on virtualised infrastructure."
+              }
+            ]
+          },
+          {
+            "title": "Cloud Networking",
+            "content": "Cloud networking provides connectivity between cloud resources, enterprise networks and external users. Cloud providers offer virtual networks, subnets, route tables, gateways, security groups, network access control lists and load balancers. These resources allow administrators to design isolated and controlled network environments.\nA Virtual Private Cloud is a logically isolated network environment within a public cloud platform. Subnets divide the virtual network into smaller address ranges. Public subnets can have routes to an Internet gateway, while private subnets commonly use controlled outbound access mechanisms and do not directly expose resources to the Internet.\nCloud connectivity can use site-to-site VPNs, dedicated private connectivity services or public Internet paths. Network design must consider address planning, route propagation, security boundaries, availability zones, redundancy and monitoring.",
+            "keyPoints": [
+              "Cloud networking connects cloud resources and external networks",
+              "VPC provides a logically isolated network environment",
+              "Subnets divide a virtual network",
+              "Route tables control traffic paths",
+              "Security groups control permitted resource traffic",
+              "Load balancers distribute application traffic"
+            ],
+            "exampleCode": "Simplified cloud architecture:\n\nInternet\n   ↓\nInternet Gateway\n   ↓\nPublic Subnet\n   ↓\nApplication Load Balancer\n   ↓\nPrivate Application Subnet\n   ↓\nPrivate Database Subnet\n\nSecurity rules restrict access between tiers.",
+            "quiz": [
+              {
+                "question": "What is a VPC in cloud networking?",
+                "options": [
+                  "A logically isolated virtual network",
+                  "A physical keyboard controller",
+                  "A DNS record only",
+                  "A fibre connector"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A Virtual Private Cloud provides an isolated virtual networking environment within a cloud platform."
+              },
+              {
+                "question": "What is the purpose of a cloud load balancer?",
+                "options": [
+                  "Distribute traffic across application resources",
+                  "Assign MAC addresses to keyboards",
+                  "Replace DNS hierarchy",
+                  "Remove all network routes"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Load balancers distribute incoming traffic across multiple application instances or targets."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Network Troubleshooting and Administration",
+        "description": "Diagnostic commands, monitoring, configuration and problem resolution",
+        "pages": [
+          {
+            "title": "Network Troubleshooting Methodology",
+            "content": "Network troubleshooting is a systematic process used to identify, isolate and resolve communication problems. A useful approach begins by identifying the symptoms, gathering information, checking recent changes and testing the most likely causes. Troubleshooting should proceed from basic physical connectivity to network configuration, routing, transport and application behaviour.\nCommon problems include damaged cables, incorrect IP configuration, duplicate addresses, incorrect VLAN assignment, routing errors, DNS failures, firewall restrictions, congestion and server outages. Administrators should record observations and verify that the corrective action resolves the original symptom.\nA structured troubleshooting process reduces unnecessary changes and helps avoid creating additional faults. Configuration backups and change records are important for reliable network administration.",
+            "keyPoints": [
+              "Identify the problem before changing configurations",
+              "Check physical connectivity first",
+              "Verify IP address, subnet mask and gateway",
+              "Test local and remote reachability",
+              "Check DNS and application services",
+              "Document the root cause and corrective action"
+            ],
+            "exampleCode": "Troubleshooting sequence:\n\n1. Check cable, link light or Wi-Fi association.\n2. Inspect IP configuration.\n3. Ping the local gateway.\n4. Test remote IP reachability.\n5. Resolve a domain name.\n6. Test the application port.\n7. Inspect firewall and routing rules.",
+            "quiz": [
+              {
+                "question": "What should generally be checked first when troubleshooting a complete network disconnection?",
+                "options": [
+                  "Physical connectivity",
+                  "Application source code",
+                  "Database indexing",
+                  "Screen brightness"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Physical link status, cables and wireless association should be checked before investigating higher-layer issues."
+              },
+              {
+                "question": "Why should network changes be documented?",
+                "options": [
+                  "To support auditing and troubleshooting",
+                  "To increase cable length",
+                  "To remove IP addressing",
+                  "To eliminate the need for monitoring"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Change documentation helps identify causes, support recovery and maintain an accurate network configuration history."
+              }
+            ]
+          },
+          {
+            "title": "Network Diagnostic Commands",
+            "content": "Network administrators use command-line tools to inspect connectivity, routing, name resolution and active connections. On Windows, ipconfig displays IP configuration, ping tests reachability, tracert reveals network hops and nslookup performs DNS queries. On Linux, ip addr displays interface configuration, ip route displays routes, ping tests reachability and traceroute or tracepath investigates network paths.\nTools such as netstat and ss show socket and connection information. arp or ip neigh displays neighbour mappings. curl tests application-level HTTP communication, while tcpdump and Wireshark capture and analyse network packets.\nThe output of these commands must be interpreted in context. For example, a failed ping may indicate filtering rather than complete loss of connectivity.",
+            "keyPoints": [
+              "ipconfig displays Windows network configuration",
+              "ip addr displays Linux interface addresses",
+              "ping tests reachability",
+              "tracert and traceroute investigate network paths",
+              "nslookup investigates DNS resolution",
+              "ss and netstat inspect connections",
+              "Wireshark analyses captured packets"
+            ],
+            "exampleCode": "Windows commands:\n\nipconfig /all\nping 8.8.8.8\ntracert example.com\nnslookup example.com\nnetstat -ano\n\nLinux commands:\n\nip addr\nip route\nping 8.8.8.8\ntraceroute example.com\nss -tuln",
+            "quiz": [
+              {
+                "question": "Which command is commonly used to inspect DNS resolution?",
+                "options": [
+                  "nslookup",
+                  "format",
+                  "mkdir",
+                  "copy"
+                ],
+                "correctAnswer": 0,
+                "explanation": "nslookup queries DNS and displays information about name resolution."
+              },
+              {
+                "question": "Which tool is widely used for graphical packet analysis?",
+                "options": [
+                  "Wireshark",
+                  "Notepad",
+                  "Paint",
+                  "Calculator"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Wireshark captures and analyses network packets using a graphical interface."
+              }
+            ]
+          },
+          {
+            "title": "Packet Analysis Using Wireshark",
+            "content": "Wireshark is a packet analyser used to capture and inspect network traffic. It displays protocol fields, packet timestamps, source and destination addresses, ports and payload information where available. It supports protocol dissectors that help administrators understand communication at multiple layers.\nCapture filters limit which packets are collected, while display filters select packets from an existing capture. Examples of display filters include ip.addr == 192.168.1.10, tcp.port == 443 and dns. TCP analysis can reveal retransmissions, duplicate acknowledgements and connection setup behaviour. DNS analysis can show query names, response codes and resolved addresses.\nPacket captures may contain sensitive information. Administrators should obtain appropriate authorisation, limit access to capture files and avoid exposing credentials or private communications.",
+            "keyPoints": [
+              "Wireshark captures and analyses network traffic",
+              "Capture filters limit collected traffic",
+              "Display filters select packets for inspection",
+              "TCP analysis can identify retransmissions",
+              "DNS inspection can reveal query and response behaviour",
+              "Packet captures may contain sensitive information"
+            ],
+            "exampleCode": "Useful Wireshark display filters:\n\nip.addr == 192.168.1.10\n\n tcp.port == 443\n\ndns\n\nicmp\n\ntcp.flags.syn == 1\n\nUse the appropriate filter to isolate the protocol or endpoint under investigation.",
+            "quiz": [
+              {
+                "question": "What is the purpose of a Wireshark display filter?",
+                "options": [
+                  "Select packets shown from captured traffic",
+                  "Increase physical cable length",
+                  "Change a router's hardware address",
+                  "Assign DHCP leases"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Display filters control which packets are displayed without changing the captured data."
+              },
+              {
+                "question": "Which Wireshark display filter selects DNS traffic?",
+                "options": [
+                  "dns",
+                  "http.port == 5000",
+                  "ip.mask",
+                  "mac.change"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The display filter dns selects packets identified as DNS traffic."
+              }
+            ]
+          },
+          {
+            "title": "Network Monitoring and Management",
+            "content": "Network monitoring observes infrastructure health, traffic levels, availability and performance. Monitoring platforms collect information from routers, switches, firewalls, servers and applications. Common measurements include interface utilisation, packet drops, CPU usage, memory usage, link status, latency and service availability.\nSimple Network Management Protocol is commonly used for monitoring and managing network devices. SNMP managers communicate with agents on managed devices. Management Information Bases define the objects that can be queried or managed. SNMPv3 supports authentication and privacy features and is preferred over insecure legacy configurations.\nSyslog transports device messages to central logging systems. Flow technologies such as NetFlow and IPFIX provide information about traffic conversations. Alerts and dashboards help administrators identify faults and capacity issues before they become major service disruptions.",
+            "keyPoints": [
+              "Monitoring tracks device and service health",
+              "SNMP supports network monitoring and management",
+              "SNMP managers communicate with device agents",
+              "MIBs define managed information objects",
+              "SNMPv3 supports authentication and privacy",
+              "Syslog centralises device event messages",
+              "Flow records help analyse traffic patterns"
+            ],
+            "exampleCode": "Monitoring architecture:\n\nRouter ─────┐\nSwitch ─────┤\nFirewall ───┼── SNMP / Syslog / Flow\nServer ─────┤\nAccess Point┘\n             ↓\n       Monitoring Server\n             ↓\n      Dashboard and Alerts",
+            "quiz": [
+              {
+                "question": "Which protocol is widely used for network device monitoring?",
+                "options": [
+                  "SNMP",
+                  "SMTP",
+                  "FTP",
+                  "ARP"
+                ],
+                "correctAnswer": 0,
+                "explanation": "SNMP provides a standard mechanism for monitoring and managing network devices."
+              },
+              {
+                "question": "Which SNMP version supports authentication and privacy features?",
+                "options": [
+                  "SNMPv1",
+                  "SNMPv2c",
+                  "SNMPv3",
+                  "No SNMP version"
+                ],
+                "correctAnswer": 2,
+                "explanation": "SNMPv3 supports security features including authentication and privacy."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Practical Computer Networking Laboratory",
+        "description": "Hands-on network design, simulation, configuration and testing",
+        "pages": [
+          {
+            "title": "Building a LAN Using a Network Simulator",
+            "content": "A LAN laboratory introduces students to network topology, Ethernet switching and IP addressing. Students can use a network simulator such as Cisco Packet Tracer or an equivalent environment to create a small network. The experiment begins by placing computers and a switch, connecting devices with suitable links and assigning IP addresses in the same subnet.\nAfter configuration, students test connectivity using ping and observe how switches learn MAC addresses. They can inspect frame forwarding, ARP requests and replies, and the role of the default gateway. The laboratory helps connect theoretical OSI concepts with actual packet movement.\nStudents should record the network diagram, IP configuration, test results and observations. The exercise can be extended by introducing a second subnet and a router.",
+            "keyPoints": [
+              "Create a topology using end devices and a switch",
+              "Assign unique IP addresses within a subnet",
+              "Connect devices using suitable network links",
+              "Test connectivity with ping",
+              "Observe MAC address learning",
+              "Introduce a router to connect different networks"
+            ],
+            "exampleCode": "LAN practical configuration:\n\nPC-A:\nIP address: 192.168.1.10\nSubnet mask: 255.255.255.0\n\nPC-B:\nIP address: 192.168.1.20\nSubnet mask: 255.255.255.0\n\nConnect both PCs to the switch.\nFrom PC-A execute:\nping 192.168.1.20\n\nExpected result: Successful replies when connectivity is correctly configured.",
+            "quiz": [
+              {
+                "question": "Which device is required to connect two computers within a simple switched LAN?",
+                "options": [
+                  "Ethernet switch",
+                  "DNS root server",
+                  "Satellite dish",
+                  "Email server"
+                ],
+                "correctAnswer": 0,
+                "explanation": "An Ethernet switch provides local Layer 2 connectivity between connected devices."
+              },
+              {
+                "question": "What does a successful ping between two PCs in the same LAN indicate?",
+                "options": [
+                  "IP connectivity between the endpoints",
+                  "Guaranteed application performance",
+                  "Guaranteed Internet connectivity",
+                  "Correct email configuration"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A successful ping indicates that ICMP communication succeeded between the two endpoints."
+              }
+            ]
+          },
+          {
+            "title": "Configuring VLANs and Inter-VLAN Routing",
+            "content": "This experiment demonstrates how a switched LAN can be divided into separate broadcast domains. Students create two or more VLANs and assign switch access ports to the appropriate VLAN. Devices within the same VLAN can communicate at Layer 2 when addressing and connectivity are correct.\nTo enable communication between VLANs, students configure a Layer 3 switch or router. In a router-on-a-stick design, a trunk link connects the switch to a router, and logical subinterfaces provide gateways for the VLANs. Each VLAN uses a separate IP subnet.\nStudents should verify VLAN membership, trunk status, gateway configuration and access-control policies. They should test both permitted and restricted traffic between VLANs.",
+            "keyPoints": [
+              "Create separate VLAN identifiers",
+              "Assign access ports to VLANs",
+              "Configure trunk links for multiple VLANs",
+              "Use a Layer 3 device for inter-VLAN routing",
+              "Assign a different subnet to each VLAN",
+              "Test connectivity and access restrictions"
+            ],
+            "exampleCode": "Example VLAN plan:\n\nVLAN 10 - Faculty\nSubnet: 192.168.10.0/24\nGateway: 192.168.10.1\n\nVLAN 20 - Students\nSubnet: 192.168.20.0/24\nGateway: 192.168.20.1\n\nConfigure a trunk between the access switch and Layer 3 routing device.",
+            "quiz": [
+              {
+                "question": "What separates broadcast domains on a managed switch?",
+                "options": [
+                  "VLANs",
+                  "DNS aliases",
+                  "TCP sequence numbers",
+                  "Application file names"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Each VLAN creates a separate Layer 2 broadcast domain."
+              },
+              {
+                "question": "What type of link carries traffic for multiple VLANs?",
+                "options": [
+                  "Trunk link",
+                  "Console-only link",
+                  "Loopback link",
+                  "Serial keyboard link"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A trunk link carries traffic from multiple VLANs, typically using IEEE 802.1Q tags."
+              }
+            ]
+          },
+          {
+            "title": "Subnetting and Router Configuration Lab",
+            "content": "This experiment develops practical skills in IP address planning and router configuration. Students receive a network block and divide it into smaller subnets according to host requirements. They calculate prefix lengths, subnet masks, network addresses, broadcast addresses and valid host ranges.\nAfter planning the addressing scheme, students configure router interfaces with IP addresses and enable the interfaces. Static routes can be added to connect remote networks. Students then test connectivity using ping and inspect routing tables to verify next-hop selection.\nThe experiment can be expanded to compare static routing and dynamic routing. Students should document addressing decisions and confirm that there are no overlapping subnet allocations.",
+            "keyPoints": [
+              "Calculate network and host portions",
+              "Select subnet sizes according to host requirements",
+              "Configure router interface addresses",
+              "Enable interfaces and verify link state",
+              "Configure static routes where required",
+              "Inspect routing tables and test connectivity"
+            ],
+            "exampleCode": "Example router configuration concept:\n\nInterface G0/0:\nIP address 192.168.10.1/24\n\nInterface G0/1:\nIP address 192.168.20.1/24\n\nThe router connects both subnets.\nDevices use the relevant router interface as their default gateway.",
+            "quiz": [
+              {
+                "question": "What is the purpose of a default gateway?",
+                "options": [
+                  "Forward traffic towards other networks",
+                  "Assign application passwords",
+                  "Replace the subnet mask",
+                  "Store email messages"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The default gateway provides a next hop for destinations outside the local subnet."
+              },
+              {
+                "question": "What does an overlapping subnet allocation cause?",
+                "options": [
+                  "Addressing and routing problems",
+                  "Automatic bandwidth increase",
+                  "Guaranteed redundancy",
+                  "Improved encryption"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Overlapping network ranges can create ambiguity and connectivity problems in routing and address management."
+              }
+            ]
+          },
+          {
+            "title": "Implementing a Client-Server Application",
+            "content": "Client-server networking is a common architecture in which a server provides services and clients request those services. A client creates a network connection to the server using its IP address and service port. The server listens for incoming requests and responds according to the application protocol.\nStudents can implement a simple TCP client and server using Python socket programming. The server creates a socket, binds it to an address and port, listens for connections and accepts a client. The client creates a socket and connects to the server. Data can then be exchanged through the established connection.\nThe experiment demonstrates socket creation, addressing, port numbers, connection establishment and application data transfer. Students should test local communication first and then extend the experiment across two systems in a controlled LAN.",
+            "keyPoints": [
+              "Client requests services from a server",
+              "Server listens on a selected port",
+              "Sockets provide the programming interface",
+              "TCP provides reliable byte-stream communication",
+              "IP address identifies the host",
+              "Port number identifies the service endpoint"
+            ],
+            "exampleCode": "Python TCP server:\n\nimport socket\n\nserver = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\nserver.bind(('127.0.0.1', 5000))\nserver.listen(1)\n\nconnection, address = server.accept()\ndata = connection.recv(1024)\nconnection.sendall(b'Message received')\nconnection.close()\nserver.close()\n\nRun the client separately and connect to 127.0.0.1 on port 5000.",
+            "quiz": [
+              {
+                "question": "Which socket type is commonly used for TCP communication in Python?",
+                "options": [
+                  "SOCK_STREAM",
+                  "SOCK_DGRAM",
+                  "SOCK_RAW only",
+                  "SOCK_FILE"
+                ],
+                "correctAnswer": 0,
+                "explanation": "SOCK_STREAM is commonly used for TCP stream sockets."
+              },
+              {
+                "question": "Which operation makes a TCP server wait for incoming connections?",
+                "options": [
+                  "listen",
+                  "print",
+                  "sort",
+                  "decode"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The listen operation places a server socket into a state where it can accept incoming connection requests."
+              }
+            ]
+          },
+          {
+            "title": "Network Security and Firewall Laboratory",
+            "content": "This experiment introduces basic firewall configuration and traffic control. Students create a test network containing a client, a server and a firewall. They define policies to allow approved services and deny unnecessary traffic. They then test connectivity from authorised and unauthorised sources.\nA Linux-based environment can use a firewall framework such as nftables or a suitable managed firewall platform. Students should begin with a controlled laboratory configuration and ensure that management access is not accidentally blocked. They can inspect firewall counters and logs to verify that rules behave as expected.\nThe experiment should also introduce secure administrative access, strong credentials, restricted management ports and the importance of keeping network software updated.",
+            "keyPoints": [
+              "Create explicit allow and deny policies",
+              "Permit only required services",
+              "Restrict administrative access",
+              "Verify firewall rules using controlled tests",
+              "Review firewall logs and counters",
+              "Avoid exposing management interfaces unnecessarily"
+            ],
+            "exampleCode": "Example firewall policy:\n\nAllow established and related traffic.\nAllow HTTPS to the web server.\nAllow SSH only from the administration subnet.\nDeny unnecessary inbound connections.\nLog selected denied traffic.\n\nApply firewall rules in an isolated test environment first.",
+            "quiz": [
+              {
+                "question": "What should a firewall policy generally follow?",
+                "options": [
+                  "Least privilege",
+                  "Allow all traffic",
+                  "Disable all logging",
+                  "Share administrator credentials"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Least privilege allows only the traffic and access necessary for authorised operations."
+              },
+              {
+                "question": "Why should firewall changes be tested in a controlled environment?",
+                "options": [
+                  "To avoid unintended service disruption",
+                  "To remove every IP address",
+                  "To increase physical cable length",
+                  "To prevent all routing"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Testing helps ensure that the rules enforce the intended security policy without disrupting required services."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      {
+        "question": "What is a computer network?",
+        "answer": "A computer network is a collection of interconnected devices that exchange information and share resources using communication links and protocols.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between LAN, MAN and WAN?",
+        "answer": "LAN covers a limited area such as a building or campus, MAN covers a metropolitan region, and WAN connects networks over large geographical distances.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Explain the seven layers of the OSI model.",
+        "answer": "The seven layers are Physical, Data Link, Network, Transport, Session, Presentation and Application. Each layer performs defined communication functions and provides services to the layer above.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between OSI and TCP/IP models?",
+        "answer": "OSI is a seven-layer reference model, whereas the commonly used TCP/IP model has four layers: Link, Internet, Transport and Application. TCP/IP represents the practical architecture used by the Internet.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is encapsulation?",
+        "answer": "Encapsulation is the process of adding protocol-specific headers and sometimes trailers to data as it moves down the network protocol stack.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between a hub, switch and router?",
+        "answer": "A hub repeats signals to connected ports, a switch forwards Ethernet frames using MAC addresses, and a router forwards IP packets between networks.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is a MAC address?",
+        "answer": "A MAC address is a link-layer address used to identify a network interface within a local network. Traditional Ethernet MAC addresses are 48 bits long.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between a MAC address and an IP address?",
+        "answer": "A MAC address identifies a network interface at the data link layer, while an IP address provides logical addressing for communication across interconnected networks.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is Ethernet?",
+        "answer": "Ethernet is a family of wired LAN technologies defined by IEEE 802.3. It specifies frame formats and physical and data-link communication methods.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "How does an Ethernet switch learn MAC addresses?",
+        "answer": "A switch examines the source MAC address of incoming frames and records the address with the port on which the frame arrived.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a VLAN?",
+        "answer": "A Virtual LAN logically divides a switched network into separate broadcast domains. Devices in different VLANs require Layer 3 routing to communicate.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the purpose of a trunk port?",
+        "answer": "A trunk port carries traffic for multiple VLANs between network devices, commonly using IEEE 802.1Q tagging.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the purpose of Spanning Tree Protocol?",
+        "answer": "STP prevents Layer 2 switching loops by creating a loop-free logical topology and blocking selected redundant paths.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between IPv4 and IPv6?",
+        "answer": "IPv4 uses 32-bit addresses represented in dotted-decimal notation, while IPv6 uses 128-bit hexadecimal addresses and supports a much larger address space.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is subnetting?",
+        "answer": "Subnetting divides an IP network into smaller logical networks using longer network prefixes. It supports address planning, broadcast-domain separation and network administration.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "How many usable hosts are available in a conventional /28 IPv4 subnet?",
+        "answer": "A /28 prefix leaves four host bits. It provides 16 total addresses, and traditionally 14 usable host addresses after excluding the network and broadcast addresses.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is CIDR?",
+        "answer": "Classless Inter-Domain Routing represents IP networks using prefix lengths, such as /24. It supports flexible address allocation and route aggregation.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the purpose of a default gateway?",
+        "answer": "A default gateway is the next-hop router a host uses to send packets to destinations outside its local subnet.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between static and dynamic routing?",
+        "answer": "Static routes are manually configured by administrators, while dynamic routing protocols exchange network information and update routes automatically according to protocol rules.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is RIP?",
+        "answer": "Routing Information Protocol is a distance vector routing protocol that uses hop count as its metric. A metric of 16 represents an unreachable destination.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is OSPF?",
+        "answer": "Open Shortest Path First is a link-state interior gateway routing protocol that builds a topology database and uses Dijkstra's algorithm to calculate shortest paths.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between RIP and OSPF?",
+        "answer": "RIP is a distance vector protocol using hop count, whereas OSPF is a link-state protocol using cost and a topology database to calculate shortest paths.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is BGP?",
+        "answer": "Border Gateway Protocol is a path-vector routing protocol used to exchange network reachability information between autonomous systems on the Internet.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is an autonomous system?",
+        "answer": "An autonomous system is a collection of IP networks and routers administered under a common routing policy and identified by an Autonomous System Number.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is ARP?",
+        "answer": "Address Resolution Protocol maps an IPv4 address to a link-layer address on the local network using request and reply messages.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "How does a host send traffic to a remote network using ARP?",
+        "answer": "The host determines that the destination is outside its subnet and resolves the MAC address of its default gateway. The packet is then sent in a local frame addressed to the gateway.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is ICMP?",
+        "answer": "Internet Control Message Protocol provides network-layer error reporting and diagnostic messages, including destination unreachable and time exceeded.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "How does ping work?",
+        "answer": "Ping commonly sends ICMP Echo Request messages and waits for Echo Reply messages to test reachability and measure round-trip time.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "How does traceroute work?",
+        "answer": "Traceroute sends packets with progressively increasing TTL or Hop Limit values. Intermediate routers may return Time Exceeded messages, revealing the path towards the destination.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is DHCP?",
+        "answer": "Dynamic Host Configuration Protocol automatically provides network settings such as IP address, subnet mask, gateway and DNS server information to client devices.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Explain the DHCP DORA process.",
+        "answer": "DORA means Discover, Offer, Request and Acknowledge. The client discovers a server, receives an offer, requests configuration and receives an acknowledgement.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is NAT?",
+        "answer": "Network Address Translation modifies IP addressing information as packets pass through a network device. It is commonly used to allow private IPv4 devices to communicate through public addresses.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is PAT?",
+        "answer": "Port Address Translation allows multiple internal devices to share a public IP address by maintaining translation entries that distinguish connections using transport-layer port information.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between TCP and UDP?",
+        "answer": "TCP provides connection-oriented reliable and ordered byte-stream delivery. UDP is connectionless and provides datagram delivery without TCP-style acknowledgements or retransmissions.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Explain the TCP three-way handshake.",
+        "answer": "The client sends SYN, the server replies with SYN-ACK, and the client sends ACK. This establishes the TCP connection and synchronises initial sequence numbers.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is TCP flow control?",
+        "answer": "TCP flow control uses the receiver's advertised window to limit the amount of unacknowledged data and prevent the sender from overwhelming receiver buffers.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is TCP congestion control?",
+        "answer": "TCP congestion control adjusts the sending rate using mechanisms such as slow start and congestion avoidance to respond to network congestion and reduce overload.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is a TCP sequence number?",
+        "answer": "A TCP sequence number identifies the position of bytes in the transmitted byte stream and supports ordered delivery, acknowledgement and retransmission.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why is UDP used for real-time applications?",
+        "answer": "UDP has low protocol overhead and does not require TCP connection establishment or built-in retransmission. Applications can prioritise timely delivery and implement their own reliability where necessary.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a socket?",
+        "answer": "A socket is a programming interface used by applications to communicate over a network. It is associated with transport protocol and endpoint information such as IP addresses and port numbers.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is DNS?",
+        "answer": "Domain Name System is a hierarchical distributed naming system that translates domain names into resource records such as IPv4 and IPv6 addresses.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between A and AAAA DNS records?",
+        "answer": "An A record maps a domain name to an IPv4 address, while an AAAA record maps a domain name to an IPv6 address.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is an MX record?",
+        "answer": "An MX record identifies the mail server responsible for receiving email for a domain and can include a preference value.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between HTTP and HTTPS?",
+        "answer": "HTTP provides web request-response communication. HTTPS uses TLS to protect HTTP traffic through encryption, integrity protection and authentication.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between HTTP GET and POST?",
+        "answer": "GET is generally used to retrieve a resource, while POST is commonly used to submit data for processing or resource creation.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between SMTP, IMAP and POP3?",
+        "answer": "SMTP sends and relays email, IMAP manages and synchronises messages stored on a mail server, and POP3 provides a download-oriented email retrieval mechanism.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between FTP, SFTP and FTPS?",
+        "answer": "FTP is traditional file transfer without built-in encryption. SFTP operates through SSH, while FTPS protects FTP communication using TLS.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is CSMA/CD?",
+        "answer": "Carrier Sense Multiple Access with Collision Detection is a traditional shared Ethernet access method in which devices listen before transmitting and detect collisions during transmission.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is CSMA/CA?",
+        "answer": "Carrier Sense Multiple Access with Collision Avoidance is a wireless medium access technique that uses channel sensing and backoff procedures to reduce collision probability.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why does Wi-Fi use CSMA/CA instead of traditional CSMA/CD?",
+        "answer": "Wireless devices cannot reliably detect collisions while transmitting in the same way traditional shared Ethernet devices did. Wi-Fi therefore uses collision-avoidance mechanisms.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the difference between 2.4 GHz and 5 GHz Wi-Fi?",
+        "answer": "The 2.4 GHz band generally provides broader coverage and better penetration but has fewer available channels and more interference. The 5 GHz band provides more channel options and often higher performance at shorter ranges.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is WPA3?",
+        "answer": "WPA3 is a Wi-Fi security generation that improves authentication and security protections. WPA3-Personal uses Simultaneous Authentication of Equals.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a firewall?",
+        "answer": "A firewall monitors and controls network traffic according to security policies. It can filter traffic using addresses, ports, protocols, connection state and application information.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between IDS and IPS?",
+        "answer": "An Intrusion Detection System identifies suspicious activity and generates alerts. An Intrusion Prevention System can also take action to block or prevent selected malicious traffic.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the CIA triad?",
+        "answer": "The CIA triad represents confidentiality, integrity and availability. These are core information-security objectives for protecting data and services.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is a VPN?",
+        "answer": "A Virtual Private Network establishes protected communication over an untrusted network using tunnelling, authentication and encryption mechanisms.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between IPsec transport mode and tunnel mode?",
+        "answer": "Transport mode protects the payload of an IP packet, while tunnel mode encapsulates and protects an entire original IP packet inside a new IP packet.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is TLS?",
+        "answer": "Transport Layer Security is a cryptographic protocol that protects communication by providing encryption, integrity protection and authentication.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the purpose of a digital certificate?",
+        "answer": "A digital certificate binds an identity to a public key and allows other parties to verify that binding through a trusted certificate chain.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is Quality of Service?",
+        "answer": "Quality of Service uses classification, marking, queuing, scheduling, shaping and policing to manage network resources and support application performance requirements.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between bandwidth, throughput and goodput?",
+        "answer": "Bandwidth represents link capacity, throughput represents the actual transfer rate, and goodput measures useful application data delivered per unit time.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is jitter?",
+        "answer": "Jitter is the variation in packet delay over time. High jitter can affect real-time voice and video communication.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the purpose of a load balancer?",
+        "answer": "A load balancer distributes incoming requests across multiple servers or application instances to improve scalability, availability and resource utilisation.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is SDN?",
+        "answer": "Software Defined Networking separates the control plane from the data plane and uses programmable controllers to manage network forwarding behaviour.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is NFV?",
+        "answer": "Network Function Virtualisation implements network functions such as routers, firewalls and load balancers as software on standard computing infrastructure.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is a cloud VPC?",
+        "answer": "A Virtual Private Cloud is a logically isolated network environment in a cloud platform that contains configurable subnets, routes and security controls.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the purpose of Wireshark?",
+        "answer": "Wireshark captures and analyses network packets to help administrators inspect protocol behaviour, diagnose connectivity issues and investigate network performance.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between a capture filter and a display filter in Wireshark?",
+        "answer": "A capture filter determines which packets are collected, while a display filter selects which packets are shown from the captured traffic.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is SNMP?",
+        "answer": "Simple Network Management Protocol supports monitoring and management of network devices through managers, agents and Management Information Base objects.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the purpose of a DHCP relay agent?",
+        "answer": "A DHCP relay agent forwards client DHCP messages between subnets so that clients can obtain configuration from a DHCP server located on another network.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What happens when a packet's TTL reaches zero?",
+        "answer": "A router discards the packet and may send an ICMP Time Exceeded message to the source. This prevents packets from circulating indefinitely.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is longest-prefix matching?",
+        "answer": "Longest-prefix matching selects the routing-table entry with the greatest number of matching leading network bits for a destination IP address.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the difference between a public and private IP address?",
+        "answer": "A public IP address is intended for globally routed communication, while a private IPv4 address is used within internal networks and is not globally routed on the public Internet.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why was IPv6 introduced?",
+        "answer": "IPv6 was introduced primarily to provide a much larger address space, along with improvements in protocol design, address configuration and extensibility.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the purpose of a subnet mask?",
+        "answer": "A subnet mask identifies which bits of an IPv4 address represent the network prefix and which bits represent the host portion.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between store-and-forward and cut-through switching?",
+        "answer": "Store-and-forward switching receives and checks the entire frame before forwarding. Cut-through switching begins forwarding after reading enough information to identify the destination.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the purpose of link aggregation?",
+        "answer": "Link aggregation combines multiple physical links into a logical connection to increase available capacity and provide resilience when supported and correctly configured.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between a public subnet and a private subnet in cloud networking?",
+        "answer": "A public subnet generally has a route to an Internet gateway, while a private subnet normally does not expose resources directly through such a route and uses controlled connectivity mechanisms where required.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the difference between a site-to-site VPN and a remote-access VPN?",
+        "answer": "A site-to-site VPN connects two or more networks through protected tunnels, while a remote-access VPN provides an individual user or device with protected access to an organisation's network.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "How would you troubleshoot a computer that has no Internet connectivity?",
+        "answer": "Check the physical link or wireless association, inspect IP configuration, verify the default gateway, test gateway reachability, test external IP connectivity, check DNS resolution and finally investigate firewall or application issues.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between DNS failure and routing failure?",
+        "answer": "DNS failure prevents domain names from being resolved into usable records, while routing failure prevents packets from reaching their destination network or next hop. Testing an IP address separately from a domain name helps distinguish these problems.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "Why is network segmentation important?",
+        "answer": "Network segmentation separates systems into logical security and traffic domains, reduces unnecessary communication, limits the impact of incidents and supports access-control policies.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between a proxy server and a router?",
+        "answer": "A router forwards packets between IP networks, while a proxy acts as an intermediary for application requests and may provide caching, filtering, authentication or traffic inspection.",
+        "difficulty": "advanced"
+      }
+    ]
+  }
+}

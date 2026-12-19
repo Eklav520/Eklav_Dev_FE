@@ -1,0 +1,1507 @@
+{
+  "ece-edc": {
+    "subtitle": "Electronic Devices and Circuits - Fundamentals, Characteristics and Applications",
+    "chapters": [
+      {
+        "title": "Semiconductor Fundamentals",
+        "description": "Atomic structure, energy bands, semiconductor materials, carrier concentration and semiconductor conductivity.",
+        "pages": [
+          {
+            "title": "Atomic Structure and Energy Band Theory",
+            "content": "Every material consists of atoms containing a nucleus and electrons. Electrons occupy different energy levels around the nucleus. In solid materials, the interaction between atoms creates energy bands. The two important bands are the valence band and conduction band. The valence band contains electrons involved in atomic bonding, while the conduction band contains electrons that can move freely and conduct electrical current.\n\nEnergy Band Classification:\nConductors have overlapping valence and conduction bands. Insulators have a large forbidden energy gap. Semiconductors have a relatively small energy gap, allowing electrons to move into the conduction band when sufficient energy is supplied.\n\nSemiconductor materials are widely used in electronic devices because their electrical conductivity can be controlled using temperature, light and impurity doping.",
+            "keyPoints": [
+              "Valence band contains bonding electrons.",
+              "Conduction band contains mobile electrons.",
+              "Forbidden energy gap separates the two bands.",
+              "Silicon band gap is approximately 1.1 eV.",
+              "Germanium band gap is approximately 0.67 eV.",
+              "Conductivity increases with temperature in intrinsic semiconductors."
+            ],
+            "exampleCode": "Energy band comparison:\nSilicon Eg = 1.1 eV\nGermanium Eg = 0.67 eV\n\nSince germanium has a smaller band gap, electrons can move into the conduction band more easily at the same temperature.",
+            "quiz": [
+              {
+                "question": "Which energy band is responsible for electrical conduction?",
+                "options": [
+                  "Valence band",
+                  "Conduction band",
+                  "Forbidden band",
+                  "Nuclear band"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The conduction band contains mobile electrons that contribute to electrical conduction."
+              }
+            ]
+          },
+          {
+            "title": "Intrinsic and Extrinsic Semiconductors",
+            "content": "An intrinsic semiconductor is a pure semiconductor material without intentionally added impurities. Silicon and germanium are commonly used intrinsic semiconductor materials. When thermal energy breaks covalent bonds, electron-hole pairs are generated. The number of free electrons is equal to the number of holes.\n\nAn extrinsic semiconductor is formed by adding controlled impurities to a pure semiconductor. This process is called doping.\n\nN-type semiconductor: Pentavalent impurities such as phosphorus, arsenic and antimony introduce additional free electrons. Electrons become the majority carriers and holes become minority carriers.\n\nP-type semiconductor: Trivalent impurities such as boron, aluminium and gallium create holes. Holes become the majority carriers and electrons become minority carriers.\n\nDoping significantly increases semiconductor conductivity and allows electronic devices to be designed with specific electrical characteristics.",
+            "keyPoints": [
+              "Intrinsic semiconductor is chemically pure.",
+              "Extrinsic semiconductor contains controlled impurities.",
+              "Pentavalent doping produces N-type material.",
+              "Trivalent doping produces P-type material.",
+              "Electrons are majority carriers in N-type materials.",
+              "Holes are majority carriers in P-type materials.",
+              "Mass action law: n × p = ni²."
+            ],
+            "exampleCode": "Given:\nni = 1.5 × 10^10 cm^-3\nND = 10^16 cm^-3\n\nFor an N-type semiconductor:\nn ≈ ND = 10^16 cm^-3\n\nUsing mass action law:\np = ni² / n\n\np = (1.5 × 10^10)² / 10^16\np = 2.25 × 10^4 cm^-3",
+            "quiz": [
+              {
+                "question": "Which impurity is used to produce an N-type semiconductor?",
+                "options": [
+                  "Boron",
+                  "Phosphorus",
+                  "Gallium",
+                  "Indium"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Phosphorus is pentavalent and contributes an additional free electron."
+              }
+            ]
+          },
+          {
+            "title": "Charge Carriers and Semiconductor Conductivity",
+            "content": "Electrical conduction in semiconductors occurs due to the movement of electrons and holes. Electrons move through the conduction band, while holes behave as positively charged carriers in the valence band.\n\nThere are two major mechanisms of carrier movement: drift and diffusion.\n\nDrift current occurs when charge carriers move under the influence of an external electric field. Diffusion current occurs when carriers move from a region of higher concentration to a region of lower concentration.\n\nThe total semiconductor current consists of both electron current and hole current. Semiconductor conductivity depends on carrier concentration, mobility and charge.",
+            "keyPoints": [
+              "Electrons carry negative charge.",
+              "Holes behave as positively charged carriers.",
+              "Drift current is caused by an electric field.",
+              "Diffusion current is caused by concentration differences.",
+              "Conductivity: σ = q(nμn + pμp).",
+              "Resistivity is the reciprocal of conductivity."
+            ],
+            "exampleCode": "Conductivity calculation:\nq = 1.6 × 10^-19 C\nn = 10^16 cm^-3\nμn = 1350 cm²/Vs\n\nElectron contribution:\nσn = q × n × μn\nσn = 1.6 × 10^-19 × 10^16 × 1350\nσn = 2.16 S/cm",
+            "quiz": [
+              {
+                "question": "What causes diffusion current in a semiconductor?",
+                "options": [
+                  "External electric field only",
+                  "Carrier concentration gradient",
+                  "Magnetic field",
+                  "Mechanical pressure"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Diffusion occurs because carriers move from higher concentration regions to lower concentration regions."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "PN Junction Diodes",
+        "description": "PN junction formation, depletion region, biasing, diode characteristics and breakdown mechanisms.",
+        "pages": [
+          {
+            "title": "Formation of PN Junction",
+            "content": "A PN junction is formed by joining P-type and N-type semiconductor regions within a single semiconductor crystal. Immediately after junction formation, electrons from the N-region diffuse into the P-region, while holes from the P-region diffuse into the N-region.\n\nWhen electrons and holes recombine near the junction, they leave behind fixed positive and negative ions. This creates a region depleted of mobile charge carriers, called the depletion region.\n\nAn internal electric field develops across this region, producing a potential barrier that opposes further diffusion. The approximate barrier potential is 0.7 V for silicon and 0.3 V for germanium at room temperature.",
+            "keyPoints": [
+              "PN junction consists of P-type and N-type regions.",
+              "Diffusion causes electron-hole recombination.",
+              "Depletion region contains very few mobile carriers.",
+              "An internal electric field is established.",
+              "Barrier potential is approximately 0.7 V for silicon.",
+              "Barrier potential is approximately 0.3 V for germanium."
+            ],
+            "exampleCode": "PN junction barrier comparison:\n\nSilicon diode = 0.7 V\nGermanium diode = 0.3 V\n\nDifference = 0.7 - 0.3\nDifference = 0.4 V",
+            "quiz": [
+              {
+                "question": "What is the region near a PN junction that has very few mobile charge carriers called?",
+                "options": [
+                  "Conduction region",
+                  "Depletion region",
+                  "Saturation region",
+                  "Active region"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The depletion region is formed when electrons and holes recombine near the junction."
+              }
+            ]
+          },
+          {
+            "title": "Forward and Reverse Bias Characteristics",
+            "content": "A PN junction diode can be operated in forward bias or reverse bias.\n\nForward bias: The positive terminal of the supply is connected to the P-region and the negative terminal to the N-region. The depletion region becomes narrower and the potential barrier decreases. Once sufficient forward voltage is applied, current increases rapidly.\n\nReverse bias: The positive terminal is connected to the N-region and the negative terminal to the P-region. The depletion region widens, and only a small reverse saturation current flows due to minority carriers.\n\nThe voltage-current characteristic curve of a diode shows the relationship between applied voltage and current. At sufficiently high reverse voltage, breakdown occurs and reverse current increases significantly.",
+            "keyPoints": [
+              "Forward bias reduces depletion width.",
+              "Reverse bias increases depletion width.",
+              "Silicon diode cut-in voltage is approximately 0.7 V.",
+              "Germanium diode cut-in voltage is approximately 0.3 V.",
+              "Reverse current is mainly due to minority carriers.",
+              "Breakdown occurs at a sufficiently high reverse voltage."
+            ],
+            "exampleCode": "Forward biased diode circuit:\n\nSupply voltage = 5 V\nDiode drop = 0.7 V\nResistance = 1 kΩ\n\nCurrent = (5 - 0.7) / 1000\nCurrent = 4.3 mA",
+            "quiz": [
+              {
+                "question": "What happens to the depletion region during reverse bias?",
+                "options": [
+                  "It becomes narrower",
+                  "It becomes wider",
+                  "It disappears",
+                  "It becomes conductive"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Reverse bias increases the depletion region width and the potential barrier."
+              }
+            ]
+          },
+          {
+            "title": "Diode V-I Characteristics and Breakdown",
+            "content": "The V-I characteristics of a diode describe how its current changes with applied voltage. In forward bias, current remains relatively small until the cut-in voltage is reached. Beyond this point, current rises rapidly.\n\nIn reverse bias, a small leakage current flows until the breakdown voltage is reached. Two important breakdown mechanisms are Zener breakdown and avalanche breakdown.\n\nZener breakdown occurs in heavily doped junctions due to a strong electric field. Avalanche breakdown occurs in lightly doped junctions when accelerated carriers create additional electron-hole pairs through impact ionisation.\n\nThe Shockley diode equation describes the current-voltage relationship of an idealised PN junction.",
+            "keyPoints": [
+              "Diode current follows an exponential relationship.",
+              "Shockley equation: I = Is(e^(V/ηVT) - 1).",
+              "Thermal voltage is approximately 26 mV at room temperature.",
+              "Zener breakdown is associated with heavily doped junctions.",
+              "Avalanche breakdown involves impact ionisation.",
+              "Breakdown voltage depends on junction design and doping."
+            ],
+            "exampleCode": "Shockley diode equation:\n\nI = Is(e^(V/ηVT) - 1)\n\nGiven:\nIs = 1 μA\nV = 0.7 V\nη = 1\nVT = 0.026 V\n\nI = 1 × 10^-6 × (e^(0.7/0.026) - 1)\n\nThe exponential term explains the rapid increase in forward current.",
+            "quiz": [
+              {
+                "question": "Avalanche breakdown occurs primarily due to:",
+                "options": [
+                  "Thermal expansion",
+                  "Impact ionisation",
+                  "Electron diffusion only",
+                  "Magnetic induction"
+                ],
+                "correctAnswer": 1,
+                "explanation": "High-energy carriers collide with atoms and generate additional electron-hole pairs."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Diode Applications",
+        "description": "Rectifiers, smoothing filters, clipping, clamping and voltage regulation circuits.",
+        "pages": [
+          {
+            "title": "Half-Wave and Full-Wave Rectifiers",
+            "content": "A rectifier is an electronic circuit that converts alternating current into pulsating direct current. Rectifiers are commonly used in DC power supplies.\n\nHalf-wave rectifier: Uses a single diode and allows only one half-cycle of the AC input waveform to pass through the load. The output is pulsating DC.\n\nFull-wave rectifier: Uses both positive and negative half-cycles of the input signal. It can be implemented using a centre-tapped transformer with two diodes or a bridge configuration with four diodes.\n\nFull-wave rectifiers provide higher average output voltage and lower ripple than half-wave rectifiers.",
+            "keyPoints": [
+              "Rectifiers convert AC into pulsating DC.",
+              "Half-wave rectifier uses one diode.",
+              "Bridge rectifier uses four diodes.",
+              "Half-wave Vdc = Vm/π for ideal diodes.",
+              "Full-wave Vdc = 2Vm/π for ideal diodes.",
+              "Full-wave rectification produces two output pulses per AC cycle.",
+              "Bridge rectifier PIV per diode = Vm."
+            ],
+            "exampleCode": "Full-wave rectifier:\n\nPeak voltage Vm = 20 V\n\nAverage DC voltage:\nVdc = 2Vm / π\nVdc = 40 / 3.1416\nVdc = 12.73 V\n\nFor RL = 1 kΩ:\nIdc = 12.73 / 1000\nIdc = 12.73 mA",
+            "quiz": [
+              {
+                "question": "How many diodes are required for a bridge rectifier?",
+                "options": [
+                  "One",
+                  "Two",
+                  "Four",
+                  "Six"
+                ],
+                "correctAnswer": 2,
+                "explanation": "A conventional bridge rectifier uses four diodes arranged in a bridge configuration."
+              }
+            ]
+          },
+          {
+            "title": "Capacitor and Inductor Filters",
+            "content": "The output of a rectifier contains unwanted AC variations called ripple. Filters are used to reduce ripple and obtain a smoother DC output.\n\nCapacitor filter: A capacitor is connected in parallel with the load. It charges near the peak of the rectified voltage and discharges through the load between peaks, maintaining the output voltage.\n\nInductor filter: An inductor is connected in series with the load. It opposes changes in current and reduces the AC ripple component.\n\nLC filter: Combines an inductor and capacitor to improve filtering performance.\n\nPi filter: Uses a capacitor, inductor and another capacitor in a configuration resembling the Greek letter π.",
+            "keyPoints": [
+              "Filters reduce AC ripple in rectifier output.",
+              "Capacitor filters are connected in parallel with the load.",
+              "Inductor filters are connected in series.",
+              "LC filters combine inductive and capacitive filtering.",
+              "Pi filters provide improved smoothing.",
+              "Ripple frequency is twice the supply frequency for full-wave rectification."
+            ],
+            "exampleCode": "Capacitor filter approximate ripple:\n\nGiven:\nIdc = 0.05 A\nf = 50 Hz\nC = 1000 μF = 0.001 F\n\nFull-wave ripple frequency = 2f = 100 Hz\n\nVr(pp) ≈ Idc / (fr × C)\nVr(pp) = 0.05 / (100 × 0.001)\nVr(pp) = 0.5 V",
+            "quiz": [
+              {
+                "question": "Which component is generally connected in parallel with the load in a capacitor filter?",
+                "options": [
+                  "Resistor",
+                  "Capacitor",
+                  "Inductor",
+                  "Transformer"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The capacitor charges and discharges to reduce voltage variations across the load."
+              }
+            ]
+          },
+          {
+            "title": "Clippers and Clampers",
+            "content": "Clipper and clamper circuits are diode-based waveform shaping circuits used in communication and electronic systems.\n\nA clipper circuit removes a selected portion of an input waveform without significantly affecting the remaining waveform. Clippers may be positive, negative, biased or combination clippers.\n\nA clamper circuit shifts the entire waveform upward or downward by adding a DC voltage level. It generally uses a diode, capacitor and resistor.\n\nPositive clamping shifts a waveform towards the positive voltage region, while negative clamping shifts it towards the negative voltage region.",
+            "keyPoints": [
+              "Clippers remove portions of a waveform.",
+              "Clampers shift the DC reference level.",
+              "Series and shunt clippers are common configurations.",
+              "Biased clippers use an additional DC source.",
+              "Clampers use diode-capacitor-resistor networks.",
+              "Wave shaping is important in communication systems."
+            ],
+            "exampleCode": "Biased clipper:\n\nInput peak = 10 V\nReference voltage = 4 V\nIdeal diode assumption\n\nThe circuit can limit the positive output voltage to approximately 4 V, depending on diode orientation and reference polarity.",
+            "quiz": [
+              {
+                "question": "Which circuit is used to shift the DC level of a waveform?",
+                "options": [
+                  "Rectifier",
+                  "Clipper",
+                  "Clamper",
+                  "Amplifier"
+                ],
+                "correctAnswer": 2,
+                "explanation": "A clamper adds a DC level to shift the waveform without ideally changing its peak-to-peak value."
+              }
+            ]
+          },
+          {
+            "title": "Zener Diode Voltage Regulation",
+            "content": "A Zener diode is a specially designed semiconductor diode that operates in reverse breakdown. In its breakdown region, the voltage across the diode remains approximately constant over a specified current range.\n\nA Zener regulator consists of a series resistor and a reverse-biased Zener diode connected in parallel with the load. The resistor limits current, while the Zener maintains a nearly constant output voltage.\n\nWhen the input voltage increases, the additional current flows through the Zener. When the load current changes, the Zener current adjusts to maintain the output voltage, provided the circuit remains within its operating limits.",
+            "keyPoints": [
+              "Zener diode operates in reverse breakdown.",
+              "Zener voltage remains approximately constant.",
+              "Series resistor limits the current.",
+              "Zener diode is connected parallel to the load.",
+              "Zener power: Pz = Vz × Iz.",
+              "Regulation depends on maintaining the permitted Zener current."
+            ],
+            "exampleCode": "Given:\nVin = 12 V\nVz = 5.1 V\nIL = 20 mA\nIz(min) = 5 mA\n\nRs = (Vin - Vz) / (IL + Iz)\nRs = (12 - 5.1) / 0.025\nRs = 276 Ω\n\nSelect a suitable standard resistor and verify maximum Zener current and power rating.",
+            "quiz": [
+              {
+                "question": "Where is a Zener diode normally operated in a voltage regulator?",
+                "options": [
+                  "Forward bias",
+                  "Reverse breakdown",
+                  "Cut-off region",
+                  "Saturation region"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The nearly constant reverse breakdown voltage makes the Zener useful for voltage regulation."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Bipolar Junction Transistors",
+        "description": "BJT construction, operation, configurations, characteristics and transistor biasing techniques.",
+        "pages": [
+          {
+            "title": "BJT Construction and Working Principle",
+            "content": "A Bipolar Junction Transistor is a three-terminal semiconductor device used for amplification and switching. It consists of three semiconductor regions called emitter, base and collector.\n\nThere are two types of BJTs: NPN and PNP. An NPN transistor consists of a P-type base between two N-type regions. A PNP transistor consists of an N-type base between two P-type regions.\n\nThe emitter is heavily doped to inject charge carriers. The base is very thin and lightly doped to allow most carriers to pass through. The collector is moderately doped and physically designed to collect carriers and dissipate heat.\n\nIn normal active operation, the base-emitter junction is forward biased and the collector-base junction is reverse biased.",
+            "keyPoints": [
+              "BJT has three terminals: emitter, base and collector.",
+              "Two types: NPN and PNP.",
+              "Emitter is heavily doped.",
+              "Base is thin and lightly doped.",
+              "Collector collects carriers and dissipates heat.",
+              "Active operation requires forward-biased BE and reverse-biased BC junctions.",
+              "IE = IB + IC."
+            ],
+            "exampleCode": "Given:\nBase current IB = 40 μA\nCurrent gain β = 100\n\nCollector current:\nIC = β × IB\nIC = 100 × 40 μA\nIC = 4 mA\n\nEmitter current:\nIE = IC + IB\nIE = 4.04 mA",
+            "quiz": [
+              {
+                "question": "Which region of a BJT is generally the thinnest?",
+                "options": [
+                  "Emitter",
+                  "Base",
+                  "Collector",
+                  "Substrate"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The base is made very thin to minimise carrier recombination."
+              }
+            ]
+          },
+          {
+            "title": "BJT Configurations and Characteristics",
+            "content": "A BJT can be connected in three basic configurations: Common Base, Common Emitter and Common Collector.\n\nCommon Base (CB): The base terminal is common to input and output. It offers low input impedance and high voltage gain. Its current gain is slightly less than unity.\n\nCommon Emitter (CE): The emitter terminal is common to input and output. It provides both current and voltage gain and is widely used for amplification. The output signal has a phase shift of approximately 180 degrees.\n\nCommon Collector (CC): Also called the emitter follower. It provides high input impedance, low output impedance and voltage gain close to unity. It is commonly used for impedance matching.",
+            "keyPoints": [
+              "CB current gain: α = IC/IE.",
+              "CE current gain: β = IC/IB.",
+              "CC configuration is called emitter follower.",
+              "CE provides significant power gain.",
+              "CE produces approximately 180-degree phase inversion.",
+              "CC is useful for impedance matching."
+            ],
+            "exampleCode": "Relationship between α and β:\n\nGiven α = 0.98\n\nβ = α / (1 - α)\nβ = 0.98 / 0.02\nβ = 49\n\nIf IB = 40 μA:\nIC = β × IB\nIC = 49 × 40 μA\nIC = 1.96 mA",
+            "quiz": [
+              {
+                "question": "Which BJT configuration is known as an emitter follower?",
+                "options": [
+                  "Common Base",
+                  "Common Emitter",
+                  "Common Collector",
+                  "Common Gate"
+                ],
+                "correctAnswer": 2,
+                "explanation": "In common collector configuration, the output is taken from the emitter and follows the base voltage."
+              }
+            ]
+          },
+          {
+            "title": "Transistor Biasing and Stability",
+            "content": "Transistor biasing is the process of applying suitable DC voltages and currents to establish a stable operating point called the Q-point. A properly selected Q-point allows the transistor to amplify an AC signal without unwanted distortion.\n\nCommon biasing methods include fixed bias, collector-to-base bias and voltage-divider bias.\n\nFixed bias is simple but highly dependent on transistor current gain and temperature. Collector-to-base bias provides negative feedback and improves stability. Voltage-divider bias uses two resistors to establish a relatively stable base voltage and an emitter resistor to provide additional negative feedback.\n\nTemperature variations can increase collector current and power dissipation. Proper bias stabilisation helps prevent thermal runaway.",
+            "keyPoints": [
+              "Q-point represents the DC operating point.",
+              "Fixed bias is simple but less stable.",
+              "Voltage-divider bias is widely used.",
+              "Emitter resistance provides negative feedback.",
+              "Temperature affects collector current.",
+              "Thermal runaway can damage a transistor.",
+              "A stable Q-point reduces signal distortion."
+            ],
+            "exampleCode": "Voltage-divider bias:\n\nVCC = 12 V\nR1 = 10 kΩ\nR2 = 2.2 kΩ\nRE = 1 kΩ\nVBE = 0.7 V\n\nVB = VCC × R2 / (R1 + R2)\nVB = 12 × 2.2 / 12.2\nVB = 2.16 V\n\nVE = VB - VBE\nVE = 1.46 V\n\nIE ≈ VE / RE\nIE ≈ 1.46 mA",
+            "quiz": [
+              {
+                "question": "Which biasing method is commonly preferred for better Q-point stability?",
+                "options": [
+                  "Fixed bias",
+                  "Voltage-divider bias",
+                  "No bias",
+                  "Reverse bias only"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Voltage-divider bias with an emitter resistor provides improved stability against temperature and transistor gain variations."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Field Effect Transistors",
+        "description": "Construction, operation, characteristics, configurations and biasing of JFET and MOSFET devices.",
+        "pages": [
+          {
+            "title": "Introduction to Field Effect Transistors",
+            "content": "A Field Effect Transistor (FET) is a three-terminal semiconductor device in which the current flowing through a conducting channel is controlled by an electric field. The three terminals are source, drain and gate. Unlike a Bipolar Junction Transistor, which is a current-controlled device, a FET is primarily a voltage-controlled device.\n\nFETs are unipolar devices because current conduction mainly involves one type of charge carrier. They offer high input impedance, low power consumption and good thermal stability.\n\nMajor types of FETs include Junction Field Effect Transistors (JFET) and Metal Oxide Semiconductor Field Effect Transistors (MOSFET). FETs are widely used in amplifiers, switching circuits, digital electronics and integrated circuits.",
+            "keyPoints": [
+              "FET is a voltage-controlled device.",
+              "Three terminals are source, drain and gate.",
+              "FET is a unipolar semiconductor device.",
+              "High input impedance is an important feature.",
+              "JFET and MOSFET are major FET categories.",
+              "FETs are widely used in switching and amplification."
+            ],
+            "exampleCode": "FET terminal identification:\n\nGate (G): Controls channel conductivity.\nSource (S): Supplies charge carriers to the channel.\nDrain (D): Collects charge carriers.\n\nThe gate-source voltage VGS controls the drain current ID.",
+            "quiz": [
+              {
+                "question": "A Field Effect Transistor is primarily a:",
+                "options": [
+                  "Current-controlled device",
+                  "Voltage-controlled device",
+                  "Temperature-controlled device",
+                  "Light-controlled device"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The electric field established by the gate-source voltage controls the channel current."
+              }
+            ]
+          },
+          {
+            "title": "Junction Field Effect Transistor (JFET)",
+            "content": "A Junction Field Effect Transistor consists of a semiconductor channel through which current flows between the source and drain terminals. A PN junction gate controls the channel width. JFETs are available in N-channel and P-channel configurations.\n\nIn an N-channel JFET, electrons are the majority carriers. When the gate-source voltage becomes increasingly negative, the depletion regions expand and narrow the conducting channel. As a result, drain current decreases.\n\nWhen the reverse gate voltage reaches the pinch-off voltage, the channel becomes strongly restricted. The device can operate in the ohmic region, saturation region and cut-off region depending on applied voltages.\n\nThe Shockley equation describes the drain current in the normal operating region of a JFET.",
+            "keyPoints": [
+              "JFET is a voltage-controlled device.",
+              "Available in N-channel and P-channel types.",
+              "Gate-source junction is normally reverse biased.",
+              "Pinch-off voltage controls channel operation.",
+              "Increasing reverse VGS reduces drain current.",
+              "IDSS is the drain current at VGS = 0 in saturation.",
+              "Shockley equation: ID = IDSS(1 - VGS/VP)^2."
+            ],
+            "exampleCode": "JFET drain current calculation:\n\nGiven:\nIDSS = 10 mA\nVP = -4 V\nVGS = -2 V\n\nID = IDSS(1 - VGS/VP)^2\n\nID = 10(1 - (-2/-4))^2\nID = 10(0.5)^2\nID = 2.5 mA",
+            "quiz": [
+              {
+                "question": "What happens to the drain current of an N-channel JFET when VGS becomes more negative?",
+                "options": [
+                  "It increases",
+                  "It decreases",
+                  "It remains constant",
+                  "It becomes infinite"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Increasing negative gate-source voltage narrows the channel and reduces drain current."
+              }
+            ]
+          },
+          {
+            "title": "MOSFET Construction and Operation",
+            "content": "A Metal Oxide Semiconductor Field Effect Transistor is a voltage-controlled semiconductor device with an insulated gate. A thin oxide layer separates the gate terminal from the semiconductor channel, resulting in extremely high input impedance.\n\nMOSFETs are classified into enhancement-mode and depletion-mode devices. Enhancement MOSFETs normally do not have a conducting channel at zero gate-source voltage. A suitable gate voltage creates or enhances the conducting channel.\n\nDepletion MOSFETs have a conducting channel at zero gate-source voltage. Applying an appropriate gate voltage can either increase or decrease the channel conductivity.\n\nMOSFETs are widely used in digital integrated circuits, power electronics, switching regulators and motor control applications.",
+            "keyPoints": [
+              "MOSFET has an insulated gate.",
+              "Gate oxide provides very high input impedance.",
+              "Two operating types: enhancement and depletion.",
+              "Enhancement MOSFET is normally OFF at zero gate voltage.",
+              "Depletion MOSFET has a channel at zero gate voltage.",
+              "MOSFETs are important in CMOS technology."
+            ],
+            "exampleCode": "Enhancement N-channel MOSFET:\n\nThreshold voltage VTH = 2 V\nApplied VGS = 4 V\n\nSince VGS > VTH:\nThe MOSFET can turn ON.\n\nOverdrive voltage:\nVOV = VGS - VTH\nVOV = 4 - 2 = 2 V",
+            "quiz": [
+              {
+                "question": "Why does a MOSFET have very high input impedance?",
+                "options": [
+                  "It uses a large collector",
+                  "Its gate is insulated by an oxide layer",
+                  "It contains two emitters",
+                  "It operates only at high voltage"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The insulated gate prevents significant steady-state gate current."
+              }
+            ]
+          },
+          {
+            "title": "MOSFET Characteristics and Biasing",
+            "content": "MOSFET characteristics describe the relationship between drain current, drain-source voltage and gate-source voltage. The two important characteristic curves are drain characteristics and transfer characteristics.\n\nFor an enhancement N-channel MOSFET, the device starts conducting when VGS exceeds the threshold voltage VTH. In the triode region, drain current depends on both VGS and VDS. In the saturation region, the device is mainly used for amplification.\n\nMOSFET biasing establishes a suitable DC operating point. Fixed gate bias, self-bias and voltage-divider bias are commonly used techniques depending on the circuit configuration.\n\nThe MOSFET is also widely used as an electronic switch because it can move between OFF and ON states efficiently.",
+            "keyPoints": [
+              "Threshold voltage determines channel formation.",
+              "Cut-off region represents the OFF state.",
+              "Triode region is useful for resistive operation.",
+              "Saturation region is useful for amplification.",
+              "Gate voltage controls drain current.",
+              "MOSFET switching is widely used in power electronics."
+            ],
+            "exampleCode": "MOSFET saturation current (ideal long-channel model):\n\nGiven:\nKn = 1 mA/V²\nVGS = 5 V\nVTH = 2 V\n\nID = (Kn/2)(VGS - VTH)^2\n\nID = (1/2)(5 - 2)^2\nID = 4.5 mA\n\nAssuming saturation operation and ignoring channel-length modulation.",
+            "quiz": [
+              {
+                "question": "An enhancement MOSFET begins conducting when:",
+                "options": [
+                  "VGS is below zero in every case",
+                  "VGS exceeds the threshold voltage",
+                  "VDS is always zero",
+                  "The gate is disconnected"
+                ],
+                "correctAnswer": 1,
+                "explanation": "An enhancement MOSFET forms a conducting channel when the gate-source voltage exceeds the threshold voltage."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Transistor Amplifiers",
+        "description": "Amplifier fundamentals, small-signal models, common-emitter amplifiers, multistage amplifiers and frequency response.",
+        "pages": [
+          {
+            "title": "Introduction to Electronic Amplifiers",
+            "content": "An electronic amplifier is a circuit that increases the amplitude of an input signal using energy supplied by an external DC source. Amplifiers are used in audio systems, communication equipment, instrumentation and electronic control systems.\n\nAmplifiers are classified according to the quantity they amplify. Voltage amplifiers increase voltage amplitude, current amplifiers increase current amplitude and power amplifiers deliver increased output power to a load.\n\nImportant amplifier parameters include voltage gain, current gain, power gain, input impedance, output impedance, bandwidth and efficiency.\n\nAmplification must preserve the important characteristics of the input signal. Unwanted distortion occurs when the output waveform differs from the expected amplified input waveform.",
+            "keyPoints": [
+              "Amplifiers increase signal amplitude.",
+              "DC power is converted into output signal energy.",
+              "Voltage gain Av = Vout/Vin.",
+              "Current gain Ai = Iout/Iin.",
+              "Power gain Ap = Pout/Pin.",
+              "Bandwidth represents the operating frequency range.",
+              "Distortion affects output signal quality."
+            ],
+            "exampleCode": "Voltage gain calculation:\n\nInput voltage = 0.2 V\nOutput voltage = 4 V\n\nAv = Vout / Vin\nAv = 4 / 0.2\nAv = 20\n\nVoltage gain in dB:\nAv(dB) = 20 log10(20)\nAv(dB) ≈ 26.02 dB",
+            "quiz": [
+              {
+                "question": "What is the main function of an electronic amplifier?",
+                "options": [
+                  "Reduce signal amplitude",
+                  "Increase signal amplitude",
+                  "Convert DC into AC only",
+                  "Store electrical charge"
+                ],
+                "correctAnswer": 1,
+                "explanation": "An amplifier increases the amplitude of an electrical signal using external power."
+              }
+            ]
+          },
+          {
+            "title": "Common Emitter Amplifier",
+            "content": "The Common Emitter amplifier is one of the most widely used BJT amplifier configurations. The emitter terminal is common to both input and output circuits. The input signal is applied between base and emitter, while the output is taken between collector and emitter.\n\nA CE amplifier provides both voltage and current gain. It also produces an approximate 180-degree phase shift between input and output signals.\n\nThe collector resistor converts changes in collector current into output voltage variations. An emitter resistor can improve thermal stability, while a bypass capacitor can increase AC voltage gain by reducing emitter degeneration.\n\nCoupling capacitors are used to pass AC signals while blocking unwanted DC components between amplifier stages.",
+            "keyPoints": [
+              "Emitter is common to input and output.",
+              "CE amplifier provides voltage and current gain.",
+              "Output has approximately 180-degree phase shift.",
+              "Collector resistor develops output voltage.",
+              "Emitter resistance improves DC stability.",
+              "Coupling capacitors block DC and pass AC signals."
+            ],
+            "exampleCode": "Common emitter voltage gain:\n\nGiven:\nRC = 4.7 kΩ\nre = 25 Ω\n\nApproximate gain:\nAv = -RC / re\nAv = -4700 / 25\nAv = -188\n\nMagnitude of gain = 188\nNegative sign indicates phase inversion.",
+            "quiz": [
+              {
+                "question": "What is the approximate phase difference between input and output of a CE amplifier?",
+                "options": [
+                  "0 degrees",
+                  "90 degrees",
+                  "180 degrees",
+                  "360 degrees"
+                ],
+                "correctAnswer": 2,
+                "explanation": "The common-emitter amplifier produces an inverted output signal."
+              }
+            ]
+          },
+          {
+            "title": "Small Signal Analysis of BJT Amplifiers",
+            "content": "Small-signal analysis is used to study the AC behaviour of a transistor around its established DC operating point. The transistor is first biased at a suitable Q-point, and then a small AC signal is applied.\n\nThe hybrid-pi model represents a BJT using equivalent small-signal components. Important parameters include transconductance gm, base-emitter resistance rπ and output resistance ro.\n\nTransconductance is the ratio of a small change in collector current to the corresponding change in base-emitter voltage. At room temperature, gm is approximately IC/VT.\n\nSmall-signal models simplify amplifier analysis and help engineers calculate voltage gain, current gain and input/output impedance.",
+            "keyPoints": [
+              "Small-signal analysis is performed around the Q-point.",
+              "Hybrid-pi model is widely used.",
+              "gm = IC/VT.",
+              "rπ = β/gm.",
+              "Small-signal models simplify amplifier calculations.",
+              "VT is approximately 26 mV at room temperature."
+            ],
+            "exampleCode": "Given:\nIC = 1 mA\nVT = 26 mV\nβ = 100\n\ngm = IC / VT\ngm = 0.001 / 0.026\ngm = 0.03846 S\n\nrπ = β / gm\nrπ = 100 / 0.03846\nrπ ≈ 2.6 kΩ",
+            "quiz": [
+              {
+                "question": "What does transconductance represent?",
+                "options": [
+                  "Ratio of voltage to resistance",
+                  "Change in output current per change in input voltage",
+                  "Ratio of power to frequency",
+                  "Resistance of the collector only"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Transconductance describes how effectively an input voltage variation controls output current."
+              }
+            ]
+          },
+          {
+            "title": "Multistage Amplifiers and Frequency Response",
+            "content": "A multistage amplifier consists of two or more amplifier stages connected together to achieve higher overall gain. The output of one stage is connected to the input of the next stage through suitable coupling networks.\n\nCommon coupling methods include RC coupling, transformer coupling and direct coupling. RC coupling is widely used in voltage amplification applications because of its simplicity and good mid-frequency response.\n\nThe overall voltage gain of cascaded amplifier stages is the product of individual stage gains, assuming suitable loading conditions. Frequency response describes how gain changes with signal frequency.\n\nThe lower and upper cut-off frequencies define the bandwidth. At these frequencies, the voltage gain falls to approximately 0.707 times the midband gain, corresponding to the -3 dB points.",
+            "keyPoints": [
+              "Multistage amplifiers combine multiple gain stages.",
+              "RC coupling is widely used in voltage amplifiers.",
+              "Transformer coupling is useful in power transfer applications.",
+              "Direct coupling can amplify low-frequency and DC signals.",
+              "Overall gain is the product of individual stage gains.",
+              "Bandwidth = fH - fL.",
+              "Cut-off gain is 0.707 times midband gain."
+            ],
+            "exampleCode": "Two-stage amplifier:\n\nStage 1 gain = 20\nStage 2 gain = 15\n\nOverall gain:\nAv = 20 × 15\nAv = 300\n\nGain in dB:\nAv(dB) = 20 log10(300)\nAv(dB) ≈ 49.54 dB",
+            "quiz": [
+              {
+                "question": "What is the bandwidth of an amplifier?",
+                "options": [
+                  "fH + fL",
+                  "fH - fL",
+                  "fH × fL",
+                  "fH / fL"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Bandwidth is the difference between upper and lower cut-off frequencies."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Feedback Amplifiers",
+        "description": "Feedback principles, positive and negative feedback, feedback configurations, gain stability and practical applications.",
+        "pages": [
+          {
+            "title": "Fundamentals of Feedback in Amplifiers",
+            "content": "Feedback is the process of taking a portion of the output signal and returning it to the input of an amplifier. Feedback can be positive or negative depending on the phase relationship between the feedback signal and the input signal.\n\nIn negative feedback, the feedback signal opposes the input signal. It reduces overall gain but improves gain stability, bandwidth and linearity. It also reduces distortion and can modify input and output impedance.\n\nIn positive feedback, the feedback signal supports the input signal. It increases the effective loop gain and can lead to oscillations. Positive feedback is the operating principle behind many oscillator circuits.\n\nThe amount of feedback is determined by the amplifier gain and feedback factor.",
+            "keyPoints": [
+              "Feedback returns a portion of output to input.",
+              "Negative feedback opposes the input signal.",
+              "Positive feedback supports the input signal.",
+              "Negative feedback improves amplifier stability.",
+              "Negative feedback generally increases bandwidth.",
+              "Positive feedback is used in oscillator circuits."
+            ],
+            "exampleCode": "Negative feedback gain:\n\nOpen-loop gain A = 100\nFeedback factor β = 0.05\n\nAf = A / (1 + Aβ)\n\nAf = 100 / (1 + 100 × 0.05)\nAf = 100 / 6\nAf = 16.67",
+            "quiz": [
+              {
+                "question": "Which type of feedback is commonly used to improve amplifier stability?",
+                "options": [
+                  "Positive feedback",
+                  "Negative feedback",
+                  "No feedback",
+                  "Magnetic feedback"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Negative feedback improves gain stability and reduces distortion."
+              }
+            ]
+          },
+          {
+            "title": "Types of Feedback Configurations",
+            "content": "Feedback amplifiers are classified according to how the output is sampled and how the feedback signal is mixed with the input.\n\nThere are four basic feedback topologies: voltage-series, voltage-shunt, current-series and current-shunt.\n\nVoltage-series feedback samples the output voltage and mixes the feedback voltage in series with the input. It is commonly used in voltage amplifiers.\n\nVoltage-shunt feedback samples output voltage and mixes feedback in parallel with the input. It is associated with transresistance amplifiers.\n\nCurrent-series feedback samples output current and mixes the feedback signal in series with the input. Current-shunt feedback samples output current and mixes feedback in parallel with the input.\n\nThe selected topology affects the input and output impedance of the amplifier.",
+            "keyPoints": [
+              "Four basic feedback topologies exist.",
+              "Voltage-series is suitable for voltage amplification.",
+              "Voltage-shunt is used in transresistance amplifiers.",
+              "Current-series is used in transconductance amplifiers.",
+              "Current-shunt is used in current amplifiers.",
+              "Topology determines impedance characteristics."
+            ],
+            "exampleCode": "Feedback topology identification:\n\nOutput sampled as voltage.\nInput mixing performed in series.\n\nConfiguration = Voltage-Series Feedback\n\nTypical application:\nStable voltage amplifier with improved input and output characteristics.",
+            "quiz": [
+              {
+                "question": "Which feedback topology is commonly used for voltage amplifiers?",
+                "options": [
+                  "Voltage-series",
+                  "Current-shunt",
+                  "Current-series",
+                  "Voltage-shunt"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Voltage-series feedback samples output voltage and mixes the feedback signal in series with the input."
+              }
+            ]
+          },
+          {
+            "title": "Advantages and Applications of Negative Feedback",
+            "content": "Negative feedback is widely used in electronic amplifiers because it improves overall circuit performance. Although it reduces the closed-loop gain, it makes the gain less sensitive to changes in transistor parameters, temperature and component variations.\n\nOther benefits include reduction in nonlinear distortion, reduction in noise generated within the amplifier, improved frequency response and increased bandwidth.\n\nNegative feedback is commonly used in operational amplifiers, audio amplifiers, instrumentation systems, voltage regulators and communication equipment.\n\nThe feedback loop must be designed carefully because excessive phase shift at high frequencies can convert intended negative feedback into unwanted positive feedback and cause instability.",
+            "keyPoints": [
+              "Improves gain stability.",
+              "Reduces nonlinear distortion.",
+              "Can reduce internally generated noise.",
+              "Improves frequency response.",
+              "Increases bandwidth in typical voltage-feedback amplifiers.",
+              "Feedback design must consider phase margin and stability."
+            ],
+            "exampleCode": "Sensitivity of gain:\n\nA = 200\nβ = 0.02\n\nLoop gain = Aβ\nLoop gain = 200 × 0.02\nLoop gain = 4\n\nSensitivity factor = 1 / (1 + Aβ)\n= 1 / 5\n= 0.2\n\nThe closed-loop gain is less sensitive to changes in open-loop gain.",
+            "quiz": [
+              {
+                "question": "What is one major advantage of negative feedback?",
+                "options": [
+                  "Increased distortion",
+                  "Reduced bandwidth",
+                  "Improved gain stability",
+                  "Uncontrolled oscillation"
+                ],
+                "correctAnswer": 2,
+                "explanation": "Negative feedback reduces the sensitivity of closed-loop gain to variations in amplifier parameters."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Oscillators",
+        "description": "Oscillator fundamentals, Barkhausen criterion, RC oscillators, LC oscillators, crystal oscillators and applications.",
+        "pages": [
+          {
+            "title": "Introduction to Electronic Oscillators",
+            "content": "An electronic oscillator is a circuit that generates a continuous periodic electrical signal without requiring a periodic external input signal. It converts DC energy from a power supply into an AC waveform.\n\nOscillators are used in communication systems, signal generators, clocks, radio transmitters, microprocessors and electronic measurement equipment.\n\nOscillators are broadly classified into RC oscillators, LC oscillators and crystal oscillators. RC oscillators are commonly used at low and audio frequencies, while LC oscillators are generally suitable for higher-frequency applications.\n\nA feedback network provides the necessary phase and amplitude conditions for sustained oscillations.",
+            "keyPoints": [
+              "Oscillators generate periodic electrical signals.",
+              "They convert DC power into AC signal energy.",
+              "RC oscillators are suitable for lower frequencies.",
+              "LC oscillators are suitable for higher frequencies.",
+              "Crystal oscillators provide high frequency stability.",
+              "Oscillators are used in clocks and communication systems."
+            ],
+            "exampleCode": "Oscillator frequency:\n\nAn oscillator generates 1 kHz signal.\n\nFrequency = 1000 Hz\nTime period T = 1/f\nT = 1/1000\nT = 0.001 seconds\nT = 1 ms",
+            "quiz": [
+              {
+                "question": "What is the primary function of an electronic oscillator?",
+                "options": [
+                  "Convert AC into DC",
+                  "Generate periodic AC signals",
+                  "Increase resistance",
+                  "Store magnetic energy"
+                ],
+                "correctAnswer": 1,
+                "explanation": "An oscillator generates periodic electrical waveforms using DC power and a suitable feedback network."
+              }
+            ]
+          },
+          {
+            "title": "Barkhausen Criterion",
+            "content": "The Barkhausen criterion provides the basic conditions required for sustained oscillations in a feedback circuit. The total phase shift around the feedback loop must be zero degrees or an integer multiple of 360 degrees.\n\nThe magnitude of the loop gain must be unity for sustained oscillations under ideal steady-state conditions. This means the product of amplifier gain A and feedback factor β must have a magnitude of one.\n\nFor oscillations to start, the initial loop gain is generally slightly greater than unity. As the amplitude increases, circuit nonlinearities or amplitude-control mechanisms reduce the effective loop gain towards unity.\n\nBoth amplitude and phase conditions are essential for maintaining stable oscillations.",
+            "keyPoints": [
+              "Barkhausen criterion describes sustained oscillation conditions.",
+              "Loop phase shift must be 0 or 360 degrees.",
+              "Magnitude of loop gain must be unity for sustained oscillations.",
+              "Loop gain is the product of amplifier gain and feedback factor.",
+              "Initial loop gain is generally greater than unity.",
+              "Amplitude stabilisation maintains steady oscillation."
+            ],
+            "exampleCode": "Barkhausen criterion:\n\nAmplifier gain A = 50\nFeedback factor β = 0.02\n\nAβ = 50 × 0.02\nAβ = 1\n\nPhase shift around the loop = 360 degrees\n\nBoth ideal Barkhausen conditions are satisfied.",
+            "quiz": [
+              {
+                "question": "What is the required magnitude of loop gain for sustained oscillations?",
+                "options": [
+                  "Zero",
+                  "0.5",
+                  "One",
+                  "Ten"
+                ],
+                "correctAnswer": 2,
+                "explanation": "The ideal Barkhausen amplitude condition requires the magnitude of loop gain to equal unity."
+              }
+            ]
+          },
+          {
+            "title": "RC Phase Shift Oscillator",
+            "content": "An RC phase shift oscillator is used to generate sinusoidal signals, particularly in the audio-frequency range. It generally consists of an inverting amplifier and a three-section RC feedback network.\n\nThe amplifier contributes 180 degrees of phase shift, while the RC network provides an additional 180 degrees at the oscillation frequency. The total phase shift around the loop becomes 360 degrees.\n\nFor three identical RC sections, the ideal oscillation frequency is approximately 1/(2πRC√6), assuming the standard network conditions. The minimum amplifier gain is approximately 29 for the ideal unloaded three-section network.\n\nThe circuit is relatively simple and does not require inductors, making it useful for low-frequency signal generation.",
+            "keyPoints": [
+              "Uses an inverting amplifier and three RC sections.",
+              "RC network provides 180-degree phase shift.",
+              "Amplifier provides another 180-degree phase shift.",
+              "Total loop phase shift is 360 degrees.",
+              "Frequency: f = 1/(2πRC√6).",
+              "Ideal minimum amplifier gain is approximately 29."
+            ],
+            "exampleCode": "RC phase shift oscillator:\n\nR = 10 kΩ\nC = 0.01 μF\n\nf = 1 / (2πRC√6)\n\nf = 1 / (2π × 10000 × 0.00000001 × √6)\n\nf ≈ 650 Hz",
+            "quiz": [
+              {
+                "question": "How many RC sections are commonly used in a basic RC phase shift oscillator?",
+                "options": [
+                  "One",
+                  "Two",
+                  "Three",
+                  "Five"
+                ],
+                "correctAnswer": 2,
+                "explanation": "Three RC sections typically provide the required 180-degree phase shift."
+              }
+            ]
+          },
+          {
+            "title": "Wien Bridge Oscillator",
+            "content": "A Wien bridge oscillator is an RC oscillator used to generate low-distortion sinusoidal signals. It uses a lead-lag RC network in its positive feedback path and an amplifier with suitable gain control.\n\nFor equal resistor and capacitor values in the standard Wien bridge network, the oscillation frequency is given by f = 1/(2πRC). The feedback network attenuation at the oscillation frequency is one-third, so the ideal amplifier gain must be three for sustained oscillations.\n\nAutomatic gain control or a suitable nonlinear element can be used to stabilise the output amplitude. Wien bridge oscillators are commonly used in audio-frequency signal generators and laboratory testing equipment.",
+            "keyPoints": [
+              "Wien bridge oscillator uses an RC lead-lag network.",
+              "Generates low-distortion sinusoidal waveforms.",
+              "Frequency: f = 1/(2πRC) for equal R and C.",
+              "Feedback attenuation is one-third.",
+              "Ideal amplifier gain is three.",
+              "Amplitude stabilisation improves output quality."
+            ],
+            "exampleCode": "Wien bridge oscillator:\n\nR = 10 kΩ\nC = 0.01 μF\n\nf = 1 / (2πRC)\n\nf = 1 / (2π × 10000 × 0.00000001)\n\nf ≈ 1591.5 Hz\n\nRequired ideal amplifier gain = 3.",
+            "quiz": [
+              {
+                "question": "What is the ideal amplifier gain required for a standard Wien bridge oscillator?",
+                "options": [
+                  "1",
+                  "2",
+                  "3",
+                  "10"
+                ],
+                "correctAnswer": 2,
+                "explanation": "The Wien bridge feedback network has an attenuation of one-third at the oscillation frequency."
+              }
+            ]
+          },
+          {
+            "title": "LC Oscillators: Hartley and Colpitts",
+            "content": "LC oscillators use inductors and capacitors in their frequency-determining feedback networks. They are commonly used for radio-frequency signal generation.\n\nHartley oscillator: Uses an inductor with a tapped coil or two series inductive sections and a capacitor. The resonant frequency depends on the equivalent inductance and capacitance.\n\nColpitts oscillator: Uses one inductor and two capacitors forming a capacitive divider. The capacitors provide the feedback signal and determine the effective resonant capacitance.\n\nBoth oscillators use resonant tank circuits to determine the oscillation frequency. The practical design must consider component tolerances, loading and parasitic capacitances.",
+            "keyPoints": [
+              "LC oscillators use resonant tank circuits.",
+              "Hartley oscillator uses inductive feedback division.",
+              "Colpitts oscillator uses capacitive feedback division.",
+              "Hartley uses tapped inductance or two inductive sections.",
+              "Colpitts uses two capacitors.",
+              "Resonant frequency depends on equivalent L and C."
+            ],
+            "exampleCode": "LC resonant frequency:\n\nL = 100 μH\nC = 0.01 μF\n\nf = 1 / (2π√LC)\n\nf = 1 / (2π√(100 × 10^-6 × 10^-8))\n\nf ≈ 159.15 kHz\n\nFor practical Hartley and Colpitts circuits, use the equivalent tank inductance or capacitance.",
+            "quiz": [
+              {
+                "question": "Which oscillator uses a capacitive voltage divider?",
+                "options": [
+                  "Hartley oscillator",
+                  "Colpitts oscillator",
+                  "RC phase shift oscillator",
+                  "Wien bridge oscillator"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The Colpitts oscillator uses two capacitors as its feedback divider."
+              }
+            ]
+          },
+          {
+            "title": "Crystal Oscillators and Frequency Stability",
+            "content": "A crystal oscillator uses the piezoelectric property of quartz crystal to generate a highly stable frequency. When an alternating voltage is applied across the crystal, mechanical vibrations occur. These vibrations interact with the electrical circuit and produce a sharp resonant response.\n\nQuartz crystals have very high quality factor Q compared with ordinary LC resonant circuits. Their high Q value provides excellent frequency stability and accuracy.\n\nCrystal oscillators are used in microprocessor clock circuits, digital watches, communication equipment, frequency counters and timing systems.\n\nCrystal resonators have series and parallel resonant frequencies that are close to each other. The selected operating frequency depends on the oscillator circuit configuration.",
+            "keyPoints": [
+              "Crystal oscillators use the piezoelectric effect.",
+              "Quartz is a commonly used crystal material.",
+              "High Q provides excellent frequency stability.",
+              "Used in microprocessor clock generation.",
+              "Used in communication and timing equipment.",
+              "Crystal circuits have series and parallel resonance."
+            ],
+            "exampleCode": "Crystal clock calculation:\n\nCrystal frequency = 16 MHz\n\nFrequency = 16,000,000 Hz\n\nClock period:\nT = 1/f\nT = 1 / 16,000,000\nT = 62.5 ns\n\nOne clock cycle takes approximately 62.5 nanoseconds.",
+            "quiz": [
+              {
+                "question": "Which property makes quartz crystals useful in precision oscillators?",
+                "options": [
+                  "Low resistance only",
+                  "High Q factor and frequency stability",
+                  "High power consumption",
+                  "High thermal expansion"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Quartz crystals have a high Q factor, which provides a very stable resonant frequency."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Power Supplies",
+        "description": "Power supply fundamentals, rectifier-based supplies, voltage regulators, IC regulators and switching mode power supplies.",
+        "pages": [
+          {
+            "title": "Introduction to Regulated Power Supplies",
+            "content": "An electronic power supply is a circuit that converts electrical energy from an input source into a suitable voltage and current required by electronic devices. Most electronic circuits require a stable DC voltage for proper operation.\n\nA basic regulated power supply consists of a transformer, rectifier, filter and voltage regulator. The transformer changes the AC voltage level according to the circuit requirements. The rectifier converts AC into pulsating DC. The filter reduces unwanted ripple, and the voltage regulator maintains a nearly constant output voltage.\n\nRegulated power supplies are used in computers, communication equipment, laboratory instruments, embedded systems and consumer electronic products.\n\nImportant characteristics include output voltage, load regulation, line regulation, ripple voltage, efficiency and current capability.",
+            "keyPoints": [
+              "Power supplies provide suitable electrical energy to circuits.",
+              "A conventional DC power supply uses transformer, rectifier, filter and regulator stages.",
+              "Rectifiers convert AC into pulsating DC.",
+              "Filters reduce unwanted ripple.",
+              "Voltage regulators maintain stable output voltage.",
+              "Load and line regulation are important performance parameters."
+            ],
+            "exampleCode": "Power supply conversion:\n\nInput AC voltage = 230 V RMS\nTransformer secondary = 12 V RMS\n\nPeak secondary voltage:\nVm = 12 × √2\nVm ≈ 16.97 V\n\nFor an ideal bridge rectifier:\nTwo diodes conduct in each half-cycle.\n\nApproximate peak output:\nVpeak ≈ 16.97 V - 2VD\n\nFor silicon diodes:\nVpeak ≈ 15.57 V",
+            "quiz": [
+              {
+                "question": "Which stage of a regulated power supply converts AC into pulsating DC?",
+                "options": [
+                  "Transformer",
+                  "Rectifier",
+                  "Filter",
+                  "Voltage regulator"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The rectifier converts alternating current into pulsating direct current."
+              }
+            ]
+          },
+          {
+            "title": "Linear Voltage Regulators",
+            "content": "A voltage regulator is an electronic circuit that maintains a nearly constant output voltage even when the input voltage or load current changes within the specified operating range.\n\nLinear voltage regulators operate by controlling a series pass element in its linear operating region. They provide a simple method of obtaining stable DC output voltage with relatively low output noise.\n\nLinear regulators are classified into series and shunt regulators. In a series regulator, the control element is connected in series with the load. In a shunt regulator, the regulating element is connected in parallel with the load.\n\nThe Zener diode is a basic example of a shunt voltage regulator. Transistor-based series regulators provide improved current handling and regulation performance.\n\nA major disadvantage of linear regulators is power dissipation. The difference between input and output voltage is largely dissipated as heat.",
+            "keyPoints": [
+              "Voltage regulators maintain a stable DC output.",
+              "Series regulators use a pass element in series with the load.",
+              "Shunt regulators regulate through a parallel element.",
+              "Zener diode is used in basic shunt regulation.",
+              "Linear regulators generally produce low-noise output.",
+              "Power dissipation increases with input-output voltage difference."
+            ],
+            "exampleCode": "Linear regulator power calculation:\n\nVin = 12 V\nVout = 5 V\nIout = 0.5 A\n\nPower dissipated:\nP = (Vin - Vout) × Iout\n\nP = (12 - 5) × 0.5\nP = 3.5 W\n\nThe regulator must be provided with suitable thermal management.",
+            "quiz": [
+              {
+                "question": "What is a major disadvantage of a linear voltage regulator?",
+                "options": [
+                  "High switching frequency",
+                  "Power dissipation as heat",
+                  "No voltage regulation",
+                  "Very low input impedance"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Linear regulators dissipate the voltage difference between input and output as heat."
+              }
+            ]
+          },
+          {
+            "title": "IC Voltage Regulators: 78XX and 79XX Series",
+            "content": "Integrated circuit voltage regulators provide a convenient and reliable method of obtaining regulated DC voltage. They contain internal reference circuits, error amplifiers, control elements and protection mechanisms.\n\nThe 78XX series provides fixed positive output voltages. For example, 7805 provides approximately +5 V, 7809 provides +9 V and 7812 provides +12 V under suitable operating conditions.\n\nThe 79XX series provides fixed negative output voltages. For example, 7905 provides approximately -5 V and 7912 provides approximately -12 V.\n\nAdjustable voltage regulators such as LM317 can provide variable positive output voltages using external resistors. LM337 is used for adjustable negative voltage regulation.\n\nMany regulator ICs include current limiting, thermal shutdown and short-circuit protection. Input and output capacitors are selected according to the regulator datasheet and application requirements.",
+            "keyPoints": [
+              "78XX series provides positive fixed voltage.",
+              "79XX series provides negative fixed voltage.",
+              "7805 produces approximately +5 V.",
+              "7812 produces approximately +12 V.",
+              "7905 produces approximately -5 V.",
+              "LM317 is an adjustable positive regulator.",
+              "Thermal and current protection are common features."
+            ],
+            "exampleCode": "Adjustable LM317 regulator:\n\nVout ≈ 1.25(1 + R2/R1)\n\nAssume:\nR1 = 240 Ω\nR2 = 720 Ω\n\nVout ≈ 1.25(1 + 720/240)\n\nVout ≈ 1.25 × 4\nVout ≈ 5 V\n\nIgnoring the small adjustment-pin current.",
+            "quiz": [
+              {
+                "question": "Which IC is commonly used to obtain a fixed +5 V output?",
+                "options": [
+                  "7805",
+                  "7905",
+                  "7812",
+                  "7912"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The 7805 is a positive fixed voltage regulator that provides approximately +5 V."
+              }
+            ]
+          },
+          {
+            "title": "Switching Mode Power Supply (SMPS)",
+            "content": "A Switching Mode Power Supply is an electronic power conversion system that uses high-frequency switching devices to regulate output voltage and current. Unlike linear regulators, SMPS circuits control power by switching semiconductor devices ON and OFF at high frequencies.\n\nThe main components include switching transistors, inductors, capacitors, diodes, control circuits and feedback networks. Depending on the topology, an SMPS may use a high-frequency transformer for isolation and voltage conversion.\n\nCommon SMPS topologies include buck, boost, buck-boost, flyback and forward converters.\n\nA buck converter reduces input DC voltage. A boost converter increases input DC voltage. A buck-boost converter can produce an output voltage whose magnitude is either higher or lower than the input, depending on the topology.\n\nSMPS circuits provide high efficiency, compact size and reduced heat generation compared with many linear power supply designs.",
+            "keyPoints": [
+              "SMPS uses high-frequency switching.",
+              "Power MOSFETs are commonly used as switching devices.",
+              "Buck converter reduces DC voltage.",
+              "Boost converter increases DC voltage.",
+              "Flyback converter is commonly used in isolated supplies.",
+              "Inductors and capacitors transfer and store energy.",
+              "Feedback controls output voltage.",
+              "SMPS generally provides higher efficiency than linear regulators."
+            ],
+            "exampleCode": "Ideal buck converter:\n\nInput voltage Vin = 24 V\nDuty cycle D = 0.25\n\nOutput voltage:\nVout = D × Vin\n\nVout = 0.25 × 24\nVout = 6 V\n\nAssuming ideal continuous-conduction operation.",
+            "quiz": [
+              {
+                "question": "Which converter is used to increase DC voltage?",
+                "options": [
+                  "Buck converter",
+                  "Boost converter",
+                  "Bridge rectifier",
+                  "Linear regulator"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A boost converter increases the DC output voltage above the input voltage."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Special Semiconductor Devices",
+        "description": "Construction, operating principles, characteristics and applications of SCR, DIAC, TRIAC, UJT, tunnel diode and varactor diode.",
+        "pages": [
+          {
+            "title": "Silicon Controlled Rectifier (SCR)",
+            "content": "A Silicon Controlled Rectifier is a four-layer PNPN semiconductor device used for controlled power switching. It has three terminals: anode, cathode and gate.\n\nAn SCR remains in the forward blocking state when a forward voltage is applied without sufficient gate triggering. When a suitable gate current is supplied, the SCR turns ON and allows substantial current to flow from anode to cathode.\n\nOnce turned ON, the SCR generally remains conducting even after the gate signal is removed, provided the anode current remains above the holding current. It can be turned OFF by reducing anode current below the holding current or using an appropriate commutation technique.\n\nImportant SCR parameters include latching current, holding current, gate triggering current, forward breakover voltage and reverse blocking voltage.\n\nSCRs are widely used in controlled rectifiers, motor speed control, battery chargers and industrial power control systems.",
+            "keyPoints": [
+              "SCR is a four-layer PNPN device.",
+              "It has anode, cathode and gate terminals.",
+              "Gate triggering turns the SCR ON.",
+              "Latching current is the current needed to maintain conduction immediately after triggering and removal of the gate pulse.",
+              "Holding current is the minimum anode current required to maintain conduction.",
+              "SCR is widely used in controlled power applications."
+            ],
+            "exampleCode": "SCR load current:\n\nSupply voltage = 24 V\nLoad resistance = 12 Ω\nSCR voltage drop = 1.5 V\n\nLoad current:\nI = (24 - 1.5) / 12\n\nI = 22.5 / 12\nI = 1.875 A\n\nAssuming the SCR is triggered and conducting.",
+            "quiz": [
+              {
+                "question": "Which terminal is used to trigger an SCR?",
+                "options": [
+                  "Anode",
+                  "Cathode",
+                  "Gate",
+                  "Collector"
+                ],
+                "correctAnswer": 2,
+                "explanation": "A suitable gate current triggers an SCR into conduction."
+              }
+            ]
+          },
+          {
+            "title": "DIAC and TRIAC",
+            "content": "DIAC and TRIAC devices are commonly used in AC power control circuits. They are particularly useful in lamp dimmers, heater controllers and motor speed control systems.\n\nA DIAC is a two-terminal bidirectional semiconductor triggering device. It remains in a high-resistance state until the applied voltage reaches its breakover voltage in either polarity. Once triggered, it conducts in the corresponding direction.\n\nA TRIAC is a three-terminal bidirectional thyristor device. It can conduct current in both directions and is commonly used for controlling AC power. Its terminals are MT1, MT2 and gate.\n\nA DIAC is frequently used to provide symmetrical triggering pulses to a TRIAC in phase-control circuits. By adjusting the firing angle, the average power delivered to an AC load can be controlled.",
+            "keyPoints": [
+              "DIAC is a two-terminal bidirectional device.",
+              "TRIAC is a three-terminal bidirectional device.",
+              "TRIAC terminals are MT1, MT2 and gate.",
+              "DIAC provides triggering pulses.",
+              "TRIAC controls AC power in both half-cycles.",
+              "Common applications include lamp dimmers and heater controls."
+            ],
+            "exampleCode": "AC phase control:\n\nSupply frequency = 50 Hz\nOne complete cycle = 20 ms\n\nHalf-cycle duration = 10 ms\n\nIf TRIAC firing angle α = 90 degrees:\nFiring delay = (90 / 180) × 10 ms\n\nFiring delay = 5 ms\n\nThe TRIAC begins conducting after the firing delay in each half-cycle, subject to successful triggering.",
+            "quiz": [
+              {
+                "question": "Which device is commonly used to trigger a TRIAC?",
+                "options": [
+                  "Zener diode",
+                  "DIAC",
+                  "Photodiode",
+                  "LED"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A DIAC is frequently used to provide triggering pulses to a TRIAC."
+              }
+            ]
+          },
+          {
+            "title": "Unijunction Transistor (UJT)",
+            "content": "A Unijunction Transistor is a three-terminal semiconductor device with a single PN junction. Its terminals are emitter, base one and base two. It is primarily used in triggering and timing circuits rather than conventional signal amplification.\n\nA UJT consists of a lightly doped N-type semiconductor bar with an emitter junction formed using P-type material. The intrinsic stand-off ratio is an important parameter that determines the peak-point voltage.\n\nWhen the emitter voltage reaches the peak-point voltage, the UJT begins conducting. Its emitter voltage can decrease while emitter current increases, producing a negative resistance region in its characteristic curve.\n\nUJTs are used in relaxation oscillators, SCR triggering circuits, pulse generators and timing applications.",
+            "keyPoints": [
+              "UJT has three terminals.",
+              "Terminals are emitter, B1 and B2.",
+              "It contains one PN junction.",
+              "It exhibits a negative resistance region.",
+              "Intrinsic stand-off ratio is an important parameter.",
+              "UJT is used in relaxation oscillators and triggering circuits."
+            ],
+            "exampleCode": "UJT peak-point voltage:\n\nη = 0.6\nVBB = 10 V\nVD = 0.7 V\n\nVP = ηVBB + VD\n\nVP = 0.6 × 10 + 0.7\n\nVP = 6.7 V",
+            "quiz": [
+              {
+                "question": "Which characteristic region makes a UJT useful in relaxation oscillators?",
+                "options": [
+                  "Negative resistance region",
+                  "Constant resistance region",
+                  "Zero resistance region",
+                  "Reverse saturation region"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The negative resistance region allows the UJT to produce oscillatory behaviour in relaxation oscillator circuits."
+              }
+            ]
+          },
+          {
+            "title": "Tunnel Diode and Varactor Diode",
+            "content": "Tunnel diodes and varactor diodes are special semiconductor devices designed for specific electronic applications.\n\nA tunnel diode is a heavily doped PN junction device that exhibits quantum mechanical tunnelling. Due to its extremely thin depletion region, charge carriers can tunnel through the junction. Its V-I characteristics include a negative differential resistance region, making it useful in high-frequency oscillators and microwave circuits.\n\nA varactor diode, also called a varicap diode, is designed to operate in reverse bias. Its junction capacitance changes with the applied reverse voltage. As reverse voltage increases, the depletion region widens and junction capacitance generally decreases.\n\nVaractor diodes are used in voltage-controlled oscillators, electronic tuning systems, frequency synthesizers and radio-frequency circuits.",
+            "keyPoints": [
+              "Tunnel diode is heavily doped.",
+              "Tunnel diode uses quantum mechanical tunnelling.",
+              "Tunnel diode exhibits negative differential resistance.",
+              "Varactor diode operates in reverse bias.",
+              "Varactor capacitance depends on reverse voltage.",
+              "Varactor is used in electronic tuning circuits."
+            ],
+            "exampleCode": "Varactor diode capacitance:\n\nAssume:\nC1 = 100 pF at V1\nC2 = 50 pF at V2\n\nCapacitance reduction:\nPercentage reduction = ((100 - 50) / 100) × 100\n\nPercentage reduction = 50%\n\nThe junction capacitance has decreased by 50% as the reverse bias increases.",
+            "quiz": [
+              {
+                "question": "Which semiconductor device is commonly used for electronic tuning?",
+                "options": [
+                  "Tunnel diode",
+                  "Varactor diode",
+                  "Rectifier diode",
+                  "Zener diode"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A varactor diode provides voltage-controlled junction capacitance for tuning applications."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Optoelectronic Devices",
+        "description": "Light-emitting and light-sensitive semiconductor devices, optical sensing, solar energy conversion and optoelectronic applications.",
+        "pages": [
+          {
+            "title": "Light Emitting Diode (LED)",
+            "content": "A Light Emitting Diode is a semiconductor device that converts electrical energy into light energy through a process called electroluminescence. LEDs are generally manufactured using compound semiconductor materials such as gallium arsenide, gallium phosphide and gallium nitride.\n\nAn LED operates under forward bias. When electrons and holes recombine near the junction, energy is released in the form of photons. The wavelength and colour of emitted light depend on the semiconductor material and its energy band gap.\n\nLEDs are available in different colours, including red, green, blue, yellow and white. White LEDs are commonly produced using blue LEDs with phosphor conversion or other suitable semiconductor arrangements.\n\nLEDs offer low power consumption, long operating life, compact size and fast switching. They are used in indicators, display panels, lighting systems, optical communication and automotive electronics.",
+            "keyPoints": [
+              "LED converts electrical energy into light.",
+              "LED operates in forward bias.",
+              "Light generation occurs through electroluminescence.",
+              "Colour depends on semiconductor material and band gap.",
+              "LEDs provide fast switching and low power consumption.",
+              "LEDs are used in displays and optical communication."
+            ],
+            "exampleCode": "LED current limiting resistor:\n\nSupply voltage = 5 V\nLED forward voltage = 2 V\nRequired current = 15 mA\n\nR = (Vs - Vf) / I\n\nR = (5 - 2) / 0.015\n\nR = 200 Ω\n\nChoose a suitable standard resistor and verify its power rating.",
+            "quiz": [
+              {
+                "question": "Which phenomenon is responsible for light generation in an LED?",
+                "options": [
+                  "Electromagnetic induction",
+                  "Electroluminescence",
+                  "Thermal expansion",
+                  "Photoelectric absorption"
+                ],
+                "correctAnswer": 1,
+                "explanation": "LEDs produce light when electrons and holes recombine and release energy as photons."
+              }
+            ]
+          },
+          {
+            "title": "Photodiode and Phototransistor",
+            "content": "A photodiode is a semiconductor device that converts incident light into electrical current. It is commonly operated in reverse bias, where incident photons generate electron-hole pairs in or near the depletion region. The resulting photocurrent is proportional to incident light intensity over its normal operating range.\n\nPhotodiodes are used in optical communication receivers, light meters, automatic lighting systems, barcode readers and optical sensing equipment.\n\nA phototransistor is a light-sensitive transistor in which incident light controls the collector current. It generally provides higher output sensitivity than a photodiode because the transistor action amplifies the light-generated signal.\n\nPhototransistors are used in object detection, optically controlled switches, counters and security sensing systems.",
+            "keyPoints": [
+              "Photodiode converts light into electrical current.",
+              "Photodiode is commonly operated in reverse bias.",
+              "Photocurrent depends on incident light intensity.",
+              "Phototransistor uses light to control transistor current.",
+              "Phototransistor provides internal current amplification.",
+              "Both devices are used in optical sensing applications."
+            ],
+            "exampleCode": "Photodiode current measurement:\n\nPhotodiode photocurrent = 20 μA\nLoad resistance = 10 kΩ\n\nOutput voltage:\nV = I × R\n\nV = 20 × 10^-6 × 10000\n\nV = 0.2 V\n\nThe output voltage across the load is 0.2 V.",
+            "quiz": [
+              {
+                "question": "What happens to the photocurrent of a photodiode when incident light intensity increases?",
+                "options": [
+                  "It generally increases",
+                  "It always becomes zero",
+                  "It remains unchanged",
+                  "It becomes negative"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Higher incident light intensity generally generates more electron-hole pairs and increases photocurrent."
+              }
+            ]
+          },
+          {
+            "title": "Solar Cell and Photovoltaic Effect",
+            "content": "A solar cell is a semiconductor device that converts sunlight directly into electrical energy through the photovoltaic effect. It is generally constructed using a PN junction designed to absorb incident solar radiation.\n\nWhen sunlight falls on the solar cell, photons generate electron-hole pairs. The internal electric field of the junction separates these carriers, producing a voltage across the device. When an external load is connected, current flows through the circuit.\n\nImportant solar cell parameters include open-circuit voltage, short-circuit current, maximum power point, fill factor and conversion efficiency.\n\nMultiple solar cells are connected in series and parallel to create solar modules and panels. Solar photovoltaic systems are used in rooftop installations, street lighting, agricultural pumps, satellites and large-scale solar power plants.",
+            "keyPoints": [
+              "Solar cells convert sunlight into electrical energy.",
+              "Photovoltaic effect is the operating principle.",
+              "Open-circuit voltage is represented by VOC.",
+              "Short-circuit current is represented by ISC.",
+              "Maximum power point determines maximum output power.",
+              "Fill factor indicates the quality of the solar cell.",
+              "Series and parallel connections form solar panels."
+            ],
+            "exampleCode": "Solar panel output power:\n\nVoltage = 18 V\nCurrent = 2 A\n\nOutput power:\nP = V × I\n\nP = 18 × 2\nP = 36 W\n\nFor an idealised 36 W output under the stated operating conditions.",
+            "quiz": [
+              {
+                "question": "Which effect is responsible for electricity generation in a solar cell?",
+                "options": [
+                  "Hall effect",
+                  "Photovoltaic effect",
+                  "Piezoelectric effect",
+                  "Seebeck effect"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The photovoltaic effect converts incident light energy into electrical energy."
+              }
+            ]
+          },
+          {
+            "title": "Optocouplers and Optical Isolation",
+            "content": "An optocoupler is an electronic component that transfers electrical signals between two isolated circuits using light. It generally contains an LED on the input side and a photosensitive device such as a phototransistor on the output side.\n\nWhen an input current flows through the internal LED, it emits light. This light activates the photosensitive output device and transfers the signal without a direct electrical connection between the input and output circuits.\n\nOptocouplers are used for electrical isolation, noise reduction and protection of sensitive low-voltage circuits from high-voltage switching circuits.\n\nCommon applications include microcontroller interfaces, industrial control systems, motor drives, power supplies and digital communication interfaces.",
+            "keyPoints": [
+              "Optocouplers transfer signals using light.",
+              "LED is commonly used as the input element.",
+              "Phototransistor is a common output element.",
+              "Provides electrical isolation between circuits.",
+              "Reduces unwanted electrical noise coupling.",
+              "Used in microcontroller and industrial interfaces."
+            ],
+            "exampleCode": "Optocoupler input LED resistor:\n\nInput voltage = 5 V\nLED forward voltage = 1.2 V\nLED current = 10 mA\n\nR = (Vin - Vf) / I\n\nR = (5 - 1.2) / 0.01\n\nR = 380 Ω\n\nSelect a suitable standard resistor and verify the optocoupler LED current rating.",
+            "quiz": [
+              {
+                "question": "What is the main purpose of an optocoupler?",
+                "options": [
+                  "Increase AC frequency",
+                  "Provide electrical isolation",
+                  "Generate high voltage",
+                  "Store electrical energy"
+                ],
+                "correctAnswer": 1,
+                "explanation": "An optocoupler transfers signals through light while maintaining electrical isolation between circuits."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Electronic Circuit Applications",
+        "description": "Practical electronic circuits, transistor switching, voltage multipliers, waveform generators and signal conditioning applications.",
+        "pages": [
+          {
+            "title": "Transistor as an Electronic Switch",
+            "content": "A transistor can operate as an electronic switch by using its cut-off and saturation regions. In switching applications, the transistor is driven between the OFF and ON states rather than being maintained in the active amplification region.\n\nFor an NPN transistor used as a low-side switch, the load is connected between the positive supply and the collector. The emitter is connected to ground. A suitable base current turns the transistor ON, allowing current to flow through the load.\n\nWhen the base current is removed, the transistor enters cut-off and the load current becomes nearly zero. When sufficient base current is supplied, the transistor enters saturation and the collector-emitter voltage becomes small.\n\nTransistor switches are used in LED drivers, relay control, motor control, digital logic interfaces and embedded systems.",
+            "keyPoints": [
+              "Transistor switching uses cut-off and saturation.",
+              "Cut-off represents the OFF state.",
+              "Saturation represents the ON state.",
+              "Base current controls an NPN transistor switch.",
+              "A base resistor limits input current.",
+              "Inductive loads require suitable flyback protection.",
+              "Transistor switches are used in embedded systems."
+            ],
+            "exampleCode": "NPN transistor base resistor:\n\nSupply voltage = 5 V\nBase-emitter voltage = 0.7 V\nRequired base current = 5 mA\n\nRB = (5 - 0.7) / 0.005\n\nRB = 860 Ω\n\nChoose a suitable standard resistor and verify forced beta and transistor ratings for saturation.",
+            "quiz": [
+              {
+                "question": "Which transistor region represents the ON state in a conventional BJT switch?",
+                "options": [
+                  "Cut-off",
+                  "Saturation",
+                  "Breakdown",
+                  "Reverse active"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A BJT switch is normally driven into saturation for the ON state."
+              }
+            ]
+          },
+          {
+            "title": "Voltage Multiplier Circuits",
+            "content": "A voltage multiplier is an electronic circuit that produces a DC output voltage higher than the peak input AC voltage using combinations of diodes and capacitors.\n\nCommon voltage multiplier circuits include voltage doublers, triplers and quadruplers. They use capacitors to store charge during different portions of the AC cycle and diodes to control the charging paths.\n\nA voltage doubler ideally produces approximately twice the peak input voltage. Practical output voltage is lower due to diode voltage drops, load current, capacitor losses and ripple.\n\nVoltage multiplier circuits are useful in applications where high voltage and relatively low current are required, such as specialised power supplies and certain electronic instruments.",
+            "keyPoints": [
+              "Voltage multipliers increase DC output voltage.",
+              "Diodes control charging paths.",
+              "Capacitors store electrical charge.",
+              "Voltage doubler ideally produces approximately 2Vm.",
+              "Voltage tripler ideally produces approximately 3Vm.",
+              "Actual output depends on load and component losses.",
+              "Used in high-voltage, low-current applications."
+            ],
+            "exampleCode": "Ideal voltage doubler:\n\nInput peak voltage Vm = 50 V\n\nOutput voltage:\nVout ≈ 2 × Vm\n\nVout ≈ 2 × 50\n\nVout ≈ 100 V\n\nThis is an ideal no-load approximation.",
+            "quiz": [
+              {
+                "question": "Which components are primarily used in a voltage multiplier?",
+                "options": [
+                  "Only resistors",
+                  "Diodes and capacitors",
+                  "Only inductors",
+                  "Transformers and transistors only"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Diodes and capacitors form the charging and voltage-stacking network in voltage multiplier circuits."
+              }
+            ]
+          },
+          {
+            "title": "Waveform Generators",
+            "content": "Waveform generators are electronic circuits that produce electrical signals with specific shapes and frequencies. Common waveforms include sine waves, square waves, triangular waves and sawtooth waves.\n\nA sinusoidal oscillator generates smooth periodic sine waves. Square wave generators produce signals that alternate between two voltage levels. Astable multivibrators are commonly used to generate continuous square wave pulses without an external triggering signal.\n\nA triangular waveform can be generated using an integrator driven by a square wave. A sawtooth waveform can be produced using charging and rapid discharging circuits or specialised waveform generation arrangements.\n\nWaveform generators are used in electronic testing, communication systems, digital circuits, control systems and educational laboratories.",
+            "keyPoints": [
+              "Waveform generators produce periodic electrical signals.",
+              "Sine waves are produced using oscillator circuits.",
+              "Square waves are generated using switching circuits.",
+              "Astable multivibrators generate continuous pulses.",
+              "Integrators can convert square waves into triangular waves.",
+              "Sawtooth generators use controlled charging and discharging.",
+              "Waveform generators are used in testing laboratories."
+            ],
+            "exampleCode": "Square wave timing:\n\nFrequency = 1 kHz\n\nTime period:\nT = 1/f\nT = 1/1000\nT = 1 ms\n\nFor a 50% duty cycle:\nON time = 0.5 ms\nOFF time = 0.5 ms",
+            "quiz": [
+              {
+                "question": "Which waveform is typically generated by an astable multivibrator?",
+                "options": [
+                  "Continuous square wave",
+                  "Pure DC only",
+                  "Random noise only",
+                  "Constant resistance"
+                ],
+                "correctAnswer": 0,
+                "explanation": "An astable multivibrator continuously switches between two states and produces a square-like pulse waveform."
+              }
+            ]
+          },
+          {
+            "title": "Electronic Signal Conditioning and Sensor Interfaces",
+            "content": "Signal conditioning is the process of modifying an electrical signal so that it can be accurately measured, processed or used by another electronic system. Sensors often generate signals that are weak, noisy or unsuitable for direct processing.\n\nCommon signal conditioning operations include amplification, filtering, isolation, linearisation and level shifting. Operational amplifiers are widely used in sensor signal conditioning because they can provide high input impedance, controlled gain and useful mathematical operations.\n\nAn instrumentation amplifier is designed to amplify small differential signals while rejecting common-mode noise. Active filters use operational amplifiers and passive components to select desired frequency ranges.\n\nSignal conditioning is important in temperature measurement, industrial automation, biomedical instrumentation, robotics and data acquisition systems.",
+            "keyPoints": [
+              "Signal conditioning prepares signals for processing.",
+              "Amplification increases weak sensor signals.",
+              "Filtering reduces unwanted frequency components.",
+              "Isolation protects interconnected circuits.",
+              "Instrumentation amplifiers measure small differential signals.",
+              "Active filters use amplifying devices.",
+              "Used in robotics and industrial automation."
+            ],
+            "exampleCode": "Sensor signal amplification:\n\nSensor output = 0.1 V\nRequired output = 2 V\n\nRequired voltage gain:\nAv = Vout / Vin\n\nAv = 2 / 0.1\nAv = 20\n\nAn amplifier with a gain of 20 can provide the required output under ideal conditions.",
+            "quiz": [
+              {
+                "question": "What is the main purpose of signal conditioning?",
+                "options": [
+                  "Increase circuit temperature",
+                  "Prepare sensor signals for measurement and processing",
+                  "Remove all electrical connections",
+                  "Convert every signal into mechanical energy"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Signal conditioning modifies sensor outputs through amplification, filtering and other operations to make them suitable for processing."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      {
+        "question": "What is the difference between intrinsic and extrinsic semiconductors?",
+        "answer": "An intrinsic semiconductor is a pure semiconductor, whereas an extrinsic semiconductor contains intentionally added impurities to increase and control conductivity.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Explain the difference between N-type and P-type semiconductors.",
+        "answer": "N-type semiconductors are formed using pentavalent impurities and have electrons as majority carriers. P-type semiconductors use trivalent impurities and have holes as majority carriers.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the depletion region in a PN junction?",
+        "answer": "It is the region near the junction where mobile electrons and holes have recombined, leaving fixed ions and creating an internal electric field.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Differentiate between forward and reverse bias.",
+        "answer": "Forward bias reduces the depletion region and allows significant current flow. Reverse bias increases the depletion region and allows only a small leakage current until breakdown.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Explain Zener and avalanche breakdown.",
+        "answer": "Zener breakdown occurs in heavily doped junctions due to a strong electric field. Avalanche breakdown occurs through impact ionisation in a junction with a relatively wider depletion region.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between half-wave and full-wave rectifiers?",
+        "answer": "A half-wave rectifier uses only one half-cycle of the AC input, whereas a full-wave rectifier uses both half-cycles, producing a higher average DC output and lower ripple.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the purpose of a filter in a rectifier circuit?",
+        "answer": "A filter reduces unwanted AC ripple in the rectifier output and provides a smoother DC voltage.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Differentiate between a clipper and a clamper.",
+        "answer": "A clipper removes a selected portion of a waveform, while a clamper shifts the waveform's DC reference level without ideally changing its peak-to-peak value.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why is voltage-divider bias preferred in BJT circuits?",
+        "answer": "It provides better operating-point stability and reduces the effect of transistor beta variations and temperature changes.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is thermal runaway in a transistor?",
+        "answer": "Thermal runaway is a condition where increasing temperature causes collector current and power dissipation to rise further, potentially damaging the transistor.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between BJT and FET?",
+        "answer": "A BJT is a bipolar current-controlled device in which both electrons and holes participate in conduction. A FET is primarily a voltage-controlled unipolar device with high input impedance.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is pinch-off voltage in a JFET?",
+        "answer": "Pinch-off voltage is the gate-source voltage at which the conducting channel becomes sufficiently restricted to reach the specified pinch-off or cut-off condition. The precise terminology depends on the JFET operating characteristic.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Differentiate between enhancement and depletion MOSFETs.",
+        "answer": "An enhancement MOSFET normally has no conducting channel at zero gate-source voltage, whereas a depletion MOSFET has a conducting channel at zero gate-source voltage.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why is a MOSFET preferred in switching applications?",
+        "answer": "MOSFETs offer high input impedance, fast switching capability and low conduction losses when properly selected and driven.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the function of an electronic amplifier?",
+        "answer": "An amplifier increases the amplitude of an input electrical signal using energy from an external power supply.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why does a common-emitter amplifier produce phase inversion?",
+        "answer": "An increase in base current increases collector current, producing a larger voltage drop across the collector resistor and reducing collector output voltage.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a hybrid-pi model?",
+        "answer": "It is a small-signal equivalent circuit model of a BJT used to analyse voltage gain, input impedance and output impedance.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is bandwidth in an amplifier?",
+        "answer": "Bandwidth is the range of frequencies over which an amplifier operates within its specified gain limits. It is commonly calculated as upper cut-off frequency minus lower cut-off frequency.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is negative feedback?",
+        "answer": "Negative feedback returns a portion of the output signal in a manner that opposes the input, improving stability and reducing distortion.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "How does negative feedback affect amplifier bandwidth?",
+        "answer": "In typical voltage-feedback amplifier designs, negative feedback increases bandwidth while reducing the closed-loop gain.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What are the four feedback topologies?",
+        "answer": "Voltage-series, voltage-shunt, current-series and current-shunt.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is an electronic oscillator?",
+        "answer": "An oscillator is an electronic circuit that converts DC power into a periodic AC waveform using an amplifier and a suitable feedback network.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "State the Barkhausen criterion.",
+        "answer": "For sustained oscillations, the magnitude of the loop gain must be unity and the total phase shift around the loop must be zero degrees or an integer multiple of 360 degrees.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Differentiate between Hartley and Colpitts oscillators.",
+        "answer": "A Hartley oscillator uses inductive feedback division, while a Colpitts oscillator uses capacitive feedback division.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why are crystal oscillators preferred in digital clocks?",
+        "answer": "Quartz crystal oscillators provide excellent frequency stability and accuracy because of their high Q factor.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What are the main stages of a regulated DC power supply?",
+        "answer": "The main stages are transformer, rectifier, filter and voltage regulator. Together they convert AC input into a stable DC output.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between linear and switching regulators?",
+        "answer": "A linear regulator controls a series pass element in its linear region and dissipates excess voltage as heat. An SMPS uses high-frequency switching and energy storage components to achieve higher efficiency.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between 78XX and 79XX regulator series?",
+        "answer": "The 78XX series provides fixed positive output voltages, whereas the 79XX series provides fixed negative output voltages.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is a buck converter?",
+        "answer": "A buck converter is a DC-DC switching converter that reduces the input DC voltage to a lower output voltage.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the purpose of an SCR gate terminal?",
+        "answer": "The gate terminal is used to trigger the SCR into its conducting state by applying a suitable gate current.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Differentiate between latching current and holding current in an SCR.",
+        "answer": "Latching current is the minimum anode current needed to maintain conduction immediately after the gate trigger is removed. Holding current is the minimum anode current required to keep an already conducting SCR ON.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between DIAC and TRIAC?",
+        "answer": "A DIAC is a two-terminal bidirectional triggering device, while a TRIAC is a three-terminal bidirectional thyristor used to control AC power.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why is a UJT used in triggering circuits?",
+        "answer": "A UJT exhibits a negative resistance region and can generate pulses using relaxation oscillator circuits, making it useful for triggering SCRs.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the negative resistance characteristic of a tunnel diode?",
+        "answer": "It is a region in which increasing voltage produces a decrease in current due to quantum mechanical tunnelling behaviour.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "How does a varactor diode work?",
+        "answer": "A varactor diode operates in reverse bias and uses the voltage-dependent depletion region capacitance as a variable capacitor.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Explain the working principle of an LED.",
+        "answer": "An LED emits light through electroluminescence when electrons and holes recombine in a forward-biased semiconductor junction.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between a photodiode and a phototransistor?",
+        "answer": "A photodiode directly converts incident light into photocurrent, whereas a phototransistor uses light to control transistor current and provides internal current amplification.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the photovoltaic effect?",
+        "answer": "The photovoltaic effect is the generation of electrical voltage and current when light is absorbed by a suitable semiconductor device such as a solar cell.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the function of an optocoupler?",
+        "answer": "An optocoupler transfers electrical signals through light while maintaining electrical isolation between two circuits.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "How does a transistor work as a switch?",
+        "answer": "A transistor operates in cut-off for the OFF state and saturation for the ON state. The input signal controls the switching operation.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is a voltage multiplier?",
+        "answer": "A voltage multiplier uses diodes and capacitors to produce a DC voltage higher than the peak input AC voltage.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is an astable multivibrator?",
+        "answer": "An astable multivibrator is an electronic switching circuit that continuously changes between two states and generates periodic output pulses without requiring an external trigger.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is signal conditioning?",
+        "answer": "Signal conditioning modifies sensor signals using operations such as amplification, filtering, isolation and level shifting so that they can be measured or processed accurately.",
+        "difficulty": "beginner"
+      }
+    ]
+  }
+}
