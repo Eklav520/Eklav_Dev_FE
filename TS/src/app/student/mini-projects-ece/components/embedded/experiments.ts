@@ -1,5 +1,6 @@
 /* ECE Virtual Labs → Embedded Systems Lab: the experiments (wiring + starter sketch + lab sheet). */
 import type { Dev, Hardware, Inputs } from './arduino'
+import type { Bench } from './bench'
 
 export type EmbExperiment = {
   id: string
@@ -16,8 +17,9 @@ export type EmbExperiment = {
   hw: Dev[]
   code: string
 }
-/** hw = the experiment whose reference wiring was loaded; devs = the board as the student wired it (defaults to that wiring) */
-export type EmbeddedParams = { kind: 'embedded'; hw: string; code: string; inputs?: Inputs; devs?: Dev[]; obs?: Record<string, string> }
+/** hw = the experiment whose reference wiring was loaded; bench = the breadboard as the student wired it (defaults to that
+    wiring); devs = the devices on it with their Arduino pins (all that older saved designs have) */
+export type EmbeddedParams = { kind: 'embedded'; hw: string; code: string; inputs?: Inputs; devs?: Dev[]; bench?: Bench; obs?: Record<string, string> }
 
 const led = (id: string, pin: number, color: string, label: string): Dev => ({ k: 'led', id, pin, color, label })
 

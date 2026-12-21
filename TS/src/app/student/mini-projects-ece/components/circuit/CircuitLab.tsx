@@ -11,8 +11,10 @@ import {
   type Circuit, type Kit, type Note, type Part, type Wire,
 } from './model'
 import { groupsFor, partDef, partsFor, pinsOf, PROBE_COLORS, type Live, type PartDef } from './parts'
-import { AnalogSim } from './analog'
-import { flowGraph, reverseTrace, solveFlows, traceAt, traceLoop, type FlowGraph, type Trace } from './flow'
+import { AnalogSim, quiet } from './analog'
+import { StressMonitor, type Fault } from './damage'
+import { DamageMark, FaultPanel } from './FaultPanel'
+import { flowGraph, flowPhases, reverseTrace, solveFlows, traceAt, traceLoop, type FlowGraph, type Trace } from './flow'
 import { LogicSim } from './digital'
 import { BodePlot, Lanes, Measurements, Scope, Timing, TruthTable, nice, stats, type Bode, type MeterRow, type Samples, type TimingData } from './Results'
 
@@ -41,6 +43,8 @@ type Tool = 'select' | 'wire' | 'delete' | 'text'
 type Sel = { kind: 'part' | 'wire' | 'note'; id: string } | null
 type View = { x: number; y: number; k: number }
 
+/** seconds of viewing time for one cycle in slow motion at speed 1× */
+const CYCLE = 4
 const TIMEBASES = [10e-6, 20e-6, 50e-6, 100e-6, 200e-6, 500e-6, 1e-3, 2e-3, 5e-3, 10e-3, 20e-3, 50e-3, 100e-3, 200e-3, 500e-3, 1]
 
 const worldBox = (p: Part): [number, number, number, number] => {
@@ -115,17 +119,28 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
   const frame = useRef(0)
   const lastWall = useRef(0)
   const recCount = useRef(0)
+  /** slow motion: while the current is shown, one cycle of an alternating signal takes CYCLE seconds at speed 1×.
+      Until `fast` the simulation runs at full pace, so that the oscilloscope fills at once. */
+  const pace = useRef({ slow: true, speed: 1, fast: 0, target: 0 })
 
-  const windowOf = (sim: AnalogSim) => {
-    if (timebase !== 'auto') return timebase * 10
+  /* ── component damage: failed parts stay failed (open circuit) until they are replaced ── */
+  const [damage, setDamage] = useState<Record<string, Fault>>({})
+  const damageRef = useRef(damage)
+  const monitor = useRef<StressMonitor | null>(null)
+  const applyDamage = (d: Record<string, Fault>) => { damageRef.current = d; setDamage(d) }
+
+  const autoWindow = (sim: AnalogSim) => {
     if (sim.slowPeriod) return nice(sim.slowPeriod * 2.5)
     if (sim.has555) return 1
     return 50e-3
   }
+  const windowOf = (sim: AnalogSim) => (timebase !== 'auto' ? timebase * 10 : autoWindow(sim))
 
   const build = useCallback((c: Circuit) => {
     if (kit === 'analog') {
-      const s = new AnalogSim(c)
+      const broken = Object.keys(damageRef.current)
+      const s = new AnalogSim(c, broken)
+      monitor.current = new StressMonitor(s, autoWindow(s), broken)
       if (!s.error) { if (startMode === 'op') { if (!s.operatingPoint()) s.warnings.push('The DC operating point did not converge; the result may be inaccurate.') } else s.zeroState() }
       return s
     }
@@ -141,11 +156,22 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
     resetBuffers()
     setBode(null)
     if (s.error) { setRunning(false); setTick(x => x + 1); return }
+    if (s instanceof AnalogSim) pace.current.fast = 1.4 * windowOf(s)
+    pace.current.target = 0
     lastWall.current = performance.now()
     setRunning(true)
   }
   const stop = () => setRunning(false)
-  const reset = () => { setRunning(false); simRef.current = null; resetBuffers(); setBode(null); setSimMsg({ warn: [], error: '' }); setTick(x => x + 1) }
+  const reset = () => { setRunning(false); simRef.current = null; monitor.current = null; resetBuffers(); setBode(null); setSimMsg({ warn: [], error: '' }); setTick(x => x + 1) }
+
+  /** Fit a new part in place of a failed one (all of them without an id). The wiring stays as the student made it. */
+  const repair = (id?: string) => {
+    const left = { ...damageRef.current }
+    if (id) delete left[id]
+    applyDamage(id ? left : {})
+    if (!id || running) start()
+    else reset()
+  }
 
   // rebuild when the circuit's wiring or parts change while running (live props are applied in place)
   const structure = useMemo(() => JSON.stringify({ p: doc.parts.map(p => [p.id, p.type, p.x, p.y, p.rot, p.flip, Object.entries(p.props).filter(([k]) => !partDef(p.type).props.find(d => d.key === k)?.live)]), w: doc.wires }), [doc])
@@ -164,7 +190,7 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
     if (!s) return
     const simParts = s instanceof AnalogSim ? s.devs.map(d => d.part) : s.parts
     for (const p of doc.parts) { const sp = simParts.find(x => x.id === p.id); if (sp && sp !== p) Object.assign(sp.props, p.props) }
-    if (s instanceof AnalogSim) s.touch()
+    if (s instanceof AnalogSim) { s.touch(); pace.current.fast = s.t + 1.4 * windowOf(s); flowAcc.current.peak = 0 }
     else if (!running) { s.update(s.t); setTick(x => x + 1) }
   }, [doc]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -180,19 +206,31 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
       if (s instanceof AnalogSim) {
         const win = windowOf(s)
         const fast = s.period || win / 4
+        const P = pace.current
+        if (P.fast > s.t + 1.5 * win) P.fast = s.t + 1.4 * win
+        const slow = P.slow && s.t >= P.fast && (s.period > 0 || s.has555)
+        const advance = !slow ? (win >= 0.25 ? wall : win / 24) : s.period ? (s.slowPeriod * wall * P.speed) / CYCLE : wall * P.speed
         const dt = Math.max(1e-9, Math.min(win / 1000, fast / 80))
-        const advance = win >= 0.25 ? wall : win / 24
         const recEvery = Math.max(1, Math.round(win / 500 / dt))
-        const target = s.t + advance
+        // in slow motion a frame can be shorter than one step
+        const target = slow && P.target > s.t - dt ? P.target + advance : s.t + advance
+        P.target = target
         let failed = false
-        while (s.t < target && performance.now() - t0 < 12) {
+        while (s.t + (slow ? dt : 0) <= target && s.t < target && performance.now() - t0 < 12) {
+          const before = s.t
           if (!s.step(dt)) failed = true
+          monitor.current?.sample(s.t - before)
           if (++recCount.current % recEvery === 0) {
             const b = buf.current
             b.t.push(s.t); s.probeValues().forEach((v, i) => (b.v[i] = b.v[i] || []).push(v))
             const keep = 2600
             if (b.t.length > keep) { const cut = b.t.length - keep; b.t.splice(0, cut); b.v.forEach(a => a.splice(0, cut)) }
           }
+        }
+        const faults = monitor.current?.advance(wall, t => partDef(t).label) || []
+        if (faults.length) {
+          faults.forEach(f => s.breakPart(f.id))
+          applyDamage({ ...damageRef.current, ...Object.fromEntries(faults.map(f => [f.id, f])) })
         }
         if (failed && !s.warnings.includes('The simulation had trouble converging at some steps.')) { s.warnings.push('The simulation had trouble converging at some steps.'); setSimMsg({ warn: [...s.warnings], error: s.error }) }
       } else {
@@ -222,18 +260,22 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
   const [flowMode, setFlowMode] = useState<'conv' | 'elec'>('conv')
   const [flowView, setFlowView] = useState<'dots' | 'trace'>('dots')
   const [flowSpeed, setFlowSpeed] = useState(1)
+  pace.current.slow = flowOn
+  pace.current.speed = flowSpeed
+  const flowPh = useMemo(() => (flowG ? flowPhases(flowG) : null), [flowG])
+  useEffect(() => { const s = simRef.current; if (s instanceof AnalogSim) pace.current.fast = s.t + 1.4 * windowOf(s) }, [timebase]) // eslint-disable-line react-hooks/exhaustive-deps
   const [tracePlay, setTracePlay] = useState(true)
   const traceRef = useRef<{ g: FlowGraph | null; t: Trace | null; mode: string; d: number }>({ g: null, t: null, mode: '', d: 0 })
   const flowAcc = useRef<{ g: FlowGraph | null; w: Float64Array; p: Map<string, number>; t: number; peak: number }>({ g: null, w: new Float64Array(0), p: new Map(), t: 0, peak: 0 })
   const hasSim = !!simRef.current
-  // keep the dots moving while the simulation is stopped (the circuit state is held)
+  // Stop freezes the dots with the circuit; only a path that is being traced goes on (through the held state)
   useEffect(() => {
-    if (running || !flowOn || kit !== 'analog' || !hasSim) return
+    if (running || !flowOn || flowView !== 'trace' || kit !== 'analog' || !hasSim) return
     let raf = 0, n = 0
     const loop = () => { if (++n % 2 === 0) setTick(x => x + 1); raf = requestAnimationFrame(loop) }
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [running, flowOn, kit, hasSim])
+  }, [running, flowOn, flowView, kit, hasSim])
 
   const recordTiming = (s: LogicSim) => {
     const tb = tbuf.current
@@ -298,12 +340,13 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
     }
     const st = stats(historyData())
     const lines = st.map(x => `${x.label}: max ${fmtEng(x.max, 'V')}, min ${fmtEng(x.min, 'V')}, Vpp ${fmtEng(x.pp, 'V')}, avg ${fmtEng(x.avg, 'V')}, rms ${fmtEng(x.rms, 'V')}${x.freq ? `, f ${fmtEng(x.freq, 'Hz')}` : ''}`)
-    return [...lines, ...meterRows().map(m => `${m.name} (${m.label}): ${m.value}`)].join('\n')
+    const faults = docRef.current.parts.flatMap(p => damageRef.current[p.id] || []).map(f => `Fault: ${f.name} ${f.tag.toLowerCase()} (${f.fault}, ${f.measured}; limit ${f.limit})`)
+    return [...lines, ...meterRows().map(m => `${m.name} (${m.label}): ${m.value}`), ...faults].join('\n')
   }
   useImperativeHandle(ref, () => ({ getCircuit: () => docRef.current, resultSummary, run: () => start() }))
 
   const runBode = () => {
-    const s = new AnalogSim(docRef.current)
+    const s = new AnalogSim(docRef.current, Object.keys(damageRef.current))
     const f0 = s.period ? 1 / s.period : 1e3
     const r = s.acSweep(Math.max(1, f0 / 1000), Math.min(1e8, f0 * 1000), 120)
     setBode(r)
@@ -380,11 +423,29 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
     doc.parts.forEach(p => { const b = worldBox(p); xs.push(b[0], b[2]); ys.push(b[1] - 20, b[3]) })
     doc.wires.forEach(w => w.pts.forEach(([x, y]) => { xs.push(x); ys.push(y) }))
     const x0 = Math.min(...xs) - 60, x1 = Math.max(...xs) + 60, y0 = Math.min(...ys) - 50, y1 = Math.max(...ys) + 50
-    const k = Math.max(0.35, Math.min(1.6, Math.min(box.width / (x1 - x0), box.height / (y1 - y0))))
-    setView({ k, x: (x0 + x1) / 2 - box.width / k / 2, y: (y0 + y1) / 2 - box.height / k / 2 })
+    // the current-flow bar covers the bottom of the canvas while an analog circuit runs
+    const h = kit === 'analog' ? Math.max(box.height * 0.6, box.height - 100) : box.height
+    const k = Math.max(0.35, Math.min(1.6, Math.min(box.width / (x1 - x0), h / (y1 - y0))))
+    setView({ k, x: (x0 + x1) / 2 - box.width / k / 2, y: (y0 + y1) / 2 - h / k / 2 })
   }
   useEffect(() => { const t = window.setTimeout(fit, 30); return () => window.clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = window.setTimeout(fit, 60); return () => window.clearTimeout(t) }, [full]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // keep the circuit in view when the canvas changes size (side panel, fault panel, bigger practice area, full screen)
+  const fitRef = useRef(fit)
+  fitRef.current = fit
+  useEffect(() => {
+    const el = svgRef.current
+    if (!el) return
+    let w = el.clientWidth, h = el.clientHeight, t = 0
+    const ro = new ResizeObserver(() => {
+      if (Math.abs(el.clientWidth - w) < 40 && Math.abs(el.clientHeight - h) < 40) return
+      w = el.clientWidth; h = el.clientHeight
+      window.clearTimeout(t); t = window.setTimeout(() => { if (!drag.current) { setHover(null); fitRef.current() } }, 80)
+    })
+    ro.observe(el)
+    return () => { ro.disconnect(); window.clearTimeout(t) }
+  }, [])
 
   /* ── pointer handling ── */
   const onDown = (e: React.PointerEvent) => {
@@ -486,13 +547,15 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
     if (s instanceof AnalogSim) {
       if (part) {
         const inf = s.info(part)
+        // the solver leaks about 1 nA: an open part carries no current
+        if (inf && inf.i != null && Math.abs(inf.i) < 2e-8) { inf.i = 0; if (inf.p != null) inf.p = 0 }
         if (inf) { setHover({ x: e.clientX, y: e.clientY, text: `${inf.name} · ${inf.extra || `${fmtEng(inf.v ?? 0, 'V')}${inf.i != null ? ` · ${fmtEng(inf.i, 'A')}` : ''}${inf.p != null ? ` · ${fmtEng(Math.abs(inf.p), 'W')}` : ''}`}` }); return }
       }
       const w = wireAt(x, y)
       if (w) { setHover({ x: e.clientX, y: e.clientY, text: `Node: ${fmtEng(s.netVoltage(nets.wireNet[w.id]), 'V')}` }); return }
     } else if (s instanceof LogicSim) {
       const w = wireAt(x, y)
-      if (w) { setHover({ x: e.clientX, y: e.clientY, text: `Logic ${s.netValue(nets.wireNet[w.id])}` }); return }
+      if (w) { setHover({ x: e.clientX, y: e.clientY, text: `Logic ${s.netValue(nets.wireNet[w.id]) === 2 ? 'X (unknown)' : s.netValue(nets.wireNet[w.id])}` }); return }
     }
     if (hover) setHover(null)
   }
@@ -554,7 +617,7 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
   const liveOf = (p: Part): Live | undefined => {
     if (!s) return undefined
     if (s instanceof AnalogSim) {
-      if (p.type === 'probe') { const pr = s.probes.find(q => q.id === p.id); return pr ? { text: `${p.props.label || p.name}: ${fmtEng(s.v(pr.node), 'V', 3)}` } : undefined }
+      if (p.type === 'probe') { const pr = s.probes.find(q => q.id === p.id); return pr ? { text: `${p.props.label || p.name}: ${fmtEng(quiet(s.v(pr.node)), 'V', 3)}` } : undefined }
       return s.liveOf(p.id)
     }
     return s.liveOf(p)
@@ -563,7 +626,7 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
   const wireClass = (w: Wire) => {
     if (!s) return ''
     const n = nets.wireNet[w.id]
-    if (s instanceof LogicSim) return s.netValue(n) ? 'is-hi' : 'is-lo'
+    if (s instanceof LogicSim) return s.netValue(n) === 2 ? 'is-x' : s.netValue(n) ? 'is-hi' : 'is-lo'
     return ''
   }
   const wireStyle = (w: Wire): React.CSSProperties | undefined => {
@@ -574,6 +637,9 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
     if (Math.abs(f) < 0.02) return undefined
     return { stroke: f > 0 ? `rgba(74,222,128,${0.35 + 0.65 * f})` : `rgba(248,113,113,${0.35 + 0.65 * -f})` }
   }
+  const faults = doc.parts.flatMap(p => damage[p.id] || [])
+  const notices = s instanceof AnalogSim && !s.error ? monitor.current?.notices() || [] : []
+  const warnings = [...simMsg.warn, ...notices]
   const selPart = sel?.kind === 'part' ? doc.parts.find(p => p.id === sel.id) : undefined
   const selNote = sel?.kind === 'note' ? (doc.notes || []).find(n => n.id === sel.id) : undefined
   const groups = groupsFor(kit)
@@ -585,7 +651,7 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
     const A = flowAcc.current
     const now = performance.now() / 1000
     if (A.g !== flowG) { A.g = flowG; A.w = new Float64Array(flowG.edges.length); A.p = new Map(); A.t = now; A.peak = 0 }
-    const dt = Math.min(0.1, Math.max(0, now - A.t))
+    const dt = running || flowView === 'trace' ? Math.min(0.1, Math.max(0, now - A.t)) : 0
     A.t = now
     const res = solveFlows(flowG, (id, type) => (type === 'ground' ? [null] : type === 'probe' ? [0] : s.pinCurrents(id)))
     const wf = res.flow
@@ -597,8 +663,11 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
     let mx = 0
     wf.forEach(v => { mx = Math.max(mx, Math.abs(v)) })
     through.forEach(t => { mx = Math.max(mx, Math.abs(t.i)) })
-    A.peak = Math.max(mx, A.peak * Math.exp(-dt / 1.5))
-    if (A.peak < 1e-9) return { els: [] as ReactNode[], peak: 0, trace: null as Trace | null, d: 0 }
+    // remember the peak over a few cycles, so the dots really slow down between the peaks
+    A.peak = Math.max(mx, A.peak * Math.exp(-dt / (s.period ? 12 / flowSpeed : 1.5)))
+    // below this it is only the solver's own leakage (1 nS per node), not a current in the circuit
+    if (mx < 1e-7) A.peak = 0
+    if (!A.peak) return { els: [] as ReactNode[], peak: 0, trace: null as Trace | null, d: 0 }
     const sign = flowMode === 'elec' ? -1 : 1
     const els: ReactNode[] = []
 
@@ -630,34 +699,27 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
     }
 
     const min = Math.max(1e-9, A.peak * 2e-3)
-    const speed = (i: number) => (28 + 150 * Math.min(1, Math.abs(i) / A.peak)) * Math.sign(i) * flowSpeed
-    const SP = 26
+    const share = (i: number) => Math.min(1, Math.abs(i) / A.peak)
+    const speed = (i: number) => 70 * Math.sqrt(share(i)) * Math.sign(i) * flowSpeed
+    const SP = 20
     const tubes: ReactNode[] = [], arrows: ReactNode[] = [], tags: ReactNode[] = []
-    // chevrons along a straight run from (x1,y1) to (x2,y2), moving forward when acc grows
-    const chevrons = (key: string, x1: number, y1: number, x2: number, y2: number, acc: number, part: boolean) => {
+    // evenly spaced dots; ph says where this stretch lies on the path, so they run on around corners and through parts
+    const dots = (key: string, x1: number, y1: number, x2: number, y2: number, acc: number, ph: { off: number; sgn: number }, i: number, part: boolean) => {
       const L = Math.hypot(x2 - x1, y2 - y1)
-      if (L < 4) return
-      const ang = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI
-      const ph = ((acc % SP) + SP) % SP
-      for (let s0 = ph, k = 0; s0 < L - 2; s0 += SP, k++) {
-        if (s0 < 3) continue
-        const f = s0 / L
-        arrows.push(<path key={`${key}-${k}`} d="M-3.5,-4.5 L2.5,0 L-3.5,4.5" className={`cl-chev ${flowMode}${part ? ' is-part' : ''}`}
-          transform={`translate(${x1 + (x2 - x1) * f} ${y1 + (y2 - y1) * f}) rotate(${ang})`} />)
-      }
+      const op = (part ? 0.55 : 1) * (0.25 + 0.75 * Math.sqrt(share(i)))
+      for (let d = ((((acc - ph.off) * ph.sgn) % SP) + SP) % SP, k = 0; d < L; d += SP, k++)
+        arrows.push(<circle key={`${key}-${k}`} cx={x1 + ((x2 - x1) * d) / L} cy={y1 + ((y2 - y1) * d) / L} r={part ? 2.2 : 2.8} opacity={op} className={`cl-fdot ${flowMode}`} />)
     }
     // label one wire run per distinct current in each net (the longest one)
     const best = new Map<string, { k: number; len: number }>()
     flowG.edges.forEach((e, k) => {
       const i = wf[k] * sign
       if (Math.abs(i) < min) return
-      A.w[k] = (A.w[k] + speed(i) * dt) % 18000
+      const ph = flowPh!.wires[k]
+      A.w[k] = (A.w[k] + speed(i) * ph.sgn * dt) % 18000
       const [x1, y1] = flowG.pts[e.a], [x2, y2] = flowG.pts[e.b]
-      const w = 5 + 7 * Math.min(1, Math.abs(i) / A.peak)
-      tubes.push(<line key={`t${k}`} x1={x1} y1={y1} x2={x2} y2={y2} className={`cl-tube ${flowMode}`} strokeWidth={w} />)
-      // draw the run in the direction the current moves so the chevrons point that way
-      if (i >= 0) chevrons(`w${k}`, x1, y1, x2, y2, A.w[k], false)
-      else chevrons(`w${k}`, x2, y2, x1, y1, -A.w[k], false)
+      tubes.push(<line key={`t${k}`} x1={x1} y1={y1} x2={x2} y2={y2} className={`cl-tube ${flowMode}`} strokeWidth={8} opacity={0.3 + 0.7 * share(i)} />)
+      dots(`w${k}`, x1, y1, x2, y2, A.w[k], ph, i, false)
       if (e.len >= 80) {
         const id = `${Math.round(Math.log10(Math.abs(i)) * 60)}`
         const cur = best.get(id)
@@ -678,11 +740,12 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
     for (const { p, i: i0 } of through) {
       const i = i0 * sign
       if (Math.abs(i) < min) continue
-      const acc = ((A.p.get(p.id) || 0) + speed(i) * dt) % 18000
+      const ph = flowPh!.parts.get(p.id)
+      if (!ph) continue
+      const acc = ((A.p.get(p.id) || 0) + speed(i) * ph.sgn * dt) % 18000
       A.p.set(p.id, acc)
       const [a, b] = pinsOf(p.type).map(o => toWorld(p, o.x, o.y))
-      if (i >= 0) chevrons(`p${p.id}`, a[0], a[1], b[0], b[1], acc, true)
-      else chevrons(`p${p.id}`, b[0], b[1], a[0], a[1], -acc, true)
+      dots(`p${p.id}`, a[0], a[1], b[0], b[1], acc, ph, i, true)
     }
     els.push(<g key="tubes">{tubes}</g>, <g key="arrows">{arrows}</g>, <g key="tags">{tags}</g>)
     return { els, peak: A.peak, trace: null, d: 0 }
@@ -822,14 +885,16 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
                 const def = partDef(p.type)
                 const isSel = sel?.kind === 'part' && sel.id === p.id
                 return (
-                  <g key={p.id} className={`cl-part ${isSel ? 'is-sel' : ''} ${def.toggle ? 'is-toggle' : ''}`}>
+                  <g key={p.id} className={`cl-part ${isSel ? 'is-sel' : ''} ${damage[p.id] ? 'is-burnt' : ''} ${def.toggle ? 'is-toggle' : ''}`}>
                     {isSel && (() => { const [x0, y0, x1, y1] = worldBox(p); return <rect x={x0 - 5} y={y0 - 5} width={x1 - x0 + 10} height={y1 - y0 + 10} rx={6} className="cl-selbox" /> })()}
                     <g transform={`translate(${p.x} ${p.y}) rotate(${p.rot}) scale(${p.flip ? -1 : 1} 1)`} className="cp">{def.draw(p, liveOf(p))}</g>
                     {label(p)}
+                    {s instanceof LogicSim && (p.type === 'lled' || p.type === 'lprobe') && s.laneValue(p.id) === 2 && <text x={p.x} y={p.y - 16} textAnchor="middle" className="cl-xmark">X</text>}
                     {pinsOf(p.type).map((o, i) => { const [px, py] = toWorld(p, o.x, o.y); return <circle key={i} cx={px} cy={py} r={2.6} className="cl-pin" /> })}
                   </g>
                 )
               })}
+              {kit === 'analog' && doc.parts.map(p => <DamageMark key={p.id} box={worldBox(p)} heat={monitor.current?.heat(p.id) ?? 0} fault={damage[p.id]} glass={p.type === 'lamp'} />)}
               {flow && <g className="cl-flow-layer" aria-hidden>{flow.els}</g>}
               {(doc.notes || []).map(n => <text key={n.id} x={n.x} y={n.y} className={`cl-note ${sel?.kind === 'note' && sel.id === n.id ? 'is-sel' : ''}`}>{n.text}</text>)}
               {drawPreview && <polyline points={drawPreview.map(p => p.join(',')).join(' ')} className="cl-wire is-draft" />}
@@ -856,7 +921,7 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
                       <button className={flowView === 'dots' ? 'is-on' : ''} onClick={() => setFlowView('dots')} title="Dots flow along every wire and branch at once">Moving dots</button>
                       <button className={flowView === 'trace' ? 'is-on' : ''} onClick={() => { setFlowView('trace'); traceRestart() }} title="Follow one pulse from the start of the circuit, through each part, to the end">Trace path</button>
                     </div>
-                    <label className="cl-flow-speed" title="Slow motion">Speed
+                    <label className="cl-flow-speed" title="Slow motion: slows the circuit, its voltages and the current together">Speed
                       <select value={flowSpeed} onChange={e => setFlowSpeed(Number(e.target.value))}>
                         {[0.1, 0.25, 0.5, 1, 2, 4].map(v => <option key={v} value={v}>{v}×</option>)}
                       </select>
@@ -866,7 +931,7 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
                       <button className={flowMode === 'elec' ? 'is-on' : ''} onClick={() => setFlowMode('elec')} title="Electron flow: from − through the circuit to +">Electron</button>
                     </div>
                     <span className="cl-flow-hint">
-                      <b className={flowMode} />{flowMode === 'conv' ? '+ → −' : '− → +'} · {flowView === 'trace' ? 'lower the speed for slow motion' : 'faster dots = more current'}{flow && flow.peak > 0 ? <> · max <em>{fmtEng(flow.peak, 'A', 3)}</em></> : <> · no current flowing</>}
+                      <b className={flowMode} />{flowMode === 'conv' ? '+ → −' : '− → +'} · {flowView === 'trace' ? 'lower the speed for slow motion' : !running ? 'stopped' : s.period ? `slow motion: one cycle in ${+(CYCLE / flowSpeed).toFixed(1)} s` : 'faster dots = more current'}{flow && flow.peak > 0 ? <> · max <em>{fmtEng(flow.peak, 'A', 3)}</em></> : <> · no current flowing</>}
                     </span>
                   </>
                 )}
@@ -968,6 +1033,7 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
             )}
             {hover && <div className="cl-tip" style={{ left: hover.x + 14, top: hover.y + 14 }}>{hover.text}</div>}
           </div>
+          <FaultPanel faults={faults} onRepair={repair} />
         </section>
 
         {/* ── results ── */}
@@ -987,8 +1053,8 @@ const CircuitLab = forwardRef<LabHandle, Props>(({ kit, initial, onChange, readO
             ))}
           </div>
           <div className="cl-res-body">
-            {(simMsg.error || simMsg.warn.length > 0) && (
-              <div className={`cl-msg ${simMsg.error ? 'is-err' : ''}`}><AlertTriangle size={14} /><div>{simMsg.error || simMsg.warn.map((w, i) => <div key={i}>{w}</div>)}</div></div>
+            {(simMsg.error || warnings.length > 0) && (
+              <div className={`cl-msg ${simMsg.error ? 'is-err' : ''}`}><AlertTriangle size={14} /><div>{simMsg.error || warnings.map((w, i) => <div key={i}>{w}</div>)}</div></div>
             )}
             {tab === 'scope' && scope && <Scope data={scope.data} window={scope.win} empty={<><Play size={18} /> {s instanceof AnalogSim && !s.probes.length ? 'Add a Scope Probe to a wire to see its voltage here.' : 'Press Run to start the simulation.'}</>} />}
             {tab === 'wave' && <Lanes data={historyData()} />}

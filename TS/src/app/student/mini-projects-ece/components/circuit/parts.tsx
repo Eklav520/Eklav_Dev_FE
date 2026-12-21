@@ -64,7 +64,10 @@ const ANALOG: PartDef[] = [
   {
     type: 'resistor', kit: 'analog', group: 'Basic Components', label: 'Resistor', prefix: 'R',
     pins: [{ name: '1', x: -40, y: 0 }, { name: '2', x: 40, y: 0 }],
-    props: [{ key: 'R', label: 'Resistance', kind: 'eng', unit: 'Ω' }], defaults: { R: '1k' },
+    props: [
+      { key: 'R', label: 'Resistance', kind: 'eng', unit: 'Ω' },
+      { key: 'W', label: 'Power rating', kind: 'select', options: [{ v: '0.25', l: '¼ W' }, { v: '0.5', l: '½ W' }, { v: '1', l: '1 W' }, { v: '2', l: '2 W' }, { v: '5', l: '5 W' }, { v: '10', l: '10 W' }, { v: '25', l: '25 W' }], hint: 'It burns out when it has to dissipate far more than this' },
+    ], defaults: { R: '1k', W: '0.25' },
     box: [-40, -12, 40, 12], value: p => fmtEng(num(p, 'R'), 'Ω'),
     draw: () => <>{leadsH()}{zig()}</>,
     help: 'Limits current: V = I × R.',

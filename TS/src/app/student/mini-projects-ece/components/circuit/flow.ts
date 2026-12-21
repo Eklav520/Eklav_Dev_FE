@@ -53,6 +53,38 @@ export const flowGraph = (c: Circuit): FlowGraph => {
   return { pts, edges, pins }
 }
 
+/** Where a point s px along an edge (from a) lies on the path walked through the circuit: off + sgn · s.
+    Dots placed by this distance run on smoothly from wire to wire and through the parts. */
+export type FlowPhase = { off: number; sgn: 1 | -1 }
+export const flowPhases = (g: FlowGraph): { wires: FlowPhase[]; parts: Map<string, FlowPhase & { len: number; a: number; b: number }> } => {
+  const wires: FlowPhase[] = g.edges.map(() => ({ off: 0, sgn: 1 }))
+  const parts = new Map<string, FlowPhase & { len: number; a: number; b: number }>()
+  const byPart = new Map<string, number[]>()
+  g.pins.forEach(p => { const l = byPart.get(p.part) || []; l[p.pin] = p.node; byPart.set(p.part, l) })
+  byPart.forEach((n, id) => { if (n.length === 2 && n[0] != null && n[1] != null) parts.set(id, { off: 0, sgn: 1, a: n[0], b: n[1], len: Math.hypot(g.pts[n[0]][0] - g.pts[n[1]][0], g.pts[n[0]][1] - g.pts[n[1]][1]) }) })
+  const all: { a: number; b: number; len: number; ph: FlowPhase }[] = [...g.edges.map((e, k) => ({ ...e, ph: wires[k] })), ...[...parts.values()].map(p => ({ a: p.a, b: p.b, len: p.len, ph: p as FlowPhase }))]
+  const at = new Map<number, number[]>()
+  all.forEach((e, k) => [e.a, e.b].forEach(n => at.set(n, [...(at.get(n) || []), k])))
+  const dist = new Map<number, number>(), used = new Set<number>()
+  for (const root of at.keys()) {
+    if (dist.has(root)) continue
+    dist.set(root, 0)
+    const stack = [root]
+    while (stack.length) {
+      const n = stack.pop()!
+      for (const k of at.get(n)!) {
+        if (used.has(k)) continue
+        used.add(k)
+        const e = all[k], fromA = e.a === n, d = dist.get(n)!, m = fromA ? e.b : e.a
+        e.ph.sgn = fromA ? 1 : -1
+        e.ph.off = fromA ? d : d + e.len
+        if (!dist.has(m)) { dist.set(m, d + e.len); stack.push(m) }
+      }
+    }
+  }
+  return { wires, parts }
+}
+
 /** Dense solve of a small symmetric system (Gaussian elimination with partial pivoting). */
 const solveDense = (n: number, A: Float64Array, b: Float64Array) => {
   for (let c = 0; c < n; c++) {

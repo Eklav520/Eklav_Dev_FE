@@ -46,6 +46,8 @@ export const DDEFS: BlockDef[] = [
   { kind: 'iir', name: 'IIR Filter', short: 'IIR Filter\nButterworth', cat: 'dsp', sym: 'y[n]', desc: 'Butterworth IIR filter by the bilinear transform (cascaded second-order sections).', ins: [IN('in', 'x')], out: true,
     params: [{ k: 'ftype', label: 'Filter Type', min: 0, max: 1, def: 0, opts: [[0, 'Low Pass'], [1, 'High Pass']] }, { k: 'order', label: 'Filter Order (N)', min: 1, max: 10, def: 4, int: true },
       { k: 'fc', label: 'Cutoff Frequency (fc)', unit: 'Hz', min: 0.1, max: 1e6, def: 1e3 }] },
+  { kind: 'coef', name: 'Custom Filter (b, a)', short: 'Custom Filter\nb, a', cat: 'dsp', sym: 'y[n]', desc: 'Your own difference equation: a₀y[n] = Σ b[k] x[n−k] − Σ a[k] y[n−k]. Wrong feedback coefficients make it unstable.', ins: [IN('in', 'x')], out: true,
+    params: [{ k: 'b', label: 'Numerator b₀, b₁, …', min: 0, max: 0, def: '0.2', text: true, seq: true }, { k: 'a', label: 'Denominator a₀, a₁, …', min: 0, max: 0, def: '1, -0.8', text: true, seq: true }] },
   { kind: 'fft', name: 'FFT', short: 'FFT\nX[k]', cat: 'dsp', sym: '|X[k]|', desc: 'Windowed N-point FFT: amplitude spectrum of the first N samples.', ins: [IN('in', 'x')], out: true,
     params: [{ k: 'N', label: 'FFT length (N)', min: 16, max: 8192, def: 1024, opts: [[64, '64'], [128, '128'], [256, '256'], [512, '512'], [1024, '1024'], [2048, '2048'], [4096, '4096'], [8192, '8192']] },
       { k: 'win', label: 'Window', min: 0, max: 3, def: 1, opts: WINS }] },
@@ -72,14 +74,14 @@ export const DDEFS: BlockDef[] = [
   { kind: 'dlog', name: 'Data Logger', short: 'Data\nLogger', cat: 'inst', sym: 'table', desc: 'Records the samples and their statistics (Measurements tab).', ins: [IN('in', 'in')], out: false, params: [] },
 ]
 registerKit(DDEFS, DCATS)
-export const FILTER_KINDS = ['fir', 'iir']
-export const MAIN_KINDS = ['fir', 'iir', 'fft', 'sampler', 'quant', 'conv', 'corr', 'dwin']
+export const FILTER_KINDS = ['fir', 'iir', 'coef']
+export const MAIN_KINDS = ['fir', 'iir', 'coef', 'fft', 'sampler', 'quant', 'conv', 'corr', 'dwin']
 
 /* ─────────────────────────── signals ─────────────────────────── */
 
 /** v: samples at rate fs starting at index n0 (sequences and correlation lags); disc = draw as stems; spec = an amplitude spectrum */
 export type DSig = { v: number[]; fs: number; n0?: number; disc?: boolean; seq?: boolean; spec?: { f: number[]; a: number[] } }
-export type FilterInfo = { id: string; kind: 'fir' | 'iir'; type: string; order: number; fc: number; fc2?: number; win?: string; fs: number; h?: number[]; sections?: { b: number[]; a: number[] }[]; g?: number; poles?: [number, number][]; zeros?: [number, number][]; resp: { f: number[]; mag: number[]; ph: number[] } }
+export type FilterInfo = { id: string; kind: 'fir' | 'iir'; type: string; order: number; fc: number; fc2?: number; win?: string; fs: number; h?: number[]; sections?: { b: number[]; a: number[] }[]; coef?: { b: number[]; a: number[] }; g?: number; poles?: [number, number][]; zeros?: [number, number][]; resp: { f: number[]; mag: number[]; ph: number[] } }
 export type DSim = { fs: number; n: number; sig: Record<string, DSig>; filters: Record<string, FilterInfo>; errors: { block?: string; msg: string }[]; warn: string[]; quant: Record<string, { sqnr: number; step: number }> }
 
 const db = (a: number) => 20 * Math.log10(Math.max(a, 1e-12))
@@ -99,6 +101,28 @@ const iirResp = (H: (f: number) => [number, number], fs: number, nf = 512) => {
   }
   return { f, mag, ph }
 }
+
+/** roots of c[0]zⁿ + c[1]zⁿ⁻¹ + … (Durand–Kerner) */
+const rootsOf = (c0: number[]): [number, number][] => {
+  const c = c0.slice(Math.max(0, c0.findIndex(v => v !== 0))).map((v, _, a) => v / a[0]), n = c.length - 1
+  let z = Array.from({ length: n }, (_, k): [number, number] => { const a = (2 * Math.PI * k) / n + 0.4; return [0.9 * Math.cos(a), 0.9 * Math.sin(a)] })
+  const mul = (p: [number, number], q: [number, number]): [number, number] => [p[0] * q[0] - p[1] * q[1], p[0] * q[1] + p[1] * q[0]]
+  for (let it = 0; it < 400; it++) {
+    let move = 0
+    z = z.map((x, i) => {
+      let f: [number, number] = [1, 0], d: [number, number] = [1, 0]
+      for (let k = 1; k <= n; k++) { f = mul(f, x); f = [f[0] + c[k], f[1]] }
+      z.forEach((y, j) => { if (j !== i) d = mul(d, [x[0] - y[0], x[1] - y[1]]) })
+      const m = d[0] * d[0] + d[1] * d[1] || 1e-30, s: [number, number] = [(f[0] * d[0] + f[1] * d[1]) / m, (f[1] * d[0] - f[0] * d[1]) / m]
+      move = Math.max(move, Math.hypot(s[0], s[1]))
+      return [x[0] - s[0], x[1] - s[1]]
+    })
+    if (move < 1e-12) break
+  }
+  return z
+}
+/** the largest number a fixed-point accumulator holds here: an unstable filter overflows at this value */
+const OVERFLOW = 1e6
 
 export const simulate = (g: Graph): DSim => {
   const fs = g.fs || 8000
@@ -178,6 +202,21 @@ export const simulate = (g: Graph): DSim => {
         const bw = butterworth(num(b, 'order'), fc, x!.fs, type)
         filters[b.id] = { id: b.id, kind: 'iir', type, order: bw.n, fc, fs: x!.fs, sections: bw.sections, g: bw.g, poles: bw.poles, zeros: bw.zeros, resp: iirResp(bw.H, x!.fs) }
         return { ...x!, v: bw.run(x!.v) }
+      }
+      case 'coef': {
+        const a0 = parseVals(String(b.p.a)), b0 = parseVals(String(b.p.b))
+        if (!a0[0]) return err('a₀ must not be 0.')
+        const B = b0.map(v => v / a0[0]), A = a0.map(v => v / a0[0]), y: number[] = []
+        x!.v.forEach((_, i) => {
+          let s = 0
+          for (let k = 0; k < B.length && k <= i; k++) s += B[k] * x!.v[i - k]
+          for (let k = 1; k < A.length && k <= i; k++) s -= A[k] * y[i - k]
+          y.push(Math.max(-OVERFLOW, Math.min(OVERFLOW, s)))
+        })
+        const poly = (c: number[], w: number): [number, number] => c.reduce<[number, number]>((r, v, k) => [r[0] + v * Math.cos(k * w), r[1] - v * Math.sin(k * w)], [0, 0])
+        const H = (f: number): [number, number] => { const w = (2 * Math.PI * f) / x!.fs, p = poly(B, w), q = poly(A, w), m = q[0] ** 2 + q[1] ** 2 || 1e-30; return [(p[0] * q[0] + p[1] * q[1]) / m, (p[1] * q[0] - p[0] * q[1]) / m] }
+        filters[b.id] = { id: b.id, kind: 'iir', type: 'custom', order: Math.max(A.length, B.length) - 1, fc: 0, fs: x!.fs, poles: rootsOf(A), zeros: B.some(v => v) ? rootsOf(B) : [], coef: { b: B, a: A }, resp: iirResp(H, x!.fs) }
+        return { ...x!, v: y }
       }
       case 'fft': {
         const N = num(b, 'N'), win = WIN_KEY[num(b, 'win')] || 'hann'
@@ -271,7 +310,7 @@ export const filterMeasure = (fi: FilterInfo) => {
   return { c3, c6, atten, tw, magAt }
 }
 
-export const filterName = (fi: FilterInfo) => `${fi.kind.toUpperCase()} (${FILTER_NAMES[fi.type] || fi.type})`
+export const filterName = (fi: FilterInfo) => fi.type === 'custom' ? 'Custom filter (b, a)' : `${fi.kind.toUpperCase()} (${FILTER_NAMES[fi.type] || fi.type})`
 
 /** the block a setup is about: the first filter / FFT / sampler … that has run */
 export const mainBlock = (g: Graph, s: DSim | null) => {
@@ -291,7 +330,13 @@ export const analyse = (g: Graph, s: DSim | null) => {
   const tones: number[] = []
   const src = g.blocks.find(b => b.kind === 'dtest')
   if (src) { if (num(src, 'a1')) tones.push(num(src, 'f1')); if (num(src, 'a2')) tones.push(num(src, 'f2')) }
-  if (mb.kind === 'fir' || mb.kind === 'iir') {
+  if (mb.kind === 'coef') {
+    const fi = s.filters[mb.id], r = Math.max(0, ...(fi.poles || []).map(p => Math.hypot(p[0], p[1])))
+    const peak = s.sig[mb.id].v.reduce((m, v) => Math.max(m, Math.abs(v)), 0)
+    chips.push(['Filter Type', filterName(fi)], ['Order (N)', String(fi.order)], ['Largest pole radius', r.toFixed(3)], ['Stability', r < 1 - 1e-6 ? 'Stable' : 'UNSTABLE'])
+    row('Largest pole radius |p|', r); row('Gain at 0 Hz', db(fi.resp.mag[0]), 'dB'); row('Peak output', peak, 'V')
+    tones.forEach(f => row(`Gain at ${fmtEng(f, 'Hz')}`, db(filterMeasure(fi).magAt(f)), 'dB'))
+  } else if (mb.kind === 'fir' || mb.kind === 'iir') {
     const fi = s.filters[mb.id], m = filterMeasure(fi)
     chips.push(['Filter Type', filterName(fi)], ['Order (N)', String(fi.order)], ['Cutoff (fc)', fi.type.startsWith('band') ? `${fmtEng(fi.fc, 'Hz')} – ${fmtEng(fi.fc2 || 0, 'Hz')}` : fi.type === 'mavg' ? `M = ${fi.order + 1}` : fmtEng(fi.fc, 'Hz')], ['Sampling (fs)', fmtEng(fi.fs, 'Hz')])
     if (isFinite(m.atten)) chips.push(['Attenuation (Stopband)', `${m.atten > 40 ? '> 40' : m.atten.toFixed(0)} dB${m.atten > 40 ? ` (${m.atten.toFixed(0)})` : ''}`])

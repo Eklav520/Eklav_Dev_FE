@@ -3,6 +3,8 @@
    reference setup), sets the parameters and runs it. Results: time-domain waveforms, spectrum, constellation,
    measurements, an Observation table to fill in and a lab report. All maths runs in the browser (comm/engine.ts). */
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from 'react'
+import { diagnose } from './comm/diagnose'
+import { LabIssues, issueLines } from './LabIssues'
 import {
   Maximize2, Minimize2, AlertTriangle, Play, Loader2, Copy, Download, CheckCircle2, ChevronDown, ChevronRight, Search, RotateCcw, Eraser,
   Circle, ListChecks, Trash2, Info,
@@ -134,6 +136,7 @@ const CommLab = forwardRef<SignalHandle, Props>(({ initial, onChange, title, ico
   const sim = res?.sim
   const stale = !isAnt && (!res || gKey(res.g) !== gKey(g))
   const antStale = isAnt && JSON.stringify(ap) !== JSON.stringify(aq)
+  const diag = useMemo(() => (res ? diagnose(res.g, res.sim) : { issues: [], notes: [] }), [res])
   const errBlocks = useMemo(() => { const m: Record<string, string> = {}; (sim?.errors || []).forEach(e => { if (e.block && !m[e.block]) m[e.block] = e.msg }); return m }, [sim])
   const recs = useMemo(() => (res ? recoveries(res.g, res.sim) : []), [res])
   const th = useMemo(() => (res ? theory(res.g, res.sim) : { scheme: '', info: [] as [string, string][], rows: [] }), [res])
@@ -284,7 +287,8 @@ const CommLab = forwardRef<SignalHandle, Props>(({ initial, onChange, title, ico
     if (meters.length) L.push('', 'POWER MEASUREMENTS', ...meters.map(m => `  ${m.title}: P = ${fmtEng(m.P, 'W')} (1 Ω), RMS ${fmtEng(m.rms, 'V')}, peak ${fmtEng(m.pk, 'V')}`))
     if (recs.length) L.push('', 'RECEIVER OUTPUT', ...recs.map(r => `  ${recLine(r)}`))
     if (sim?.errors.length) L.push('', 'SETUP PROBLEMS', ...sim.errors.map(e => `  ${e.msg}`))
-    if (sim?.warn.length) L.push('', 'NOTES', ...sim.warn.map(w => `  ${w}`))
+    if (diag.issues.length) L.push('', 'PROBLEMS FOUND', ...issueLines(diag.issues))
+    if (diag.notes.length) L.push('', 'NOTES', ...diag.notes.map(w => `  ${w}`))
     if (exp?.observe.length) L.push('', 'EXPECTED', ...exp.observe.map(o => `  • ${o}`))
     const type = th.info.find(i => i[0] === 'Modulation Type')?.[1] || ''
     L.push('', 'RESULT', verdict === 'ok' ? `The ${type} system was built and simulated; the receiver recovered the transmitted ${recs[0]?.kind === 'digital' ? 'bits without error' : 'message'}. The measured values are tabulated above.` : 'The setup was simulated; see the receiver output above.')
@@ -293,7 +297,7 @@ const CommLab = forwardRef<SignalHandle, Props>(({ initial, onChange, title, ico
   useImperativeHandle(ref, () => ({
     getParams: () => params(),
     resultSummary: () => (isAnt && ant ? ant.summary.map(r => `${r[0]}: ${r[1]}`).join('\n')
-      : [...th.info.map(([k, v]) => `${k}: ${v}`), ...th.rows.map(r => `${r.q}: ${r.show}${obs[r.q] ? ` (observed ${obs[r.q]})` : ''}`), ...recs.map(recLine)].join('\n')),
+      : [...th.info.map(([k, v]) => `${k}: ${v}`), ...th.rows.map(r => `${r.q}: ${r.show}${obs[r.q] ? ` (observed ${obs[r.q]})` : ''}`), ...recs.map(recLine), ...(diag.issues.length ? ['Problems found:', ...issueLines(diag.issues)] : [])].join('\n')),
   }))
 
   const copyReport = async () => { try { await navigator.clipboard.writeText(report); setCopied(true); window.setTimeout(() => setCopied(false), 1600) } catch { /* clipboard blocked */ } }
@@ -378,6 +382,7 @@ const CommLab = forwardRef<SignalHandle, Props>(({ initial, onChange, title, ico
       </div>
       {stale && res && <div className="cm-stale"><AlertTriangle size={14} /> The setup changed: press <b>Run Simulation</b> to update the results.</div>}
       {sim?.errors.length ? <div className="cw-errs">{sim.errors.map((e, i) => <div key={i} className="cl-msg is-err"><AlertTriangle size={14} /><div>{e.msg}</div></div>)}</div> : null}
+      {!stale && <LabIssues issues={diag.issues} />}
       {rtab === 'time' && (cards.length
         ? <div className="cw-cards">{cards.map((c, i) => <WaveCard key={i} card={c} span={sim?.dur} height={112} />)}</div>
         : <div className="cw-none">{res ? 'No signals yet: complete the setup and run it.' : 'Press Run Simulation.'}</div>)}
@@ -397,7 +402,7 @@ const CommLab = forwardRef<SignalHandle, Props>(({ initial, onChange, title, ico
           </tbody></table>
         </div>
       )}
-      {sim?.warn.map(w => <div key={w} className="cl-msg"><AlertTriangle size={14} /><div>{w}</div></div>)}
+      {diag.notes.map(w => <div key={w} className="cl-msg"><AlertTriangle size={14} /><div>{w}</div></div>)}
       {th.info.length > 0 && (
         <div className="cw-info">
           {th.info.map(([k, v]) => <div key={k}><span>{k}</span><b>{v}</b></div>)}

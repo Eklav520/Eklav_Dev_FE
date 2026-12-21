@@ -995,7 +995,7 @@ export type Hardware = { id: string; name: string; devs: Dev[] }
 export type Inputs = Record<string, number>
 
 export const PWM_PINS = [3, 5, 6, 9, 10, 11]
-export const pinName = (p: number) => (p >= 14 ? `A${p - 14}` : `D${p}`)
+export const pinName = (p: number) => (p < 0 ? 'not connected' : p >= 14 ? `A${p - 14}` : `D${p}`)
 const MODE_NAME = ['INPUT', 'OUTPUT', 'INPUT_PULLUP']
 export type PinEvent = { t: number; v: number }
 
@@ -1080,7 +1080,7 @@ export class ServoObj {
   pin = -1
   angle = 90
   constructor(private u: Uno) {}
-  attach(a: number[]) { this.u.pinOk(a[0]); this.pin = a[0]; this.u.mode[a[0]] = 1; this.u.servos.push(this); this.u.record(this.pin, this.angle / 180); return 1 }
+  attach(a: number[]) { this.u.pinOk(a[0]); this.pin = a[0]; this.u.mode[a[0]] = 1; this.u.rev++; this.u.servos.push(this); this.u.record(this.pin, this.angle / 180); return 1 }
   detach() { this.u.servos = this.u.servos.filter(s => s !== this); this.pin = -1 }
   write(a: number[]) {
     let v = Math.trunc(a[0])
@@ -1115,6 +1115,9 @@ function prng(seed: number) {
   return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
 }
 
+/** The breadboard, as the running sketch sees it. */
+export type Bus = { volts: (u: Uno, p: number) => number; isFloating: (u: Uno, p: number) => boolean; noisy: (p: number) => boolean; sonarOn: (u: Uno, p: number) => string | null }
+
 export class Uno {
   us = 0
   L = 0
@@ -1139,23 +1142,27 @@ export class Uno {
   Serial: SerialPort
   b: Record<string, (...a: any[]) => any>
   wake = 0
+  /** goes up whenever a pin or an input changes, so the breadboard knows when to work out its voltages again */
+  rev = 0
+  private seen: { rev: number; bus?: Bus; lv: number[] } = { rev: -1, lv: [] }
   done = false
   error: { msg: string; line: number } | null = null
   gen: Generator<number, any, any> | null = null
   inIsr = false
 
-  constructor(public hw: Hardware, public inputs: Inputs) {
+  constructor(public hw: Hardware, public inputs: Inputs, public bus?: Bus) {
     this.Serial = new SerialPort(this)
     const u = this
     this.b = {
-      pinMode(p, m) { u.pinOk(p); if (m !== 0 && m !== 1 && m !== 2) throw new SimError(`invalid pin mode ${m}`, u.L); u.mode[p] = m; if (m === 1) u.record(p, u.level(p)) },
+      pinMode(p, m) { u.pinOk(p); if (m !== 0 && m !== 1 && m !== 2) throw new SimError(`invalid pin mode ${m}`, u.L); if (u.mode[p] !== m) u.rev++; u.mode[p] = m; if (m === 1) u.record(p, u.level(p)) },
       digitalWrite(p, v) {
         u.pinOk(p)
         if (u.mode[p] !== 1) {
           u.warn(`${pinName(p)} is written with digitalWrite() but was not set as OUTPUT — call pinMode(${p}, OUTPUT) in setup()`)
-          if (u.mode[p] === 0 && v) u.mode[p] = 2
+          if (u.mode[p] === 0 && v) { u.mode[p] = 2; u.rev++ }
           return
         }
+        if (u.pwm[p] !== null || u.outv[p] !== (v ? 1 : 0)) u.rev++
         u.pwm[p] = null; u.outv[p] = v ? 1 : 0; u.record(p, u.outv[p])
       },
       digitalRead(p) { u.pinOk(p); return u.readLevel(p) },
@@ -1169,6 +1176,7 @@ export class Uno {
         u.pinOk(p)
         v = Math.max(0, Math.min(255, Math.trunc(v)))
         u.mode[p] = 1
+        u.rev++
         if (!PWM_PINS.includes(p)) { u.warn(`${pinName(p)} has no PWM: analogWrite() only gives full on / off there. Use pin 3, 5, 6, 9, 10 or 11.`); u.pwm[p] = null; u.outv[p] = v >= 128 ? 1 : 0; u.record(p, u.outv[p]); return }
         u.pwm[p] = v; u.outv[p] = v > 0 ? 1 : 0; u.record(p, v / 255)
       },
@@ -1190,6 +1198,7 @@ export class Uno {
         u.pinOk(p)
         if (u.toneS && u.toneS.pin !== p && u.toneS.end > u.us) return
         u.mode[p] = 1
+        u.rev++
         u.toneS = { pin: p, f: Math.max(31, Math.trunc(f)), end: d === undefined ? Infinity : u.us + d * 1000 }
         u.record(p, 0.5)
       },
@@ -1197,7 +1206,8 @@ export class Uno {
       pulseIn(p, state, timeout) {
         u.pinOk(p)
         const t = timeout === undefined ? 1000000 : timeout
-        const s = u.hw.devs.find(d => d.k === 'sonar' && d.echo === p) as Extract<Dev, { k: 'sonar' }> | undefined
+        const wired = u.bus?.sonarOn(u, p)
+        const s = u.hw.devs.find(d => d.k === 'sonar' && (u.bus ? d.id === wired : d.echo === p)) as Extract<Dev, { k: 'sonar' }> | undefined
         if (s && state === 1) {
           const cm = Math.max(2, Math.min(400, u.inputs[s.id] ?? 100))
           const us = cm * 58.3
@@ -1307,6 +1317,14 @@ export class Uno {
   level(p: number) { return this.mode[p] === 1 ? (this.pwm[p] !== null ? (this.pwm[p] as number) / 255 : this.outv[p]) : 0 }
   readLevel(p: number): number {
     if (this.mode[p] === 1) return this.outv[p]
+    if (this.bus) {
+      // sketches poll their inputs thousands of times between two changes on the board
+      if (this.seen.rev !== this.rev || this.seen.bus !== this.bus || this.toneS) this.seen = { rev: this.rev, bus: this.bus, lv: [] }
+      const lv = (this.seen.lv[p] ??= this.bus.isFloating(this, p) ? -1 : this.bus.volts(this, p) > 2.5 ? 1 : 0)
+      if (lv >= 0) return lv
+      this.warn(`${pinName(p)} is floating: nothing on the board sets it HIGH or LOW, so it reads at random. Check its wire, or use pinMode(${p}, INPUT_PULLUP) for a button to GND.`)
+      return this.rand() < 0.5 ? 0 : 1
+    }
     const btn = this.hw.devs.find(d => d.k === 'button' && d.pin === p) as Extract<Dev, { k: 'button' }> | undefined
     if (btn) {
       const pressed = (this.inputs[btn.id] ?? 0) > 0
@@ -1319,6 +1337,10 @@ export class Uno {
     return this.mode[p] === 2 ? 1 : 0
   }
   adc(p: number): number {
+    if (this.bus) {
+      if (this.bus.isFloating(this, p)) return Math.floor(300 + this.rand() * 300)
+      return Math.max(0, Math.min(1023, Math.round((this.bus.volts(this, p) / 5) * 1023) + (this.bus.noisy(p) ? Math.round((this.rand() - 0.5) * 2) : 0)))
+    }
     const d = this.hw.devs.find(x => (x.k === 'pot' || x.k === 'lm35' || x.k === 'ldr') && x.pin === p)
     const noise = () => Math.round((this.rand() - 0.5) * 2)
     if (!d) return Math.floor(300 + this.rand() * 300)
@@ -1343,6 +1365,7 @@ export class Uno {
     const pin = dev?.k === 'button' ? dev.pin : -1
     const before = pin >= 0 && this.mode[pin] !== 1 ? this.readLevelQuiet(pin) : -1
     this.inputs = { ...this.inputs, [id]: v }
+    this.rev++
     if (pin < 0) return
     const after = this.mode[pin] !== 1 ? this.readLevelQuiet(pin) : -1
     this.record(pin, after < 0 ? (v > 0 ? 1 : 0) : after)

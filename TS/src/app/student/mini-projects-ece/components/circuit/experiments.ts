@@ -119,7 +119,7 @@ export const EXPERIMENTS: Experiment[] = [
     aim: 'Light an LED safely and calculate its series resistor.',
     apparatus: ['DC source 9 V', 'Switch', 'Resistor 470 Ω', 'Red LED'],
     theory: 'An LED drops about 1.8–2 V (red) and needs about 10–20 mA. The series resistor is R = (Vs − Vled) / I.',
-    procedure: ['Run, then click switch S1 to turn the LED on.', 'Hover over the LED (or open Measurements) to read its voltage and current.', 'Change R1 to 220 Ω and 1 kΩ and see the brightness change. Try a blue LED (≈ 3 V).'],
+    procedure: ['Run, then click switch S1 to turn the LED on.', 'Hover over the LED (or open Measurements) to read its voltage and current.', 'Change R1 to 220 Ω and 1 kΩ and see the brightness change. Try a blue LED (≈ 3 V).', 'See why the resistor matters: replace R1 with a wire and run again. The LED overheats and burns out. Put R1 back, then press Repair & Retry.'],
     observe: ['I ≈ (9 − 1.9) / 470 ≈ 15 mA', 'LED voltage ≈ 1.9 V'],
     circuit: () => C('analog', [
       P('dc', 'V1', 0, 40, 0, { V: '9' }), P('switch', 'S1', 80, -40), P('resistor', 'R1', 200, -40, 0, { R: '470' }), P('led', 'LED1', 280, 0, 90, { color: 'red' }), P('ground', 'GND1', 140, 120),

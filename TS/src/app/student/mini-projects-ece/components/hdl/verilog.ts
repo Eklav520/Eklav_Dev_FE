@@ -4,6 +4,8 @@
    → simulate (2-state, event driven: continuous assigns and combinational always blocks settle to a fixed point,
      edge-triggered blocks fire on posedge / negedge with non-blocking updates, testbench processes run as
      coroutines with #delays, @(event) and wait()). $display / $monitor / $time / $finish are supported.
+   Unknown states: the run is repeated with other starting values for everything that was never set; a bit that differs
+   between the runs is X. Registers that miss the clock period keep some old bits in those runs, so they become X too.
    The same elaboration also gives a synthesis estimate (cell counts → area, power, critical path). */
 
 export class HdlError extends Error {
@@ -476,7 +478,7 @@ function numExpr(t: Tok): Expr {
 
 /* ─────────────────────────── elaboration ─────────────────────────── */
 
-export type Sig = { id: number; name: string; w: number; msb: number; lsb: number; val: number; kind: 'wire' | 'reg' | 'integer'; dir?: 'input' | 'output' | 'inout'; signed: boolean; mem?: number[]; memLo?: number; scope: string; line: number; file: number }
+export type Sig = { id: number; name: string; w: number; msb: number; lsb: number; val: number; kind: 'wire' | 'reg' | 'integer'; dir?: 'input' | 'output' | 'inout'; signed: boolean; mem?: number[]; memLo?: number; /** has been given a value */ set?: boolean; scope: string; line: number; file: number }
 type Wait = { k: 'delay'; t: number } | { k: 'event'; fns: (() => number)[]; edges: Ev['edge'][]; olds: number[] } | { k: 'wait'; c: () => number } | { k: 'halt' }
 type Run = () => Generator<Wait, void, void>
 type LV = { w: number; sigs: Sig[]; set: (v: number, idx?: number) => void; idx?: () => number }
@@ -517,7 +519,7 @@ class Elab {
   byName = new Map<string, Sig>()
   assigns: { run: () => void; line: number }[] = []
   comb: { run: Run; line: number; file: number }[] = []
-  seq: { run: Run; fns: (() => number)[]; edges: Ev['edge'][]; olds: number[]; line: number; file: number }[] = []
+  seq: { run: Run; fns: (() => number)[]; edges: Ev['edge'][]; olds: number[]; line: number; file: number; ran?: boolean }[] = []
   procs: { make: Run; loop: boolean; line: number; file: number }[] = []
   inits: (() => void)[] = []
   warnings: string[] = []
@@ -754,7 +756,7 @@ class Elab {
 
   compileLV(e: Expr, sc: Scope, dry = false): LV {
     const el = this
-    const write = (s: Sig, v: number) => { if (s.val !== v) { s.val = v; el.sim?.touch() } }
+    const write = (s: Sig, v: number) => { s.set = true; if (s.val !== v) { s.val = v; el.sim?.touch() } }
     if (e.k === 'id') {
       const s = this.find(e.n, e.line, sc)
       if (s.mem) this.err(`'${e.n}' is a memory: write one word at a time (${e.n}[addr] = …)`, e.line, sc)
@@ -766,13 +768,14 @@ class Elab {
       if (!dry && sc.synth && this.col && this.reads) ix.reads.forEach(r => this.reads!.add(r))
       if (s.mem) {
         const lo = s.memLo!, mem = s.mem
-        return { w: s.w, sigs: [s], idx: ix.f, set: (v, idx) => { const a = (idx ?? ix.f()) - lo; if (a >= 0 && a < mem.length) { const nv = mask(v, s.w); if (mem[a] !== nv) { mem[a] = nv; el.sim?.touch() } } } }
+        return { w: s.w, sigs: [s], idx: ix.f, set: (v, idx) => { s.set = true; const a = (idx ?? ix.f()) - lo; if (a >= 0 && a < mem.length) { const nv = mask(v, s.w); if (mem[a] !== nv) { mem[a] = nv; el.sim?.touch() } } } }
       }
       return {
         w: 1, sigs: [s], idx: ix.f,
         set: (v, idx) => {
           const p = el.bitPos(s, idx ?? ix.f())
           if (p < 0 || p >= s.w) return
+          s.set = true
           const bit = P2[p], cur = Math.floor(s.val / bit) % 2, nb = v % 2
           if (cur !== nb) write(s, s.val + (nb ? bit : -bit))
         },
@@ -846,7 +849,7 @@ class Elab {
     const W = Math.max(cw, self)
     const done = (f: () => number, d = 0) => { if (this.reads) reads.forEach(r => this.reads!.add(r)); return { f, w: self, d, reads } }
     switch (e.k) {
-      case 'num': { const v = e.val; return done(() => v) }
+      case 'num': { const v = e.val; if (e.dc && !constOnly) return done(() => bitw(v, bitw(this.sim?.pattern(self) ?? 0, e.dc, self, 0), self, 1)); return done(() => v) }
       case 'str': { let v = 0; for (const ch of e.s.slice(-6)) v = v * 256 + (ch.charCodeAt(0) & 255); return done(() => v) }
       case 'id': {
         if (sc.params.has(e.n) && !this.byName.has(sc.prefix + e.n)) { const v = sc.params.get(e.n)!; return done(() => v) }
@@ -1016,7 +1019,7 @@ class Elab {
       case 'asg': {
         const lv = this.compileLV(s.lhs, sc)
         const r = this.withCap(lv.w, () => this.compileExpr(s.rhs, sc, Math.max(lv.w, this.width(s.rhs, sc))))
-        if (s.nb) return function* () { el.sim.nba.push({ lv, v: r.f(), idx: lv.idx?.() }) }
+        if (s.nb) return function* () { el.sim.nba.push({ lv, v: r.f(), idx: lv.idx?.(), safe: !r.reads.length }) }
         return function* () { lv.set(r.f()) }
       }
       case 'if': {
@@ -1176,13 +1179,14 @@ function format(args: FArg[], scope: string): string {
 
 /* ─────────────────────────── simulator ─────────────────────────── */
 
-export type Trace = { name: string; w: number; t: number[]; v: number[]; dut: boolean; dir?: string; int: boolean }
+/** x: for each value, a mask of the bits that are unknown */
+export type Trace = { name: string; w: number; t: number[]; v: number[]; x?: number[]; dut: boolean; dir?: string; int: boolean }
 type Proc = { gen: Generator<Wait, void, void>; make: Run; loop: boolean; line: number; file: number; id: number }
 
 export class Simulator {
   time = 0
   out: string[] = []
-  nba: { lv: LV; v: number; idx?: number }[] = []
+  nba: { lv: LV; v: number; idx?: number; safe?: boolean }[] = []
   monitor: { fmt: () => string; last: string | null } | null = null
   waits = 0
   finished = false
@@ -1196,7 +1200,17 @@ export class Simulator {
   private tr: { s: Sig; tr: Trace }[] = []
   steps = 0
 
-  constructor(public el: Elab, public dutPrefix: string) { el.sim = this }
+  private lfsr = 0x1b873593
+  /** variant 0 starts from zeros, 1 from ones, others from random bits; late: registers that miss the clock period */
+  constructor(public el: Elab, public dutPrefix: string, private variant = 0, private late: Set<string> = new Set()) { el.sim = this; this.lfsr = (this.lfsr * (variant + 1)) >>> 0 || 1 }
+  /** starting bits for something that nothing has set */
+  pattern(w: number): number {
+    if (this.variant === 0) return 0
+    if (this.variant === 1) return P2[w] - 1
+    let v = 0
+    for (let k = 0; k < w; k++) { let x = this.lfsr; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; this.lfsr = x >>> 0; v = v * 2 + ((this.lfsr >>> 7) & 1) }
+    return v
+  }
   touch() { this.dirty = true }
   random() { let x = this.seed; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; this.seed = x >>> 0; return this.seed }
   print(s: string, nl = true) {
@@ -1235,7 +1249,13 @@ export class Simulator {
   applyNba() {
     const q = this.nba
     this.nba = []
-    for (const n of q) n.lv.set(n.v, n.idx)
+    for (const n of q) {
+      // a new value that arrives after the clock edge is only partly caught (clearing a register is the short path)
+      const late = this.variant && this.late.size && !n.safe && n.v !== 0 ? n.lv.sigs.filter(s => !s.mem && this.late.has(s.name)) : []
+      const old = late.map(s => s.val)
+      n.lv.set(n.v, n.idx)
+      late.forEach((s, k) => { const d = bitw(s.val, old[k], s.w, 2); if (d) s.val = bitw(s.val, bitw(d, this.pattern(s.w), s.w, 0), s.w, 2) })
+    }
   }
 
   static fire(old: number, nv: number, edge: Ev['edge']) {
@@ -1265,7 +1285,7 @@ export class Simulator {
         return true
       })
       if (!run.length && !wake.length && !this.nba.length) return
-      for (const b of run) this.runSync(b.run, b.line, b.file)
+      for (const b of run) { b.ran = true; this.runSync(b.run, b.line, b.file) }
       for (const p of wake) this.resume(p)
       this.applyNba()
     }
@@ -1323,10 +1343,17 @@ export class Simulator {
       this.traces.push(tr); this.tr.push({ s, tr })
     }
     for (const i of el.inits) i()
+    if (this.variant) {
+      const before = el.seq.map(b => b.fns.map(f => f()))
+      for (const s of el.sigs) if (!s.set) { if (s.mem) s.mem = Object.assign(s.mem, s.mem.map(() => this.pattern(s.w))); else s.val = this.pattern(s.w) }
+      // an unknown starting level is not a clock edge
+      el.seq.forEach((b, i) => { b.olds = b.fns.map((f, k) => { const v = f(); return v === before[i][k] ? 0 : v }) })
+    }
     el.procs.forEach((p, id) => this.queue.push({ t: 0, p: { gen: p.make(), make: p.make, loop: p.loop, line: p.line, file: p.file, id }, seq: this.seqNo++ }))
     this.propagate()
     for (const b of el.seq) b.olds = b.fns.map(f => f())
     this.record()
+    let first = true
     while (!this.finished) {
       if (!this.queue.length) break
       let t = Infinity
@@ -1337,6 +1364,14 @@ export class Simulator {
       this.queue = this.queue.filter(q => q.t !== t)
       for (const r of ready) { if (this.finished) break; this.resume(r.p) }
       this.propagate()
+      if (first) {
+        // an asynchronous reset that is active from the start acts at once (X → 0 counts as an edge)
+        first = false
+        const now = el.seq.filter(b => b.fns.length > 1 && !b.ran && b.fns.some((f, k) => f() % 2 === (b.edges[k] === 'pos' ? 1 : 0)))
+        for (const b of now) this.runSync(b.run, b.line, b.file)
+        this.applyNba()
+        this.propagate()
+      }
       this.flushMonitor()
       this.record()
     }
@@ -1379,22 +1414,71 @@ export function topOf(r: ParseResult, prefer?: number): string | null {
   return (prefer !== undefined ? tops.filter(t => t.file === prefer).pop() : undefined)?.name ?? tops[tops.length - 1].name
 }
 
-export type SimResult = { out: string[]; traces: Trace[]; end: number; finished: boolean; limited: boolean; top: string; dut: string | null; dutInst: string | null }
+export type SimResult = { out: string[]; traces: Trace[]; end: number; finished: boolean; limited: boolean; top: string; dut: string | null; dutInst: string | null
+  /** signals that were never given a value */
+  unset: string[]
+  /** registers that missed the clock period in this run */
+  late: string[]
+}
 
-/** simulate the testbench (file 1) with the design (file 0) */
-export function simulate(design: string, tb: string, maxTime = 100000): SimResult {
+/** Bits that differ between runs are unknown. */
+const mergeTraces = (runs: Trace[][]): Trace[] => runs[0].map((base, i) => {
+  const all = runs.map(r => r[i]).filter(Boolean)
+  if (!base.t.length) return base
+  const times = [...new Set(all.flatMap(t => t.t))].sort((a, b) => a - b), at = all.map(() => 0)
+  const out: Trace = { ...base, t: [], v: [], x: [] }
+  for (const t of times) {
+    const vals = all.map((tr, k) => { while (at[k] + 1 < tr.t.length && tr.t[at[k] + 1] <= t) at[k]++; return tr.v[at[k]] })
+    const x = vals.reduce((m, v) => (v === vals[0] ? m : bitw(m, bitw(v, vals[0], base.w, 2), base.w, 1)), 0)
+    const v = x ? bitw(vals[0], P2[base.w] - 1 - x, base.w, 0) : vals[0], n = out.t.length - 1
+    if (n >= 0 && out.v[n] === v && out.x![n] === x) continue
+    out.t.push(t); out.v.push(v); out.x!.push(x)
+  }
+  return out
+})
+
+/** The testbench output with unknown digits as x. When runs disagree about a check, the check failed. */
+const mergeOutput = (runs: string[][]): string[] => {
+  const fails = (s: string) => /FAIL|ERROR|FATAL/.test(s)
+  if (runs.some(r => r.length !== runs[0].length)) return runs.find(r => r.some(fails)) || runs[0]
+  return runs[0].map((line, i) => {
+    const all = runs.map(r => r[i])
+    if (all.every(s => s === line)) return line
+    const parts = all.map(s => s.split(/([\s=:,;()[\]|]+)/))
+    if (parts.some(p => p.length !== parts[0].length)) return all.find(fails) || line
+    return parts[0].map((tok, k) => {
+      const v = parts.map(p => p[k])
+      if (v.every(s => s === tok) || k % 2) return tok
+      if (v.some(fails)) return v.find(fails)!
+      if (v.every(s => s.length === tok.length && /^[0-9a-fA-F]+$/.test(s))) return [...tok].map((c, j) => (v.every(s => s[j] === c) ? c : 'x')).join('')
+      return 'x'
+    }).join('')
+  })
+}
+
+/** simulate the testbench (file 1) with the design (file 0); late: registers of the design that miss the clock period */
+export function simulate(design: string, tb: string, maxTime = 100000, late: string[] = []): SimResult {
   const r = parseFiles([design, tb])
   const top = topOf(r, 1)
   if (!top) throw new HdlError('No top-level module found')
   const topMod = r.mods.get(top)!
   if (topMod.file !== 1) throw new HdlError('The testbench must contain the top module (the one that instantiates your design)', 1, 1)
   const inst = topMod.insts.find(i => r.mods.get(i.mod)?.file === 0)
-  const el = new Elab(r.mods)
-  el.sim = new Simulator(el, inst ? `${inst.name}.` : '')
-  el.instantiate(topMod, '', new Map(), false)
-  const sim = el.sim
-  sim.run(maxTime)
-  return { out: sim.out, traces: sim.traces, end: sim.time, finished: sim.finished, limited: sim.limited, top, dut: inst?.mod ?? null, dutInst: inst?.name ?? null }
+  const prefix = inst ? `${inst.name}.` : ''
+  const go = (variant: number) => {
+    const el = new Elab(r.mods)
+    el.sim = new Simulator(el, prefix, variant, new Set(late.map(n => prefix + n)))
+    el.instantiate(topMod, '', new Map(), false)
+    el.sim.run(maxTime)
+    return el.sim
+  }
+  const t0 = performance.now(), sim = go(0), runs = [sim]
+  if (maxTime > 0) for (let k = 1; k < 5 && performance.now() - t0 < 2500; k++) {
+    // a run that only fails for other starting values says nothing new about the design
+    try { runs.push(go(k)) } catch (e) { if (!(e instanceof HdlError)) throw e }
+  }
+  const unset = sim.el.sigs.filter(s => !s.set && !s.mem && s.kind !== 'integer').map(s => s.name)
+  return { out: mergeOutput(runs.map(s => s.out)), traces: mergeTraces(runs.map(s => s.traces)), unset, late, end: sim.time, finished: sim.finished, limited: sim.limited, top, dut: inst?.mod ?? null, dutInst: inst?.name ?? null }
 }
 
 /* ─────────────────────────── synthesis estimate ─────────────────────────── */
@@ -1407,6 +1491,8 @@ export const TECHS: Record<Tech, { name: string; vdd: number; a: number; d: numb
 }
 export type SynthResult = {
   module: string; tech: Tech; clock: number
+  /** registers whose data arrives after the clock period */
+  late: string[]
   cells: { cell: Cell; n: number; area: number; power: number }[]
   count: number; area: number; power: number; leak: number; crit: number; fmax: number; slack: number
   path: { from: string; to: string; what: string }; regs: number; latches: string[]; notes: string[]; ports: Port[]
@@ -1448,12 +1534,14 @@ export function synthesize(design: string, tech: Tech, clockMHz: number, module?
     }
     if (!ch) break
   }
+  const late = new Set<string>()
   let crit = 0, path = { from: '—', to: '—', what: '' }
   for (const a of col.arcs) {
     let best = 0, src = ''
     for (const f of a.from) { const v = arr.get(f.id) ?? 0; if (v >= best) { best = v; src = f.name } }
     for (const t of a.to) {
       const end = isReg(t) && a.what === 'register input' ? best + a.d * T.d + T_SETUP * T.d : null
+      if (end !== null && end > 1000 / clockMHz) late.add(t.name)
       if (end !== null && end > crit) { crit = end; path = { from: via.get(sigByName(el, src)?.id ?? -1)?.from ?? (src || 'clock'), to: `${t.name} (D input)`, what: 'register to register' } }
     }
   }
@@ -1464,7 +1552,7 @@ export function synthesize(design: string, tech: Tech, clockMHz: number, module?
   crit = Math.max(crit, 0.05 * T.d)
   const ports = m.ports.map(n => { const s = el.byName.get(n)!; return { name: n, dir: s.dir!, w: s.w, msb: s.msb, lsb: s.lsb } })
   return {
-    module: top, tech, clock: clockMHz, cells, count, area, power: dyn + leak, leak, crit, fmax: 1000 / crit, slack: 1000 / clockMHz - crit, path,
+    module: top, tech, clock: clockMHz, late: [...late], cells, count, area, power: dyn + leak, leak, crit, fmax: 1000 / crit, slack: 1000 / clockMHz - crit, path,
     regs: [...col.regs.values()].reduce((a, r) => a + r.sig.w, 0), latches: [...col.latches], notes: [...col.notes], ports,
   }
 }

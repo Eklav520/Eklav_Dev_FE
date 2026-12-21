@@ -284,7 +284,7 @@ export const Timing = ({ data, span }: { data: TimingData; span: number }) => {
           let prev = -1
           data.t.forEach((t, i) => {
             if (t < t0 && i < data.t.length - 1 && data.t[i + 1] < t0) return
-            const x = Math.max(L, xOf(t)), y = ln.values[i] ? y1 : y0
+            const x = Math.max(L, xOf(t)), y = ln.values[i] === 2 ? (y0 + y1) / 2 : ln.values[i] ? y1 : y0
             d += !d ? `M${x} ${y}` : prev !== ln.values[i] ? `H${x} V${y}` : ''
             prev = ln.values[i]
           })
@@ -311,7 +311,7 @@ export const TruthTable = ({ data }: { data: { inputs: string[]; outputs: string
     <div className="er-meas">
       <table className="er-table er-truth">
         <thead><tr>{data.inputs.map(s => <th key={s}>{s}</th>)}{data.outputs.map(s => <th key={s} className="is-out">{s}</th>)}</tr></thead>
-        <tbody>{data.rows.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j} className={`${j >= data.inputs.length ? 'is-out' : ''} ${v ? 'is-1' : ''}`}>{v}</td>)}</tr>)}</tbody>
+        <tbody>{data.rows.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j} className={`${j >= data.inputs.length ? 'is-out' : ''} ${v === 2 ? 'is-x' : v ? 'is-1' : ''}`}>{v === 2 ? 'X' : v}</td>)}</tr>)}</tbody>
       </table>
     </div>
   )

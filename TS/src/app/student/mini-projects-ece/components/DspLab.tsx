@@ -3,6 +3,8 @@
    setup, sets the parameters and runs it. Results: time-domain signals, spectra, filter response, coefficients and
    measurements, plus an Observation table and a lab report. All maths runs in the browser (dsplab/engine.ts). */
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from 'react'
+import { diagnose } from './dsplab/diagnose'
+import { LabIssues, issueLines } from './LabIssues'
 import {
   Maximize2, Minimize2, AlertTriangle, Play, Loader2, Copy, Download, CheckCircle2, ChevronDown, ChevronRight, Search, RotateCcw, Eraser,
   Circle, ListChecks, Trash2, Info, X, Settings2, Monitor, BookOpen, ListOrdered, ClipboardList, FileText, LayoutGrid, Activity,
@@ -19,7 +21,7 @@ import { XYChart, type ChartSpec, type ChLine, type ChStem } from './dsplab/Char
 import type { CommExperiment } from './CommLab'
 
 const CHIP: Record<string, string> = { 'fir-lowpass': 'FIR Filter Design', iir: 'IIR Filter Design', fft: 'FFT & Spectrum', sampling: 'Sampling & Reconstruction', conv: 'Convolution', corr: 'Correlation', windowing: 'Windowing', mavg: 'Moving Average', notch: '50 Hz Notch', quant: 'Quantization' }
-const MODE_OF: Record<string, string> = { fir: 'filter', iir: 'iir', fft: 'fft', sampler: 'sampling', conv: 'conv', corr: 'corr', quant: 'quant', dwin: 'window' }
+const MODE_OF: Record<string, string> = { fir: 'filter', iir: 'iir', coef: 'iir', fft: 'fft', sampler: 'sampling', conv: 'conv', corr: 'corr', quant: 'quant', dwin: 'window' }
 const THEORY: Record<string, string> = {
   filter: 'An FIR (finite impulse response) filter computes y[n] = Σ h[k] x[n − k]. The windowed-sinc method truncates the ideal (sinc) impulse response to N + 1 taps and multiplies it by a window to reduce ripple. FIR filters are always stable and have exactly linear phase (constant delay of N/2 samples). For a windowed-sinc design the cut-off frequency is the −6 dB point.',
   iir: 'An IIR (infinite impulse response) filter uses feedback: y[n] = Σ b[k] x[n − k] − Σ a[k] y[n − k]. The Butterworth response is maximally flat in the pass band and falls by 20N dB per decade. The analog prototype is converted to digital with the bilinear transform s = 2fs (z − 1)/(z + 1), with the cut-off pre-warped. It needs far fewer coefficients than an FIR filter, but the phase is non-linear and the poles must stay inside the unit circle for stability.',
@@ -56,7 +58,7 @@ const TileIcon = ({ kind }: { kind: string }) => {
       {k === 'dseq' && stems([4, 8, 11, 4, 0, 0, 0])}
       {k === 'dpat' && P('M2 14 V6 H6 V14 H10 V6 H12 V14 H18 V6 H20 V14 H24 V6 H30')}
       {k === 'fir' && P('M2 15 L9 15 L11 13 L13 16 L16 3 L19 16 L21 13 L23 15 L30 15')}
-      {k === 'iir' && <polyline points={Array.from({ length: 29 }, (_, i) => `${2 + i},${10 - 8 * Math.exp(-i / 9) * Math.cos(i / 2)}`).join(' ')} />}
+      {(k === 'iir' || k === 'coef') && <polyline points={Array.from({ length: 29 }, (_, i) => `${2 + i},${10 - 8 * Math.exp(-i / 9) * Math.cos(i / 2)}`).join(' ')} />}
       {(k === 'fft' || k === 'dspec') && <>{[3, 6, 14, 7, 4, 11, 5, 3].map((h, i) => <rect key={i} x={3 + i * 3.4} y={17 - h} width={2.2} height={h} className="dl-ti-bar" />)}</>}
       {k === 'dwin' && <polyline points={Array.from({ length: 29 }, (_, i) => `${2 + i},${17 - 14 * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / 28))}`).join(' ')} />}
       {k === 'conv' && T('x∗h', 11)}
@@ -150,6 +152,7 @@ const DspLab = forwardRef<SignalHandle, Props>(({ initial, onChange, title, icon
 
   const sim = res?.sim
   const stale = !res || gKey(res.g) !== gKey(g)
+  const diag = useMemo(() => (res ? diagnose(res.g, res.sim, !!experimentId && refInfo.graph.blocks.some(b => b.kind === 'fft' && num(b, 'win') === 3)) : { issues: [], notes: [] }), [res, experimentId, refInfo])
   const errBlocks = useMemo(() => { const m: Record<string, string> = {}; (sim?.errors || []).forEach(e => { if (e.block && !m[e.block]) m[e.block] = e.msg }); return m }, [sim])
   const an = useMemo(() => (res ? analyse(res.g, res.sim) : { rows: [], chips: [] as [string, string][], main: undefined }), [res])
   const steps = useMemo(() => setupSteps(refInfo.graph, g), [refInfo, g])
@@ -187,6 +190,7 @@ const DspLab = forwardRef<SignalHandle, Props>(({ initial, onChange, title, icon
     for (const [id, fi] of Object.entries(res.sim.filters)) {
       const f = (v: number) => (Math.abs(v) < 5e-4 ? '0' : v.toFixed(3))
       if (fi.kind === 'fir' && fi.h) { const h = fi.h; m[id] = ['Filter Coefficients h[n]', h.length > 7 ? `h[n] = [${h.slice(0, 3).map(f).join(', ')}, …, ${h.slice(-3).map(f).join(', ')}]` : `h[n] = [${h.map(f).join(', ')}]`] }
+      else if (fi.coef) { const r = Math.max(0, ...(fi.poles || []).map(p => Math.hypot(p[0], p[1]))); m[id] = [r < 1 - 1e-6 ? 'Stable' : 'UNSTABLE', `largest pole radius ${r.toFixed(3)}`] }
       else m[id] = [`Butterworth IIR · order ${fi.order}`, `${fi.order} poles inside |z| = 1 · fc = ${hz(fi.fc)}`]
     }
     return m
@@ -198,14 +202,14 @@ const DspLab = forwardRef<SignalHandle, Props>(({ initial, onChange, title, icon
     const S = (id?: string) => (id ? s.sig[id] : undefined)
     if (mb) {
       const xin = inputOf(gr, mb.id, mb.kind === 'conv' || mb.kind === 'corr' ? 'x' : 'in'), xs = S(xin), ys = S(mb.id)
-      if (['fir', 'iir', 'dwin', 'quant'].includes(mb.kind) && xs && ys) {
+      if (['fir', 'iir', 'coef', 'dwin', 'quant'].includes(mb.kind) && xs && ys) {
         out.push(toChart('Input Signal x[n]', [{ s: xs, color: C_IN }])); shown.add(xin!)
         out.push(toChart(mb.kind === 'quant' ? 'Quantized Signal xq[n]' : mb.kind === 'dwin' ? 'Windowed Signal x[n]·w[n]' : 'Filtered Signal y[n]', mb.kind === 'quant' ? [{ s: xs, color: '#64748b', label: 'x[n]', dim: true }, { s: ys, color: C_OUT, label: 'xq[n]' }] : [{ s: ys, color: C_OUT }])); shown.add(mb.id)
         const fi = s.filters[mb.id]
         if (fi) {
           const m = filterMeasure(fi), df = fi.resp.f[1] - fi.resp.f[0]
           out.push({ title: 'Frequency Response |H(f)|', lines: [{ y: fi.resp.mag, x0: 0, dx: df, color: C_RESP }], xlabel: 'Frequency', ylabel: '|H(f)|', xfmt: hz, ymin: 0, ymax: Math.max(1.05, ...fi.resp.mag) * 1.02,
-            ...(fi.type !== 'mavg' ? { dot: { x: fi.fc, y: m.magAt(fi.fc), label: `fc = ${hz(fi.fc)}` }, xmarks: fi.fc2 ? [{ x: fi.fc2, label: 'fc2' }] : [] } : {}) })
+            ...(fi.type !== 'mavg' && fi.type !== 'custom' ? { dot: { x: fi.fc, y: m.magAt(fi.fc), label: `fc = ${hz(fi.fc)}` }, xmarks: fi.fc2 ? [{ x: fi.fc2, label: 'fc2' }] : [] } : {}) })
         }
         if (mb.kind === 'quant') out.push(toChart('Quantization error e[n] = xq[n] − x[n]', [{ s: { ...ys, v: ys.v.map((v, i) => v - xs.v[i]) }, color: C_ALT }]))
       } else if (mb.kind === 'fft' && xs && ys) {
@@ -286,12 +290,13 @@ const DspLab = forwardRef<SignalHandle, Props>(({ initial, onChange, title, icon
     if (an.rows.length) L.push('', 'OBSERVATION TABLE', ...an.rows.map(r => { const e = pctErr(r.v, obs[r.q] || ''); return `  ${r.q}: theoretical ${r.show}${obs[r.q] ? ` · observed ${obs[r.q]}${e != null ? ` (error ${e.toFixed(1)} %)` : ''}` : ''}` }))
     for (const fi of filters) if (fi.h) L.push('', `FILTER COEFFICIENTS (${filterName(fi)}, ${fi.h.length} taps)`, `  h[n] = [${fi.h.map(v => +v.toFixed(5)).join(', ')}]`)
     if (sim?.errors.length) L.push('', 'SETUP PROBLEMS', ...sim.errors.map(e => `  ${e.msg}`))
-    if (sim?.warn.length) L.push('', 'NOTES', ...sim.warn.map(w => `  ${w}`))
+    if (diag.issues.length) L.push('', 'PROBLEMS FOUND', ...issueLines(diag.issues))
+    if (diag.notes.length) L.push('', 'NOTES', ...diag.notes.map(w => `  ${w}`))
     if (exp?.observe.length) L.push('', 'EXPECTED', ...exp.observe.map(o => `  • ${o}`))
     L.push('', 'RESULT', an.main ? `The ${defOf(an.main.kind).name.toLowerCase()} setup was built and simulated; the measured values are tabulated above.` : 'The setup was simulated.')
     return L.join('\n')
   })()
-  useImperativeHandle(ref, () => ({ getParams: () => params(), resultSummary: () => [...an.chips.map(([k, v]) => `${k}: ${v}`), ...an.rows.map(r => `${r.q}: ${r.show}${obs[r.q] ? ` (observed ${obs[r.q]})` : ''}`)].join('\n') }))
+  useImperativeHandle(ref, () => ({ getParams: () => params(), resultSummary: () => [...an.chips.map(([k, v]) => `${k}: ${v}`), ...an.rows.map(r => `${r.q}: ${r.show}${obs[r.q] ? ` (observed ${obs[r.q]})` : ''}`), ...(diag.issues.length ? ['Problems found:', ...issueLines(diag.issues)] : [])].join('\n') }))
   const copyReport = async () => { try { await navigator.clipboard.writeText(report); setCopied(true); window.setTimeout(() => setCopied(false), 1600) } catch { /* clipboard blocked */ } }
   const downloadReport = () => {
     const url = URL.createObjectURL(new Blob([report], { type: 'text/plain' }))
@@ -301,7 +306,7 @@ const DspLab = forwardRef<SignalHandle, Props>(({ initial, onChange, title, icon
 
   /* ── panels ── */
   const selBlock = sel.blocks.length === 1 ? g.blocks.find(b => b.id === sel.blocks[0]) : undefined
-  const mainNow = useMemo(() => { for (const k of ['fir', 'iir', 'fft', 'sampler', 'quant', 'conv', 'corr', 'dwin']) { const b = g.blocks.find(x => x.kind === k); if (b) return b } return undefined }, [g])
+  const mainNow = useMemo(() => { for (const k of ['fir', 'iir', 'coef', 'fft', 'sampler', 'quant', 'conv', 'corr', 'dwin']) { const b = g.blocks.find(x => x.kind === k); if (b) return b } return undefined }, [g])
   const ql = q.trim().toLowerCase()
   const library = (
     <aside className="cw-lib dl-lib">
@@ -381,12 +386,13 @@ const DspLab = forwardRef<SignalHandle, Props>(({ initial, onChange, title, icon
       </div>
       {stale && res && <div className="cm-stale"><AlertTriangle size={14} /> The setup changed: press <b>Run Simulation</b> to update the results.</div>}
       {sim?.errors.length ? <div className="cw-errs">{sim.errors.map((e, i) => <div key={i} className="cl-msg is-err"><AlertTriangle size={14} /><div>{e.msg}</div></div>)}</div> : null}
+      {!stale && <LabIssues issues={diag.issues} />}
       {rtab === 'time' && (charts.length ? <div className="dl-charts">{charts.map((c, i) => <XYChart key={i} c={c} />)}</div> : <div className="cw-none">{res ? 'No signals yet: complete the setup and run it.' : 'Press Run Simulation.'}</div>)}
       {rtab === 'freq' && (spectra.length ? <div className="dl-charts dl-charts-2">{spectra.map((c, i) => <XYChart key={i} c={c} height={210} />)}</div> : <div className="cw-none">Connect a Spectrum Analyzer (or an FFT) to the signal you want to see.</div>)}
       {rtab === 'resp' && (filters.length ? (
         <div className="dl-charts">
           {filters.flatMap(fi => {
-            const df = fi.resp.f[1] - fi.resp.f[0], cuts = fi.type === 'mavg' ? [] : [fi.fc, ...(fi.fc2 ? [fi.fc2] : [])]
+            const df = fi.resp.f[1] - fi.resp.f[0], cuts = fi.type === 'mavg' || fi.type === 'custom' ? [] : [fi.fc, ...(fi.fc2 ? [fi.fc2] : [])]
             const rmax = fi.poles?.length ? Math.max(...fi.poles.map(p => Math.hypot(p[0], p[1]))) : 0
             const list = [
               <XYChart key={`${fi.id}m`} c={{ title: `${filterName(fi)} · |H(f)| in dB`, lines: [{ y: fi.resp.mag.map(v => Math.max(-100, 20 * Math.log10(Math.max(v, 1e-6)))), x0: 0, dx: df, color: C_OK }], xlabel: 'Frequency', ylabel: 'dB', xfmt: hz, ymin: -100, ymax: 5, ymarks: [{ y: -3, label: '−3 dB' }], xmarks: cuts.map((c, i) => ({ x: c, label: cuts.length > 1 ? `fc${i + 1}` : 'fc' })) }} />,
@@ -404,6 +410,12 @@ const DspLab = forwardRef<SignalHandle, Props>(({ initial, onChange, title, icon
               <XYChart c={{ title: `Impulse response h[n] · ${filterName(fi)} · ${fi.h.length} taps`, stems: [{ x: fi.h.map((_, i) => i), y: fi.h, color: C_OK }], xlabel: 'n', ylabel: 'h[n]', xfmt: v => String(Math.round(v)) }} />
               <div className="dl-coef-grid">{fi.h.map((v, i) => <span key={i}><i>h[{i}]</i>{(Math.abs(v) < 5e-6 ? 0 : v).toFixed(5)}</span>)}</div>
               <p className="cm-muted">The coefficients are symmetric (h[n] = h[N − n]), so the filter has linear phase and a constant delay of N/2 = {fi.order / 2} samples.</p>
+            </div>
+          ) : fi.coef ? (
+            <div key={fi.id} className="dl-coef">
+              <div className="dl-chart-h"><b>{filterName(fi)}</b></div>
+              <div className="dl-coef-grid">{fi.coef.b.map((v, i) => <span key={`b${i}`}><i>b[{i}]</i>{+v.toFixed(5)}</span>)}{fi.coef.a.map((v, i) => <span key={`a${i}`}><i>a[{i}]</i>{+v.toFixed(5)}</span>)}</div>
+              <p className="cm-muted">y[n] = Σ b[k] x[n − k] − Σ a[k] y[n − k], with a[0] scaled to 1.</p>
             </div>
           ) : (
             <div key={fi.id} className="dl-coef">
@@ -429,7 +441,7 @@ const DspLab = forwardRef<SignalHandle, Props>(({ initial, onChange, title, icon
           ))}
         </div>
       )}
-      {sim?.warn.map(w => <div key={w} className="cl-msg"><AlertTriangle size={14} /><div>{w}</div></div>)}
+      {diag.notes.map(w => <div key={w} className="cl-msg"><AlertTriangle size={14} /><div>{w}</div></div>)}
       {an.chips.length > 0 && (
         <div className="dl-info">
           {an.chips.map(([k, v], i) => { const on = hl && i === an.chips.length - 1; return <div key={k} className={on ? 'is-hl' : ''}>{on ? <CheckCircle2 size={22} /> : <Activity size={18} />}<span><small>{k}</small><b>{v}</b></span></div> })}

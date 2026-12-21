@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { CodeEditor } from './EmbeddedLab'
 import { useWidth } from './circuit/Results'
+import { LabIssues, issueLines, type LabIssue } from './LabIssues'
 import { simulate, synthesize, parseFiles, HdlError, CELLS, TECHS, type SimResult, type SynthResult, type Trace, type Port, type Tech, type Cell } from './hdl/verilog'
 import { HDL_EXPERIMENTS, type HdlParams, type HdlExperiment } from './hdl/experiments'
 
@@ -129,8 +130,15 @@ const valueAt = (tr: Trace | undefined, t: number) => {
   while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (tr.t[mid] <= t) lo = mid; else hi = mid - 1 }
   return tr.v[lo]
 }
-const fmtV = (v: number | null, w: number, rx: Radix, full = false) => {
+/** mask of the unknown bits at time t */
+const xAt = (tr: Trace | undefined, t: number) => (tr?.x?.length ? valueAt({ ...tr, v: tr.x }, t) || 0 : 0)
+const fmtV = (v: number | null, w: number, rx: Radix, full = false, x = 0) => {
   if (v === null) return '—'
+  if (x) {
+    if (w === 1 || rx === 'dec') return 'X'
+    const n = rx === 'bin' ? 1 : 4, digit = (a: number, k: number) => Math.floor(a / 2 ** (k * n)) % 2 ** n
+    return Array.from({ length: Math.ceil(w / n) }, (_, i) => Math.ceil(w / n) - 1 - i).map(k => (digit(x, k) ? 'X' : digit(v, k).toString(16).toUpperCase())).join('')
+  }
   if (w === 1) return String(v)
   if (rx === 'dec') return String(v)
   if (rx === 'bin') return v.toString(2).padStart(w, '0')
@@ -143,7 +151,7 @@ const fmtNum = (v: number, d = 2) => (Math.abs(v) >= 1000 ? v.toFixed(0) : v.toF
 
 /* ─────────────────────────── circuit view ─────────────────────────── */
 
-function CircuitView({ exp, ports, insts, values, zoom }: { exp: HdlExperiment; ports: Port[]; insts: { name: string; mod: string }[]; values: (p: Port) => number | null; zoom: number }) {
+function CircuitView({ exp, ports, insts, values, unknown, zoom }: { unknown: (p: Port) => number; exp: HdlExperiment; ports: Port[]; insts: { name: string; mod: string }[]; values: (p: Port) => number | null; zoom: number }) {
   const ins = ports.filter(p => p.dir !== 'output'), outs = ports.filter(p => p.dir === 'output')
   const n = Math.max(ins.length, outs.length, 2)
   const step = 46, BW = 190, top = 30
@@ -170,7 +178,7 @@ function CircuitView({ exp, ports, insts, values, zoom }: { exp: HdlExperiment; 
             {p.w > 1 && <path d={`M${bx - 70},${y + 6} l8,-12`} className="hd-slash" />}
             {clk && <path d={`M${bx},${y - 7} l10,7 l-10,7`} className="hd-clk" />}
             <text x={42} y={y - 8} className="hd-port">{portLabel(p)}</text>
-            {v !== null && <text x={42} y={y + 17} className="hd-pv">{fmtV(v, p.w, 'bin')}{p.w > 1 ? ` (${v})` : ''}</text>}
+            {v !== null && <text x={42} y={y + 17} className="hd-pv">{fmtV(v, p.w, 'bin', false, unknown(p))}{p.w > 1 && !unknown(p) ? ` (${v})` : ''}</text>}
           </g>
         )
       })}
@@ -181,7 +189,7 @@ function CircuitView({ exp, ports, insts, values, zoom }: { exp: HdlExperiment; 
             <line x1={bx + BW + 2} x2={W - 40} y1={y} y2={y} className={`hd-wire ${p.w > 1 ? 'is-bus' : ''}`} markerEnd="url(#hd-arr)" />
             {p.w > 1 && <path d={`M${bx + BW + 60},${y + 6} l8,-12`} className="hd-slash" />}
             <text x={W - 42} y={y - 8} className="hd-port" textAnchor="end">{portLabel(p)}</text>
-            {v !== null && <text x={W - 42} y={y + 17} className="hd-pv" textAnchor="end">{fmtV(v, p.w, 'bin')}{p.w > 1 ? ` (${v})` : ''}</text>}
+            {v !== null && <text x={W - 42} y={y + 17} className="hd-pv" textAnchor="end">{fmtV(v, p.w, 'bin', false, unknown(p))}{p.w > 1 && !unknown(p) ? ` (${v})` : ''}</text>}
           </g>
         )
       })}
@@ -216,29 +224,34 @@ function Waveform({ rows, end, cursor, setCursor, radix, scale, t0, height }: { 
     <div className="hd-wave" ref={ref} style={height ? { maxHeight: height } : undefined}>
       <div className="hd-wave-names" style={{ width: NAMEW }}>
         <div className="hd-wave-nh"><span>Signal</span><span>@ {cursor} ns</span></div>
-        {rows.map(r => <div key={r.name} className={`hd-wave-n ${r.dut ? 'is-int' : ''}`} style={{ height: RH }} title={r.name}><span>{r.name}{r.w > 1 ? <small>[{r.w - 1}:0]</small> : null}</span><b>{fmtV(valueAt(r, cursor), r.w, radix)}</b></div>)}
+        {rows.map(r => <div key={r.name} className={`hd-wave-n ${r.dut ? 'is-int' : ''}`} style={{ height: RH }} title={r.name}><span>{r.name}{r.w > 1 ? <small>[{r.w - 1}:0]</small> : null}</span><b>{fmtV(valueAt(r, cursor), r.w, radix, false, xAt(r, cursor))}</b></div>)}
       </div>
       <svg width={W} height={H} className="hd-wave-svg" onPointerDown={e => { drag.current = true; e.currentTarget.setPointerCapture(e.pointerId); pick(e) }} onPointerMove={e => drag.current && pick(e)} onPointerUp={() => { drag.current = false }}>
         {Array.from({ length: 11 }, (_, i) => { const xx = (i / 10) * W; return <g key={i}><line x1={xx} x2={xx} y1={AX - 4} y2={H} className="hd-gl" /><text x={Math.min(W - 2, Math.max(2, xx))} y={12} className="hd-axis" textAnchor={i === 0 ? 'start' : i === 10 ? 'end' : 'middle'}>{t0 + i * scale}</text></g> })}
         {rows.map((r, ri) => {
           const y0 = AX + ri * RH + 5, y1 = y0 + RH - 10
-          const segs: { a: number; b: number; v: number }[] = []
+          const segs: { a: number; b: number; v: number; x: number }[] = []
           for (let i = 0; i < r.t.length; i++) {
             const a = r.t[i], b = i + 1 < r.t.length ? r.t[i + 1] : end
             if (b < t0 || a > tEnd) continue
-            segs.push({ a: Math.max(a, t0), b: Math.min(b, tEnd), v: r.v[i] })
+            segs.push({ a: Math.max(a, t0), b: Math.min(b, tEnd), v: r.v[i], x: r.x?.[i] || 0 })
           }
           if (r.w === 1) {
             let d = ''
-            segs.forEach((s, i) => { const yy = s.v ? y0 : y1; d += `${i ? 'L' : 'M'}${x(s.a)},${yy}L${x(s.b)},${yy}` })
-            return <path key={r.name} d={d} className={`hd-w1 ${r.dut ? 'is-int' : ''}`} />
+            segs.forEach((s, i) => { if (s.x) return; const yy = s.v ? y0 : y1; d += `${i && !segs[i - 1].x ? 'L' : 'M'}${x(s.a)},${yy}L${x(s.b)},${yy}` })
+            return (
+              <g key={r.name}>
+                {segs.map((s, i) => s.x ? <g key={i} className="hd-x"><rect x={x(s.a)} y={y0} width={Math.max(1, x(s.b) - x(s.a))} height={y1 - y0} />{x(s.b) - x(s.a) > 14 && <text x={(x(s.a) + x(s.b)) / 2} y={(y0 + y1) / 2 + 4} textAnchor="middle">X</text>}</g> : null)}
+                <path d={d} className={`hd-w1 ${r.dut ? 'is-int' : ''}`} />
+              </g>
+            )
           }
           return (
             <g key={r.name} className={`hd-wb ${r.dut ? 'is-int' : ''}`}>
               {segs.map((s, i) => {
                 const xa = x(s.a), xb = x(s.b), k = Math.min(4, (xb - xa) / 2), ym = (y0 + y1) / 2
-                const label = fmtV(s.v, r.w, radix)
-                return <g key={i}><path d={`M${xa},${ym}L${xa + k},${y0}L${xb - k},${y0}L${xb},${ym}L${xb - k},${y1}L${xa + k},${y1}Z`} />{xb - xa > label.length * 6.6 + 8 && <text x={(xa + xb) / 2} y={ym + 4} textAnchor="middle">{label}</text>}</g>
+                const label = fmtV(s.v, r.w, radix, false, s.x)
+                return <g key={i} className={s.x ? 'hd-x' : ''}><path d={`M${xa},${ym}L${xa + k},${y0}L${xb - k},${y0}L${xb},${ym}L${xb - k},${y1}L${xa + k},${y1}Z`} />{xb - xa > label.length * 6.6 + 8 && <text x={(xa + xb) / 2} y={ym + 4} textAnchor="middle">{label}</text>}</g>
               })}
             </g>
           )
@@ -392,7 +405,7 @@ const HdlLab = forwardRef<HdlHandle, Props>(({ initial, onChange, title, icon, a
     if (!compile()) { setSim({ code, res: null, err: null, ms: 0 }); return }
     const t = performance.now()
     try {
-      const res = simulate(p.design, p.tb, 200000)
+      const res = simulate(p.design, p.tb, 200000, S && !p.ideal ? S.late : [])
       setSim({ code, res, err: null, ms: performance.now() - t })
       const end = res.end
       const sc = SCALES.find(s => s * 10 >= end) || SCALES[SCALES.length - 1]
@@ -411,6 +424,36 @@ const HdlLab = forwardRef<HdlHandle, Props>(({ initial, onChange, title, icon, a
   const tested = !!res && !stale && res.finished
   const verified = tested && pass > 0 && fail === 0
   const timingMet = !!S && S.slack >= 0
+  const issues = useMemo((): LabIssue[] => {
+    if (!res || stale) return []
+    const out: LabIssue[] = [], ns = (v: number) => `${v.toFixed(2)} ns`
+    const list = (a: string[]) => a.slice(0, 4).join(', ') + (a.length > 4 ? ` and ${a.length - 4} more` : '')
+    const short = (n: string) => (res.dutInst && n.startsWith(`${res.dutInst}.`) ? n.slice(res.dutInst.length + 1) : n)
+    if (res.late.length && S) out.push({
+      title: 'Timing violation', block: list(res.late), cause: `The longest path needs ${ns(S.crit)}, but at ${S.clock} MHz the clock period is only ${ns(1000 / S.clock)}. New data reaches the flip-flop after the clock edge.`,
+      effect: 'These registers catch a mix of old and new bits, so they turn to X in the waveform.',
+      fix: [`Lower the clock target to ${Math.floor(S.fmax)} MHz or less.`, 'Or split the long logic path with a pipeline register, or choose a faster technology.'],
+    })
+    const undriven = res.unset.filter(n => !n.slice((res.dutInst || '').length + 1).includes('.') || !res.dutInst)
+    if (undriven.length) out.push({
+      title: 'Signal without a value', block: list(undriven), cause: 'Nothing gave this signal a value during the simulation: an input is not connected, a driver is missing, or its clock never ticks.',
+      effect: 'It stays unknown (X), and X spreads to everything that depends on it.',
+      fix: ['Connect it in the module instance, for example .a(a), and give it a value in the testbench.', 'If it is a register, check that its clock toggles in the testbench.'],
+    })
+    const still = res.traces.filter(t => t.dut && t.dir === 'input' && /cl(oc)?k/i.test(t.name) && t.v.length < 2 && !res.unset.includes(t.name)).map(t => short(t.name))
+    if (S?.regs && still.length) out.push({
+      title: 'Clock never ticks', block: list(still), cause: 'The clock input of the design stays at one level for the whole simulation.', effect: 'No rising edge arrives, so the registers never store new data.',
+      fix: ['Generate a clock in the testbench: initial clk = 0; always #5 clk = ~clk;', 'Check that it is connected to the clock port of the module.'],
+    })
+    // unknown long after the start, although the signal is written
+    const stuck = res.traces.filter(t => t.dut && t.dir !== 'input' && t.x?.length && t.x[t.x.length - 1] && !res.unset.includes(t.name)).map(t => short(t.name))
+    if (stuck.length && !undriven.length && !res.late.length) out.push({
+      title: 'Unknown state X', block: list(stuck), cause: 'The register never gets a known starting value, so its next value is calculated from an unknown one.',
+      effect: 'Real flip-flops power up as 0 or 1 at random. The outputs stay X and the testbench checks fail.',
+      fix: ['Add a reset to the always block, for example: if (!rst_n) q <= 0; else …', 'Apply the reset at the start of the testbench.'],
+    })
+    return out
+  }, [res, stale, S])
   const G = [
     { text: 'Verilog code compiled', done: compileOk },
     { text: 'Simulated with the testbench', done: tested },
@@ -465,6 +508,7 @@ const HdlLab = forwardRef<HdlHandle, Props>(({ initial, onChange, title, icon, a
     if (sim?.err) L.push(`Simulation error: ${sim.err.msg}`)
     if (res) L.push(`Simulation ran to ${res.end} ns${stale ? ' (code changed since)' : ''}: ${pass} PASS, ${fail} FAIL.`, 'Testbench output:', ...lines.slice(0, 40).map(l => `  ${l}`))
     if (S) L.push(`Synthesis (${TECHS[S.tech].name}, ${S.clock} MHz target): ${S.count} cells (${S.cells.map(c => `${c.cell}×${c.n}`).join(', ')}), area ${S.area.toFixed(1)} µm², power ${S.power.toFixed(3)} mW, worst delay ${S.crit.toFixed(2)} ns, fmax ${S.fmax.toFixed(0)} MHz, slack ${S.slack.toFixed(2)} ns.${S.latches.length ? ` Latches: ${S.latches.join(', ')}.` : ''}`)
+    if (issues.length) L.push('Problems:', ...issueLines(issues))
     L.push('Checklist:', ...G.map(g => `  [${g.done ? 'x' : ' '}] ${g.text}`))
     return L.join('\n')
   }
@@ -544,7 +588,7 @@ const HdlLab = forwardRef<HdlHandle, Props>(({ initial, onChange, title, icon, a
         {!libOpen && <button className="cl-btn cl-btn-sm" onClick={() => setLibOpen(true)}><LayoutGrid size={13} /> Components</button>}
       </div>
       <div className="hd-stage" onClick={() => setPick(null)}>
-        {parsed.mod ? <CircuitView exp={exp} ports={parsed.mod.ports} insts={parsed.mod.insts} values={portValue} zoom={zoom} /> : <div className="cw-none">{parsed.err ? `Cannot draw the circuit: ${parsed.err.msg} (line ${parsed.err.line})` : 'Write a module to see its block diagram.'}</div>}
+        {parsed.mod ? <CircuitView exp={exp} ports={parsed.mod.ports} insts={parsed.mod.insts} values={portValue} unknown={pt => (res && !stale ? xAt(dutTrace(pt), cursor) : 0)} zoom={zoom} /> : <div className="cw-none">{parsed.err ? `Cannot draw the circuit: ${parsed.err.msg} (line ${parsed.err.line})` : 'Write a module to see its block diagram.'}</div>}
         {preview}
         {res && !stale && <span className="hd-stage-t">Values at {cursor} ns</span>}
       </div>
@@ -607,6 +651,7 @@ const HdlLab = forwardRef<HdlHandle, Props>(({ initial, onChange, title, icon, a
           <button className="cw-tool" onClick={() => { if (res) { setScale(SCALES.find(s => s * 10 >= res.end) || 5000); setT0(0) } }} title="Fit" disabled={!res}><Scan size={14} /></button>
         </div>
       </div>
+      <LabIssues issues={issues} />
       {res && waveRows.length ? (
         <>
           <Waveform rows={waveRows} end={res.end} cursor={cursor} setCursor={setCursor} radix={radix} scale={scale} t0={t0} height={h} />
@@ -621,6 +666,7 @@ const HdlLab = forwardRef<HdlHandle, Props>(({ initial, onChange, title, icon, a
     <div className="iot-form hd-synth-f">
       <label className="iot-half"><span>Target technology</span><select value={p.tech} onChange={e => change({ ...p, tech: e.target.value as Tech })}>{(Object.keys(TECHS) as Tech[]).map(t => <option key={t} value={t}>{TECHS[t].name}</option>)}</select></label>
       <label className="iot-half"><span>Clock target (MHz)</span><input type="number" min={1} max={5000} value={p.clock} onChange={e => change({ ...p, clock: Math.max(1, Math.min(5000, +e.target.value || 1)) }, true)} /></label>
+      <label className="hd-late" title="Registers that miss the clock period turn to X in the simulation"><input type="checkbox" checked={!p.ideal} onChange={e => change({ ...p, ideal: !e.target.checked }, true)} /> Show timing violations in the waveform</label>
     </div>
   )
   const synthRows = S ? [

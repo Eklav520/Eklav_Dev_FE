@@ -2,17 +2,26 @@
    Modified nodal analysis with trapezoidal companion models for C and L, Newton–Raphson with junction
    limiting for diodes / LEDs / Zeners / BJTs (Ebers–Moll), an ideal op-amp with soft rail clipping and a
    behavioural 555 timer. DC operating point, transient (live) and small-signal AC (Bode) analyses. */
-import { buildNets, fmtEng, type Circuit, type Part } from './model'
+import { buildNets, fmtEng, type Circuit, type Nets, type Part } from './model'
 import { partDef, pinsOf, propNum, type Live } from './parts'
+
+/** For readings: under 1 µV there is only the solver's rounding, so a meter shows 0 V. */
+export const quiet = (v: number) => (Math.abs(v) < 1e-6 ? 0 : v)
 
 const VT = 0.025852
 const GMIN = 1e-9
-const DIODES: Record<string, { Is: number; n: number }> = {
-  '1N4148': { Is: 2.52e-9, n: 1.752 }, '1N4007': { Is: 7e-9, n: 1.9 }, '1N5819': { Is: 3e-6, n: 1.1 },
+// Rs: series (bulk) resistance. It keeps the current realistic when a diode or LED is wired straight across a supply.
+type Junction = { Is: number; n: number; Rs: number }
+const DIODES: Record<string, Junction> = {
+  '1N4148': { Is: 2.52e-9, n: 1.752, Rs: 0.57 }, '1N4007': { Is: 7e-9, n: 1.9, Rs: 0.04 }, '1N5819': { Is: 3e-6, n: 1.1, Rs: 0.04 },
 }
-const LEDS: Record<string, { Is: number; n: number }> = {
-  red: { Is: 1e-19, n: 1.9 }, yellow: { Is: 5e-20, n: 1.95 }, green: { Is: 1e-21, n: 2 }, blue: { Is: 1e-26, n: 2.2 }, white: { Is: 1e-26, n: 2.2 },
+// Is is raised to make up for the drop across Rs at 10 mA, so a correctly driven LED keeps its usual forward voltage
+const ledJunction = (Is: number, n: number, Rs = 10): Junction => ({ Is: Is * Math.exp((0.01 * Rs) / (n * VT)), n, Rs })
+const LEDS: Record<string, Junction> = {
+  red: ledJunction(1e-19, 1.9), yellow: ledJunction(5e-20, 1.95), green: ledJunction(1e-21, 2), blue: ledJunction(1e-26, 2.2), white: ledJunction(1e-26, 2.2),
 }
+// output resistance of supplies and shunt of ammeters: negligible normally, gives a finite current in a short circuit
+const R_SRC = 1e-3, R_SHUNT = 1e-2
 
 type Mode = 'dc' | 'tran'
 type Ctx = {
@@ -145,6 +154,15 @@ const twoTerm = (part: Part, nodes: number[], g: () => number): Dev => ({
   current: c => (c.v(nodes[0]) - c.v(nodes[1])) * g(),
 })
 
+/** A burnt part (or a tripped supply): an open circuit in place of the original device. */
+const openDevice = (d: Dev): Dev => ({
+  part: d.part, nodes: d.nodes, branches: d.branches, b0: d.b0,
+  stamp: c => { for (let k = 0; k < d.branches; k++) c.A(c.br(k), c.br(k), 1) },
+  ac: c => { for (let k = 0; k < d.branches; k++) c.A(c.br(k), c.br(k), 1) },
+  current: () => 0,
+  pins: () => d.nodes.map(() => 0),
+})
+
 const makeDevice = (part: Part, nodes: number[]): Dev | Dev[] | null => {
   const P = part.props
   const n = (k: string, d = 0) => propNum(P, k, d)
@@ -164,7 +182,7 @@ const makeDevice = (part: Part, nodes: number[]): Dev | Dev[] | null => {
     case 'switch': case 'button': return twoTerm(part, nodes, () => (part.props.closed ? 1e2 : 1e-10))
     case 'voltmeter': {
       const d = twoTerm(part, nodes, () => 1e-8)
-      d.live = c => ({ text: fmtEng(c.v(a) - c.v(b), 'V') })
+      d.live = c => ({ text: fmtEng(quiet(c.v(a) - c.v(b)), 'V') })
       return d
     }
     case 'ldr': return twoTerm(part, nodes, () => 1 / (2e5 * Math.pow(Math.max(1, n('lux', 300)), -0.77)))
@@ -229,15 +247,16 @@ const makeDevice = (part: Part, nodes: number[]): Dev | Dev[] | null => {
       return d
     }
     case 'dc': case 'ac': case 'ammeter': {
+      const Rs = part.type === 'ammeter' ? R_SHUNT : R_SRC
       const val = (t: number) => (part.type === 'dc' ? n('V', 0) : part.type === 'ac' ? waveAt(part, t) : 0)
       const d: Dev = {
         part, nodes, branches: 1,
         stamp: c => {
           const k = c.br(0)
-          c.A(rowOf(a), k, 1); c.A(rowOf(b), k, -1); c.A(k, rowOf(a), 1); c.A(k, rowOf(b), -1)
+          c.A(rowOf(a), k, 1); c.A(rowOf(b), k, -1); c.A(k, rowOf(a), 1); c.A(k, rowOf(b), -1); c.A(k, k, -Rs)
           c.B(k, val(c.mode === 'dc' ? 0 : c.t) * (part.type === 'ammeter' ? 1 : c.scale))
         },
-        ac: c => { const k = c.br(0); c.A(rowOf(a), k, 1); c.A(rowOf(b), k, -1); c.A(k, rowOf(a), 1); c.A(k, rowOf(b), -1); c.B(k, d.input ? 1 : 0) },
+        ac: c => { const k = c.br(0); c.A(rowOf(a), k, 1); c.A(rowOf(b), k, -1); c.A(k, rowOf(a), 1); c.A(k, rowOf(b), -1); c.A(k, k, -Rs); c.B(k, d.input ? 1 : 0) },
         current: c => (part.type === 'ammeter' ? c.x[c.br(0)] : -c.x[c.br(0)]),
         // the branch current leaves node a into the source
         pins: c => [c.x[c.br(0)], -c.x[c.br(0)]],
@@ -252,10 +271,11 @@ const makeDevice = (part: Part, nodes: number[]): Dev | Dev[] | null => {
       pins: c => [-n('I', 0) * c.scale, n('I', 0) * c.scale],
     }
     case 'diode': case 'led': case 'zener': {
-      const m = part.type === 'led' ? LEDS[String(P.color)] || LEDS.red : part.type === 'zener' ? { Is: 1e-14, n: 1 } : DIODES[String(P.model)] || DIODES['1N4007']
+      const m = part.type === 'led' ? LEDS[String(P.color)] || LEDS.red : part.type === 'zener' ? { Is: 1e-14, n: 1, Rs: 1 } : DIODES[String(P.model)] || DIODES['1N4007']
       const nVt = m.n * VT, vcrit = nVt * Math.log(nVt / (Math.SQRT2 * m.Is))
       // breakdown term shifted so the diode carries ~5 mA at its rated Zener voltage
       const Vz = part.type === 'zener' ? Math.max(0.5, n('Vz', 5.1)) - nVt * Math.log(5e-3 / m.Is) : 0
+      // vd, id, gd: junction voltage (without the drop on Rs), current and conductance
       let vd = 0, gd = 0, id = 0
       const iv = (v: number): [number, number] => {
         const [e, de] = expl(v / nVt)
@@ -266,18 +286,22 @@ const makeDevice = (part: Part, nodes: number[]): Dev | Dev[] | null => {
       const d: Dev = {
         part, nodes, branches: 0, nonlinear: true,
         stamp: c => {
-          let v = c.v(a) - c.v(b)
+          const vt = c.v(a) - c.v(b)
+          let v = vt - (m.Rs * (id + gd * (vt - vd))) / (1 + gd * m.Rs)
           v = pnjlim(v, vd, nVt, vcrit)
           if (Vz) { const r = -(v + Vz), r0 = -(vd + Vz); const rl = pnjlim(r, r0, nVt, vcrit); v = -rl - Vz }
+          // the node voltages can settle before the junction does (diode straight across a supply)
+          if (Math.abs(v - vd) > 1e-5 + 1e-4 * Math.abs(v)) limited = true
           vd = v
           ;[id, gd] = iv(v)
-          c.G(a, b, gd); c.I(a, b, id - gd * v)
+          const k = 1 / (1 + gd * m.Rs)
+          c.G(a, b, gd * k); c.I(a, b, (id - gd * v) * k)
         },
-        ac: c => c.Y(a, b, gd, 0),
+        ac: c => c.Y(a, b, gd / (1 + gd * m.Rs), 0),
         current: () => id,
       }
       if (part.type === 'led') d.live = () => ({ on: Math.max(0, Math.min(1, id / 0.012)) })
-      ;(d as any).reset = () => { vd = 0 }
+      ;(d as any).reset = () => { vd = 0; gd = 0; id = 0 }
       return d
     }
     case 'npn': case 'pnp': {
@@ -409,8 +433,9 @@ export class AnalogSim {
   private cache: { a: Float64Array; lu: { lu: Float64Array; piv: Int32Array } } | null = null
   private srcFreqs: number[] = []
 
-  constructor(public circuit: Circuit) {
-    const nets = buildNets(circuit, pinsOf)
+  /** broken: ids of burnt parts / tripped supplies, simulated as open circuits.
+      nets: how the pins are joined (worked out from the schematic by default; the breadboard brings its own) */
+  constructor(public circuit: Circuit, broken: string[] = [], nets: Nets = buildNets(circuit, pinsOf)) {
     const parts = circuit.parts.filter(p => partDef(p.type).kit === 'analog')
     // ground: every net touching a Ground part; otherwise the − of the first source
     const groundNets = new Set<number>()
@@ -433,9 +458,10 @@ export class AnalogSim {
     }
     // unconnected pins
     const used = new Map<number, number>()
-    parts.forEach(p => this.pinNode[p.id].forEach(nd => used.set(nd, (used.get(nd) || 0) + 1)))
+    // a probe only listens: a pin with nothing but a probe on it is still open
+    parts.filter(p => p.type !== 'probe').forEach(p => this.pinNode[p.id].forEach(nd => used.set(nd, (used.get(nd) || 0) + 1)))
     const loose = parts.filter(p => p.type !== 'probe' && p.type !== 'ground' && this.pinNode[p.id].some((nd, i) => nd !== 0 && used.get(nd) === 1 && !(p.type === 'ic555' && ['CTRL', 'RST', 'DIS'].includes(pinsOf(p.type)[i].name))))
-    if (loose.length) this.warnings.push(`Unconnected pin on ${loose.slice(0, 4).map(p => p.name).join(', ')}${loose.length > 4 ? '…' : ''}.`)
+    if (loose.length) this.warnings.push(`Open circuit: ${loose.slice(0, 4).map(p => p.name).join(', ')}${loose.length > 4 ? '…' : ''} ${loose.length > 1 ? 'have' : 'has'} a pin that is not connected to another part, so no current can flow through it. Add the missing part or wire.`)
     this.probes = parts.filter(p => p.type === 'probe').map(p => ({
       id: p.id, label: String(p.props.label || p.name), color: String(p.props.color || 'yellow'), node: this.pinNode[p.id][0],
     }))
@@ -443,6 +469,7 @@ export class AnalogSim {
     for (const d of this.devs) { d.b0 = br; br += d.branches }
     this.size = this.N + br
     this.x = new Float64Array(this.size)
+    broken.forEach(id => this.breakPart(id))
     this.linear = !this.devs.some(d => d.nonlinear || d.part.type === 'ic555')
     if (!this.devs.length) this.error = 'Add some components and connect them with wires.'
   }
@@ -534,6 +561,12 @@ export class AnalogSim {
     }
     this.cache = null
     return true
+  }
+
+  /** The part has failed: from now on it is an open circuit. */
+  breakPart(id: string) {
+    this.devs = this.devs.map(d => (d.part.id === id ? openDevice(d) : d))
+    this.cache = null
   }
 
   /** Changing a value while running (sliders, switches): parts read their props live; drop the cached matrix. */

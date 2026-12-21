@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   Cpu, RadioTower, AudioWaveform, CircuitBoard, Cloud, Microchip, Layers, FlaskConical, History, BookOpen, Sparkles,
-  Save, Send, FilePlus, X, Search, ListChecks, FileText, UploadCloud, ArrowRight, ArrowLeft, Clock, CheckCircle2, Trash2, FolderOpen, Loader2, Lightbulb, ChevronDown, ChevronUp, AlertCircle, Lock,
+  Save, Send, FilePlus, X, Search, ListChecks, FileText, UploadCloud, ArrowRight, ArrowLeft, Clock, CheckCircle2, Trash2, FolderOpen, Loader2, Lightbulb, AlertCircle, Lock, Maximize2, Minimize2, PanelsTopLeft,
 } from 'lucide-react'
 import { useAuthContext } from '@/context/useAuthContext'
 import EceStyles from './EceStyles'
@@ -293,8 +293,17 @@ const EceVirtualLabs = () => {
   const [designs, setDesigns] = useState<Design[] | null>(null)
   const [expFilter, setExpFilter] = useState<'all' | SaveLab>('all')
   const [expQuery, setExpQuery] = useState('')
-  const [briefOpen, setBriefOpen] = useState(true)
+  const [briefOpen, setBriefOpen] = useState(false)
   const [labOpen, setLabOpen] = useState(false)
+  const [isFull, setIsFull] = useState(false)
+  /** bigger practice area: the result panels are hidden */
+  const [focus, setFocus] = useState(false)
+  /** a lab opens on the whole screen, where the browser allows it; Esc stays free for the lab (hold it to leave) */
+  const goFull = () => {
+    if (document.fullscreenElement || !document.documentElement.requestFullscreen) return
+    document.documentElement.requestFullscreen({ navigationUI: 'hide' })
+      .then(() => (navigator as unknown as { keyboard?: { lock?: (k: string[]) => Promise<void> } }).keyboard?.lock?.(['Escape'])).catch(() => undefined)
+  }
   const circuitRef = useRef<LabHandle>(null)
   const signalRef = useRef<SignalHandle>(null)
   const embRef = useRef<EmbeddedHandle>(null)
@@ -311,14 +320,19 @@ const EceVirtualLabs = () => {
 
   const setDoc = (l: SaveLab, d: Doc) => setDocs(x => ({ ...x, [l]: d }))
   const confirmLeave = (l: SaveLab) => !docs[l].dirty || window.confirm('Your current design has unsaved changes. Discard them?')
-  const openDoc = (l: SaveLab, d: Doc) => { setLab(l); setDoc(l, d); setWsKey(k => k + 1); setBriefOpen(true); setLabOpen(true) }
-  const openLab = (l: SaveLab) => { if (l !== lab) { setLab(l); setBriefOpen(true) } setWsKey(k => k + 1); setLabOpen(true) }
+  const openDoc = (l: SaveLab, d: Doc) => { setLab(l); setDoc(l, d); setWsKey(k => k + 1); setBriefOpen(false); setLabOpen(true); goFull() }
+  const openLab = (l: SaveLab) => { if (l !== lab) { setLab(l); setBriefOpen(false) } setWsKey(k => k + 1); setLabOpen(true); goFull() }
   useEffect(() => {
     if (!labOpen) return
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = prev }
+    return () => { document.body.style.overflow = prev; if (document.fullscreenElement) document.exitFullscreen().catch(() => undefined) }
   }, [labOpen])
+  useEffect(() => {
+    const on = () => setIsFull(!!document.fullscreenElement)
+    document.addEventListener('fullscreenchange', on)
+    return () => document.removeEventListener('fullscreenchange', on)
+  }, [])
 
   const startExperiment = (e: AnyExperiment) => {
     const l = expLab(e)
@@ -379,13 +393,18 @@ const EceVirtualLabs = () => {
   })
 
   const L = labOf(lab)
+  // the other labs have the brief in their Theory and Procedure tabs
+  const hasBrief = !!experiment && (lab === 'circuit' || (lab === 'vlsi' && !hdl))
   const actions = (
     <>
+      {hasBrief && <button className={`cl-btn ece-briefbtn ${briefOpen ? 'is-on' : ''}`} onClick={() => setBriefOpen(o => !o)} aria-pressed={briefOpen} title="Aim, procedure, expected observations and theory"><FileText size={15} /> Brief</button>}
       <button className="cl-btn" onClick={newDesign} title="Start a new, unsaved design on an empty canvas (your saved work is kept)"><FilePlus size={15} /> New</button>
       <button className="cl-btn" onClick={() => setGuide(true)}><BookOpen size={15} /> Guidelines</button>
       <button className="cl-btn cl-btn-ai" onClick={() => setAi(true)}><Sparkles size={15} /> AI Assistant</button>
       <button className="cl-btn" onClick={() => save()} disabled={saving} title="Save (Ctrl+S)">{saving ? <Loader2 size={15} className="spin" /> : <Save size={15} />} Save{doc.dirty ? ' *' : ''}</button>
       <button className="cl-btn cl-btn-primary" onClick={() => save(true)} disabled={saving} title="Save with your results as a submitted experiment"><Send size={15} /> Submit Experiment</button>
+      <button className={`cl-btn ece-focus ${focus ? 'is-on' : ''}`} onClick={() => setFocus(f => !f)} aria-pressed={focus} title={focus ? 'Show the result panels again' : 'Hide the result panels and use the space for practice'}><PanelsTopLeft size={15} /> <span>{focus ? 'Show results' : 'Bigger practice area'}</span></button>
+      <button className="cl-btn cl-btn-icon" onClick={() => (isFull ? document.exitFullscreen().catch(() => undefined) : goFull())} title={isFull ? 'Leave full screen (hold Esc)' : 'Use the whole screen'} aria-label={isFull ? 'Leave full screen' : 'Use the whole screen'}>{isFull ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
       <button className="cl-btn cl-btn-icon ece-labwin-x" onClick={() => setLabOpen(false)} title="Close lab" aria-label="Close lab"><X size={17} /></button>
     </>
   )
@@ -466,26 +485,20 @@ const EceVirtualLabs = () => {
       )}
 
       {labOpen && (
-        <div className="ece-labwin" role="dialog" aria-modal="true" aria-label={WS_TITLE[lab]}>
+        <div className={`ece-labwin ${focus ? 'is-focus' : ''}`} role="dialog" aria-modal="true" aria-label={WS_TITLE[lab]}>
           <div className="ece-labwin-body">
-            {experiment && lab !== 'comm' && lab !== 'dsp' && lab !== 'embedded' && lab !== 'iot' && !hdl && (
-              <div className="cl" style={{ marginBottom: 12 }}>
-                <div className="ece-brief">
-                  <div className="ece-brief-top">
-                    <FlaskConical size={16} style={{ color: '#fb923c' }} /><b>{experiment.title}</b>
-                    <span className={`ece-pill ${experiment.level.toLowerCase()}`}>{experiment.level}</span>
-                    {doc.status === 'submitted' && <span className="ece-pill ok"><CheckCircle2 size={11} /> Submitted</span>}
-                    <button className="cl-btn cl-btn-sm" onClick={() => setBriefOpen(o => !o)}>{briefOpen ? <><ChevronUp size={14} /> Hide brief</> : <><ChevronDown size={14} /> Show brief</>}</button>
-                  </div>
-                  {briefOpen && (
-                    <div className="ece-brief-body">
-                      <div><h5>Aim</h5>{experiment.aim}<h5 style={{ marginTop: 10 }}>Theory</h5>{experiment.theory}</div>
-                      <div><h5>Procedure</h5><ol>{experiment.procedure.map((p, i) => <li key={i}>{p}</li>)}</ol></div>
-                      <div><h5>Expected observations</h5><ul>{experiment.observe.map((p, i) => <li key={i}>{p}</li>)}</ul><h5 style={{ marginTop: 10 }}>Apparatus</h5>{experiment.apparatus.join(' · ')}</div>
-                    </div>
-                  )}
+            {hasBrief && briefOpen && experiment && (
+              <aside className="ece-side" aria-label="Experiment brief">
+                <div className="ece-side-h"><FlaskConical size={16} /><b>{experiment.title}</b><button className="cl-x" onClick={() => setBriefOpen(false)} aria-label="Close the brief" title="Close the brief"><X size={16} /></button></div>
+                <div className="ece-side-b">
+                  <div className="ece-side-p"><span className={`ece-pill ${experiment.level.toLowerCase()}`}>{experiment.level}</span><span>{experiment.minutes} min</span>{doc.status === 'submitted' && <span className="ece-pill ok"><CheckCircle2 size={11} /> Submitted</span>}</div>
+                  <h5>Aim</h5><p>{experiment.aim}</p>
+                  <h5>Procedure</h5><ol>{experiment.procedure.map((p, i) => <li key={i}>{p}</li>)}</ol>
+                  <h5>Expected observations</h5><ul>{experiment.observe.map((p, i) => <li key={i}>{p}</li>)}</ul>
+                  <h5>Theory</h5><p>{experiment.theory}</p>
+                  <h5>Apparatus</h5><p>{experiment.apparatus.join(' · ')}</p>
                 </div>
-              </div>
+              </aside>
             )}
             {hdl ? (
               <HdlLab key={`${lab}-${wsKey}`} ref={hdlRef} initial={doc.data as HdlParams} experimentId={doc.experimentId}

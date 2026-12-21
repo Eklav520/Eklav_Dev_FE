@@ -2,7 +2,7 @@
    equivalent VHDL (reference), theory and procedure. Simulated by ./verilog.ts. */
 import type { Tech } from './verilog'
 
-export type HdlParams = { kind: 'hdl'; exp: string; design: string; tb: string; tech: Tech; clock: number; obs?: Record<string, string> }
+export type HdlParams = { kind: 'hdl'; exp: string; design: string; tb: string; tech: Tech; clock: number; /** simulate without gate delays */ ideal?: boolean; obs?: Record<string, string> }
 export type HdlExperiment = {
   id: string; lab: 'vlsi'; short: string; title: string; level: 'Basic' | 'Intermediate' | 'Advanced'; minutes: number
   file: string; module: string; symbol: string

@@ -8,6 +8,15 @@ const GATES: Record<string, (a: number, b: number) => number> = {
   and: (a, b) => a & b, or: (a, b) => a | b, nand: (a, b) => 1 - (a & b), nor: (a, b) => 1 - (a | b),
   xor: (a, b) => a ^ b, xnor: (a, b) => 1 - (a ^ b),
 }
+/** unknown level: an input that nothing drives */
+export const X = 2
+/** f for known levels; with an unknown input the result is only known when it is the same either way */
+const with3 = (f: (a: number, b: number) => number, a: number, b: number) => {
+  const as = a === X ? [0, 1] : [a], bs = b === X ? [0, 1] : [b]
+  const r = new Set(as.flatMap(p => bs.map(q => f(p, q))))
+  return r.size === 1 ? [...r][0] : X
+}
+const inv = (v: number) => (v === X ? X : 1 - v)
 const FLOPS = ['dff', 'jkff', 'tff']
 const SOURCES = ['lin', 'lbtn', 'lclk', 'lconst']
 
@@ -40,7 +49,8 @@ export class LogicSim {
     }
     for (const [n, who] of drivers) { this.driven[n] = 1; if (who.length > 1) this.warnings.push(`Outputs of ${who.join(' and ')} are wired together (short circuit). Only one output may drive a wire.`) }
     const floating = this.parts.filter(p => inPins(p.type).some(i => !this.driven[this.pinNet[p.id][i]]))
-    if (floating.length) this.warnings.push(`Unconnected input on ${floating.slice(0, 4).map(p => p.name).join(', ')}${floating.length > 4 ? '…' : ''} (read as 0).`)
+    if (floating.length) this.warnings.push(`Unconnected input on ${floating.slice(0, 4).map(p => p.name).join(', ')}${floating.length > 4 ? '…' : ''} (its level is unknown: X).`)
+    this.net.forEach((_, i) => { if (!this.driven[i]) this.net[i] = X })
     this.parts.filter(p => FLOPS.includes(p.type)).forEach(p => { this.q.set(p.id, 0); this.clkPrev.set(p.id, 0) })
     if (!this.parts.length) this.error = 'Add inputs, gates and outputs, then connect them with wires.'
     // power-on: settle without treating the first clock levels as edges
@@ -65,12 +75,12 @@ export class LogicSim {
       const set = (n: number, v: number) => { if (this.net[n] !== v) { this.net[n] = v; changed = true } }
       for (const p of this.parts) {
         const pn = this.pinNet[p.id]
-        if (GATES[p.type]) set(pn[2], GATES[p.type](this.net[pn[0]], this.net[pn[1]]))
-        else if (p.type === 'not') set(pn[1], 1 - this.net[pn[0]])
+        if (GATES[p.type]) set(pn[2], with3(GATES[p.type], this.net[pn[0]], this.net[pn[1]]))
+        else if (p.type === 'not') set(pn[1], inv(this.net[pn[0]]))
         else if (FLOPS.includes(p.type)) {
           const q = this.q.get(p.id) || 0
           const qi = p.type === 'jkff' ? 3 : 2
-          set(pn[qi], q); set(pn[qi + 1], 1 - q)
+          set(pn[qi], q); set(pn[qi + 1], inv(q))
         }
       }
       if (!changed) return true
@@ -94,8 +104,8 @@ export class LogicSim {
           const q = this.q.get(p.id) || 0
           let nq = q
           if (p.type === 'dff') nq = this.net[pn[0]]
-          else if (p.type === 'tff') nq = this.net[pn[0]] ? 1 - q : q
-          else { const j = this.net[pn[0]], k = this.net[pn[2]]; nq = j && k ? 1 - q : j ? 1 : k ? 0 : q }
+          else if (p.type === 'tff') nq = with3((d, s) => (d ? 1 - s : s), this.net[pn[0]], q)
+          else { const j = this.net[pn[0]], k = this.net[pn[2]]; const jk = [j, k].includes(X) ? (j === X ? [0, 1] : [j]).flatMap(a => (k === X ? [0, 1] : [k]).map(c => (a && c ? inv(q) : a ? 1 : c ? 0 : q))) : [j && k ? inv(q) : j ? 1 : k ? 0 : q]; nq = jk.every(v => v === jk[0]) ? jk[0] : X }
           if (nq !== q) { this.q.set(p.id, nq); changed = true }
         }
       }
@@ -110,8 +120,8 @@ export class LogicSim {
   liveOf(p: Part): Live | undefined {
     const pn = this.pinNet[p.id]
     if (!pn) return undefined
-    if (p.type === 'lseg') return { level: pn.map(n => !!this.net[n]) }
-    if (['lled', 'lprobe', 'lclk'].includes(p.type)) return { level: [!!this.net[pn[0]]] }
+    if (p.type === 'lseg') return { level: pn.map(n => this.net[n] === 1) }
+    if (['lled', 'lprobe', 'lclk'].includes(p.type)) return { level: [this.net[pn[0]] === 1] }
     return undefined
   }
 
