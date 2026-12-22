@@ -4,7 +4,7 @@ import axios from 'axios'
 import { Button, Form, Modal, Spinner, Alert, Badge, Row, Col, Dropdown } from 'react-bootstrap'
 import { useAuthContext } from '@/context/useAuthContext'
 import { AdminPage, PageHeader, StatCards, SearchInput, TableFooter, EmptyState, initialsOf, type StatItem } from '@/components/admin-ui'
-import { FaBuilding, FaEnvelope, FaPhone, FaGlobe, FaEdit, FaTrash, FaPlus, FaUserPlus, FaExternalLinkAlt, FaCopy, FaCheck, FaTimes, FaSpinner, FaInfoCircle, FaSearch, FaFilter, FaUniversity, FaKey, FaUserGraduate, FaClipboardList, FaSlidersH, FaEye, FaIdCard, FaCodeBranch, FaCalendarAlt, FaVenusMars, FaPhoneAlt, FaSave, FaSyncAlt, FaCheckCircle, FaExclamationTriangle, FaEllipsisV } from 'react-icons/fa'
+import { FaBuilding, FaEnvelope, FaPhone, FaGlobe, FaEdit, FaTrash, FaPlus, FaUserPlus, FaExternalLinkAlt, FaCopy, FaCheck, FaTimes, FaSpinner, FaInfoCircle, FaSearch, FaFilter, FaUniversity, FaKey, FaUserGraduate, FaClipboardList, FaSlidersH, FaEye, FaEyeSlash, FaIdCard, FaCodeBranch, FaCalendarAlt, FaVenusMars, FaPhoneAlt, FaSave, FaSyncAlt, FaCheckCircle, FaExclamationTriangle, FaEllipsisV } from 'react-icons/fa'
 import { MdDomain, MdEmail, MdPhone, MdAdminPanelSettings, MdVerified } from 'react-icons/md'
 
 type Institute = {
@@ -178,6 +178,18 @@ const InstituteAdmin: React.FC = () => {
   // Edit student modal
   const [editStudent, setEditStudent] = useState<any | null>(null)
   const [editForm, setEditForm] = useState({ fullname: '', email: '', phoneNumber: '', rollNumber: '', gender: 'Male', branch: '', joiningYear: '' })
+  /** optional new password for the student (the present one cannot be shown: only its hash is stored) */
+  const [newPass, setNewPass] = useState('')
+  const [showPass, setShowPass] = useState(false)
+  /** after saving: the password that was set, so the admin can copy it once */
+  const [passDone, setPassDone] = useState<{ email: string; password: string } | null>(null)
+  const [passCopied, setPassCopied] = useState(false)
+  const makePassword = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'
+    const r = new Uint32Array(10)
+    crypto.getRandomValues(r)
+    return Array.from(r, n => chars[n % chars.length]).join('')
+  }
   const [editSaving, setEditSaving] = useState(false)
   const [studentDeleting, setStudentDeleting] = useState<string | null>(null)
 
@@ -719,6 +731,7 @@ const InstituteAdmin: React.FC = () => {
 
   const openEditStudent = (s: any) => {
     setEditStudent(s)
+    setNewPass(''); setShowPass(false); setPassDone(null)
     setEditForm({
       fullname: s.name || s.fullname || '',
       email: s.email || '',
@@ -732,14 +745,17 @@ const InstituteAdmin: React.FC = () => {
 
   const handleEditSave = async () => {
     if (!editStudent || !studentsInstitute) return
+    const password = newPass.trim()
+    if (password && password.length < 6) { alert('The new password must be at least 6 characters.'); return }
     setEditSaving(true)
     try {
       await axios.put(
         `${baseURL}/api/institute/updateStudent/${editStudent._id}?instituteId=${studentsInstitute._id}`,
-        editForm,
+        password ? { ...editForm, newPassword: password } : editForm,
         { headers: { Authorization: `Bearer ${token}` } }
       )
       setEditStudent(null)
+      if (password) { setPassCopied(false); setPassDone({ email: editForm.email, password }) }
       fetchStudents(studentsInstitute, studentPage, studentSearch)
     } catch (err: any) {
       alert(err?.response?.data?.message || 'Update failed')
@@ -1901,6 +1917,36 @@ const InstituteAdmin: React.FC = () => {
                 placeholder="+91XXXXXXXXXX"
               />
             </Col>
+            <Col md={6}>
+              <Form.Label className="text-muted" style={{ fontSize: '0.8rem' }}>New Password <span style={{ color: '#666' }}>(optional)</span></Form.Label>
+              <div style={{ position: 'relative' }}>
+                <Form.Control
+                  type={showPass ? 'text' : 'password'}
+                  value={newPass}
+                  onChange={e => setNewPass(e.target.value)}
+                  className="bg-dark-lighter border-secondary text-white"
+                  style={{ paddingRight: 76 }}
+                  placeholder="At least 6 characters"
+                  autoComplete="new-password"
+                />
+                <div style={{ position: 'absolute', top: 0, bottom: 0, right: 6, display: 'flex', alignItems: 'center', gap: 2 }}>
+                  {[
+                    { label: showPass ? 'Hide the password' : 'Show the password', icon: showPass ? <FaEyeSlash size={14} /> : <FaEye size={14} />, on: () => setShowPass(v => !v) },
+                    { label: 'Generate a strong password', icon: <FaSyncAlt size={13} />, on: () => { setNewPass(makePassword()); setShowPass(true) } },
+                  ].map(b => (
+                    <button key={b.label} type="button" onClick={b.on} title={b.label} aria-label={b.label} className="pw-icon-btn"
+                      style={{ width: 32, height: 32, display: 'grid', placeItems: 'center', border: 0, borderRadius: 6, background: 'transparent', color: '#9ca3af', cursor: 'pointer', padding: 0 }}
+                      onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,140,0,.12)'; e.currentTarget.style.color = '#ff8c00' }}
+                      onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#9ca3af' }}>
+                      {b.icon}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div style={{ color: '#888', fontSize: '0.72rem', marginTop: 5 }}>
+                Leave empty to keep it. ⟳ creates a strong password. The present password cannot be shown: only an encrypted form is stored.
+              </div>
+            </Col>
           </Row>
         </Modal.Body>
         <Modal.Footer className="bg-dark border-secondary">
@@ -1909,6 +1955,26 @@ const InstituteAdmin: React.FC = () => {
             {editSaving ? <FaSpinner className="spinning" /> : <FaSave size={13} />}
             {editSaving ? 'Saving…' : 'Save Changes'}
           </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* ── New student password, shown once after it was set ── */}
+      <Modal contentClassName="aui-modal ia-modal" backdropClassName="aui-backdrop" show={!!passDone} onHide={() => setPassDone(null)} centered className="institute-modal">
+        <Modal.Header closeButton className="bg-dark border-secondary">
+          <Modal.Title className="text-white"><div className="d-flex align-items-center gap-2"><FaKey className="text-orange" /><span>Password changed</span></div></Modal.Title>
+        </Modal.Header>
+        <Modal.Body className="bg-dark">
+          <p className="text-muted" style={{ fontSize: '0.85rem' }}>Share these sign-in details with the student. The password is not shown again after you close this window.</p>
+          <div style={{ background: '#111', border: '1px solid #333', borderRadius: 10, padding: '12px 14px', fontFamily: 'ui-monospace, Consolas, monospace', color: '#fff', lineHeight: 1.8 }}>
+            <div><span style={{ color: '#888' }}>Email:</span> {passDone?.email}</div>
+            <div><span style={{ color: '#888' }}>Password:</span> {passDone?.password}</div>
+          </div>
+        </Modal.Body>
+        <Modal.Footer className="bg-dark border-secondary">
+          <Button variant="secondary" onClick={() => { if (passDone) navigator.clipboard?.writeText(`Email: ${passDone.email}\nPassword: ${passDone.password}`).then(() => setPassCopied(true)).catch(() => undefined) }}>
+            {passCopied ? <><FaCheck size={12} /> Copied</> : <><FaCopy size={12} /> Copy</>}
+          </Button>
+          <Button onClick={() => setPassDone(null)} style={{ background: '#ff8c00', border: 'none', fontWeight: 600, color: '#000' }}>Done</Button>
         </Modal.Footer>
       </Modal>
 
