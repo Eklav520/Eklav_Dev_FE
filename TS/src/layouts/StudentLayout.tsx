@@ -29,6 +29,9 @@ const bestMenuUrl = (items: MenuItemTypeLocal[], pathname: string): string => {
   return best
 }
 
+/** My Colleges pages that need a college's own data */
+const COLLEGE_ONLY = ['collegeLabs', 'placementBoard']
+
 const ordinal = (n: number) => {
   const s = ['th', 'st', 'nd', 'rd']
   const v = n % 100
@@ -700,7 +703,9 @@ const VerticalMenu = ({
     // Mini Projects is a top-level entry, but colleges still switch it on / off as part of "My Colleges"
     // in their saved access settings, so it follows that section's key on college sites
     if (!isMainDomain) items = items.filter(i => i.key !== 'subscriptions')
-    if (isMainDomain) items = items.filter(i => i.key !== 'myColleges')
+    // On eklav.in, My Colleges holds the virtual labs, which keep each student's own work. CSE Virtual Labs (lab programs
+    // a college uploads) and Placement Details (a college's drives) only exist on a college site.
+    if (isMainDomain) items = items.map(i => (i.key === 'myColleges' && i.children ? { ...i, children: i.children.filter(c => !COLLEGE_ONLY.includes(c.key)) } : i))
     if (!isMainDomain && batchAllowed) {
       items = items
         .filter(i => batchAllowed.includes(i.key) && (i.key !== 'miniProjects' || batchAllowed.includes('myColleges')))
