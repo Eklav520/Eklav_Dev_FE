@@ -176,20 +176,20 @@ const ListeningPractice: React.FC = () => {
           display: 'grid', gridTemplateColumns: '1fr auto 280px',
           gap: 0, alignItems: 'stretch',
           background: 'linear-gradient(120deg, #fffbf5 0%, #fff5e8 50%, #ffecd4 100%)',
-          borderBottom: '1px solid #f1f5f9', minHeight: 272 /* = English Practice HEADER_HEIGHT */, position: 'relative', overflow: 'hidden',
+          borderBottom: '1px solid #f1f5f9', minHeight: 190 /* = English Practice HEADER_HEIGHT */, position: 'relative', overflow: 'hidden',
         }}>
           {/* dot pattern */}
           <div style={{ position: 'absolute', inset: 0, opacity: 0.12, backgroundImage: 'radial-gradient(circle, #cc5500 1.5px, transparent 1.5px)', backgroundSize: '20px 20px', pointerEvents: 'none' }} />
 
           {/* Left: title + features */}
-          <div style={{ padding: '28px 28px 20px', zIndex: 2, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+          <div style={{ padding: '16px 28px 14px', zIndex: 2, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-              <h1 style={{ fontSize: 32, fontWeight: 900, color: '#0f172a', margin: 0 }}>
+              <h1 style={{ fontSize: 26, fontWeight: 900, color: '#0f172a', margin: 0 }}>
                 Listening Practice
               </h1>
             </div>
-            <div style={{ width: 48, height: 3, background: ORANGE, borderRadius: 4, marginBottom: 12 }} />
-            <p style={{ fontSize: 13, color: '#64748b', margin: '0 0 20px', lineHeight: 1.6, maxWidth: 440 }}>
+            <div style={{ width: 48, height: 3, background: ORANGE, borderRadius: 4, marginBottom: 8 }} />
+            <p style={{ fontSize: 13, color: '#64748b', margin: '0 0 12px', lineHeight: 1.5, maxWidth: 440 }}>
               Level-wise listening exams with real-life audio,<br />instant scores, transcripts and explanations.
             </p>
             <div style={{ display: 'flex', gap: 28 }}>
@@ -209,11 +209,11 @@ const ListeningPractice: React.FC = () => {
 
           {/* Center: headsets illustration */}
           <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: '0 8px', zIndex: 2 }}>
-            <img src={headsetsImg} alt="Headsets" style={{ height: 210, width: 'auto', objectFit: 'contain' }} />
+            <img src={headsetsImg} alt="Headsets" style={{ height: 160, width: 'auto', objectFit: 'contain' }} />
           </div>
 
           {/* Right: Your Progress card */}
-          <div style={{ padding: '18px 20px', zIndex: 2, display: 'flex', flexDirection: 'column', justifyContent: 'center', borderLeft: '1px solid #fde8c8' }}>
+          <div style={{ padding: '12px 20px', zIndex: 2, display: 'flex', flexDirection: 'column', justifyContent: 'center', borderLeft: '1px solid #fde8c8' }}>
             <div style={{ fontSize: 13, fontWeight: 800, color: '#0f172a', marginBottom: 12 }}>Your Progress</div>
             {[
               { label: !hasAccess ? 'Free Attempts' : 'Monthly Attempts', value: !historyLoading && history ? `${Math.min(history.attemptsUsed, maxAllowedAttempts)} / ${maxAllowedAttempts}` : '-- / --', color: ORANGE, Icon: FaBullseye },

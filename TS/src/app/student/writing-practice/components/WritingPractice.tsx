@@ -832,7 +832,7 @@ const WritingPractice: React.FC = () => {
 
           {view === 'overview' && (<>
           {/* Hero Card */}
-          <div style={{ background: 'linear-gradient(120deg, #fff7f0 0%, #ffedd5 45%, #fed7aa 75%, #fb923c 100%)', border: '1px solid #fdba74', borderRadius: 16, padding: '40px 28px', minHeight: 240, display: 'flex', alignItems: 'center', justifyContent: 'space-between', overflow: 'hidden', position: 'relative' }}>
+          <div style={{ background: 'linear-gradient(120deg, #fff7f0 0%, #ffedd5 45%, #fed7aa 75%, #fb923c 100%)', border: '1px solid #fdba74', borderRadius: 16, padding: '18px 28px', minHeight: 170, display: 'flex', alignItems: 'center', justifyContent: 'space-between', overflow: 'hidden', position: 'relative' }}>
 
             {/* Watermark dot grid */}
             <div style={{ position: 'absolute', inset: 0, opacity: 0.12, backgroundImage: 'radial-gradient(circle, #c2410c 1.5px, transparent 1.5px)', backgroundSize: '20px 20px', pointerEvents: 'none' }} />
@@ -845,7 +845,7 @@ const WritingPractice: React.FC = () => {
             <div style={{ position: 'absolute', right: 200, bottom: -60, width: 240, height: 240, borderRadius: '50%', border: '2px solid rgba(234,88,12,0.06)', pointerEvents: 'none' }} />
 
             <div style={{ position: 'relative', zIndex: 1 }}>
-              <h2 style={{ fontWeight: 800, fontSize: '1.9rem', color: '#0f172a', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <h2 style={{ fontWeight: 800, fontSize: '1.6rem', color: '#0f172a', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 Writing Practice
                 {!hasAccess && (
                   <span title="Unlock this module, or subscribe to a full plan" style={{ fontSize: '0.68rem', fontWeight: 800, background: '#ea580c', color: '#fff', borderRadius: 20, padding: '4px 12px', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
@@ -853,83 +853,86 @@ const WritingPractice: React.FC = () => {
                   </span>
                 )}
               </h2>
-              <p style={{ color: '#7c3d12', fontSize: '0.9rem', marginBottom: 18, lineHeight: 1.6 }}>
+              <p style={{ color: '#7c3d12', fontSize: '0.88rem', marginBottom: 12, lineHeight: 1.5 }}>
                 Practice daily. Improve steadily. Excel confidently.
               </p>
-              {!hasAccess && (() => {
-                const price6 = (moduleInfo?.plans?.['6months'] ?? 19900) / 100
-                const price12 = (moduleInfo?.plans?.['12months'] ?? 34900) / 100
-                const betterValue = price12 / 12 < price6 / 6
-                const isBusy = buyingPlan === selectedPlan
-                return (
-                  <div style={{ marginBottom: 18 }}>
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 0, background: '#fff', border: '1px solid #fdba74', borderRadius: 10, padding: 4 }}>
-                      {(['6months', '12months'] as const).map((plan) => {
-                        const price = plan === '6months' ? price6 : price12
-                        const active = selectedPlan === plan
-                        const highlight = plan === '12months' && betterValue
-                        return (
-                          <button
-                            key={plan}
-                            onClick={() => setSelectedPlan(plan)}
-                            style={{
-                              position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1,
-                              padding: '6px 14px', borderRadius: 7, minWidth: 78,
-                              border: active ? '1.5px solid #ea580c' : '1.5px solid transparent', cursor: 'pointer',
-                              background: active ? '#fff7ed' : 'transparent',
-                            }}
-                          >
-                            {highlight && (
-                              <span style={{
-                                position: 'absolute', top: -8, right: -4, background: '#16a34a', color: '#fff', fontSize: 8.5,
-                                fontWeight: 700, letterSpacing: 0.2, borderRadius: 10, padding: '2px 5px', whiteSpace: 'nowrap',
-                              }}>
-                                BEST
-                              </span>
-                            )}
-                            <span style={{ fontSize: 10.5, fontWeight: 700, color: active ? '#ea580c' : '#999', whiteSpace: 'nowrap' }}>
-                              {plan === '6months' ? '6 Months' : '12 Months'}
-                            </span>
-                            <span style={{ fontSize: 14, fontWeight: 800, color: '#1a1a1a' }}>₹{price}</span>
-                          </button>
-                        )
-                      })}
-                      <button
-                        onClick={() => buyModule(selectedPlan)}
-                        disabled={!!buyingPlan || !moduleInfo}
-                        style={{
-                          display: 'flex', alignItems: 'center', gap: 6, background: '#ea580c', border: 'none', color: '#fff',
-                          borderRadius: 7, padding: '9px 18px', fontSize: 12.5, fontWeight: 700, marginLeft: 6,
-                          cursor: buyingPlan ? 'not-allowed' : 'pointer', opacity: buyingPlan && !isBusy ? 0.5 : 1,
-                        }}
-                      >
-                        {isBusy ? 'Processing…' : 'Buy Now'}
-                      </button>
+              {/* the features and, without the module, its prices share one row */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 28, flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: 28, flexWrap: 'wrap' }}>
+                  {[
+                    { Icon: FaLayerGroup, label: 'Level-wise Practice', sub: 'From simple tasks to\nprofessional writing' },
+                    { Icon: FaChartLine,  label: 'Track Progress',      sub: 'See your scores improve\nlevel by level' },
+                  ].map(({ Icon: BIcon, label, sub }) => (
+                    <div key={label} style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                      <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(255,122,0,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        <BIcon style={{ color: '#ea580c', fontSize: 16 }} />
+                      </div>
+                      <div>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>{label}</div>
+                        <div style={{ fontSize: 11, color: '#7c3d12', lineHeight: 1.5, whiteSpace: 'pre-line' }}>{sub}</div>
+                      </div>
                     </div>
-                    {buyError && <div style={{ color: '#dc2626', fontSize: 11.5, marginTop: 6 }}>{buyError}</div>}
-                  </div>
-                )
-              })()}
-              <div style={{ display: 'flex', gap: 28, flexWrap: 'wrap' }}>
-                {[
-                  { Icon: FaLayerGroup, label: 'Level-wise Practice', sub: 'From simple tasks to\nprofessional writing' },
-                  { Icon: FaChartLine,  label: 'Track Progress',      sub: 'See your scores improve\nlevel by level' },
-                ].map(({ Icon: BIcon, label, sub }) => (
-                  <div key={label} style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-                    <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(255,122,0,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                      <BIcon style={{ color: '#ea580c', fontSize: 16 }} />
-                    </div>
+                  ))}
+                </div>
+                {!hasAccess && (() => {
+                  const price6 = (moduleInfo?.plans?.['6months'] ?? 19900) / 100
+                  const price12 = (moduleInfo?.plans?.['12months'] ?? 34900) / 100
+                  const betterValue = price12 / 12 < price6 / 6
+                  const isBusy = buyingPlan === selectedPlan
+                  return (
                     <div>
-                      <div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>{label}</div>
-                      <div style={{ fontSize: 11, color: '#7c3d12', lineHeight: 1.5, whiteSpace: 'pre-line' }}>{sub}</div>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 0, background: '#fff', border: '1px solid #fdba74', borderRadius: 10, padding: 4 }}>
+                        {(['6months', '12months'] as const).map((plan) => {
+                          const price = plan === '6months' ? price6 : price12
+                          const active = selectedPlan === plan
+                          const highlight = plan === '12months' && betterValue
+                          return (
+                            <button
+                              key={plan}
+                              onClick={() => setSelectedPlan(plan)}
+                              style={{
+                                position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1,
+                                padding: '6px 14px', borderRadius: 7, minWidth: 78,
+                                border: active ? '1.5px solid #ea580c' : '1.5px solid transparent', cursor: 'pointer',
+                                background: active ? '#fff7ed' : 'transparent',
+                              }}
+                            >
+                              {highlight && (
+                                <span style={{
+                                  position: 'absolute', top: -8, right: -4, background: '#16a34a', color: '#fff', fontSize: 8.5,
+                                  fontWeight: 700, letterSpacing: 0.2, borderRadius: 10, padding: '2px 5px', whiteSpace: 'nowrap',
+                                }}>
+                                  BEST
+                                </span>
+                              )}
+                              <span style={{ fontSize: 10.5, fontWeight: 700, color: active ? '#ea580c' : '#999', whiteSpace: 'nowrap' }}>
+                                {plan === '6months' ? '6 Months' : '12 Months'}
+                              </span>
+                              <span style={{ fontSize: 14, fontWeight: 800, color: '#1a1a1a' }}>₹{price}</span>
+                            </button>
+                          )
+                        })}
+                        <button
+                          onClick={() => buyModule(selectedPlan)}
+                          disabled={!!buyingPlan || !moduleInfo}
+                          style={{
+                            display: 'flex', alignItems: 'center', gap: 6, background: '#ea580c', border: 'none', color: '#fff',
+                            borderRadius: 7, padding: '9px 18px', fontSize: 12.5, fontWeight: 700, marginLeft: 6,
+                            cursor: buyingPlan ? 'not-allowed' : 'pointer', opacity: buyingPlan && !isBusy ? 0.5 : 1,
+                          }}
+                        >
+                          {isBusy ? 'Processing…' : 'Buy Now'}
+                        </button>
+                      </div>
+                      {buyError && <div style={{ color: '#dc2626', fontSize: 11.5, marginTop: 6 }}>{buyError}</div>}
                     </div>
-                  </div>
-                ))}
+                  )
+                })()}
               </div>
             </div>
 
             {/* Illustration */}
-            <div style={{ flexShrink: 0, position: 'relative', width: 220, height: 170, userSelect: 'none', zIndex: 1 }}>
+            <div style={{ flexShrink: 0, position: 'relative', width: 220, height: 170, margin: '-16px 0', transform: 'scale(0.8)', transformOrigin: 'right center', userSelect: 'none', zIndex: 1 }}>
               {/* Notebook body */}
               <div style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 110, height: 148, background: 'linear-gradient(145deg, #5a52d5, #3730a3)', borderRadius: 12, boxShadow: '5px 6px 28px rgba(99,88,255,0.35)', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 18px', gap: 8 }}>
                 {[100, 80, 65, 50].map((w, i) => (

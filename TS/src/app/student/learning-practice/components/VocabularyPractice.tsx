@@ -490,16 +490,16 @@ const VocabularyPractice: React.FC = () => {
         <div style={{
           display: 'flex', alignItems: 'stretch', justifyContent: 'space-between',
           background: 'linear-gradient(120deg, #f5f3ff 0%, #ede9fe 55%, #ddd6fe 100%)',
-          borderBottom: '1px solid #e9d5ff', minHeight: 272 /* = English Practice HEADER_HEIGHT */,
+          borderBottom: '1px solid #e9d5ff', minHeight: 190 /* = English Practice HEADER_HEIGHT */,
           position: 'relative', overflow: 'hidden',
         }}>
           <div style={{ position: 'absolute', inset: 0, opacity: 0.10, backgroundImage: 'radial-gradient(circle, #7c3aed 1.5px, transparent 1.5px)', backgroundSize: '20px 20px', pointerEvents: 'none' }} />
 
           {/* Left: title + features */}
-          <div style={{ padding: '28px 28px 20px', zIndex: 2, display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: 1 }}>
-            <h1 style={{ fontSize: 32, fontWeight: 900, color: '#0f172a', margin: '0 0 8px' }}>Vocabulary Practice</h1>
-            <div style={{ width: 48, height: 3, background: PURPLE, borderRadius: 4, marginBottom: 12 }} />
-            <p style={{ fontSize: 13, color: '#4c1d95', margin: '0 0 20px', lineHeight: 1.6 }}>
+          <div style={{ padding: '16px 28px 14px', zIndex: 2, display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: 1 }}>
+            <h1 style={{ fontSize: 26, fontWeight: 900, color: '#0f172a', margin: '0 0 8px' }}>Vocabulary Practice</h1>
+            <div style={{ width: 48, height: 3, background: PURPLE, borderRadius: 4, marginBottom: 8 }} />
+            <p style={{ fontSize: 13, color: '#4c1d95', margin: '0 0 12px', lineHeight: 1.5 }}>
               Learn new words in context, strengthen your vocabulary,<br />and test your knowledge with smart quizzes.
             </p>
             <div style={{ display: 'flex', gap: 22 }}>
@@ -521,7 +521,7 @@ const VocabularyPractice: React.FC = () => {
           <div style={{ position: 'relative', width: 260, flexShrink: 0, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 0, zIndex: 2 }}>
             <div style={{ position: 'absolute', top: 16, left: 20, fontSize: 42, fontWeight: 900, color: `${PURPLE}30`, fontFamily: 'serif' }}>A</div>
             <div style={{ position: 'absolute', top: 60, right: 16, fontSize: 34, fontWeight: 900, color: `${PURPLE}20`, fontFamily: 'serif' }}>C</div>
-            <img src={bookImg} alt="Vocabulary" style={{ height: 200, width: 'auto', objectFit: 'contain' }} />
+            <img src={bookImg} alt="Vocabulary" style={{ height: 155, width: 'auto', objectFit: 'contain' }} />
           </div>
         </div>
 

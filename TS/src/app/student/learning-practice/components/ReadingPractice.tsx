@@ -184,18 +184,18 @@ const ReadingPractice: React.FC = () => {
         <div style={{
           display: 'flex', alignItems: 'stretch', justifyContent: 'space-between',
           background: 'linear-gradient(120deg, #eff6ff 0%, #dbeafe 55%, #bfdbfe 100%)',
-          borderBottom: '1px solid #bfdbfe', minHeight: 272 /* = English Practice HEADER_HEIGHT */,
+          borderBottom: '1px solid #bfdbfe', minHeight: 190 /* = English Practice HEADER_HEIGHT */,
           position: 'relative', overflow: 'hidden',
         }}>
           <div style={{ position: 'absolute', inset: 0, opacity: 0.10, backgroundImage: 'radial-gradient(circle, #1d4ed8 1.5px, transparent 1.5px)', backgroundSize: '20px 20px', pointerEvents: 'none' }} />
 
           {/* Left: title + features */}
-          <div style={{ padding: '28px 28px 20px', zIndex: 2, display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: 1 }}>
-            <h1 style={{ fontSize: 32, fontWeight: 900, color: '#0f172a', margin: '0 0 8px' }}>
+          <div style={{ padding: '16px 28px 14px', zIndex: 2, display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: 1 }}>
+            <h1 style={{ fontSize: 26, fontWeight: 900, color: '#0f172a', margin: '0 0 8px' }}>
               Reading Practice
             </h1>
-            <div style={{ width: 48, height: 3, background: BLUE, borderRadius: 4, marginBottom: 12 }} />
-            <p style={{ fontSize: 13, color: '#1e40af', margin: '0 0 20px', lineHeight: 1.6 }}>
+            <div style={{ width: 48, height: 3, background: BLUE, borderRadius: 4, marginBottom: 8 }} />
+            <p style={{ fontSize: 13, color: '#1e40af', margin: '0 0 12px', lineHeight: 1.5 }}>
               Level-wise reading exams on topics you choose, with instant scores,<br />time tracking and an explanation for every answer.
             </p>
             <div style={{ display: 'flex', gap: 22 }}>
@@ -221,7 +221,7 @@ const ReadingPractice: React.FC = () => {
             <div style={{ position: 'absolute', top: 20, right: 20, width: 140, height: 140, borderRadius: '50%', background: 'rgba(59,130,246,0.12)', pointerEvents: 'none' }} />
             <div style={{ position: 'absolute', top: 14, left: 22, fontSize: 42, fontWeight: 900, color: 'rgba(59,130,246,0.18)', fontFamily: 'serif' }}>A</div>
             <div style={{ position: 'absolute', top: 60, right: 14, fontSize: 30, fontWeight: 900, color: 'rgba(59,130,246,0.13)', fontFamily: 'serif' }}>C</div>
-            <img src={bookImg} alt="Reading" style={{ height: 200, width: 'auto', objectFit: 'contain', position: 'relative', zIndex: 2 }} />
+            <img src={bookImg} alt="Reading" style={{ height: 155, width: 'auto', objectFit: 'contain', position: 'relative', zIndex: 2 }} />
           </div>
 
           {/* Right: Your Progress (same panel as Listening / Grammar) */}

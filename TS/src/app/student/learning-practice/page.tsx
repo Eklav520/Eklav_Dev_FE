@@ -29,7 +29,7 @@ const PAGE_TEXT   = "var(--dash-text, #0f172a)"
 const PAGE_GRAY   = "var(--dash-gray, #64748b)"
 // Every tab (overview, Grammar, Listening, Reading, Vocabulary) uses this header height,
 // so switching tabs never makes the top banner jump. Keep in sync with the section heroes.
-const HEADER_HEIGHT = 272
+const HEADER_HEIGHT = 190
 
 // Per-section purchase info for the score table's action button.
 // Grammar is free for every student; the other three are part of the Learning Practice module.
@@ -387,13 +387,13 @@ const EnglishPractice = () => {
             <div style={{
               background: "linear-gradient(120deg, #fffbf5 0%, #fff5e8 55%, #ffecd4 100%)",
               borderBottom: "1px solid #fde8c8",
-              padding: "32px 36px 0",
+              padding: "20px 32px 0",
               display: "flex", alignItems: "flex-end", justifyContent: "space-between",
               minHeight: HEADER_HEIGHT, position: "relative", overflow: "hidden",
             }}>
               <div style={{ position: "absolute", right: 0, left: "45%", top: 0, bottom: 0, opacity: 0.14, backgroundImage: "radial-gradient(circle, #cc5500 1.5px, transparent 1.5px)", backgroundSize: "18px 18px", pointerEvents: "none" }} />
-              <div style={{ zIndex: 2, paddingBottom: 28 }}>
-                <h1 style={{ fontSize: 36, fontWeight: 900, color: "#0f172a", margin: "0 0 8px", lineHeight: 1.1, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+              <div style={{ zIndex: 2, paddingBottom: 18 }}>
+                <h1 style={{ fontSize: 28, fontWeight: 900, color: "#0f172a", margin: "0 0 4px", lineHeight: 1.1, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                   English Practice
                   {!hasAccess && (
                     <span title="Unlock this module, or subscribe to a full plan" style={{ fontSize: 12, fontWeight: 800, background: ORANGE, color: "#fff", borderRadius: 20, padding: "4px 12px", display: "inline-flex", alignItems: "center", gap: 5 }}>
@@ -401,7 +401,7 @@ const EnglishPractice = () => {
                     </span>
                   )}
                 </h1>
-                <p style={{ fontSize: 14, color: "#64748b", margin: "0 0 20px" }}>Practice daily. Improve steadily. Excel confidently.</p>
+                <p style={{ fontSize: 13.5, color: "#64748b", margin: "0 0 12px" }}>Practice daily. Improve steadily. Excel confidently.</p>
                 <div style={{ display: "flex", alignItems: "center", gap: 28, flexWrap: "wrap" }}>
                   {/* Same two header items as every section tab */}
                   {[
@@ -475,7 +475,7 @@ const EnglishPractice = () => {
                   })()}
                 </div>
               </div>
-              <img src={boyImg} alt="English practice" style={{ height: 175, width: "auto", objectFit: "contain", alignSelf: "flex-end", zIndex: 2, flexShrink: 0 }} />
+              <img src={boyImg} alt="English practice" style={{ height: 150, width: "auto", objectFit: "contain", alignSelf: "flex-end", zIndex: 2, flexShrink: 0 }} />
             </div>
 
             {/* Your Scores — one row per section (the sidebar opens each section) */}
