@@ -1,0 +1,1133 @@
+{
+  "eee-ps-protection": {
+    "subtitle": "Protection of Generators, Transformers, Lines and Busbars",
+    "chapters": [
+      {
+        "title": "Power System Protection Fundamentals",
+        "description": "Protection philosophy, fault types, protection zones, instrument transformers and essential protection requirements",
+        "pages": [
+          {
+            "title": "Introduction to Power System Protection",
+            "content": "Power system protection is the engineering discipline concerned with detecting abnormal electrical conditions and disconnecting faulty equipment before damage spreads through the network. A power system contains generators, transformers, transmission lines, distribution feeders, busbars, motors and other equipment. Every component is exposed to faults and abnormal operating conditions.\n\nA fault is an abnormal condition that causes an unintended electrical connection between conductors or between a conductor and earth. Faults may result from insulation failure, lightning, switching surges, mechanical damage, pollution, moisture, overheating or equipment ageing. Fault currents can produce intense heating, electromagnetic forces, arcing and dangerous touch voltages.\n\nThe main purpose of a protection system is to detect a fault, identify the affected section and initiate circuit-breaker operation. The faulty section should be disconnected while the healthy parts of the network remain in service. This is called selective isolation.\n\nA typical protection system consists of current transformers, voltage transformers, protective relays, trip circuits, auxiliary supplies and circuit breakers. Instrument transformers reproduce system current and voltage at suitable levels for measuring and protection devices. Relays evaluate these signals and issue a trip command when their operating conditions are satisfied.\n\nProtection systems also respond to abnormal operating conditions that may not be short circuits. Examples include overload, overvoltage, undervoltage, overfrequency, underfrequency, loss of excitation, reverse power and overheating. The selected scheme depends on equipment rating, system configuration, fault level and operational importance.",
+            "keyPoints": [
+              "Protection detects faults and abnormal operating conditions.",
+              "The faulty section should be isolated without unnecessarily disconnecting healthy equipment.",
+              "CTs and VTs provide scaled signals to protective relays.",
+              "Relays make operating decisions and send trip commands.",
+              "Circuit breakers interrupt the fault current.",
+              "Protection is required for both short circuits and abnormal operating conditions."
+            ],
+            "exampleCode": "BASIC PROTECTION OPERATION\n\n1. A short circuit occurs on a feeder.\n2. CTs detect the increased feeder current.\n3. The relay receives the scaled CT signal.\n4. The relay checks the measured current against its setting.\n5. If the operating condition is satisfied, the relay energises the trip circuit.\n6. The circuit breaker opens and interrupts the fault current.\n7. An alarm or event record identifies the operation.\n\nExample:\nRated feeder current = 200 A\nMeasured fault current = 1800 A\nOvercurrent pickup = 250 A\n\nSince 1800 A > 250 A, the relay detects an overcurrent condition. Actual tripping time depends on the relay characteristic and coordination settings.",
+            "quiz": [
+              {
+                "question": "What is the main objective of power system protection?",
+                "options": [
+                  "To increase the normal load current",
+                  "To detect faults and isolate faulty sections",
+                  "To increase transmission voltage continuously",
+                  "To eliminate the need for circuit breakers"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Protection detects abnormal conditions and disconnects the faulty equipment to limit damage and maintain system continuity."
+              },
+              {
+                "question": "Which device interrupts the fault current?",
+                "options": [
+                  "Protective relay",
+                  "Current transformer",
+                  "Circuit breaker",
+                  "Potential transformer"
+                ],
+                "correctAnswer": 2,
+                "explanation": "The relay initiates tripping, but the circuit breaker physically interrupts the power circuit."
+              }
+            ]
+          },
+          {
+            "title": "Types of Power System Faults",
+            "content": "Power system faults are broadly classified as symmetrical and unsymmetrical faults. A symmetrical fault affects all three phases equally. A three-phase short circuit is the main example. It is generally balanced and is commonly used when calculating the maximum short-circuit level of a network.\n\nUnsymmetrical faults affect phases unequally and create unbalanced currents and voltages. Common types include single line-to-ground, line-to-line and double line-to-ground faults. A single line-to-ground fault occurs when one phase conductor comes into contact with earth. A line-to-line fault occurs when two phase conductors become connected. A double line-to-ground fault involves two phase conductors and earth.\n\nOpen-circuit faults occur when one or more conductors become disconnected. They may result from a broken conductor, failed connection or an open switching device. Such faults can cause unbalanced voltages and currents even though a large short-circuit current may not be present.\n\nFault current magnitude depends on the source impedance, transformer impedance, line impedance, fault impedance and system configuration. Close-in faults near a strong source can produce very high current. Remote faults generally experience greater impedance and may produce lower current.\n\nProtection engineers study fault types to select suitable relays, determine circuit-breaker ratings and coordinate protective devices. Sequence-component analysis is particularly useful for calculating unsymmetrical faults.",
+            "keyPoints": [
+              "Symmetrical faults affect all three phases equally.",
+              "Unsymmetrical faults produce unbalanced phase quantities.",
+              "Single line-to-ground faults involve one phase and earth.",
+              "Line-to-line faults involve two phase conductors.",
+              "Double line-to-ground faults involve two phases and earth.",
+              "Fault current depends on total source-to-fault impedance."
+            ],
+            "exampleCode": "FAULT CLASSIFICATION\n\nSymmetrical fault:\nA - B - C three-phase short circuit\n\nUnsymmetrical faults:\nA - Earth       : Single line-to-ground\nA - B           : Line-to-line\nB - C - Earth   : Double line-to-ground\n\nIllustrative short-circuit calculation:\nPrefault phase voltage = 11,000 / √3 V\nEquivalent impedance = 2 Ω\n\nFault current = Phase voltage / Equivalent impedance\nFault current = (11000 / 1.732) / 2\nFault current ≈ 3175 A\n\nThis simplified calculation assumes a bolted fault and a purely equivalent impedance magnitude. Actual fault studies use network sequence impedances and system operating conditions.",
+            "quiz": [
+              {
+                "question": "Which fault is generally classified as a symmetrical fault?",
+                "options": [
+                  "Single line-to-ground",
+                  "Line-to-line",
+                  "Three-phase short circuit",
+                  "Double line-to-ground"
+                ],
+                "correctAnswer": 2,
+                "explanation": "A three-phase fault affects all three phases equally and is therefore symmetrical."
+              },
+              {
+                "question": "A single line-to-ground fault involves:",
+                "options": [
+                  "One phase and earth",
+                  "All three phases only",
+                  "Two phases without earth",
+                  "Two neutral conductors"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A single line-to-ground fault occurs when one phase conductor makes an unintended connection to earth."
+              }
+            ]
+          },
+          {
+            "title": "Zones of Protection",
+            "content": "A power system is divided into protection zones so that each major item of equipment has a defined protective boundary. Typical zones include generators, transformers, busbars, transmission lines, distribution feeders and large motors. Each zone is provided with suitable measuring transformers, relays and circuit breakers.\n\nThe purpose of zone protection is to isolate only the faulty section. For example, a fault inside a transformer should normally cause the transformer breakers to trip, while a fault on a transmission line should be cleared by the line protection scheme.\n\nAdjacent protection zones are designed to overlap. The overlap is generally arranged around circuit breakers so that no section of the power system is left unprotected. Without overlap, a fault close to a zone boundary might not be detected by either protection scheme.\n\nPrimary protection is the main protection assigned to a particular zone. It is designed to operate quickly and selectively. Backup protection operates if the primary protection or its associated circuit breaker fails. Backup may be local, using another relay or breaker at the same station, or remote, using protection at an adjacent station.\n\nProtection coordination ensures that the device nearest to the fault operates first whenever possible. Time grading, current grading, directional elements and communication-assisted schemes are used to achieve coordination. The design must consider fault levels, equipment damage limits and system stability.",
+            "keyPoints": [
+              "Protection zones are assigned to major power system components.",
+              "Adjacent zones overlap to avoid blind spots.",
+              "Primary protection is the first line of fault clearance.",
+              "Backup protection operates when primary protection fails.",
+              "Local and remote backup schemes are used.",
+              "Selective coordination limits unnecessary outages."
+            ],
+            "exampleCode": "PROTECTION ZONE EXAMPLE\n\nGenerator zone:\nGenerator CTs → Generator differential relay → Generator breaker\n\nTransformer zone:\nTransformer CTs → Transformer differential relay → Transformer breakers\n\nLine zone:\nLine CTs and VTs → Distance relay → Line breakers\n\nBoundary principle:\nGenerator zone overlaps transformer zone near the connecting breaker.\nTransformer zone overlaps busbar zone near the associated breaker.\n\nThe overlap ensures that equipment near the circuit-breaker boundary is included in at least one protection zone.",
+            "quiz": [
+              {
+                "question": "Why are protection zones designed to overlap?",
+                "options": [
+                  "To increase normal load current",
+                  "To avoid unprotected sections",
+                  "To reduce system frequency",
+                  "To delay every relay operation"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Overlapping zones ensure that circuit breakers and boundary sections are not left without protection."
+              },
+              {
+                "question": "What is the main function of backup protection?",
+                "options": [
+                  "To replace normal metering",
+                  "To operate if primary protection fails",
+                  "To increase generator speed",
+                  "To reduce transformer turns"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Backup protection provides an additional means of clearing a fault if the primary scheme does not operate correctly."
+              }
+            ]
+          },
+          {
+            "title": "Current Transformers and Potential Transformers",
+            "content": "Instrument transformers are used to reproduce high system currents and voltages at lower, standardised values suitable for protective relays and measuring instruments. The two principal types are current transformers and voltage transformers.\n\nA current transformer, or CT, is connected in series with the power circuit. Its primary winding carries the line current, while its secondary supplies a reduced current to relays and meters. Common secondary ratings include 1 A and 5 A. The CT ratio determines the relationship between primary and secondary currents.\n\nA potential transformer, or PT, and a voltage transformer, or VT, are connected across the system voltage. They provide a reduced voltage suitable for metering and protection. Their output allows relays to calculate voltage, impedance, direction of power and frequency-related quantities.\n\nCT accuracy is important because measurement errors can affect relay operation. Protection CTs are selected for their ability to reproduce current accurately during fault conditions without unacceptable saturation. CT burden includes the impedance of connected relays, meters and secondary wiring.\n\nA CT secondary must not be left open-circuited while its primary is energised. A dangerous high voltage may develop across the secondary terminals. Suitable shorting terminals and safe maintenance procedures are therefore essential. A VT secondary must not be short-circuited because excessive secondary current may flow.\n\nInstrument transformer polarity and connection are also important in differential and directional protection. Incorrect polarity or phase connections can cause false relay operation or failure to detect faults.",
+            "keyPoints": [
+              "CTs are connected in series with the protected circuit.",
+              "VTs are connected across the system voltage.",
+              "Common CT secondary currents are 1 A and 5 A.",
+              "CT ratio converts primary current into a lower secondary current.",
+              "An energised CT secondary must never be left open-circuited.",
+              "A VT secondary must not be short-circuited.",
+              "Polarity and phase connections are important for protection."
+            ],
+            "exampleCode": "CT RATIO CALCULATION\n\nCT rating = 400/5 A\nPrimary current = 320 A\n\nSecondary current:\nIs = Ip × (5/400)\nIs = 320 × 0.0125\nIs = 4 A\n\nVT RATIO CALCULATION\n\nVT rating = 11000/110 V\nPrimary voltage = 10000 V\n\nSecondary voltage:\nVs = 10000 × (110/11000)\nVs = 100 V\n\nThe relay receives scaled signals rather than the full system current and voltage.",
+            "quiz": [
+              {
+                "question": "A current transformer is normally connected:",
+                "options": [
+                  "In series with the circuit",
+                  "In parallel with the circuit",
+                  "Across the circuit breaker contacts only",
+                  "Only to the neutral conductor"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A CT primary carries the current of the circuit being measured or protected."
+              },
+              {
+                "question": "What is the main danger of leaving an energised CT secondary open?",
+                "options": [
+                  "The system frequency becomes zero",
+                  "A dangerously high secondary voltage may develop",
+                  "The primary current becomes zero",
+                  "The transformer changes into a VT"
+                ],
+                "correctAnswer": 1,
+                "explanation": "An open CT secondary can develop a dangerously high voltage and may damage insulation or injure personnel."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Protective Relays and Circuit Breaker Coordination",
+        "description": "Relay characteristics, overcurrent protection, differential protection, distance protection and numerical relay technology",
+        "pages": [
+          {
+            "title": "Fundamentals of Protective Relays",
+            "content": "A protective relay is a device that monitors electrical quantities and initiates a control action when a defined abnormal condition is detected. Relays may monitor current, voltage, frequency, impedance, power direction, temperature or combinations of these quantities.\n\nThe relay receives signals from instrument transformers and compares the measured values with configured operating characteristics. If the conditions satisfy its operating logic, it energises an output contact or electronic trip interface. This initiates circuit-breaker opening through the trip circuit.\n\nRelays are classified by their operating principle and protection function. Electromagnetic relays use magnetic forces to operate mechanical elements. Static relays use electronic circuits. Numerical relays use microprocessors and software algorithms to process sampled electrical signals.\n\nImportant relay characteristics include pickup value, reset value, operating time, accuracy, stability and sensitivity. Pickup is the threshold at which the relay begins to operate. Reset is the value at which the relay returns to its normal state. The difference between pickup and reset is associated with relay hysteresis.\n\nRelay selection depends on equipment rating, fault current range, system grounding, operating requirements and coordination with neighbouring devices. A relay must detect faults within its protected zone while remaining stable for normal load, external faults and permitted transient conditions.",
+            "keyPoints": [
+              "Relays monitor electrical quantities and detect abnormal conditions.",
+              "Pickup is the threshold for relay operation.",
+              "Reset is the level at which the relay returns to its normal state.",
+              "Relay types include electromagnetic, static and numerical.",
+              "Relay settings must coordinate with other protection devices.",
+              "Stability prevents unnecessary operation for external faults or normal conditions."
+            ],
+            "exampleCode": "OVERCURRENT RELAY PICKUP EXAMPLE\n\nCT ratio = 400/5 A\nRelay secondary pickup = 4 A\n\nPrimary pickup current:\nIpickup = 4 × (400/5)\nIpickup = 320 A\n\nIf the measured primary current is 500 A:\n500 A > 320 A\n\nThe relay detects an overcurrent condition. Its actual trip time depends on whether the relay uses instantaneous, definite-time or inverse-time operation.",
+            "quiz": [
+              {
+                "question": "What does relay pickup current represent?",
+                "options": [
+                  "The current at which the relay begins to operate",
+                  "The rated voltage of the breaker",
+                  "The normal frequency of the network",
+                  "The current through the earth electrode only"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Pickup is the threshold at which the relay detects the specified operating condition."
+              },
+              {
+                "question": "Which relay type uses microprocessors to process sampled signals?",
+                "options": [
+                  "Electromagnetic relay",
+                  "Numerical relay",
+                  "Thermal fuse",
+                  "Isolator"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Numerical relays use digital sampling and software algorithms to perform protection functions."
+              }
+            ]
+          },
+          {
+            "title": "Overcurrent and Earth-Fault Protection",
+            "content": "Overcurrent protection operates when the current exceeds a predetermined setting. It is widely used in distribution feeders, industrial installations, transformers and backup protection schemes. The relay measures current through a CT and compares it with its pickup setting.\n\nAn instantaneous overcurrent relay operates without an intentional time delay once its operating threshold is exceeded, apart from its inherent operating time. A definite-time overcurrent relay operates after a specified delay. An inverse-time relay operates faster at higher multiples of pickup current.\n\nCommon inverse-time characteristics include standard inverse, very inverse and extremely inverse. These characteristics are selected according to network behaviour and coordination requirements. A time multiplier or time dial setting adjusts the operating time of an inverse-time relay.\n\nEarth-fault protection detects current flowing through an unintended path to earth. It can use residual current obtained by summing the three phase currents or a core-balance CT surrounding all phase conductors. The residual current is approximately zero under balanced normal conditions and becomes non-zero during an earth fault.\n\nOvercurrent coordination is particularly important in radial distribution systems. The relay nearest to the fault should generally trip first, while upstream relays provide delayed backup. Directional overcurrent relays are required where fault current can flow in more than one direction, such as interconnected or ring networks.",
+            "keyPoints": [
+              "Overcurrent relays operate when current exceeds a set threshold.",
+              "Instantaneous relays have no intentional operating delay.",
+              "Definite-time relays use a specified delay.",
+              "Inverse-time relays operate faster at higher fault-current multiples.",
+              "Earth-fault relays detect residual current.",
+              "Directional elements help protect networks with bidirectional fault current."
+            ],
+            "exampleCode": "OVERCURRENT RELAY EXAMPLE\n\nCT ratio = 600/5 A\nRelay pickup = 5 A secondary\nMeasured secondary fault current = 15 A\n\nPrimary pickup = 5 × (600/5)\nPrimary pickup = 600 A\n\nPrimary fault current = 15 × (600/5)\nPrimary fault current = 1800 A\n\nPlug setting multiplier:\nPSM = Fault current / Pickup current\nPSM = 1800 / 600\nPSM = 3\n\nThe relay operates according to its selected time-current characteristic at a PSM of 3.",
+            "quiz": [
+              {
+                "question": "An inverse-time overcurrent relay generally operates:",
+                "options": [
+                  "Slower at higher fault currents",
+                  "Faster at higher fault currents",
+                  "At a fixed time for every current",
+                  "Only when voltage is zero"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Inverse-time characteristics provide shorter operating times as current increases above pickup."
+              },
+              {
+                "question": "Earth-fault protection commonly detects:",
+                "options": [
+                  "Residual current",
+                  "Shaft speed",
+                  "Oil level only",
+                  "Mechanical vibration only"
+                ],
+                "correctAnswer": 0,
+                "explanation": "An earth fault produces residual current that can be detected by suitable CT arrangements."
+              }
+            ]
+          },
+          {
+            "title": "Differential and Distance Protection",
+            "content": "Differential protection compares the currents entering and leaving a defined equipment zone. Under healthy conditions and for external faults, the compensated currents should approximately balance. An internal fault produces a difference current that can cause the relay to operate.\n\nDifferential protection is widely used for generators, transformers, busbars and important transmission lines. Its accuracy depends on correct CT ratios, polarity, phase compensation and relay settings. Percentage differential relays use a restraint quantity to remain stable during external faults and CT measurement errors.\n\nDistance protection is commonly used for transmission lines. It estimates the apparent impedance between the relay location and the fault using measured voltage and current. Since line impedance is approximately proportional to line length, the measured impedance gives an indication of fault distance.\n\nDistance relays commonly use stepped zones. Zone 1 provides fast protection for a major portion of the protected line. Zone 2 extends beyond the protected line with a time delay to provide additional coverage and remote backup. Zone 3 may provide a further delayed backup reach, subject to network coordination and load-encroachment considerations.\n\nDistance relay elements may use impedance, reactance or mho characteristics. Their performance depends on fault resistance, power swings, source impedance and system configuration. Communication-assisted schemes can improve fault clearance at both ends of a transmission line.",
+            "keyPoints": [
+              "Differential protection compares currents at zone boundaries.",
+              "Internal faults produce differential current.",
+              "Percentage restraint improves stability during external faults.",
+              "Distance protection measures apparent impedance.",
+              "Distance relay zones provide primary and backup coverage.",
+              "Fault resistance and power swings influence distance relay performance."
+            ],
+            "exampleCode": "DIFFERENTIAL CURRENT EXAMPLE\n\nIncoming compensated current = 5.0 A\nOutgoing compensated current = 4.8 A\n\nDifferential current:\nIdiff = |5.0 - 4.8|\nIdiff = 0.2 A\n\nIf an internal fault causes:\nIncoming current = 8.0 A\nOutgoing current = 2.0 A\n\nIdiff = |8.0 - 2.0|\nIdiff = 6.0 A\n\nThe relay compares differential current with its operating and restraint characteristics. Actual settings depend on the protected equipment and relay design.\n\nDISTANCE RELAY PRINCIPLE\nZapp = V / I\nA lower measured apparent impedance generally indicates a fault closer to the relay location, subject to the relay characteristic and system conditions.",
+            "quiz": [
+              {
+                "question": "Differential protection primarily compares:",
+                "options": [
+                  "Currents entering and leaving a protected zone",
+                  "Generator speed and frequency",
+                  "Oil temperature and ambient temperature",
+                  "Line length and tower height"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Differential relays detect differences between compensated currents at the boundaries of the protected equipment."
+              },
+              {
+                "question": "Distance protection estimates fault location using:",
+                "options": [
+                  "Apparent impedance",
+                  "Oil pressure",
+                  "Mechanical torque only",
+                  "Ambient temperature"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The relay calculates apparent impedance from measured voltage and current. Line impedance is related to distance."
+              }
+            ]
+          },
+          {
+            "title": "Numerical Relays and Digital Protection",
+            "content": "Numerical relays are modern microprocessor-based devices that perform protection, measurement, monitoring and communication functions. They have largely replaced many conventional electromechanical and static relays in modern substations.\n\nThe relay receives analogue current and voltage signals from CTs and VTs. Input conditioning circuits scale and filter these signals. An analogue-to-digital converter samples them and produces digital values for processing.\n\nDigital signal-processing algorithms estimate fundamental-frequency phasors and other electrical quantities. The discrete Fourier transform is commonly used to extract the fundamental component from sampled waveforms. The relay then applies protection algorithms, logic conditions and configured settings to determine whether a trip is required.\n\nA numerical relay can combine overcurrent, earth-fault, distance, differential, voltage, frequency and other functions in one device. It can record events, store disturbance waveforms, supervise its own health and communicate with station control systems.\n\nIEC 61850 is an important communication standard for substation automation. It supports standardised data models and communication services between intelligent electronic devices. Numerical relays must still be configured, tested and maintained correctly. Incorrect settings, communication failures, firmware issues or CT/VT wiring errors can affect protection performance.",
+            "keyPoints": [
+              "Numerical relays use microprocessors and digital signal processing.",
+              "Analogue signals are sampled using analogue-to-digital converters.",
+              "DFT is commonly used for fundamental-frequency phasor estimation.",
+              "A single numerical relay can perform multiple protection functions.",
+              "Event and disturbance records assist fault investigation.",
+              "IEC 61850 supports substation automation communication."
+            ],
+            "exampleCode": "SAMPLING EXAMPLE\n\nSystem frequency = 50 Hz\nSamples per cycle = 20\n\nSampling frequency:\nfs = 20 × 50\nfs = 1000 samples/second\n\nTime period of one cycle:\nT = 1 / 50\nT = 0.02 seconds = 20 milliseconds\n\nSamples in one cycle = 20\n\nA numerical relay can use these samples to estimate the fundamental-frequency phasor and evaluate its protection functions.",
+            "quiz": [
+              {
+                "question": "Which digital technique is commonly used to estimate the fundamental phasor?",
+                "options": [
+                  "Discrete Fourier Transform",
+                  "Mechanical balancing",
+                  "Hydraulic compression",
+                  "Thermal expansion"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The DFT can extract the fundamental-frequency component from sampled electrical waveforms."
+              },
+              {
+                "question": "IEC 61850 is mainly associated with:",
+                "options": [
+                  "Substation communication and automation",
+                  "Transformer oil manufacturing",
+                  "Mechanical shaft design",
+                  "Generator fuel supply"
+                ],
+                "correctAnswer": 0,
+                "explanation": "IEC 61850 defines communication and data models used in substation automation systems."
+              }
+            ]
+          },
+          {
+            "title": "Circuit Breakers and Trip Circuit Supervision",
+            "content": "A circuit breaker is a switching device capable of making, carrying and interrupting current under specified operating conditions. It is essential for isolating faulty sections after receiving a trip command from the protection system.\n\nWhen a breaker opens under fault conditions, an electrical arc forms between its separating contacts. The breaker must extinguish this arc and withstand the recovery voltage that appears across the contacts. Different interruption technologies use different media and mechanisms to control the arc.\n\nVacuum circuit breakers are widely used in medium-voltage applications. SF6 circuit breakers have been used extensively in high-voltage systems because of the excellent insulating and arc-quenching properties of sulphur hexafluoride gas. Air and other interruption technologies are also used depending on voltage level and application.\n\nImportant breaker ratings include rated voltage, rated normal current, short-circuit breaking current, making current, short-time withstand current and operating sequence. The breaking rating indicates the fault current the breaker can interrupt under specified conditions. The making rating relates to the current it can close onto under specified conditions.\n\nThe trip circuit includes the protective relay output, trip coil, auxiliary DC supply, wiring, breaker auxiliary contacts and supervision arrangements. Trip-circuit supervision detects conditions such as loss of DC supply, open wiring or trip-coil circuit failure. Breaker-failure protection detects failure to interrupt current after a trip command and initiates additional tripping where required.",
+            "keyPoints": [
+              "Circuit breakers interrupt normal and fault currents within their ratings.",
+              "An arc forms when contacts separate while carrying current.",
+              "Vacuum and SF6 are important interruption technologies.",
+              "Breaking capacity must suit the prospective fault level.",
+              "The trip circuit uses an auxiliary supply and trip coil.",
+              "Trip-circuit supervision detects problems in the tripping path.",
+              "Breaker-failure protection provides backup for a stuck breaker."
+            ],
+            "exampleCode": "BREAKER FAULT-LEVEL CHECK\n\nSystem voltage = 11 kV\nProspective three-phase fault current = 25 kA\n\nApproximate short-circuit apparent power:\nSsc = √3 × VLL × Isc\nSsc = 1.732 × 11 kV × 25 kA\nSsc ≈ 476.3 MVA\n\nThe selected breaker must have a suitable rated voltage and short-circuit interrupting capability for the installation, with additional checks for making current, short-time withstand and applicable standards.\n\nTRIP CIRCUIT SEQUENCE\nRelay output operates → DC trip supply energises trip coil → breaker mechanism releases → contacts separate → arc is extinguished → fault current is interrupted.",
+            "quiz": [
+              {
+                "question": "What is the main function of a circuit breaker during a fault?",
+                "options": [
+                  "To increase fault current",
+                  "To interrupt the fault current",
+                  "To increase transformer flux",
+                  "To change system frequency"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A circuit breaker isolates the faulty circuit by interrupting current within its rated capability."
+              },
+              {
+                "question": "What does breaker-failure protection address?",
+                "options": [
+                  "A breaker that fails to open after a trip command",
+                  "A transformer operating at rated voltage",
+                  "Normal load-current measurement",
+                  "Generator fuel pressure"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Breaker-failure protection detects unsuccessful interruption and trips additional breakers to isolate the fault."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Generator Protection",
+        "description": "Protection against stator faults, rotor faults, loss of excitation, reverse power, unbalanced loading and abnormal operating conditions",
+        "pages": [
+          {
+            "title": "Generator Faults and Protection Requirements",
+            "content": "Generators are critical power system components that convert mechanical energy into electrical energy. They operate under demanding electrical, thermal and mechanical conditions. A generator protection system must detect internal winding faults and abnormal operating conditions that could damage the machine or affect the stability of the connected power system.\n\nInternal generator faults include phase-to-phase stator faults, phase-to-earth faults, inter-turn faults and rotor earth faults. These faults may damage winding insulation, conductors and the magnetic core. External or abnormal conditions include overload, unbalanced loading, overvoltage, undervoltage, overfrequency, underfrequency, loss of excitation, reverse power and loss of synchronism.\n\nProtection selection depends on generator rating, grounding method, winding construction, neutral arrangement and connection to the grid. Large generators generally require multiple independent protection functions because a single relay cannot detect every abnormal condition.\n\nStator differential protection is commonly used for phase faults within the protected stator winding zone. Earth-fault protection detects winding-to-ground faults. Negative-sequence protection protects the rotor against heating caused by unbalanced stator currents. Loss-of-excitation protection detects inadequate field excitation, while reverse-power protection prevents sustained motoring when the prime mover fails.\n\nProtection must also coordinate with generator circuit breakers, field breakers, turbine or engine shutdown systems and grid protection. The trip philosophy may involve opening the generator breaker, removing field excitation and initiating prime-mover shutdown, depending on the fault and plant design.",
+            "keyPoints": [
+              "Generators require protection against internal faults and abnormal operating conditions.",
+              "Stator faults can damage windings and the core.",
+              "Rotor faults can affect field circuits and rotor integrity.",
+              "Negative-sequence current can overheat the rotor.",
+              "Loss of excitation affects reactive power and stability.",
+              "Protection may trip the breaker and remove excitation."
+            ],
+            "exampleCode": "GENERATOR PROTECTION FUNCTION MAP\n\nStator phase fault       → Differential protection\nStator earth fault       → Earth-fault protection\nRotor earth fault        → Rotor earth-fault protection\nUnbalanced current       → Negative-sequence protection\nLoss of excitation       → Loss-of-field protection\nPrime mover failure      → Reverse-power protection\nOvervoltage              → Voltage protection\nAbnormal frequency       → Frequency protection\n\nThe final trip matrix is determined by the generating-unit protection philosophy and manufacturer recommendations.",
+            "quiz": [
+              {
+                "question": "Which protection is commonly used for internal phase faults in generator stator windings?",
+                "options": [
+                  "Differential protection",
+                  "Reverse-power protection",
+                  "Under-frequency protection",
+                  "Over-speed protection only"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Generator differential protection compares currents at the boundaries of the stator winding zone."
+              },
+              {
+                "question": "Negative-sequence protection is important because unbalanced currents can:",
+                "options": [
+                  "Overheat the rotor",
+                  "Eliminate all stator losses",
+                  "Increase insulation resistance",
+                  "Stop magnetic flux permanently"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Negative-sequence currents produce a magnetic field rotating opposite to the rotor, inducing double-frequency currents in the rotor structure."
+              }
+            ]
+          },
+          {
+            "title": "Stator Differential and Earth-Fault Protection",
+            "content": "Stator differential protection is a primary protection scheme for detecting internal phase faults in generator stator windings. CTs are installed at both ends of each protected phase zone. The relay compares the current entering and leaving the zone after accounting for CT ratios and polarity.\n\nDuring normal operation, and for faults outside the protected zone, the compensated currents should approximately balance. During an internal fault, the current balance is disturbed and differential current flows through the relay operating element.\n\nPercentage differential protection uses a restraint quantity to prevent unwanted operation caused by CT errors, unequal saturation or external through-fault current. Correct CT selection, wiring, polarity and relay settings are essential for dependable operation.\n\nStator earth faults occur when winding insulation fails between a phase conductor and the grounded core or frame. The magnitude of earth-fault current depends strongly on generator neutral grounding. High-resistance grounding can limit damage, while suitable earth-fault protection detects the fault.\n\nConventional stator earth-fault schemes may cover only a portion of the winding, depending on the grounding arrangement and relay method. Third-harmonic voltage methods and low-frequency injection methods can be used in suitable designs to extend protection coverage towards the neutral end. A 100% stator earth-fault scheme must be selected and applied according to the generator design and manufacturer's recommendations.",
+            "keyPoints": [
+              "Stator differential protection detects internal phase faults.",
+              "CTs define the boundaries of the protected winding zone.",
+              "Percentage restraint improves stability for external faults.",
+              "Neutral grounding influences stator earth-fault current.",
+              "Third-harmonic and injection methods can extend earth-fault coverage.",
+              "Protection coverage must be verified for the actual generator."
+            ],
+            "exampleCode": "GENERATOR DIFFERENTIAL EXAMPLE\n\nCompensated current at terminal end = 6.2 A\nCompensated current at neutral end = 6.0 A\n\nDifferential current:\nIdiff = |6.2 - 6.0|\nIdiff = 0.2 A\n\nFor an internal winding fault:\nTerminal current = 9.0 A\nNeutral-end current = 2.0 A\n\nIdiff = |9.0 - 2.0|\nIdiff = 7.0 A\n\nThe relay compares the operating current with its percentage-restraint characteristic. The values are illustrative, not recommended relay settings.",
+            "quiz": [
+              {
+                "question": "Generator differential protection is mainly intended to detect:",
+                "options": [
+                  "Internal stator faults",
+                  "Normal changes in ambient temperature",
+                  "Prime mover fuel consumption",
+                  "Bearing lubrication level only"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Differential protection identifies current imbalance caused by faults inside the stator protection zone."
+              },
+              {
+                "question": "Which method may be used to extend stator earth-fault protection coverage?",
+                "options": [
+                  "Third-harmonic voltage protection",
+                  "Rotor speed measurement only",
+                  "Oil-level monitoring",
+                  "Mechanical balancing"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Third-harmonic voltage methods can supplement conventional stator earth-fault protection to provide wider winding coverage."
+              }
+            ]
+          },
+          {
+            "title": "Rotor Protection and Loss of Excitation",
+            "content": "The rotor of a synchronous generator carries the field winding that establishes the magnetic field required for generation. Rotor winding insulation and field circuits must be protected against earth faults, short circuits, overheating and abnormal excitation conditions.\n\nA single rotor earth fault may not immediately produce a large fault current in an isolated field circuit. However, a second earth fault at another point can short-circuit part of the field winding and cause serious local heating, magnetic imbalance and mechanical stress. Rotor earth-fault protection therefore detects insulation deterioration and provides an alarm or trip according to the generator design.\n\nLoss of excitation occurs when field current is reduced or lost. The generator may absorb reactive power from the system and operate asynchronously or near its stability limit. This condition can cause rotor heating, stator heating and system voltage instability.\n\nLoss-of-excitation relays commonly use impedance or admittance-based characteristics measured at the generator terminals. Their settings must account for machine capability curves, operating conditions, system stability and power swing behaviour.\n\nOverexcitation is also a concern. Excessive excitation can cause high magnetic flux and thermal stress. Generator voltage, field current and volts-per-hertz conditions are monitored to prevent damage. Excitation protection is coordinated with the automatic voltage regulator and field control system.",
+            "keyPoints": [
+              "The rotor field winding establishes the generator magnetic field.",
+              "A second rotor earth fault can short-circuit part of the field winding.",
+              "Loss of excitation may cause reactive power absorption.",
+              "Loss-of-excitation protection often uses impedance-based characteristics.",
+              "Overexcitation can cause excessive magnetic flux and heating.",
+              "Excitation protection must coordinate with the AVR."
+            ],
+            "exampleCode": "LOSS OF EXCITATION INDICATION\n\nNormal operation:\nGenerator supplies active power and normally operates within its reactive capability range.\n\nField current decreases:\n1. Air-gap flux reduces.\n2. Internal generated emf changes.\n3. Generator reactive power behaviour changes.\n4. The machine may absorb reactive power from the grid.\n5. Rotor and stator heating or stability concerns may develop.\n\nProtection response:\nLoss-of-excitation relay evaluates the measured impedance characteristic and initiates alarm or tripping according to its settings.",
+            "quiz": [
+              {
+                "question": "What can happen when a synchronous generator loses excitation?",
+                "options": [
+                  "It may absorb reactive power from the grid",
+                  "Its frequency automatically becomes zero",
+                  "Its rotor becomes a transformer core",
+                  "All stator currents disappear immediately"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A generator operating with insufficient excitation may absorb reactive power and approach an unstable operating condition."
+              },
+              {
+                "question": "Why is rotor earth-fault protection important?",
+                "options": [
+                  "A second earth fault can short-circuit part of the field winding",
+                  "It controls transmission tower height",
+                  "It measures transformer oil temperature",
+                  "It increases generator pole count"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A second rotor earth fault can create a shorted field-winding section, causing heating and mechanical imbalance."
+              }
+            ]
+          },
+          {
+            "title": "Negative-Sequence and Reverse-Power Protection",
+            "content": "Unbalanced loading produces unequal phase currents in a three-phase generator. These currents can be separated into positive-, negative- and zero-sequence components. Negative-sequence current produces a magnetic field rotating opposite to the rotor's direction of rotation.\n\nThe negative-sequence field moves relative to the rotor at approximately twice synchronous frequency. It induces double-frequency currents in the rotor body, retaining rings and other conducting parts. These currents can cause severe local heating even when the unbalanced stator current appears moderate.\n\nNegative-sequence protection monitors the negative-sequence current and evaluates its magnitude and duration. Generator manufacturers commonly provide a permissible negative-sequence current capability, often expressed using an I2²t withstand characteristic. Relay settings must be coordinated with this capability.\n\nReverse-power protection detects power flowing from the electrical system into the generator. This can happen when the prime mover loses mechanical input while the generator remains connected to the grid. The synchronous machine may then operate as a motor, driving the turbine or engine.\n\nFor steam turbine generators, motoring can cause thermal or mechanical problems because steam flow and cooling conditions are no longer normal. Reverse-power relays use measured voltage and current to determine the direction of active power and operate after suitable pickup and time-delay settings.",
+            "keyPoints": [
+              "Unbalanced phase currents contain negative-sequence components.",
+              "Negative-sequence fields rotate opposite to the rotor.",
+              "They induce double-frequency currents in rotor components.",
+              "I2²t is used to represent negative-sequence thermal capability.",
+              "Reverse power occurs when the generator absorbs active power.",
+              "Reverse-power protection helps prevent sustained motoring."
+            ],
+            "exampleCode": "NEGATIVE-SEQUENCE THERMAL CHECK\n\nAssume negative-sequence current I2 = 0.20 pu\nDuration t = 10 seconds\n\nI2²t = (0.20)² × 10\nI2²t = 0.40 pu² seconds\n\nThis value must be compared with the generator's specified negative-sequence withstand capability.\n\nREVERSE-POWER EXAMPLE\nGenerator rating = 200 MW\nIllustrative reverse-power pickup = 0.5% of rating\nPickup power = 0.005 × 200 MW\nPickup power = 1 MW\n\nActual reverse-power settings and time delays must follow turbine and generator manufacturer recommendations and plant operating philosophy.",
+            "quiz": [
+              {
+                "question": "Negative-sequence current causes rotor heating mainly because it produces:",
+                "options": [
+                  "Double-frequency induced currents in rotor parts",
+                  "Zero magnetic field",
+                  "Constant DC output from the stator",
+                  "A reduction in all mechanical forces"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The negative-sequence magnetic field moves relative to the rotor at approximately twice synchronous frequency and induces heating currents."
+              },
+              {
+                "question": "Reverse-power protection is used to detect:",
+                "options": [
+                  "Active power flowing into the generator",
+                  "Normal forward power delivery",
+                  "Only a high transformer oil level",
+                  "The presence of a neutral conductor"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Reverse power indicates that the generator is absorbing power from the grid, potentially motoring after prime mover failure."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Transformer Protection",
+        "description": "Differential protection, Buchholz relay, restricted earth fault, overcurrent, over-fluxing and thermal protection",
+        "pages": [
+          {
+            "title": "Transformer Faults and Protection Requirements",
+            "content": "Power transformers are critical equipment used to transfer electrical energy between circuits at different voltage levels. They operate continuously under electrical, thermal and mechanical stress. A transformer protection system must detect internal faults and abnormal external conditions before serious damage occurs.\n\nInternal faults include winding phase faults, inter-turn faults, winding-to-earth faults, core faults, insulation breakdown and bushing faults. These faults may produce high currents, local heating, gas generation, arcing and mechanical deformation.\n\nExternal abnormal conditions include overload, external short circuits, overvoltage, over-fluxing, excessive oil or winding temperature and cooling-system failure. Some conditions require an alarm or controlled load reduction, while severe internal faults require rapid isolation.\n\nTransformer protection depends on rating, voltage level, winding connection, neutral grounding, cooling arrangement and importance to the network. Large transformers normally use differential protection as primary protection, with restricted earth-fault and other complementary schemes where appropriate.\n\nMechanical and thermal devices are also important. A Buchholz relay can detect gas accumulation and oil movement in suitable conservator-type oil-filled transformers. Winding temperature indicators, oil temperature devices and pressure-relief arrangements provide additional protection. Numerical relays combine multiple electrical protection functions and record fault information.",
+            "keyPoints": [
+              "Transformers require protection against internal and external faults.",
+              "Internal faults include winding, core and insulation faults.",
+              "External conditions include overload and through-faults.",
+              "Differential protection is a major transformer protection scheme.",
+              "Buchholz relays are used in suitable oil-filled transformers.",
+              "Thermal and pressure devices supplement electrical protection."
+            ],
+            "exampleCode": "TRANSFORMER PROTECTION FUNCTION MAP\n\nInternal winding fault     → Differential protection\nWinding earth fault        → Restricted earth-fault protection\nOil decomposition         → Buchholz relay\nExternal short circuit    → Overcurrent backup\nOver-fluxing              → V/Hz protection\nWinding overheating       → Winding temperature protection\nOil overheating           → Oil temperature protection\nTank pressure rise        → Pressure-relief protection\n\nThe complete protection arrangement depends on transformer construction and rating.",
+            "quiz": [
+              {
+                "question": "Which protection is commonly used as primary protection for large power transformers?",
+                "options": [
+                  "Differential protection",
+                  "Reverse-power protection",
+                  "Under-frequency load shedding",
+                  "Rotor earth-fault protection"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Differential protection provides fast protection for faults inside the transformer protection zone."
+              },
+              {
+                "question": "Which device detects gas accumulation in suitable oil-filled transformers?",
+                "options": [
+                  "Buchholz relay",
+                  "Distance relay",
+                  "Negative-sequence relay",
+                  "Speed governor"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A Buchholz relay detects gas accumulation and oil surge in transformers with the appropriate conservator arrangement."
+              }
+            ]
+          },
+          {
+            "title": "Transformer Differential Protection",
+            "content": "Transformer differential protection compares the current entering and leaving the transformer protection zone. Under normal load and external fault conditions, the currents should balance after correcting for transformer ratio, winding connection and phase displacement.\n\nTransformer differential protection is more complex than simple generator differential protection because transformer currents change with the turns ratio and vector-group phase shift. CT ratios and relay compensation must be selected to produce comparable quantities on both sides.\n\nThree-phase transformer connections such as star-delta and delta-star introduce phase displacement. Traditional schemes may use CT connections to compensate for this shift. Numerical relays commonly perform ratio and phase compensation internally using configured transformer data.\n\nPercentage differential protection uses a restraint characteristic. This allows the relay to remain stable for external through-faults where high current may cause CT saturation or measurement mismatch. The relay operates when differential current exceeds the configured bias characteristic.\n\nTransformer energisation can produce magnetising inrush current. This current may be high even though no internal fault exists. Inrush current commonly contains a substantial second-harmonic component, so many differential relays use harmonic restraint or other inrush-detection methods to prevent unwanted tripping. Modern relays may also use waveform-based detection and additional logic.",
+            "keyPoints": [
+              "Differential protection detects internal transformer faults.",
+              "Transformer ratio compensation is necessary.",
+              "Vector-group phase displacement must be compensated.",
+              "Percentage restraint improves stability during external faults.",
+              "Magnetising inrush can cause unwanted differential current.",
+              "Second-harmonic restraint is a traditional inrush detection method."
+            ],
+            "exampleCode": "THREE-PHASE TRANSFORMER CURRENT EXAMPLE\n\nTransformer rating = 10 MVA\nHV voltage = 33 kV\nLV voltage = 11 kV\n\nHV line current:\nIHV = 10,000,000 / (√3 × 33,000)\nIHV ≈ 174.95 A\n\nLV line current:\nILV = 10,000,000 / (√3 × 11,000)\nILV ≈ 524.86 A\n\nThe relay must compensate for the approximately 3:1 line-current ratio and the transformer's vector-group phase displacement.\n\nFor a Y-Delta transformer, traditional CT connection arrangements may provide phase-shift compensation. Numerical relays generally perform compensation through configured vector-group settings.",
+            "quiz": [
+              {
+                "question": "Why is phase compensation required in transformer differential protection?",
+                "options": [
+                  "To account for transformer vector-group phase displacement",
+                  "To increase system frequency",
+                  "To eliminate the need for CTs",
+                  "To measure oil temperature"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Star-delta and delta-star connections introduce phase displacement that must be compensated before comparing currents."
+              },
+              {
+                "question": "Transformer magnetising inrush current commonly contains a high proportion of:",
+                "options": [
+                  "Second harmonic",
+                  "Only fifth harmonic",
+                  "Only third harmonic",
+                  "Zero-frequency mechanical energy"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Second-harmonic restraint has traditionally been used to distinguish magnetising inrush from internal fault current."
+              }
+            ]
+          },
+          {
+            "title": "Buchholz Relay and Restricted Earth-Fault Protection",
+            "content": "A Buchholz relay is a mechanical protection device installed in the pipe connecting the main tank and conservator of certain oil-filled transformers. It responds to gas accumulation and sudden oil movement caused by internal faults.\n\nSmall internal faults may decompose transformer oil and insulation, generating gas that accumulates in the relay chamber. Gas accumulation can operate an alarm contact. A more severe internal fault can produce a rapid oil surge towards the conservator, causing the relay to operate its trip contact.\n\nThe Buchholz relay is generally applicable to transformers with a conservator arrangement and is not suitable for every transformer construction. Sealed-tank transformers may use other pressure and gas-detection arrangements.\n\nRestricted earth-fault protection is a sensitive protection scheme for earth faults within a defined transformer winding zone. It compares residual current derived from phase CTs with neutral CT current. Under normal conditions and for faults outside the protected zone, the compensated quantities balance. An internal earth fault produces a differential quantity.\n\nREF protection can provide more sensitive earth-fault detection than general transformer differential protection for faults close to the neutral point, depending on grounding and CT arrangements. It must be configured with correct polarity, CT ratios and stabilising or numerical relay characteristics.",
+            "keyPoints": [
+              "Buchholz relays are installed in the oil pipe between tank and conservator.",
+              "Gas accumulation can indicate an incipient internal fault.",
+              "Oil surge can indicate a severe internal fault.",
+              "Buchholz protection is not suitable for every transformer construction.",
+              "REF protection detects earth faults inside a restricted winding zone.",
+              "Correct phase CT and neutral CT connections are essential."
+            ],
+            "exampleCode": "BUCHHOLZ RELAY RESPONSE\n\nCondition 1: Incipient internal fault\nOil and insulation decompose → gas accumulates → relay alarm operates.\n\nCondition 2: Severe internal fault\nRapid gas generation → oil surge towards conservator → relay trip operates.\n\nREF PRINCIPLE\n\nResidual phase current = IA + IB + IC\nNeutral CT current = IN\n\nThe relay evaluates the difference between the compensated residual and neutral quantities.\n\nFor a healthy protected zone, the quantities approximately balance.\nFor an internal earth fault, an operating differential quantity appears.",
+            "quiz": [
+              {
+                "question": "What does gas accumulation in a Buchholz relay commonly indicate?",
+                "options": [
+                  "An incipient internal transformer fault",
+                  "Normal transformer cooling",
+                  "High generator speed",
+                  "A transmission-line distance fault"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Gas accumulation can result from decomposition of oil or insulation caused by an internal transformer fault."
+              },
+              {
+                "question": "Restricted earth-fault protection is designed to detect:",
+                "options": [
+                  "Earth faults within a defined transformer winding zone",
+                  "Only high-frequency switching noise",
+                  "Rotor overspeed",
+                  "External ambient temperature changes"
+                ],
+                "correctAnswer": 0,
+                "explanation": "REF protection compares phase residual and neutral current to detect earth faults inside its restricted zone."
+              }
+            ]
+          },
+          {
+            "title": "Overcurrent, Over-Fluxing and Thermal Protection",
+            "content": "Overcurrent protection provides backup for transformer internal faults and protection against certain external faults and overload conditions. It is normally coordinated with downstream feeder protection so that the nearest protective device operates first. Transformer differential protection remains the principal fast protection for internal faults in many large transformer installations.\n\nOver-fluxing occurs when the ratio of voltage to frequency becomes excessive. Magnetic flux in the core is approximately proportional to V/f for a given winding and sinusoidal supply. High voltage, low frequency or both can increase flux density beyond the acceptable operating region.\n\nExcessive flux can cause core saturation, increased magnetising current, stray flux, local heating and damage to structural components. A volts-per-hertz relay monitors the V/f condition and may provide alarm and trip stages according to the transformer's capability.\n\nThermal protection monitors oil and winding temperatures. Oil temperature devices measure bulk oil temperature, while winding temperature indicators estimate or measure winding hot-spot conditions depending on the design. Cooling-system alarms may also monitor fan and pump operation.\n\nOverload protection should account for transformer thermal capability, ambient temperature, cooling mode and loading duration. A short-duration overload may be permissible under specified conditions, but sustained excessive loading can accelerate insulation ageing. Protection and monitoring should therefore be coordinated with the transformer loading guide and manufacturer data.",
+            "keyPoints": [
+              "Overcurrent protection provides backup and overload protection.",
+              "V/f is an important indicator of transformer core flux.",
+              "Low frequency at normal voltage can cause over-fluxing.",
+              "Over-fluxing can cause saturation and excessive heating.",
+              "Oil and winding temperature protection monitor thermal conditions.",
+              "Overload limits depend on duration, ambient temperature and cooling."
+            ],
+            "exampleCode": "VOLTAGE-TO-FREQUENCY CHECK\n\nRated voltage = 11 kV\nRated frequency = 50 Hz\n\nNormal ratio:\nV/f = 11000 / 50\nV/f = 220 V/Hz\n\nAbnormal condition:\nVoltage = 11 kV\nFrequency = 45 Hz\n\nV/f = 11000 / 45\nV/f ≈ 244.44 V/Hz\n\nPercentage increase:\n[(244.44 - 220) / 220] × 100\n≈ 11.11%\n\nThe actual protection threshold and time characteristic must be based on transformer design limits and manufacturer information.",
+            "quiz": [
+              {
+                "question": "Over-fluxing in a transformer is mainly associated with an excessive:",
+                "options": [
+                  "Voltage-to-frequency ratio",
+                  "Oil colour difference",
+                  "Shaft speed",
+                  "Power factor angle only"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Core flux is approximately proportional to V/f, so an excessive ratio can cause saturation."
+              },
+              {
+                "question": "Which protection function monitors transformer thermal condition?",
+                "options": [
+                  "Winding and oil temperature protection",
+                  "Distance protection only",
+                  "Reverse-power protection",
+                  "Rotor earth-fault protection"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Temperature devices monitor oil and winding thermal conditions to prevent overheating."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Transmission Line Protection",
+        "description": "Overcurrent, earth-fault, directional, distance and differential protection, communication-assisted schemes and auto-reclosing",
+        "pages": [
+          {
+            "title": "Transmission Line Faults and Protection Selection",
+            "content": "Transmission lines connect generating stations, substations and major load centres. They are exposed to lightning, wind, pollution, vegetation, insulation failure, conductor damage and switching disturbances. Protection must detect line faults quickly and isolate the affected section while maintaining network stability.\n\nDistribution feeders commonly use overcurrent and earth-fault protection. Radial networks are often protected using time-graded relays because fault current normally flows from the source towards the load. Interconnected and ring networks may require directional elements because fault current can flow from multiple directions.\n\nHigh-voltage transmission lines commonly use distance protection, line differential protection or communication-assisted protection schemes. Distance protection estimates apparent impedance to the fault. Line differential protection compares current measurements at both line ends. Pilot protection uses communication channels to exchange information between terminals.\n\nProtection selection depends on line voltage, length, network configuration, source strength, fault resistance, communication availability and stability requirements. Some schemes are designed to clear faults at both ends without intentional delay, while backup zones and time delays provide additional coverage.\n\nLine protection must also consider power swings, load encroachment, weak infeed conditions, evolving faults and single-pole or three-pole tripping requirements. The final scheme is selected through system studies and coordination analysis.",
+            "keyPoints": [
+              "Transmission lines are exposed to lightning and environmental faults.",
+              "Radial feeders commonly use time-graded overcurrent protection.",
+              "Ring networks may require directional protection.",
+              "Distance protection estimates apparent impedance.",
+              "Line differential protection compares terminal currents.",
+              "Communication-assisted schemes coordinate both line ends."
+            ],
+            "exampleCode": "LINE PROTECTION SELECTION\n\nRadial distribution feeder:\nOvercurrent relay + earth-fault relay\n\nInterconnected feeder:\nDirectional overcurrent relay + coordinated backup\n\nHigh-voltage transmission line:\nDistance protection or line differential protection\n\nImportant checks:\n1. Maximum and minimum fault current\n2. Fault resistance\n3. Source impedance at both terminals\n4. CT and VT accuracy\n5. Relay coordination and breaker time\n6. Communication-channel availability",
+            "quiz": [
+              {
+                "question": "Which protection method is widely used for high-voltage transmission lines?",
+                "options": [
+                  "Distance protection",
+                  "Buchholz protection",
+                  "Rotor earth-fault protection",
+                  "Transformer oil-temperature protection"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Distance protection is widely used on transmission lines because it estimates fault impedance and provides zone-based coverage."
+              },
+              {
+                "question": "Why are directional relays useful in interconnected networks?",
+                "options": [
+                  "Fault current may flow in more than one direction",
+                  "They measure oil level",
+                  "They increase conductor resistance",
+                  "They remove the need for circuit breakers"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Directional elements identify the direction of fault current and improve selectivity in networks with multiple sources."
+              }
+            ]
+          },
+          {
+            "title": "Distance Relay Zones and Characteristics",
+            "content": "A distance relay uses voltage and current signals to estimate the apparent impedance between the relay location and a fault. For a transmission line with approximately uniform impedance per unit length, the measured impedance is related to the distance from the relay to the fault.\n\nDistance protection is normally arranged in zones. Zone 1 provides fast protection for a major portion of the protected line and is commonly set short of the remote bus to avoid overreach caused by measurement errors and operating conditions. Zone 2 covers the remaining portion of the line and part of the next section with a suitable time delay. Zone 3 may provide additional remote backup with a longer delay.\n\nThe actual reach settings depend on line impedance, adjacent line configuration, source impedance, mutual coupling and coordination with neighbouring protection. The commonly described zone percentages are only starting concepts, not universal settings.\n\nDistance relay characteristics include impedance, reactance and mho types. A mho characteristic is inherently directional in its traditional form and is widely used for transmission-line distance protection. Modern numerical relays may use quadrilateral and other configurable characteristics to improve fault-resistance coverage.\n\nDistance relays can be affected by fault resistance, power swings, load encroachment, series compensation and weak infeed. Settings must be validated through network studies, relay coordination and commissioning tests.",
+            "keyPoints": [
+              "Distance relays calculate apparent impedance using voltage and current.",
+              "Line impedance is related to electrical distance.",
+              "Zone 1 provides fast primary protection.",
+              "Zone 2 and Zone 3 provide extended and backup coverage.",
+              "Mho and quadrilateral are common distance characteristics.",
+              "Fault resistance and power swings can affect relay operation."
+            ],
+            "exampleCode": "APPARENT IMPEDANCE EXAMPLE\n\nMeasured phase voltage = 66 kV line-to-line\nFor a simplified phase calculation:\nVphase = 66000 / √3\nVphase ≈ 38105 V\n\nMeasured phase current = 500 A\n\nAssume a simplified single-phase impedance calculation:\nZapp = Vphase / Iphase\nZapp = 38105 / 500\nZapp ≈ 76.21 Ω\n\nThe relay compares the measured impedance with its configured reach characteristic. Actual distance protection calculations use appropriate phase and earth-fault loops, compensation factors and relay algorithms.",
+            "quiz": [
+              {
+                "question": "Zone 1 of a distance relay is generally designed to provide:",
+                "options": [
+                  "Fast primary protection for most of the protected line",
+                  "Only transformer temperature protection",
+                  "Generator reverse-power protection",
+                  "Long-delay protection for every network component"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Zone 1 normally provides fast primary protection for a major portion of the protected transmission line."
+              },
+              {
+                "question": "Which quantity is central to distance relay operation?",
+                "options": [
+                  "Apparent impedance",
+                  "Oil pressure",
+                  "Rotor temperature",
+                  "Fuel consumption"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Distance relays use the voltage-to-current relationship to estimate apparent impedance to the fault."
+              }
+            ]
+          },
+          {
+            "title": "Line Differential and Communication-Assisted Protection",
+            "content": "Line differential protection compares currents measured at both ends of a transmission line. Under normal conditions and for external faults, the current entering one end should approximately match the current leaving the other end after considering current direction and any compensation requirements.\n\nFor an internal line fault, current enters the protected section from one or both terminals and the measured current balance is disturbed. A differential relay detects the resulting operating current and trips the relevant line breakers.\n\nThe two terminal measurements must be exchanged through a reliable communication channel. Fibre-optic communication is commonly used because it provides high bandwidth and good immunity to electromagnetic interference. Communication latency, channel asymmetry, data integrity and channel failure supervision are important design considerations.\n\nCommunication-assisted distance protection uses permissive or blocking signals to coordinate relays at opposite ends. In a permissive scheme, one terminal may send a permission signal when its relay detects a fault in the appropriate direction. In a blocking scheme, a signal can prevent tripping for faults outside the protected line.\n\nPilot protection can provide fast fault clearance across the complete protected line. However, the scheme must be designed for channel failure, weak infeed, evolving faults and terminal breaker operation. Backup distance and overcurrent protection remain important.",
+            "keyPoints": [
+              "Line differential protection compares current at both terminals.",
+              "Internal faults create a differential current.",
+              "Fibre optics are commonly used for communication.",
+              "Permissive schemes exchange permission to trip.",
+              "Blocking schemes prevent unwanted tripping for external faults.",
+              "Communication failure requires suitable backup protection."
+            ],
+            "exampleCode": "LINE DIFFERENTIAL EXAMPLE\n\nCurrent entering terminal A = 700 A\nCurrent leaving terminal B = 690 A\n\nDifference under normal or external-fault conditions:\nIdiff = |700 - 690|\nIdiff = 10 A\n\nInternal fault example:\nCurrent contribution from terminal A = 1200 A\nCurrent contribution from terminal B = 900 A\n\nFor a consistent reference direction, the relay evaluates the sum of currents entering the protected zone. Illustrative differential magnitude = 1200 + 900 = 2100 A.\n\nThe relay applies its configured differential and restraint logic before tripping.",
+            "quiz": [
+              {
+                "question": "What is compared in line differential protection?",
+                "options": [
+                  "Currents measured at both line terminals",
+                  "Oil temperatures at both substations",
+                  "Generator rotor speeds",
+                  "Tower heights"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Line differential protection evaluates the current balance at the two ends of the protected transmission line."
+              },
+              {
+                "question": "Which communication medium is commonly used for modern line differential schemes?",
+                "options": [
+                  "Fibre-optic cable",
+                  "Mechanical shaft",
+                  "Transformer oil pipe",
+                  "Cooling-water pipe"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Fibre-optic links provide reliable, high-speed communication for exchanging terminal measurements."
+              }
+            ]
+          },
+          {
+            "title": "Auto-Reclosing and Earth-Fault Protection",
+            "content": "Many overhead-line faults are transient. Lightning flashover, temporary contact with vegetation and brief insulation disturbances may disappear after the line is disconnected for a short period. Auto-reclosing automatically closes the circuit breaker again after a configured dead time.\n\nWhen a line fault is detected, the protection relay trips the breaker. The auto-reclose logic waits for the required dead time and checks the selected interlocking and system conditions before issuing a close command. If the fault has cleared, normal operation is restored. If the fault remains, the line protection trips again and the breaker may be locked out according to the selected sequence.\n\nSingle-pole auto-reclosing may be used on suitable high-voltage transmission lines where only the faulted phase is opened. Three-pole auto-reclosing opens all three phases. Selection depends on system stability, line configuration, fault type and equipment capability.\n\nEarth-fault protection may use residual current, neutral displacement, directional earth-fault elements or distance relay earth loops. The appropriate scheme depends on system grounding and the magnitude of earth-fault current.\n\nAuto-reclosing must be coordinated with line protection, synchronism-check functions, breaker operating capability and transient recovery voltage requirements. It is not suitable for every circuit or fault condition. Transformer and cable circuits often require different reclosing policies from overhead transmission lines.",
+            "keyPoints": [
+              "Auto-reclosing restores supply after suitable transient faults.",
+              "A dead time is provided between trip and reclose.",
+              "Persistent faults cause another trip and possible lockout.",
+              "Single-pole and three-pole reclosing are different schemes.",
+              "Synchronism and interlocking conditions may be required.",
+              "Reclosing policy depends on line type and system stability."
+            ],
+            "exampleCode": "ILLUSTRATIVE SINGLE-SHOT AUTO-RECLOSE SEQUENCE\n\n1. Line fault occurs.\n2. Line protection detects the fault.\n3. Circuit breaker trips.\n4. Auto-reclose timer starts.\n5. Configured dead time expires.\n6. Synchronism and interlocking conditions are checked if required.\n7. Breaker receives a close command.\n8. If the fault has cleared, the line remains in service.\n9. If the fault persists, protection trips again and the breaker may lock out.\n\nTiming example:\nDead time = 0.8 seconds\nThis is an illustrative setting only; actual values depend on system and breaker requirements.",
+            "quiz": [
+              {
+                "question": "Why is auto-reclosing commonly used on overhead transmission lines?",
+                "options": [
+                  "Many overhead-line faults are transient",
+                  "Every fault is permanent",
+                  "It increases transformer turns",
+                  "It removes the need for line relays"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Many overhead-line flashovers disappear after a brief interruption, allowing supply to be restored by reclosing."
+              },
+              {
+                "question": "What happens if a fault remains after an unsuccessful reclose?",
+                "options": [
+                  "The protection trips again and may lock out the breaker",
+                  "The relay automatically increases line voltage",
+                  "The CT becomes a VT",
+                  "The fault is ignored permanently"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A persistent fault causes another protective trip and may result in lockout to prevent repeated energisation."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Busbar and Power System Protection",
+        "description": "Busbar differential protection, breaker-failure protection, under-frequency load shedding, power-system stability and wide-area monitoring",
+        "pages": [
+          {
+            "title": "Busbar Protection Fundamentals",
+            "content": "A busbar is a common electrical conductor or assembly of conductors used to connect incoming and outgoing circuits in a substation or switchboard. Several feeders, transformers and generators may be connected to the same busbar. A busbar fault can therefore involve a large number of connected sources and circuits.\n\nAlthough busbar faults are relatively uncommon, they can be severe because the busbar may be connected to several sources. A fault can produce high current, extensive equipment damage and widespread loss of supply if not cleared quickly.\n\nBusbar differential protection is widely used for important substations. CTs are installed on all circuits connected to the protected bus section. The relay compares the currents entering and leaving the busbar zone. Under normal conditions and for external faults, the algebraic sum of currents should be approximately zero after correct polarity and ratio compensation.\n\nAn internal busbar fault produces an imbalance and the differential relay trips the relevant breakers connected to the affected bus section. Modern numerical schemes can accommodate multiple bus sections, bus couplers, isolator status and changing substation configurations.\n\nBusbar protection must be stable for external faults, especially when CT saturation occurs. High-impedance and low-impedance differential schemes are commonly used. The selected method depends on CT characteristics, system configuration and protection requirements.",
+            "keyPoints": [
+              "Busbars connect multiple circuits in a substation.",
+              "Busbar faults can produce severe system disturbances.",
+              "Differential protection compares currents from all connected circuits.",
+              "The normal algebraic current sum is approximately zero.",
+              "Internal faults create differential current.",
+              "Bus-section and bus-coupler status are important for numerical schemes."
+            ],
+            "exampleCode": "BUSBAR CURRENT BALANCE\n\nIncoming current = 1200 A\nOutgoing feeder 1 = 500 A\nOutgoing feeder 2 = 400 A\nOutgoing feeder 3 = 300 A\n\nAlgebraic balance:\n1200 - 500 - 400 - 300 = 0 A\n\nThe busbar is balanced for this simplified current-flow example.\n\nInternal fault example:\nIncoming current = 1500 A\nOutgoing feeder total = 900 A\n\nDifferential imbalance = 1500 - 900\nDifferential imbalance = 600 A\n\nThe actual relay uses CT inputs, topology information and its differential characteristic to decide whether to trip.",
+            "quiz": [
+              {
+                "question": "Which protection is commonly used for important busbars?",
+                "options": [
+                  "Differential protection",
+                  "Buchholz protection",
+                  "Reverse-power protection",
+                  "Rotor earth-fault protection"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Busbar differential protection detects current imbalance caused by internal faults in the busbar zone."
+              },
+              {
+                "question": "Under healthy conditions, the algebraic sum of busbar zone currents is approximately:",
+                "options": [
+                  "Zero",
+                  "Infinite",
+                  "Equal to frequency",
+                  "Equal to oil pressure"
+                ],
+                "correctAnswer": 0,
+                "explanation": "With correct CT polarity and current reference directions, incoming and outgoing currents balance under normal conditions."
+              }
+            ]
+          },
+          {
+            "title": "High-Impedance and Low-Impedance Busbar Protection",
+            "content": "High-impedance differential protection uses a high-impedance relay circuit to improve stability during external faults. The CTs connected to the scheme must have suitable characteristics and matching requirements. During an external fault, CT saturation can create spill current, but the scheme is designed so that the resulting voltage remains below the relay operating threshold under specified conditions.\n\nA stabilising resistor is commonly used in high-impedance schemes. A suitable voltage-limiting device may be provided to protect the relay circuit against excessive voltage. The scheme requires careful CT selection, secondary wiring design and commissioning checks.\n\nLow-impedance busbar differential protection uses numerical or electromechanical percentage differential principles. It compares measured current quantities and applies restraint or bias logic to maintain stability during external faults and CT saturation.\n\nModern numerical busbar protection can support multiple bus sections, transfer bus arrangements and changing isolator configurations. It uses disconnector status and topology logic to assign CT currents to the correct protection zone.\n\nBoth approaches require dependable CT circuits and correct busbar configuration. Incorrect isolator status, wiring errors, CT saturation and failure to account for bus coupler operation can affect protection performance.",
+            "keyPoints": [
+              "High-impedance schemes use a high-impedance differential circuit.",
+              "A stabilising resistor helps maintain stability during external faults.",
+              "CT selection and secondary wiring are important.",
+              "Low-impedance schemes use differential and restraint logic.",
+              "Numerical schemes can adapt to multiple busbar configurations.",
+              "Isolator status determines the correct protection zone assignment."
+            ],
+            "exampleCode": "SIMPLIFIED BUSBAR SCHEME COMPARISON\n\nHIGH-IMPEDANCE SCHEME\nCT secondary circuits → Stabilising resistor → High-impedance relay element\n\nMain design concern:\nMaintain stability for external faults and CT saturation.\n\nLOW-IMPEDANCE SCHEME\nCT inputs → Numerical current compensation → Differential/restraint calculation → Trip logic\n\nMain design concern:\nCorrect CT ratio, polarity, zone selection and busbar topology.\n\nThe final circuit design and settings must follow the relay manufacturer's application guide and system study.",
+            "quiz": [
+              {
+                "question": "What is one important purpose of a stabilising resistor in high-impedance differential protection?",
+                "options": [
+                  "To improve stability during external faults",
+                  "To increase generator speed",
+                  "To reduce system frequency",
+                  "To provide transformer cooling"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The stabilising resistor helps prevent unwanted operation caused by spill voltage during external faults and CT saturation."
+              },
+              {
+                "question": "Modern numerical busbar protection may use which information to assign CT currents to protection zones?",
+                "options": [
+                  "Isolator and disconnector status",
+                  "Ambient humidity only",
+                  "Turbine fuel pressure",
+                  "Generator shaft diameter"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Substation topology information allows numerical busbar schemes to identify which circuits belong to each bus section."
+              }
+            ]
+          },
+          {
+            "title": "Breaker-Failure Protection and Under-Frequency Load Shedding",
+            "content": "Breaker-failure protection is used when a circuit breaker does not interrupt current after receiving a trip command. The failure may be caused by a mechanical problem, trip-coil failure, loss of DC supply, wiring fault or an interruption mechanism problem.\n\nAfter a protection relay issues a trip command, breaker-failure logic starts a timer and checks whether current has disappeared or breaker auxiliary contacts indicate that the breaker has opened. If current persists beyond the configured time, the scheme declares breaker failure and trips additional breakers to isolate the fault from the remaining sources.\n\nUnder-frequency load shedding protects the power system when generation becomes insufficient to meet demand. A sudden loss of generation or an increase in load creates an active-power imbalance. The system frequency begins to fall because the rotating machines release stored kinetic energy while the generation deficit remains.\n\nUnder-frequency relays monitor frequency and may disconnect selected loads in stages. The stages are coordinated using frequency thresholds, time delays and load priorities. Load shedding aims to restore the generation-demand balance before frequency falls to a level that could cause widespread generator or system disconnection.\n\nUnder-frequency load shedding must be coordinated with generator governors, turbine protection, frequency response, reserve generation and system restoration procedures. Actual settings are determined by grid studies and the relevant grid code.",
+            "keyPoints": [
+              "Breaker-failure protection detects unsuccessful breaker interruption.",
+              "Persistent current after a trip command can initiate breaker-failure logic.",
+              "Breaker-failure schemes trip additional breakers to isolate the fault.",
+              "Generation deficit causes system frequency to fall.",
+              "Under-frequency load shedding disconnects selected loads in stages.",
+              "Settings depend on grid studies and operating requirements."
+            ],
+            "exampleCode": "BREAKER-FAILURE LOGIC\n\n1. Main protection sends trip command.\n2. Breaker-failure timer starts.\n3. Current and breaker status are monitored.\n4. Breaker opens successfully → breaker-failure logic resets.\n5. Current persists beyond the specified time → breaker failure is declared.\n6. Adjacent breakers are tripped to isolate the fault.\n\nUNDER-FREQUENCY LOAD SHEDDING EXAMPLE\n\nStage 1: Frequency reaches a configured threshold → disconnect selected non-critical load.\nStage 2: Frequency continues falling → disconnect additional load.\nStage 3: Further decline → initiate additional predefined load shedding.\n\nThresholds and percentages must be taken from the applicable grid-code and system-study settings, not assumed from this example.",
+            "quiz": [
+              {
+                "question": "Breaker-failure protection operates when:",
+                "options": [
+                  "A breaker fails to interrupt current after a trip command",
+                  "A breaker carries normal rated current",
+                  "A transformer is operating at no load",
+                  "A generator is operating at rated speed"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Breaker-failure protection detects unsuccessful breaker operation and trips additional breakers to isolate the fault."
+              },
+              {
+                "question": "Under-frequency load shedding is mainly used when:",
+                "options": [
+                  "Generation is insufficient for the connected load",
+                  "Generation greatly exceeds load",
+                  "Transformer oil is cold",
+                  "The busbar voltage is always zero"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A generation deficit causes system frequency to fall, and staged load shedding helps restore the active-power balance."
+              }
+            ]
+          },
+          {
+            "title": "Power System Stability and Wide-Area Protection",
+            "content": "Power system stability is the ability of an interconnected electrical system to maintain an acceptable operating condition after a disturbance. Disturbances include short circuits, generator trips, line outages, sudden load changes and loss of important transmission paths.\n\nRotor-angle stability concerns the ability of synchronous generators to remain in synchronism. A severe fault can disturb the balance between mechanical input and electrical output, causing generator rotor angles to accelerate or decelerate. Fast fault clearance helps reduce the disturbance and improve the chance of maintaining synchronism.\n\nFrequency stability is concerned with maintaining system frequency following a generation-demand imbalance. Voltage stability concerns the ability to maintain acceptable bus voltages as load and network conditions change. Protection, control and system operation must work together to maintain these stability requirements.\n\nPhasor Measurement Units, or PMUs, measure voltage and current phasors using a common time reference. Time-synchronised measurements from different substations help operators observe system-wide conditions, oscillations and disturbances. Wide-area monitoring systems can use PMU information to support situational awareness and selected protection or control functions.\n\nSupervisory Control and Data Acquisition, or SCADA, provides monitoring and control of substations and power-system equipment. Intelligent electronic devices and communication networks support automation. Wide-area protection must account for communication reliability, cybersecurity, time synchronisation, data quality and fail-safe operation.",
+            "keyPoints": [
+              "Power system stability concerns acceptable operation after disturbances.",
+              "Rotor-angle stability relates to synchronous generator synchronism.",
+              "Frequency stability relates to generation-demand balance.",
+              "Voltage stability concerns maintaining acceptable bus voltages.",
+              "PMUs provide time-synchronised phasor measurements.",
+              "SCADA supports remote monitoring and control.",
+              "Wide-area protection depends on reliable communication and data."
+            ],
+            "exampleCode": "PMU AND WIDE-AREA MONITORING\n\nSubstation A PMU:\nVoltage phasor + current phasor + time reference\n\nSubstation B PMU:\nVoltage phasor + current phasor + time reference\n\nWide-area monitoring system:\n1. Receives synchronised measurements.\n2. Compares voltage angles and magnitudes.\n3. Observes frequency and oscillation behaviour.\n4. Identifies abnormal system trends.\n5. Provides information to operators and approved control applications.\n\nSCADA FUNCTION EXAMPLE\nRemote measurement → Control centre display → Operator decision → Permitted control command → Field equipment response.",
+            "quiz": [
+              {
+                "question": "What is the main purpose of a PMU?",
+                "options": [
+                  "To measure time-synchronised voltage and current phasors",
+                  "To cool transformer windings",
+                  "To interrupt fault current mechanically",
+                  "To measure turbine fuel consumption"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A PMU measures electrical phasors using a common time reference, supporting wide-area monitoring."
+              },
+              {
+                "question": "Rotor-angle stability is concerned with:",
+                "options": [
+                  "Maintaining synchronism between generators",
+                  "Transformer oil circulation",
+                  "Circuit-breaker contact material",
+                  "Conductor colour"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Rotor-angle stability describes the ability of synchronous machines to remain in synchronism following disturbances."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      {
+        "question": "What is power system protection?",
+        "answer": "Power system protection detects faults and abnormal operating conditions and initiates isolation of the affected equipment to minimise damage, protect people and maintain continuity of supply.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What are the main components of a protection system?",
+        "answer": "The main components include CTs, VTs, protective relays, trip circuits, auxiliary DC supply, circuit breakers and communication or monitoring equipment where required.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between symmetrical and unsymmetrical faults?",
+        "answer": "A symmetrical fault affects all three phases equally, such as a three-phase short circuit. Unsymmetrical faults affect phases unequally, such as single line-to-ground, line-to-line and double line-to-ground faults.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why are protection zones designed to overlap?",
+        "answer": "Overlapping protection zones avoid unprotected sections at boundaries, especially around circuit breakers, ensuring that every part of the power system is covered.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between primary and backup protection?",
+        "answer": "Primary protection is the main scheme intended to clear faults in its zone quickly and selectively. Backup protection operates if the primary relay or associated circuit breaker fails.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between a CT and a VT?",
+        "answer": "A current transformer is connected in series and provides a reduced current signal. A voltage transformer is connected across the system and provides a reduced voltage signal for measurement and protection.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why should a CT secondary never be left open while energised?",
+        "answer": "An open CT secondary can develop a dangerously high voltage, which can damage insulation and create an electric shock hazard.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What are the important characteristics of protective relays?",
+        "answer": "Important characteristics include selectivity, sensitivity, speed, reliability, stability, accuracy and adequate coordination with other protective devices.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is relay pickup current?",
+        "answer": "Pickup current is the current threshold at which an overcurrent relay begins to operate according to its configured characteristic.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between instantaneous and inverse-time overcurrent protection?",
+        "answer": "Instantaneous protection has no intentional operating delay once pickup is exceeded. Inverse-time protection operates faster as the current increases above the pickup level.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is differential protection?",
+        "answer": "Differential protection compares the currents entering and leaving a defined equipment zone. A significant imbalance indicates an internal fault and can initiate tripping.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why is percentage restraint used in differential relays?",
+        "answer": "Percentage restraint improves stability during external faults and measurement errors, including CT mismatch and saturation, while maintaining sensitivity to internal faults.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is distance protection?",
+        "answer": "Distance protection calculates apparent impedance from measured voltage and current. Since transmission-line impedance is related to length, the relay can estimate whether a fault is within its configured protection zone.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the function of a numerical relay?",
+        "answer": "A numerical relay uses digital sampling and software algorithms to perform protection, measurement, monitoring, event recording and communication functions.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why is IEC 61850 important?",
+        "answer": "IEC 61850 provides standardised data models and communication services for substation automation and communication between intelligent electronic devices.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why is generator differential protection required?",
+        "answer": "It detects internal phase faults within the generator stator winding zone by comparing currents measured at the boundaries of the protected winding.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is negative-sequence protection in a generator?",
+        "answer": "It detects unbalanced current conditions that produce a reverse-rotating magnetic field and induce double-frequency currents in rotor components, causing dangerous heating.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is reverse-power protection?",
+        "answer": "Reverse-power protection detects active power flowing from the electrical grid into a generator. It protects against sustained motoring when the prime mover loses its mechanical input.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What happens when a synchronous generator loses excitation?",
+        "answer": "The generator may absorb reactive power from the grid, experience rotor and stator heating and approach an unstable operating condition. Loss-of-excitation protection detects this condition.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the function of a Buchholz relay?",
+        "answer": "A Buchholz relay detects gas accumulation and rapid oil movement caused by internal faults in suitable oil-filled transformers with a conservator arrangement.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why is second-harmonic restraint used in transformer differential protection?",
+        "answer": "Transformer energisation can produce magnetising inrush current with substantial second-harmonic content. Harmonic restraint helps distinguish inrush from internal fault current and prevents unwanted tripping.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is restricted earth-fault protection?",
+        "answer": "REF protection detects earth faults within a defined transformer winding zone by comparing residual phase current with neutral current. It can provide sensitive earth-fault detection.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is transformer over-fluxing?",
+        "answer": "Over-fluxing occurs when the voltage-to-frequency ratio becomes excessive, increasing core flux density and potentially causing saturation, excessive magnetising current and heating.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why is distance protection used on transmission lines?",
+        "answer": "Distance protection estimates the apparent impedance between the relay and the fault. It provides fast zone-based protection and can also provide delayed backup coverage.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the purpose of Zone 1 in distance protection?",
+        "answer": "Zone 1 normally provides fast primary protection for a major portion of the protected line. Its reach is generally set short of the remote bus to avoid unwanted overreach.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is line differential protection?",
+        "answer": "Line differential protection compares current measurements at both ends of a transmission line. An imbalance caused by an internal line fault causes the relay to trip the line breakers.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is auto-reclosing?",
+        "answer": "Auto-reclosing automatically closes a circuit breaker after a configured dead time following a protective trip. It is useful for restoring overhead lines after transient faults.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why is busbar differential protection important?",
+        "answer": "Busbars connect multiple circuits and can receive fault current from several sources. Differential protection detects internal busbar faults and trips the associated breakers to isolate the affected section.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is breaker-failure protection?",
+        "answer": "Breaker-failure protection detects when a circuit breaker fails to interrupt current after a trip command. It then trips additional breakers to isolate the fault.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is under-frequency load shedding?",
+        "answer": "Under-frequency load shedding disconnects selected loads in stages when system frequency falls because generation is insufficient to meet demand. It helps restore power balance and prevent system collapse.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a PMU?",
+        "answer": "A Phasor Measurement Unit measures voltage and current phasors using a common time reference. Its synchronised measurements support wide-area monitoring and system analysis.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the role of SCADA in power system protection and operation?",
+        "answer": "SCADA provides remote monitoring, measurement, alarm reporting and control of substations and power-system equipment. It helps operators supervise the network and respond to abnormal conditions.",
+        "difficulty": "intermediate"
+      }
+    ]
+  }
+}

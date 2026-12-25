@@ -1,0 +1,1435 @@
+
+{
+  "eee-electrical-measurements": {
+    "subtitle": "Electrical Measurements, Measuring Instruments, Sensors and Industrial Instrumentation",
+    "chapters": [
+      {
+        "title": "Fundamentals of Electrical Measurements",
+        "description": "Measurement principles, standards, accuracy, precision and measurement errors",
+        "pages": [
+          {
+            "title": "Introduction to Electrical Measurements",
+            "content": "Electrical measurement is the process of determining the magnitude of electrical quantities such as voltage, current, resistance, power, energy, frequency and power factor. Measurements are essential in electrical engineering for testing equipment, monitoring power systems, evaluating machine performance and ensuring electrical safety.\n\nA measurement system compares an unknown quantity with an established reference. The result is expressed using a numerical value and an appropriate unit. For example, voltage is expressed in volts, current in amperes and resistance in ohms.\n\nElectrical measurements can be classified as direct and indirect measurements. In direct measurement, an instrument displays the quantity being measured directly. A voltmeter displaying 230 V is an example. In indirect measurement, the desired quantity is calculated from other measured quantities. For example, resistance can be calculated using Ohm's law when voltage and current are known.\n\nMeasurements may also be classified as analog or digital. Analog instruments indicate values through a continuously varying pointer or signal, while digital instruments display numerical readings.",
+            "keyPoints": [
+              "Electrical measurements determine voltage, current, resistance, power and energy",
+              "Direct measurement displays the required quantity directly",
+              "Indirect measurement calculates the quantity using other measurements",
+              "Analog instruments provide continuous indications",
+              "Digital instruments display numerical values",
+              "Measurement systems are essential for testing, monitoring and protection"
+            ],
+            "exampleCode": "Measured voltage = 24 V\nMeasured current = 2 A\nUsing Ohm's law:\nR = V / I\nR = 24 / 2\nR = 12 ohms\n\nThe resistance is determined indirectly from voltage and current measurements.",
+            "quiz": [
+              {
+                "question": "Which instrument is commonly used to measure electrical potential difference?",
+                "options": [
+                  "Ammeter",
+                  "Voltmeter",
+                  "Wattmeter",
+                  "Energy meter"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A voltmeter measures the potential difference between two points in an electrical circuit."
+              }
+            ]
+          },
+          {
+            "title": "Accuracy, Precision and Sensitivity",
+            "content": "Accuracy describes how close a measured value is to the true or accepted value. Precision describes how close repeated measurements are to one another. An instrument can produce highly repeatable readings but still have poor accuracy if it has a systematic calibration error.\n\nSensitivity is the ratio of the change in instrument output to the corresponding change in measured input. A highly sensitive instrument produces a relatively large output change for a small input change.\n\nResolution is the smallest change in input that an instrument can detect or display. A digital voltmeter displaying two decimal places generally has a different resolution from one displaying four decimal places, although the number of displayed digits alone does not guarantee accuracy.\n\nRepeatability refers to the ability of an instrument to produce similar results under the same operating conditions. Reproducibility considers consistency when measurement conditions, operators or instruments change.",
+            "keyPoints": [
+              "Accuracy indicates closeness to the true value",
+              "Precision indicates consistency among repeated readings",
+              "Sensitivity is output change divided by input change",
+              "Resolution is the smallest detectable or displayed change",
+              "Repeatability concerns measurements under the same conditions",
+              "A precise instrument is not necessarily accurate"
+            ],
+            "exampleCode": "True voltage = 100 V\nInstrument A readings: 99.9 V, 100.0 V, 100.1 V\nInstrument B readings: 97.0 V, 97.1 V, 97.0 V\n\nInstrument A is both close to the true value and consistent.\nInstrument B is consistent but has a systematic error.",
+            "quiz": [
+              {
+                "question": "Which term describes the closeness of repeated readings to one another?",
+                "options": [
+                  "Accuracy",
+                  "Precision",
+                  "Linearity",
+                  "Range"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Precision describes the consistency or closeness of repeated measurements."
+              }
+            ]
+          },
+          {
+            "title": "Measurement Errors and Their Classification",
+            "content": "Measurement error is the difference between a measured value and the true or accepted value. Errors affect the reliability of experimental results and must be understood before interpreting measurements.\n\nGross errors occur due to human mistakes, such as incorrect instrument connections, recording the wrong reading or selecting an incorrect range. Systematic errors occur in a predictable manner and may result from instrument defects, environmental conditions or measurement methods. Random errors are unpredictable variations caused by small changes in operating conditions and other influences.\n\nInstrumental errors may arise from calibration defects, friction, ageing components and incorrect zero adjustment. Environmental errors may be caused by temperature, humidity, vibration or electromagnetic interference. Observational errors can occur when a person reads an analog scale from an incorrect viewing angle.\n\nCalibration, correct instrument selection, repeated measurements and controlled environmental conditions help reduce measurement errors.",
+            "keyPoints": [
+              "Error = measured value − true value",
+              "Gross errors are commonly caused by human mistakes",
+              "Systematic errors follow a predictable pattern",
+              "Random errors vary unpredictably",
+              "Environmental conditions can affect instrument readings",
+              "Calibration helps identify and reduce systematic errors"
+            ],
+            "exampleCode": "True resistance = 50 ohms\nMeasured resistance = 52 ohms\nAbsolute error = 52 - 50 = 2 ohms\nPercentage error = (2 / 50) × 100\nPercentage error = 4%",
+            "quiz": [
+              {
+                "question": "A technician records 230 V as 320 V due to a writing mistake. This is:",
+                "options": [
+                  "Random error",
+                  "Gross error",
+                  "Environmental error",
+                  "Loading error"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Incorrect recording caused by human action is classified as a gross error."
+              }
+            ]
+          },
+          {
+            "title": "Measurement Standards and Calibration",
+            "content": "Measurement standards provide accepted references for comparing and verifying measured quantities. They ensure that measurements made in different laboratories and industries can be compared consistently.\n\nInternational standards are maintained through internationally recognized metrology organizations. National measurement laboratories maintain standards within individual countries. Primary standards provide the highest level of reference within a measurement hierarchy, while secondary and working standards are used for routine calibration and testing.\n\nCalibration is the process of comparing an instrument with a reference standard under specified conditions. It identifies measurement deviations and establishes the relationship between the instrument indication and the reference value. Calibration does not automatically repair an instrument; adjustment or repair may be required if the instrument is outside its acceptable limits.\n\nTraceability means that a measurement result can be related to recognized standards through a documented, unbroken chain of calibrations, each contributing to measurement uncertainty.",
+            "keyPoints": [
+              "Standards provide reference values for measurements",
+              "Primary standards provide high-level measurement references",
+              "Working standards are used for routine testing",
+              "Calibration compares an instrument with a reference",
+              "Traceability connects measurements to recognized standards",
+              "Calibration and instrument adjustment are different activities"
+            ],
+            "exampleCode": "Reference voltage = 10.000 V\nInstrument indication = 10.080 V\nDeviation = 10.080 - 10.000\nDeviation = +0.080 V\nPercentage deviation = (0.080 / 10.000) × 100\nPercentage deviation = 0.8%",
+            "quiz": [
+              {
+                "question": "What is the primary purpose of calibration?",
+                "options": [
+                  "To increase circuit current",
+                  "To compare an instrument with a reference standard",
+                  "To reduce supply frequency",
+                  "To increase instrument range automatically"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Calibration establishes the relationship between instrument indication and a known reference."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Analog Measuring Instruments",
+        "description": "Construction and operating principles of PMMC, moving-iron, electrodynamometer and induction instruments",
+        "pages": [
+          {
+            "title": "Permanent Magnet Moving Coil Instruments",
+            "content": "The Permanent Magnet Moving Coil instrument, commonly called PMMC, is widely used for measuring DC current and voltage. It consists of a lightweight moving coil placed in the magnetic field of a permanent magnet. The coil is mounted on a spindle and connected to a pointer. Control springs provide restoring torque, while damping is commonly achieved using eddy currents in the metallic former.\n\nWhen current flows through the coil, electromagnetic interaction produces a deflecting torque. The pointer moves until the deflecting torque is balanced by the controlling torque. For a uniform magnetic field, the deflection is proportional to the current through the coil, resulting in a uniform scale.\n\nPMMC instruments offer high sensitivity, good accuracy and low power consumption. However, a basic PMMC movement responds to DC. For AC measurements, a suitable rectifier arrangement is required, and the resulting indication depends on waveform characteristics and instrument calibration.",
+            "keyPoints": [
+              "PMMC instruments are primarily used for DC measurements",
+              "A permanent magnet produces the operating magnetic field",
+              "Deflection is proportional to coil current",
+              "Control springs provide restoring torque",
+              "Eddy-current damping provides quick settling",
+              "The basic PMMC scale is uniform"
+            ],
+            "exampleCode": "Deflecting torque: Td = N B I A\nWhere:\nN = Number of coil turns\nB = Magnetic flux density\nI = Coil current\nA = Area of the coil\n\nFor a constant magnetic field and coil area:\nTd is proportional to I.\nTherefore, pointer deflection is proportional to current.",
+            "quiz": [
+              {
+                "question": "A basic PMMC instrument is directly suitable for measuring:",
+                "options": [
+                  "AC only",
+                  "DC",
+                  "Both AC and DC without modification",
+                  "Frequency only"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A basic PMMC movement produces a unidirectional deflecting torque with DC. AC requires an appropriate conversion arrangement."
+              }
+            ]
+          },
+          {
+            "title": "Moving-Iron Instruments",
+            "content": "Moving-iron instruments are commonly used for measuring both AC and DC current or voltage. They operate through the attraction or repulsion of soft iron elements magnetized by the magnetic field produced by a current-carrying coil.\n\nThere are two main types: attraction-type and repulsion-type instruments. In an attraction-type instrument, a soft iron piece is pulled into a region of stronger magnetic field. In a repulsion-type instrument, two similarly magnetized iron elements repel each other.\n\nThe deflecting torque is approximately proportional to the square of current for a given magnetic arrangement. Consequently, the instrument can operate with either current direction and can measure AC. Its scale is generally nonlinear, with closer graduations near the lower end. Hysteresis, frequency effects, stray magnetic fields and friction can affect its accuracy.",
+            "keyPoints": [
+              "Moving-iron instruments measure AC and DC",
+              "Attraction and repulsion are the two main operating types",
+              "Deflecting torque is approximately proportional to current squared",
+              "The scale is generally nonlinear",
+              "Hysteresis and stray magnetic fields can introduce errors",
+              "They are commonly used as panel ammeters and voltmeters"
+            ],
+            "exampleCode": "For an approximate moving-iron movement:\nTd = K I²\nIf current changes from 2 A to 4 A:\nInitial torque = K × 2² = 4K\nNew torque = K × 4² = 16K\nTorque ratio = 16K / 4K = 4\n\nThe deflecting torque becomes four times larger.",
+            "quiz": [
+              {
+                "question": "Moving-iron instruments can measure:",
+                "options": [
+                  "Only DC",
+                  "Only AC",
+                  "Both AC and DC",
+                  "Only resistance"
+                ],
+                "correctAnswer": 2,
+                "explanation": "The deflecting torque depends approximately on the square of current, so its direction does not reverse with AC."
+              }
+            ]
+          },
+          {
+            "title": "Electrodynamometer Instruments",
+            "content": "An electrodynamometer instrument uses the interaction between magnetic fields produced by fixed and moving coils. It does not require a permanent magnet. The fixed coils create the magnetic field, while the moving coil experiences torque due to the interaction of the fields.\n\nThe instrument can be used for both AC and DC measurements. When configured as a wattmeter, one coil is connected in series with the load to carry load current, while another coil is connected across the load through a suitable high-resistance circuit to sense voltage.\n\nThe average torque in AC operation depends on the product of voltage, current and the cosine of their phase angle. This makes the instrument suitable for measuring real power in AC circuits. Its disadvantages include relatively low operating torque, sensitivity to external magnetic fields and higher power consumption than some alternative instruments.",
+            "keyPoints": [
+              "Operating principle is interaction between two coil magnetic fields",
+              "Can operate on AC and DC",
+              "Commonly used in precision wattmeters",
+              "Current coil is connected in series with the load",
+              "Pressure coil is connected across the load",
+              "Average torque enables real-power measurement"
+            ],
+            "exampleCode": "Single-phase real power:\nP = V I cos(phi)\n\nGiven:\nV = 230 V\nI = 5 A\nPower factor = 0.8\n\nP = 230 × 5 × 0.8\nP = 920 W\n\nAn electrodynamometer wattmeter is designed to indicate this real power.",
+            "quiz": [
+              {
+                "question": "Which instrument commonly uses fixed and moving coils to measure real power?",
+                "options": [
+                  "PMMC ammeter",
+                  "Electrodynamometer wattmeter",
+                  "Moving-iron voltmeter",
+                  "Megger"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The electrodynamometer wattmeter uses current and voltage coils to measure real electrical power."
+              }
+            ]
+          },
+          {
+            "title": "Induction-Type Instruments",
+            "content": "Induction-type instruments operate through the interaction of alternating magnetic fluxes and currents induced in a conducting disc or drum. They are suitable for AC operation because electromagnetic induction is required for their working principle.\n\nAn induction energy meter uses a rotating aluminium disc. Magnetic systems produce fluxes that induce eddy currents in the disc. Their interaction generates driving torque. A permanent magnet provides braking torque, and the disc reaches a speed related to the power being consumed.\n\nThe total number of disc revolutions over time is proportional to the electrical energy consumed. Induction-type meters have historically been widely used for AC energy measurement, although electronic meters have replaced them in many modern installations.",
+            "keyPoints": [
+              "Induction instruments require alternating magnetic flux",
+              "Eddy currents are induced in a conducting element",
+              "Driving torque produces disc rotation",
+              "A permanent magnet provides braking torque",
+              "Disc revolutions represent consumed energy",
+              "Traditional induction energy meters are AC instruments"
+            ],
+            "exampleCode": "Meter constant = 600 revolutions per kWh\nDisc revolutions = 120\nEnergy consumed = 120 / 600\nEnergy consumed = 0.2 kWh\n\nAt an energy tariff of Rs. 8 per kWh:\nEnergy cost = 0.2 × 8 = Rs. 1.60",
+            "quiz": [
+              {
+                "question": "Which principle is used in an induction-type energy meter?",
+                "options": [
+                  "Electrostatic attraction only",
+                  "Electromagnetic induction",
+                  "Chemical reaction",
+                  "Thermoelectric effect"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Alternating magnetic flux induces eddy currents in the disc, producing the driving torque."
+              }
+            ]
+          },
+          {
+            "title": "Instrument Damping and Controlling Systems",
+            "content": "A measuring instrument requires a controlling system to establish a definite final position and a damping system to prevent excessive oscillation. Without controlling torque, the pointer may not settle at a stable indication. Without damping, the pointer may oscillate for a long time before reaching its final position.\n\nSpring control uses spiral springs to produce restoring torque proportional to angular displacement. Gravity control uses a small adjustable weight and is dependent on the instrument's orientation.\n\nAir-friction damping uses a piston or vane moving in an enclosed chamber. Fluid-friction damping uses movement through a liquid. Eddy-current damping uses induced currents in a conductor moving through a magnetic field. The resulting opposing torque helps the pointer settle quickly.\n\nDamping should be sufficient to produce a useful response without making the instrument excessively slow.",
+            "keyPoints": [
+              "Controlling torque establishes the final pointer position",
+              "Spring control is widely used in portable instruments",
+              "Gravity control depends on instrument orientation",
+              "Damping reduces unwanted oscillations",
+              "Eddy-current damping uses electromagnetic induction",
+              "A well-damped instrument settles quickly"
+            ],
+            "exampleCode": "Controlling torque:\nTc = Kc × theta\n\nAt equilibrium:\nTd = Tc\n\nIf Td = 0.04 N m and Kc = 0.01 N m/rad:\nTheta = Td / Kc\nTheta = 4 radians\n\nThe final deflection is determined by torque balance.",
+            "quiz": [
+              {
+                "question": "Which system is mainly responsible for preventing pointer oscillations?",
+                "options": [
+                  "Controlling system",
+                  "Damping system",
+                  "Measuring coil",
+                  "Scale system"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The damping system reduces oscillations and helps the pointer settle at its final reading."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Ammeters, Voltmeters and Instrument Transformers",
+        "description": "Measurement of current and voltage, range extension, loading effects and CT/PT applications",
+        "pages": [
+          {
+            "title": "Ammeter Construction and Range Extension",
+            "content": "An ammeter measures current flowing through an electrical circuit. It is connected in series so that the circuit current passes through the instrument. An ideal ammeter has zero internal resistance, preventing it from changing the current being measured. Practical ammeters have small but nonzero resistance.\n\nA sensitive galvanometer movement can be converted into an ammeter by connecting a low resistance called a shunt in parallel with the movement. Most of the current flows through the shunt, while only the rated movement current flows through the meter coil.\n\nFor a movement resistance Rm and full-scale current Im, the shunt resistance required for a desired maximum current I is calculated by equating the voltage across the movement and shunt. The shunt carries the remaining current I − Im.",
+            "keyPoints": [
+              "An ammeter is connected in series",
+              "Ideal ammeter resistance is zero",
+              "A practical ammeter has low internal resistance",
+              "A parallel shunt extends the current range",
+              "The meter movement carries only its rated current",
+              "Incorrect parallel connection can damage an ammeter"
+            ],
+            "exampleCode": "Galvanometer resistance Rm = 100 ohms\nFull-scale current Im = 1 mA\nDesired ammeter range I = 10 mA\n\nShunt resistance:\nRsh = (Im × Rm) / (I - Im)\nRsh = (0.001 × 100) / (0.010 - 0.001)\nRsh = 0.1 / 0.009\nRsh = 11.11 ohms approximately",
+            "quiz": [
+              {
+                "question": "How is a shunt resistor connected to extend an ammeter range?",
+                "options": [
+                  "In series with the movement",
+                  "In parallel with the movement",
+                  "Across the supply only",
+                  "In place of the load"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A shunt is connected in parallel so that most of the current bypasses the sensitive meter movement."
+              }
+            ]
+          },
+          {
+            "title": "Voltmeter Construction and Range Extension",
+            "content": "A voltmeter measures the potential difference between two points and is connected in parallel with the component being tested. An ideal voltmeter has infinite input resistance so that it draws no current and does not disturb the circuit. Practical voltmeters have a high but finite input resistance.\n\nA galvanometer can be converted into a voltmeter by connecting a high resistance in series with the movement. This resistance is called a multiplier. It limits the current through the meter movement when a higher voltage is applied.\n\nThe required series resistance depends on the desired voltage range, full-scale movement current and movement resistance. Higher voltage ranges require a larger series resistance.",
+            "keyPoints": [
+              "A voltmeter is connected in parallel",
+              "Ideal voltmeter resistance is infinite",
+              "Practical voltmeters have high input resistance",
+              "A series multiplier extends voltage range",
+              "The multiplier limits movement current",
+              "Voltmeter loading depends on input resistance"
+            ],
+            "exampleCode": "Galvanometer resistance Rm = 100 ohms\nFull-scale current Im = 1 mA\nDesired voltage range V = 50 V\n\nTotal resistance required:\nRtotal = V / Im\nRtotal = 50 / 0.001 = 50000 ohms\n\nMultiplier:\nRs = Rtotal - Rm\nRs = 50000 - 100\nRs = 49900 ohms",
+            "quiz": [
+              {
+                "question": "Which component is connected in series with a galvanometer to convert it into a voltmeter?",
+                "options": [
+                  "Low shunt resistance",
+                  "High multiplier resistance",
+                  "Capacitor only",
+                  "Inductor only"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A high series resistance limits current and allows the movement to measure a higher voltage range."
+              }
+            ]
+          },
+          {
+            "title": "Loading Effect of Measuring Instruments",
+            "content": "The loading effect occurs when connecting a measuring instrument changes the electrical conditions of the circuit being measured. An ammeter introduces series resistance, while a voltmeter introduces a parallel current path.\n\nAn ideal ammeter has zero resistance, but a real ammeter causes a small voltage drop. An ideal voltmeter has infinite resistance, but a real voltmeter draws some current. The effect becomes important when the instrument resistance is comparable with the circuit resistance.\n\nFor voltage measurements across a high-resistance component, the voltmeter input resistance should be much higher than the component resistance. For current measurements, the ammeter resistance should be much lower than the circuit resistance. Digital multimeters often reduce loading compared with traditional analog instruments because they can provide high input resistance in voltage mode.",
+            "keyPoints": [
+              "Loading effect means the instrument alters the measured circuit",
+              "A voltmeter draws current from the circuit",
+              "An ammeter introduces series voltage drop",
+              "High voltmeter input resistance reduces voltage loading",
+              "Low ammeter resistance reduces current loading",
+              "Instrument selection should consider circuit impedance"
+            ],
+            "exampleCode": "Source voltage = 10 V\nSource resistance = 10000 ohms\nVoltmeter resistance = 10000 ohms\n\nMeasured voltage across the voltmeter:\nV = 10 × (10000 / (10000 + 10000))\nV = 5 V\n\nThe meter resistance is not sufficiently high, so the reading differs significantly from the unloaded voltage.",
+            "quiz": [
+              {
+                "question": "Which voltmeter characteristic helps minimize loading effect?",
+                "options": [
+                  "Low input resistance",
+                  "High input resistance",
+                  "High series current",
+                  "Low voltage range"
+                ],
+                "correctAnswer": 1,
+                "explanation": "High input resistance minimizes current drawn by the voltmeter from the circuit."
+              }
+            ]
+          },
+          {
+            "title": "Current Transformers",
+            "content": "A current transformer, or CT, is an instrument transformer used to measure large alternating currents safely. Its primary winding is connected in series with the power circuit, while its secondary winding supplies a reduced current to a measuring instrument or protective relay.\n\nA CT is commonly specified by a ratio such as 200/5 A. This indicates that a primary current of 200 A corresponds approximately to a secondary current of 5 A under rated conditions.\n\nCTs provide electrical isolation between high-current power circuits and low-current measurement equipment. Their accuracy is affected by excitation current, burden, winding resistance and core characteristics.\n\nA critical safety rule is that a CT secondary must not be left open-circuited while primary current is flowing. Dangerous secondary voltage may develop. Suitable shorting arrangements and approved procedures must be used during maintenance.",
+            "keyPoints": [
+              "CTs reduce large AC currents to standardized measurement levels",
+              "The primary winding is connected in series",
+              "The secondary feeds meters and protective relays",
+              "CTs provide isolation",
+              "CT ratio may be specified as 200/5 A",
+              "Never open-circuit an energized CT secondary"
+            ],
+            "exampleCode": "CT ratio = 200/5 A\nPrimary current = 120 A\n\nSecondary current = Primary current × (5 / 200)\nSecondary current = 120 × 0.025\nSecondary current = 3 A\n\nThe expected secondary current is approximately 3 A.",
+            "quiz": [
+              {
+                "question": "What is the major safety concern when a CT secondary is open while primary current flows?",
+                "options": [
+                  "The primary current becomes zero",
+                  "A dangerously high secondary voltage may develop",
+                  "The supply frequency doubles",
+                  "The core resistance becomes infinite"
+                ],
+                "correctAnswer": 1,
+                "explanation": "An open CT secondary can develop a dangerous voltage and must be avoided."
+              }
+            ]
+          },
+          {
+            "title": "Potential Transformers",
+            "content": "A potential transformer, also called a voltage transformer, reduces high AC voltage to a lower standardized value suitable for meters and protective relays. Its primary winding is connected in parallel with the power circuit, and its secondary supplies the measurement system.\n\nA potential transformer may have a ratio such as 11000/110 V. Ideally, an 11000 V primary voltage produces 110 V at the secondary. The instrument transformer provides isolation and allows high-voltage systems to be monitored using appropriately rated low-voltage equipment.\n\nVoltage ratio error and phase-angle error affect measurement accuracy. The connected instruments and relays create a burden on the secondary, and the transformer must be operated within its rated limits. Unlike a CT, a PT secondary should not be short-circuited because excessive current can flow.",
+            "keyPoints": [
+              "PTs reduce high AC voltage for measurement",
+              "The primary is connected in parallel",
+              "The secondary supplies meters and relays",
+              "PTs provide electrical isolation",
+              "Burden affects accuracy",
+              "A PT secondary must not be short-circuited"
+            ],
+            "exampleCode": "PT ratio = 11000/110 V\nPrimary voltage = 6600 V\n\nSecondary voltage = 6600 × (110 / 11000)\nSecondary voltage = 66 V\n\nThe expected secondary voltage is approximately 66 V.",
+            "quiz": [
+              {
+                "question": "How is a potential transformer connected to the power circuit?",
+                "options": [
+                  "In series",
+                  "In parallel",
+                  "Only to earth",
+                  "Across a current shunt"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A PT measures voltage, so its primary is connected across the circuit."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Measurement of Resistance and Electrical Bridges",
+        "description": "Resistance measurement techniques, Wheatstone bridge, Kelvin bridge and insulation testing",
+        "pages": [
+          {
+            "title": "Measurement of Low, Medium and High Resistance",
+            "content": "Resistance measurements are classified according to the approximate resistance range. Low resistance measurements are used for busbars, transformer windings, motor windings and contact resistance. Medium resistance measurements include ordinary resistors and circuit components. High resistance measurements include insulation resistance in cables, motors and electrical equipment.\n\nThe voltmeter-ammeter method calculates resistance using Ohm's law. It is simple but can introduce errors due to instrument resistance and connection arrangement. Bridge methods offer improved accuracy for many resistance measurements.\n\nLow resistance measurement requires special care because lead resistance and contact resistance may be comparable with the resistance being measured. Four-terminal or Kelvin connections separate current-carrying leads from voltage-sensing leads, reducing these effects.\n\nHigh resistance and insulation resistance measurements are commonly carried out using specialized insulation testers that apply a specified DC test voltage and measure the resulting leakage current.",
+            "keyPoints": [
+              "Resistance measurement methods depend on the resistance range",
+              "Ohm's law provides a simple indirect measurement",
+              "Lead and contact resistance affect low-resistance measurements",
+              "Four-terminal methods reduce lead resistance errors",
+              "Insulation testers are used for high-resistance testing",
+              "Test voltage and safety procedures must suit the equipment"
+            ],
+            "exampleCode": "Measured voltage = 12 V\nMeasured current = 0.5 A\n\nR = V / I\nR = 12 / 0.5\nR = 24 ohms\n\nThis is a basic voltmeter-ammeter resistance calculation.",
+            "quiz": [
+              {
+                "question": "Which method helps reduce lead resistance errors in low-resistance measurement?",
+                "options": [
+                  "Two-wire measurement only",
+                  "Four-terminal measurement",
+                  "Open-circuit measurement",
+                  "Frequency measurement"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Four-terminal measurement separates current and voltage connections to reduce the influence of lead and contact resistance."
+              }
+            ]
+          },
+          {
+            "title": "Wheatstone Bridge",
+            "content": "The Wheatstone bridge is a circuit used to measure an unknown resistance by balancing two arms of a bridge network. It consists of four resistors connected in a diamond arrangement, with a source connected across one diagonal and a detector connected across the other.\n\nAt balance, the detector current is zero because the potentials at its two terminals are equal. If the four arms are P, Q, R and S, the balance relationship is P/Q = R/S. The unknown resistance can be calculated by rearranging this relationship.\n\nThe bridge method is highly useful for accurate measurement of medium resistances. Its accuracy depends on the quality of the standard resistors, detector sensitivity, connection resistance and the stability of the source.",
+            "keyPoints": [
+              "The Wheatstone bridge measures unknown resistance",
+              "It contains four bridge arms",
+              "At balance, detector current is zero",
+              "Balance condition: P/Q = R/S",
+              "The method is suitable for medium resistance measurement",
+              "Accurate standard resistors improve measurement quality"
+            ],
+            "exampleCode": "P = 100 ohms\nQ = 200 ohms\nR = 50 ohms\nUnknown resistance = S\n\nAt balance:\nP / Q = R / S\n100 / 200 = 50 / S\nS = (200 × 50) / 100\nS = 100 ohms",
+            "quiz": [
+              {
+                "question": "What is the condition of a balanced Wheatstone bridge?",
+                "options": [
+                  "Maximum detector current",
+                  "Zero detector current",
+                  "Maximum source voltage",
+                  "Infinite current in all arms"
+                ],
+                "correctAnswer": 1,
+                "explanation": "At balance, both detector terminals are at the same potential, so no current flows through the detector."
+              }
+            ]
+          },
+          {
+            "title": "Kelvin Double Bridge",
+            "content": "The Kelvin double bridge is a modified bridge used for accurate measurement of very low resistances. It is designed to minimize errors caused by connecting leads and contact resistances, which can become significant when measuring milliohm-level quantities.\n\nThe circuit uses additional ratio arms to compensate for the effects of lead resistance. Under suitable balance conditions, the unknown low resistance can be determined with reduced influence from the connecting path.\n\nKelvin bridges are useful for measuring transformer winding resistance, motor winding resistance, cable resistance, contact resistance and low-value standard resistors. Four-terminal measurement techniques are based on the same general objective of separating current and voltage paths.",
+            "keyPoints": [
+              "Kelvin double bridge measures very low resistance",
+              "It improves on the Wheatstone bridge arrangement",
+              "Additional ratio arms help compensate for lead resistance",
+              "Useful for transformer and motor winding measurements",
+              "Contact resistance can be significant at low resistance levels",
+              "Four-terminal connections improve measurement reliability"
+            ],
+            "exampleCode": "Unknown resistance = 0.02 ohms\nCurrent = 5 A\n\nVoltage drop:\nV = I × R\nV = 5 × 0.02\nV = 0.1 V\n\nA small lead resistance can create a noticeable error when measuring such a low voltage drop.",
+            "quiz": [
+              {
+                "question": "The Kelvin double bridge is mainly used to measure:",
+                "options": [
+                  "Very high voltage",
+                  "Very low resistance",
+                  "Frequency",
+                  "Power factor"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The Kelvin double bridge is designed for accurate low-resistance measurement."
+              }
+            ]
+          },
+          {
+            "title": "Megger and Insulation Resistance Testing",
+            "content": "An insulation resistance tester, commonly called a Megger, measures the resistance of electrical insulation. It is used to assess the condition of cables, motors, transformers and other electrical equipment.\n\nThe tester applies a specified DC test voltage and measures the resulting leakage current. Insulation resistance is calculated from the applied voltage and measured current. Modern instruments may provide digital readings and additional diagnostic features.\n\nInsulation resistance is influenced by temperature, humidity, contamination, ageing and the physical condition of insulation. Results should be recorded with test conditions because readings taken at different temperatures may not be directly comparable.\n\nTesting must be performed by qualified personnel using approved procedures. The equipment must be isolated, discharged and verified safe before testing. After a test, stored electrical charge must be discharged according to the applicable procedure.",
+            "keyPoints": [
+              "A Megger measures insulation resistance",
+              "It applies a specified DC test voltage",
+              "Leakage current is used to determine resistance",
+              "Temperature and humidity influence readings",
+              "Equipment must be safely isolated before testing",
+              "Discharge procedures are essential after testing"
+            ],
+            "exampleCode": "Test voltage = 500 V\nMeasured leakage current = 10 microamperes\n\nR = V / I\nR = 500 / (10 × 10^-6)\nR = 50,000,000 ohms\nR = 50 megaohms\n\nThis is an illustrative insulation resistance calculation.",
+            "quiz": [
+              {
+                "question": "Which instrument is used to test insulation resistance?",
+                "options": [
+                  "Wattmeter",
+                  "Megger",
+                  "Frequency meter",
+                  "Tachometer"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A Megger is an insulation resistance tester used for electrical equipment and cables."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Measurement of Power, Energy and Power Factor",
+        "description": "Single-phase and three-phase power measurement, energy meters and power factor measurement",
+        "pages": [
+          {
+            "title": "Measurement of Single-Phase Power",
+            "content": "Electrical power is the rate at which electrical energy is transferred or consumed. In a DC circuit, power is calculated using P = VI. In a single-phase AC circuit, real power depends on voltage, current and the phase angle between them: P = VI cos(phi).\n\nA wattmeter is used to measure real power. An electrodynamometer wattmeter has a current coil connected in series and a pressure coil connected across the load. The interaction of the coil fields produces a torque related to real power.\n\nThe indicated power may require correction for instrument coil losses depending on the circuit connection and measurement requirements. Correct polarity and suitable instrument ratings are important for reliable measurements.",
+            "keyPoints": [
+              "DC power: P = VI",
+              "Single-phase AC real power: P = VI cos(phi)",
+              "A wattmeter measures real power",
+              "Current coil is connected in series",
+              "Pressure coil is connected in parallel",
+              "Connection and coil losses may affect accuracy"
+            ],
+            "exampleCode": "Voltage = 230 V\nCurrent = 10 A\nPower factor = 0.9\n\nP = VI cos(phi)\nP = 230 × 10 × 0.9\nP = 2070 W\n\nReal power = 2.07 kW",
+            "quiz": [
+              {
+                "question": "Which instrument is used to measure real electrical power?",
+                "options": [
+                  "Voltmeter",
+                  "Ammeter",
+                  "Wattmeter",
+                  "Ohmmeter"
+                ],
+                "correctAnswer": 2,
+                "explanation": "A wattmeter measures the rate of real electrical power consumption."
+              }
+            ]
+          },
+          {
+            "title": "Three-Phase Power Measurement",
+            "content": "Three-phase power systems are widely used in industrial and commercial installations. In a balanced three-phase system, total real power can be calculated using P = √3 VL IL cos(phi), where VL is line voltage and IL is line current.\n\nThe two-wattmeter method is commonly used to measure total power in a three-phase, three-wire system. Two wattmeters are connected with their current coils in two lines and their pressure coils referenced to the third line. The algebraic sum of their readings gives total real power, including for unbalanced loads under the applicable three-wire measurement conditions.\n\nFor a balanced load, the readings can also be used to determine power factor. Depending on the load power factor, one wattmeter may indicate a negative value. The connections and polarity must be handled carefully.",
+            "keyPoints": [
+              "Balanced three-phase power: P = √3 VL IL cos(phi)",
+              "The two-wattmeter method measures total three-phase power",
+              "The algebraic sum of readings gives total real power",
+              "One wattmeter can read negative at low power factor",
+              "The method is used in three-wire systems",
+              "Balanced-load readings can help determine power factor"
+            ],
+            "exampleCode": "Line voltage = 400 V\nLine current = 20 A\nPower factor = 0.8\n\nP = √3 × VL × IL × power factor\nP = 1.732 × 400 × 20 × 0.8\nP ≈ 11085 W\n\nTotal real power ≈ 11.09 kW",
+            "quiz": [
+              {
+                "question": "How many wattmeters are used in the two-wattmeter method?",
+                "options": [
+                  "One",
+                  "Two",
+                  "Three",
+                  "Four"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The method uses two wattmeters to measure total power in a three-phase, three-wire system."
+              }
+            ]
+          },
+          {
+            "title": "Electrical Energy Measurement",
+            "content": "Electrical energy is the total electrical work performed over a period of time. It is commonly measured in watt-hours or kilowatt-hours. One kilowatt-hour represents the energy consumed by a 1 kW load operating for one hour.\n\nAn energy meter records accumulated energy consumption. Traditional induction meters use a rotating disc, while modern electronic meters use voltage and current sensing circuits, signal processing and digital counters.\n\nElectronic meters may provide features such as time-of-use recording, maximum demand measurement, tamper detection and communication with utility systems. Meter accuracy is affected by the quality of voltage and current sensing, calibration, operating conditions and waveform characteristics.",
+            "keyPoints": [
+              "Electrical energy is power multiplied by time",
+              "Commercial energy is commonly measured in kWh",
+              "One kWh equals 1000 watt-hours",
+              "Induction meters use a rotating disc",
+              "Electronic meters use sensing and digital processing",
+              "Modern meters may support demand and communication features"
+            ],
+            "exampleCode": "Load power = 2 kW\nOperating time = 5 hours\n\nEnergy = Power × Time\nEnergy = 2 × 5\nEnergy = 10 kWh\n\nAt Rs. 7 per kWh:\nCost = 10 × 7 = Rs. 70",
+            "quiz": [
+              {
+                "question": "One unit of electrical energy generally represents:",
+                "options": [
+                  "One watt",
+                  "One kilowatt-hour",
+                  "One ampere",
+                  "One volt"
+                ],
+                "correctAnswer": 1,
+                "explanation": "One commercial unit of electrical energy is equal to one kilowatt-hour."
+              }
+            ]
+          },
+          {
+            "title": "Power Factor Measurement",
+            "content": "Power factor is the ratio of real power to apparent power in an AC circuit. For a sinusoidal single-phase circuit, power factor is cos(phi), where phi is the phase angle between voltage and current.\n\nA low power factor means that more current is required to deliver a given amount of real power at a fixed voltage. This can increase cable losses, voltage drops and equipment loading. Industrial installations may use capacitor banks or other reactive power compensation equipment to improve power factor.\n\nPower factor can be measured using specialized power-factor meters or calculated using measured real power, voltage and current. In distorted waveforms, true power factor is not necessarily equal to displacement power factor because harmonic distortion also affects the relationship between real and apparent power.",
+            "keyPoints": [
+              "Power factor = real power / apparent power",
+              "For sinusoidal circuits, power factor = cos(phi)",
+              "Low power factor increases current for a given real power",
+              "Higher current can increase losses and voltage drop",
+              "Capacitor banks can compensate inductive reactive power",
+              "True power factor includes waveform distortion effects"
+            ],
+            "exampleCode": "Real power = 8 kW\nApparent power = 10 kVA\n\nPower factor = P / S\nPower factor = 8 / 10\nPower factor = 0.8\n\nThe power factor is 0.8.",
+            "quiz": [
+              {
+                "question": "Which device is commonly used to improve the power factor of an inductive industrial load?",
+                "options": [
+                  "Capacitor bank",
+                  "Series fuse",
+                  "Incandescent lamp",
+                  "Insulation tester"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A capacitor bank supplies leading reactive power and can compensate part of the inductive reactive power."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Electronic and Digital Measuring Instruments",
+        "description": "Digital multimeters, oscilloscopes, frequency counters and electronic measurement techniques",
+        "pages": [
+          {
+            "title": "Digital Multimeter",
+            "content": "A digital multimeter is a versatile electronic instrument used to measure voltage, current and resistance. Many models also measure continuity, diode voltage drop, capacitance, frequency and temperature using suitable accessories.\n\nThe input signal is conditioned and converted into a digital value by an analog-to-digital converter. The displayed reading depends on the measurement range, resolution, accuracy specification, input impedance and measurement category.\n\nA digital multimeter generally provides high input resistance in voltage mode, reducing loading effects. However, current measurement requires the meter to be connected in series using the correct current terminal. Selecting the wrong terminal or measurement mode can cause a short circuit or damage the meter.\n\nBefore measurement, the user must check the expected quantity, range, connection points, probe condition and safety category of the instrument.",
+            "keyPoints": [
+              "A DMM measures voltage, current and resistance",
+              "An ADC converts analog signals into digital values",
+              "Voltage mode commonly provides high input resistance",
+              "Current mode requires a series connection",
+              "Incorrect terminal selection can cause damage",
+              "Measurement category and voltage ratings are important for safety"
+            ],
+            "exampleCode": "Measured voltage = 12.46 V\nDisplay resolution = 0.01 V\n\nThe instrument displays two decimal places.\nA change from 12.46 V to 12.47 V represents a display increment of 0.01 V.\n\nResolution alone does not establish the instrument's total accuracy.",
+            "quiz": [
+              {
+                "question": "Which internal component converts an analog measurement signal into a digital value?",
+                "options": [
+                  "Transformer",
+                  "Analog-to-digital converter",
+                  "Fuse",
+                  "Relay"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The ADC converts the conditioned analog signal into a digital representation."
+              }
+            ]
+          },
+          {
+            "title": "Digital Voltmeter and ADC Techniques",
+            "content": "A digital voltmeter measures voltage and displays the result numerically. The input voltage is conditioned, scaled and converted into a digital representation. Different digital voltmeter designs use different analog-to-digital conversion techniques.\n\nA dual-slope integrating ADC integrates the input signal over a fixed interval and then measures the time required for a reference voltage to bring the integrator output back to zero. This method offers good rejection of certain forms of noise and is commonly associated with digital multimeters.\n\nSuccessive-approximation ADCs use a comparator, a digital-to-analog converter and a successive-approximation register to determine the digital value through a sequence of comparisons. Flash ADCs use multiple comparators to provide very fast conversion, but require more hardware as resolution increases.",
+            "keyPoints": [
+              "A digital voltmeter displays voltage numerically",
+              "The input is conditioned before conversion",
+              "Dual-slope conversion offers good noise rejection",
+              "Successive-approximation ADCs use iterative comparisons",
+              "Flash ADCs provide very high conversion speed",
+              "ADC resolution and conversion speed are important specifications"
+            ],
+            "exampleCode": "An ideal 12-bit ADC has:\nNumber of levels = 2^12\nNumber of levels = 4096\n\nFor a 0–10 V input range:\nApproximate voltage step = 10 / 4096\nVoltage step ≈ 0.00244 V\n\nThe nominal quantization step is approximately 2.44 mV.",
+            "quiz": [
+              {
+                "question": "Which ADC architecture is commonly used in many digital multimeters because of its noise rejection characteristics?",
+                "options": [
+                  "Dual-slope integrating ADC",
+                  "Flash ADC only",
+                  "RF mixer",
+                  "Power amplifier"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Dual-slope integrating conversion provides good rejection of certain noise components and is widely used in digital measurement instruments."
+              }
+            ]
+          },
+          {
+            "title": "Cathode-Ray Oscilloscope",
+            "content": "An oscilloscope displays electrical signals as waveforms, allowing engineers to examine amplitude, time period, frequency, phase relationships and transient behaviour. A traditional cathode-ray oscilloscope uses an electron beam directed onto a phosphor-coated screen.\n\nThe vertical system controls the displayed signal amplitude, while the horizontal system controls the time-base sweep. Triggering stabilizes the waveform by starting each sweep at a selected signal condition.\n\nModern digital storage oscilloscopes sample the input waveform, convert samples into digital data and store them for display and analysis. They provide measurements such as peak-to-peak voltage, frequency, rise time, pulse width and channel-to-channel delay.\n\nProbe selection and compensation are important. A poorly compensated probe can distort waveform measurements. The probe attenuation setting must also match the oscilloscope configuration.",
+            "keyPoints": [
+              "An oscilloscope displays voltage versus time",
+              "Vertical controls represent signal amplitude",
+              "Horizontal controls represent time",
+              "Triggering stabilizes the displayed waveform",
+              "Digital oscilloscopes sample and store waveform data",
+              "Probe compensation affects measurement accuracy"
+            ],
+            "exampleCode": "A periodic waveform completes 5 cycles in 10 ms.\n\nTime period = 10 ms / 5\nTime period = 2 ms\n\nFrequency = 1 / T\nFrequency = 1 / 0.002\nFrequency = 500 Hz",
+            "quiz": [
+              {
+                "question": "Which instrument is most suitable for observing the shape of a rapidly changing electrical signal?",
+                "options": [
+                  "Ohmmeter",
+                  "Oscilloscope",
+                  "Energy meter",
+                  "Megger"
+                ],
+                "correctAnswer": 1,
+                "explanation": "An oscilloscope displays the signal waveform over time."
+              }
+            ]
+          },
+          {
+            "title": "Frequency Counters and Digital Measurement",
+            "content": "A frequency counter measures the frequency of a periodic signal by counting the number of cycles occurring during a known gate interval. If N cycles are counted during a gate time T, the estimated frequency is f = N/T.\n\nFrequency counters commonly use a stable time base, input conditioning and digital counting circuits. Their accuracy depends on the time-base stability, gate interval, signal quality and triggering characteristics.\n\nLonger gate intervals generally improve basic counting resolution because more cycles are counted, but they increase measurement time. Reciprocal counters measure the time interval of one or more cycles and can provide improved resolution for lower-frequency signals.",
+            "keyPoints": [
+              "Frequency is measured in hertz",
+              "A frequency counter counts cycles during a known interval",
+              "Frequency = number of cycles / gate time",
+              "A stable time base is important",
+              "Longer gate intervals improve basic count resolution",
+              "Reciprocal counters can improve low-frequency measurement"
+            ],
+            "exampleCode": "Number of cycles counted = 5000\nGate time = 1 second\n\nFrequency = N / T\nFrequency = 5000 / 1\nFrequency = 5000 Hz\nFrequency = 5 kHz",
+            "quiz": [
+              {
+                "question": "A frequency counter determines frequency primarily by:",
+                "options": [
+                  "Measuring resistance",
+                  "Counting cycles over a known time",
+                  "Measuring insulation leakage",
+                  "Measuring temperature"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The counter measures how many signal cycles occur during a defined time interval."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Transducers and Sensors",
+        "description": "Measurement transducers, resistive sensors, inductive sensors, capacitive sensors and signal conditioning",
+        "pages": [
+          {
+            "title": "Introduction to Transducers",
+            "content": "A transducer converts one form of energy or physical quantity into another form, commonly converting a physical quantity into an electrical signal for measurement. Examples include thermocouples, strain gauges, pressure sensors and displacement sensors.\n\nA sensor is the element that detects a physical quantity. A transducer includes the conversion mechanism that produces a usable output. In practical engineering, the terms are sometimes used interchangeably.\n\nTransducers can be classified as active or passive. Active transducers generate an electrical output without requiring an external excitation source, such as a thermocouple. Passive transducers require external excitation and change an electrical property such as resistance, inductance or capacitance.\n\nOther classifications include analog and digital, contact and non-contact, primary and secondary, and absolute and incremental measurement devices.",
+            "keyPoints": [
+              "Transducers convert physical quantities into usable signals",
+              "Sensors detect physical quantities",
+              "Active transducers generate an output using the measured energy",
+              "Passive transducers require external excitation",
+              "Analog transducers produce continuous signals",
+              "Digital transducers produce discrete or coded outputs"
+            ],
+            "exampleCode": "Physical quantity: Temperature\nSensor: Thermocouple\nOutput: Small electrical voltage\nSignal conditioning: Amplification and filtering\nDisplay: Temperature in degrees Celsius\n\nMeasurement chain:\nTemperature → Sensor → Electrical signal → Conditioning → Display",
+            "quiz": [
+              {
+                "question": "Which of the following is an active transducer?",
+                "options": [
+                  "Strain gauge",
+                  "Thermocouple",
+                  "Potentiometer",
+                  "LDR"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A thermocouple generates a voltage due to a temperature difference and does not require external electrical excitation for its basic sensing action."
+              }
+            ]
+          },
+          {
+            "title": "Resistive Transducers",
+            "content": "Resistive transducers operate by changing electrical resistance in response to a physical quantity. Examples include potentiometers, strain gauges, resistance temperature detectors and light-dependent resistors.\n\nA potentiometric displacement transducer changes the effective resistance or voltage division ratio as its wiper moves. Strain gauges change resistance when stretched or compressed. Resistance temperature detectors use the predictable resistance variation of a material with temperature. LDRs change resistance according to incident light intensity.\n\nThe resistance change is often small and must be measured using a suitable bridge or signal-conditioning circuit. Excitation current must be controlled because excessive current can cause self-heating and measurement errors.",
+            "keyPoints": [
+              "Resistive transducers change resistance with a physical quantity",
+              "Potentiometers measure displacement",
+              "Strain gauges measure mechanical strain",
+              "RTDs measure temperature",
+              "LDRs respond to light intensity",
+              "Self-heating can introduce measurement errors"
+            ],
+            "exampleCode": "A strain gauge has:\nInitial resistance = 120 ohms\nResistance change = 0.12 ohms\n\nPercentage resistance change = (0.12 / 120) × 100\nPercentage resistance change = 0.1%\n\nThe small resistance variation can be measured using a bridge circuit.",
+            "quiz": [
+              {
+                "question": "Which transducer is commonly used to measure mechanical strain?",
+                "options": [
+                  "Strain gauge",
+                  "Thermocouple",
+                  "Current transformer",
+                  "Frequency counter"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A strain gauge changes resistance when subjected to mechanical deformation."
+              }
+            ]
+          },
+          {
+            "title": "Inductive Transducers",
+            "content": "Inductive transducers use changes in inductance or magnetic coupling to measure physical quantities such as displacement, position and proximity. The inductance of a coil depends on the number of turns, magnetic permeability, core geometry and magnetic path.\n\nA variable-reluctance transducer changes the magnetic reluctance of its magnetic circuit as the target or core moves. An LVDT, or Linear Variable Differential Transformer, measures linear displacement using a primary winding and two secondary windings. The secondary windings are connected in series opposition.\n\nWhen the core is at the central null position, the secondary voltages are approximately equal and the differential output is close to zero. Movement away from the null position produces a differential output whose magnitude indicates displacement and whose phase indicates direction within the specified operating range.",
+            "keyPoints": [
+              "Inductive transducers use changes in inductance or magnetic coupling",
+              "Variable-reluctance sensors measure displacement or position",
+              "LVDT measures linear displacement",
+              "An LVDT has one primary and two secondary windings",
+              "Secondary windings are connected in series opposition",
+              "Output magnitude and phase indicate displacement and direction"
+            ],
+            "exampleCode": "LVDT secondary outputs:\nV1 = 4.5 V\nV2 = 3.0 V\n\nDifferential output magnitude:\nVout = V1 - V2\nVout = 1.5 V\n\nThe sign and phase relationship depend on the winding connection and direction of core movement.",
+            "quiz": [
+              {
+                "question": "Which transducer is commonly used for accurate linear displacement measurement?",
+                "options": [
+                  "LVDT",
+                  "CT",
+                  "PT",
+                  "Energy meter"
+                ],
+                "correctAnswer": 0,
+                "explanation": "An LVDT converts linear core movement into a differential electrical output."
+              }
+            ]
+          },
+          {
+            "title": "Capacitive Transducers",
+            "content": "Capacitive transducers measure physical quantities through changes in capacitance. Capacitance depends on the area of the plates, the separation between them and the dielectric permittivity of the material between the plates.\n\nThe basic parallel-plate capacitance relationship is C = epsilon A/d. A change in plate separation, overlapping area or dielectric material changes the capacitance. These changes can be detected using AC bridge circuits, oscillator circuits or dedicated capacitance measurement electronics.\n\nCapacitive sensors are used for displacement, proximity, liquid-level and pressure measurement. They can offer high sensitivity, but parasitic capacitance, humidity, contamination and cable effects may influence the measurement.",
+            "keyPoints": [
+              "Capacitive transducers detect changes in capacitance",
+              "Capacitance depends on plate area and separation",
+              "Dielectric permittivity affects capacitance",
+              "Used for displacement and proximity sensing",
+              "Can be used for liquid-level and pressure measurement",
+              "Parasitic capacitance can affect accuracy"
+            ],
+            "exampleCode": "Parallel-plate capacitance:\nC = epsilon A / d\n\nIf plate area increases while separation remains constant:\nCapacitance increases.\n\nIf plate separation increases while area remains constant:\nCapacitance decreases.",
+            "quiz": [
+              {
+                "question": "Which physical change can increase the capacitance of a parallel-plate sensor?",
+                "options": [
+                  "Increasing plate separation",
+                  "Decreasing plate area",
+                  "Increasing plate area",
+                  "Removing the dielectric without replacement"
+                ],
+                "correctAnswer": 2,
+                "explanation": "Capacitance is directly proportional to the overlapping plate area when other parameters remain constant."
+              }
+            ]
+          },
+          {
+            "title": "Signal Conditioning and Instrumentation Amplifiers",
+            "content": "Sensor outputs are often too small, noisy or unsuitable for direct connection to a measurement system. Signal conditioning prepares the sensor signal for further processing by amplification, filtering, isolation, linearization, excitation and conversion.\n\nAn instrumentation amplifier is designed to amplify small differential signals while rejecting common-mode voltage. It generally offers high input impedance, low output impedance and high common-mode rejection ratio. It is commonly used with strain-gauge bridges and other low-level sensor systems.\n\nFiltering removes unwanted frequency components. Isolation protects measurement electronics and users from hazardous voltage differences when appropriately designed. Linearization compensates for a nonlinear sensor response, while analog-to-digital conversion prepares the signal for digital processing.",
+            "keyPoints": [
+              "Signal conditioning prepares sensor outputs for measurement",
+              "Amplifiers increase small signal levels",
+              "Filters reduce unwanted noise",
+              "Instrumentation amplifiers amplify differential signals",
+              "CMRR describes rejection of common-mode signals",
+              "Isolation can improve safety and reduce ground-loop problems"
+            ],
+            "exampleCode": "Sensor differential output = 5 mV\nInstrumentation amplifier gain = 100\n\nOutput voltage = 5 mV × 100\nOutput voltage = 500 mV\nOutput voltage = 0.5 V\n\nThe amplified signal can be more conveniently processed by an ADC.",
+            "quiz": [
+              {
+                "question": "What is a major advantage of an instrumentation amplifier?",
+                "options": [
+                  "Low input impedance",
+                  "High common-mode rejection",
+                  "It generates mechanical power",
+                  "It replaces every sensor"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Instrumentation amplifiers are designed to amplify differential signals while rejecting common-mode interference."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Temperature, Pressure, Flow and Level Measurement",
+        "description": "Industrial process sensors and measurement methods",
+        "pages": [
+          {
+            "title": "Temperature Measurement Using Thermocouples",
+            "content": "A thermocouple measures temperature using the Seebeck effect. It consists of two dissimilar electrical conductors joined to form measuring and reference junctions. A temperature difference between the junctions produces a small thermoelectric voltage.\n\nDifferent thermocouple types use different combinations of materials and offer different temperature ranges, sensitivities and environmental characteristics. Common types include K, J, T and R.\n\nThe output voltage is small and nonlinear with temperature, so suitable reference-junction compensation and signal conditioning are required. A thermocouple measures the temperature difference between junctions; accurate absolute temperature measurement requires appropriate reference-junction handling.",
+            "keyPoints": [
+              "Thermocouples operate using the Seebeck effect",
+              "They use two dissimilar conductors",
+              "The output depends on the temperature difference between junctions",
+              "Different thermocouple types cover different temperature ranges",
+              "Reference-junction compensation is required",
+              "Thermocouple output requires suitable signal conditioning"
+            ],
+            "exampleCode": "Hot junction temperature = 150°C\nReference junction temperature = 25°C\n\nTemperature difference = 150 - 25\nTemperature difference = 125°C\n\nThe thermocouple output corresponds to this temperature difference and its material-specific calibration.",
+            "quiz": [
+              {
+                "question": "Which effect is used by a thermocouple?",
+                "options": [
+                  "Hall effect",
+                  "Seebeck effect",
+                  "Skin effect",
+                  "Photoelectric effect"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A thermocouple generates a thermoelectric voltage due to a temperature difference between its junctions."
+              }
+            ]
+          },
+          {
+            "title": "RTD and Thermistor Temperature Sensors",
+            "content": "Resistance temperature detectors, or RTDs, measure temperature through the resistance variation of a metal element. Platinum RTDs are widely used because of their stability, repeatability and relatively predictable resistance-temperature relationship. A common industrial type is Pt100, which has a nominal resistance of 100 ohms at 0°C.\n\nThermistors are temperature-sensitive resistors made from semiconductor materials. Negative temperature coefficient thermistors decrease in resistance as temperature increases, while positive temperature coefficient devices increase resistance over their specified operating regions.\n\nRTDs are often selected for accurate and stable industrial temperature measurement. Thermistors provide high sensitivity over a more limited temperature range and are common in electronic equipment and appliances. Two-wire, three-wire and four-wire arrangements are used to manage lead resistance effects.",
+            "keyPoints": [
+              "RTDs use metal resistance variation with temperature",
+              "Pt100 has nominal resistance of 100 ohms at 0°C",
+              "Platinum RTDs offer good stability",
+              "NTC thermistors decrease in resistance as temperature rises",
+              "PTC thermistors increase in resistance over their operating region",
+              "Lead resistance can affect RTD measurements"
+            ],
+            "exampleCode": "A Pt100 sensor has nominal resistance:\nAt 0°C = 100 ohms\n\nFor an approximate calculation near the reference point:\nR(T) = R0(1 + alpha T)\n\nUsing alpha = 0.00385 per °C:\nAt 100°C:\nR ≈ 100(1 + 0.00385 × 100)\nR ≈ 138.5 ohms\n\nThis is an approximate linear calculation; actual calibration uses the applicable RTD characteristic.",
+            "quiz": [
+              {
+                "question": "What is the nominal resistance of a Pt100 RTD at 0°C?",
+                "options": [
+                  "10 ohms",
+                  "50 ohms",
+                  "100 ohms",
+                  "1000 ohms"
+                ],
+                "correctAnswer": 2,
+                "explanation": "The Pt100 designation indicates a nominal resistance of 100 ohms at 0°C."
+              }
+            ]
+          },
+          {
+            "title": "Pressure Measurement",
+            "content": "Pressure is force per unit area and is commonly measured in pascals, bar or other engineering units. Industrial pressure measurement is important in boilers, pipelines, hydraulic systems, compressors and process plants.\n\nMechanical pressure instruments include Bourdon tube gauges, diaphragm gauges and bellows instruments. A Bourdon tube changes shape when pressure is applied, and the mechanical movement drives a pointer. Electronic pressure transmitters use sensing elements such as strain gauges, capacitive cells or piezoresistive elements to produce an electrical output.\n\nPressure may be measured as absolute pressure, gauge pressure or differential pressure. Gauge pressure is measured relative to atmospheric pressure, absolute pressure is measured relative to a vacuum reference, and differential pressure is the difference between two pressure points.",
+            "keyPoints": [
+              "Pressure = force / area",
+              "Bourdon tubes are common mechanical pressure elements",
+              "Electronic transmitters convert pressure into electrical signals",
+              "Absolute pressure uses vacuum as its reference",
+              "Gauge pressure uses atmospheric pressure as its reference",
+              "Differential pressure compares two pressure points"
+            ],
+            "exampleCode": "Absolute pressure = 300 kPa\nAtmospheric pressure = 100 kPa\n\nGauge pressure = Absolute pressure - Atmospheric pressure\nGauge pressure = 300 - 100\nGauge pressure = 200 kPa",
+            "quiz": [
+              {
+                "question": "Gauge pressure is measured relative to:",
+                "options": [
+                  "Absolute zero",
+                  "Atmospheric pressure",
+                  "Water level only",
+                  "Electrical earth"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Gauge pressure is the pressure above or below the local atmospheric reference."
+              }
+            ]
+          },
+          {
+            "title": "Flow Measurement",
+            "content": "Flow measurement determines the rate at which a fluid moves through a pipe or channel. Flow may be expressed as volumetric flow rate or mass flow rate. Industrial flow measurement is important in water treatment, chemical processing, power generation and fuel systems.\n\nDifferential-pressure flowmeters use a restriction such as an orifice plate, venturi tube or flow nozzle. The restriction creates a pressure difference related to flow rate. Other methods include electromagnetic flowmeters, ultrasonic flowmeters, turbine flowmeters and vortex flowmeters.\n\nElectromagnetic flowmeters are suitable for electrically conductive liquids. Ultrasonic flowmeters use acoustic signals and may be installed without cutting the pipe in suitable configurations. Selection depends on fluid properties, accuracy requirements, pressure loss, installation conditions and maintenance needs.",
+            "keyPoints": [
+              "Flow rate may be volumetric or mass-based",
+              "Orifice plates create a measurable pressure difference",
+              "Venturi meters use a gradual constriction",
+              "Electromagnetic flowmeters require conductive fluids",
+              "Ultrasonic flowmeters use acoustic measurements",
+              "Instrument selection depends on the fluid and installation"
+            ],
+            "exampleCode": "A tank receives 600 litres in 2 minutes.\n\nVolumetric flow rate = Volume / Time\nQ = 600 / 2\nQ = 300 litres per minute\n\nIn cubic metres per second:\nQ = 0.6 / 120\nQ = 0.005 m³/s",
+            "quiz": [
+              {
+                "question": "Which flowmeter is suitable for many electrically conductive liquids?",
+                "options": [
+                  "Electromagnetic flowmeter",
+                  "PMMC meter",
+                  "Megger",
+                  "Wattmeter"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Electromagnetic flowmeters measure conductive fluids using electromagnetic induction."
+              }
+            ]
+          },
+          {
+            "title": "Level Measurement",
+            "content": "Level measurement determines the height or quantity of liquid or solid material inside a tank, vessel or silo. It is essential for inventory monitoring, process control and protection against overflow or dry running.\n\nCommon methods include float-based level switches, hydrostatic pressure transmitters, capacitive level sensors, ultrasonic level sensors, radar level transmitters and guided-wave radar devices. A hydrostatic level measurement estimates liquid height from pressure at the bottom of a vessel when liquid density is known.\n\nNon-contact ultrasonic and radar methods measure the distance between the sensor and the material surface. Radar generally uses electromagnetic waves and can be suitable for conditions where ultrasonic measurements are affected by vapour, temperature or pressure. Correct installation and material properties remain important.",
+            "keyPoints": [
+              "Level sensors monitor liquid or solid material height",
+              "Hydrostatic measurement uses pressure and fluid density",
+              "Float switches provide simple level detection",
+              "Capacitive sensors detect changes in electrical capacitance",
+              "Ultrasonic sensors use sound waves",
+              "Radar sensors use electromagnetic waves"
+            ],
+            "exampleCode": "Liquid density = 1000 kg/m³\nLiquid height = 2 m\ngravity = 9.81 m/s²\n\nHydrostatic pressure:\nP = rho g h\nP = 1000 × 9.81 × 2\nP = 19620 Pa\nP = 19.62 kPa",
+            "quiz": [
+              {
+                "question": "Which principle is used in hydrostatic liquid-level measurement?",
+                "options": [
+                  "Liquid pressure depends on height and density",
+                  "Magnetic induction only",
+                  "Optical reflection only",
+                  "Electrical resistance of air"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Hydrostatic pressure at a point in a liquid depends on liquid density, gravitational acceleration and depth."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Digital Sensors, Data Acquisition and Smart Instrumentation",
+        "description": "Data acquisition systems, industrial communication, PLC interfaces and intelligent sensors",
+        "pages": [
+          {
+            "title": "Data Acquisition Systems",
+            "content": "A data acquisition system, commonly called DAQ, collects signals from sensors and converts them into data that can be stored, displayed and analyzed. A typical DAQ system contains sensors, signal conditioning, analog input channels, an analog-to-digital converter, a processor and software.\n\nSampling converts a continuous signal into discrete-time values. According to the Nyquist sampling principle, a band-limited signal must be sampled at a rate greater than twice its highest frequency to avoid aliasing under ideal conditions. In practice, an anti-aliasing filter and an adequate sampling margin are required.\n\nDAQ systems are used in laboratories, power systems, manufacturing, environmental monitoring and machine testing. Channel count, sampling rate, resolution, isolation and software support are important selection criteria.",
+            "keyPoints": [
+              "DAQ systems collect and process sensor data",
+              "Signal conditioning prepares signals for conversion",
+              "ADC converts analog signals into digital samples",
+              "Sampling rate affects the frequency content that can be captured",
+              "Nyquist rate is greater than twice the highest signal frequency",
+              "Anti-aliasing filters help prevent false frequency components"
+            ],
+            "exampleCode": "Highest signal frequency = 1 kHz\nNyquist minimum sampling rate = 2 × 1 kHz\nNyquist minimum = 2 kSamples/s\n\nA practical system may select a higher sampling rate and apply an anti-aliasing filter.",
+            "quiz": [
+              {
+                "question": "What is the purpose of an anti-aliasing filter in a DAQ system?",
+                "options": [
+                  "To increase motor speed",
+                  "To limit high-frequency components before sampling",
+                  "To measure insulation resistance",
+                  "To generate a power supply"
+                ],
+                "correctAnswer": 1,
+                "explanation": "An anti-aliasing filter reduces frequency components that could be incorrectly represented after sampling."
+              }
+            ]
+          },
+          {
+            "title": "PLC-Based Industrial Instrumentation",
+            "content": "A programmable logic controller, or PLC, is an industrial controller used to automate machines and processes. It receives input signals from sensors and switches, executes a control program and updates output devices such as contactors, valves, motors and alarms.\n\nDigital inputs represent discrete states such as ON and OFF. Analog inputs represent continuously varying quantities such as 4–20 mA or 0–10 V. Analog output modules can command control valves, variable-speed drives and other equipment.\n\nIndustrial instrumentation must consider electrical isolation, signal grounding, cable shielding, noise immunity and correct module configuration. PLCs are commonly used with pressure transmitters, temperature sensors, flowmeters, level switches and motor protection systems.",
+            "keyPoints": [
+              "PLCs automate industrial machines and processes",
+              "Digital inputs represent discrete states",
+              "Analog inputs measure continuously varying signals",
+              "4–20 mA is a common industrial current signal",
+              "PLC outputs can control valves, motors and alarms",
+              "Grounding and shielding improve signal reliability"
+            ],
+            "exampleCode": "Temperature transmitter range = 0–100°C\nSignal range = 4–20 mA\n\nMeasured current = 12 mA\nFraction of span = (12 - 4) / (20 - 4)\nFraction of span = 8 / 16 = 0.5\n\nTemperature = 0 + 0.5 × 100\nTemperature = 50°C",
+            "quiz": [
+              {
+                "question": "Which signal is commonly used by industrial analog transmitters?",
+                "options": [
+                  "4–20 mA",
+                  "230–440 V",
+                  "0–1000 A",
+                  "50–100 Hz only"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The 4–20 mA current loop is widely used for transmitting industrial measurement signals."
+              }
+            ]
+          },
+          {
+            "title": "Industrial Communication Protocols",
+            "content": "Industrial communication protocols allow sensors, instruments, controllers and supervisory systems to exchange measurement and control data. Common technologies include Modbus RTU, Modbus TCP, PROFIBUS, PROFINET, HART and industrial Ethernet systems.\n\nModbus RTU commonly communicates over serial links such as RS-485. Modbus TCP uses Ethernet and TCP/IP. HART supports digital communication over a compatible analog 4–20 mA loop. PROFIBUS and PROFINET are used in industrial automation networks.\n\nProtocol selection depends on device compatibility, network architecture, speed, reliability, distance, diagnostics and cybersecurity requirements. Correct addressing, termination, wiring and communication settings are important for reliable operation.",
+            "keyPoints": [
+              "Protocols enable communication between industrial devices",
+              "Modbus RTU commonly uses serial communication",
+              "Modbus TCP uses Ethernet and TCP/IP",
+              "HART supports digital communication over compatible 4–20 mA loops",
+              "PROFIBUS and PROFINET are industrial automation technologies",
+              "Addressing and network configuration must match"
+            ],
+            "exampleCode": "Example instrument network:\nPressure transmitter → PLC analog input\nPLC → Modbus TCP network\nSCADA system → Reads pressure value\n\nIllustrative process value:\nPressure = 6.5 bar\nPLC transmits the engineering value to the supervisory system.",
+            "quiz": [
+              {
+                "question": "Which protocol can provide digital communication over a compatible 4–20 mA instrument loop?",
+                "options": [
+                  "HART",
+                  "HDMI",
+                  "VGA",
+                  "USB audio"
+                ],
+                "correctAnswer": 0,
+                "explanation": "HART supports digital communication over a compatible analog current loop."
+              }
+            ]
+          },
+          {
+            "title": "Smart Sensors and Industrial IoT",
+            "content": "Smart sensors combine a sensing element with electronics and processing capabilities. They may perform calibration, linearization, filtering, diagnostics, compensation and communication within the sensor assembly.\n\nIndustrial Internet of Things systems connect sensors, machines and controllers to monitoring platforms. Data can be used for predictive maintenance, energy monitoring, process optimization and asset management.\n\nA smart temperature sensor may measure temperature, compensate its output, detect abnormal conditions and transmit data to a controller. Wireless sensor networks can simplify installation in some applications, but they require attention to battery life, communication reliability, cybersecurity and interference.\n\nSmart instrumentation does not eliminate the need for calibration, proper installation or engineering validation. Data quality remains essential for trustworthy decisions.",
+            "keyPoints": [
+              "Smart sensors combine sensing and signal processing",
+              "They may support diagnostics and digital communication",
+              "Industrial IoT connects equipment and monitoring platforms",
+              "Predictive maintenance uses condition data",
+              "Wireless sensors require power and communication planning",
+              "Cybersecurity and data quality are important"
+            ],
+            "exampleCode": "Motor monitoring system:\nTemperature sensor → Measures bearing temperature\nVibration sensor → Measures vibration level\nCurrent sensor → Measures motor current\n\nMonitoring platform:\nStores readings → Detects abnormal trends → Generates maintenance alert",
+            "quiz": [
+              {
+                "question": "Which application uses sensor trends to identify possible equipment failure before breakdown?",
+                "options": [
+                  "Predictive maintenance",
+                  "Manual switching only",
+                  "Voltage multiplication",
+                  "Static calibration only"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Predictive maintenance analyzes equipment condition data to identify developing faults."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Calibration, Testing and Industrial Applications",
+        "description": "Instrument calibration, testing procedures, uncertainty, fault diagnosis and safety",
+        "pages": [
+          {
+            "title": "Instrument Calibration Procedures",
+            "content": "Instrument calibration verifies measurement performance by comparing the instrument under test with a suitable reference standard. A calibration procedure defines the required range, test points, reference equipment, environmental conditions, acceptance limits and recording requirements.\n\nA calibration may be performed at several points across the measurement range. The difference between the instrument indication and reference value is recorded. The results may be used to establish corrections, determine whether the instrument meets its specification or identify the need for adjustment.\n\nCalibration records should identify the instrument, serial number, reference equipment, date, environmental conditions, measured deviations and calibration status. Traceability and uncertainty information are important for measurements used in safety-critical or regulated applications.",
+            "keyPoints": [
+              "Calibration compares an instrument against a reference",
+              "Multiple test points help evaluate performance across the range",
+              "Deviation is recorded at each calibration point",
+              "Adjustment is performed when necessary and authorized",
+              "Calibration records support traceability",
+              "Acceptance limits depend on the instrument and application"
+            ],
+            "exampleCode": "Reference value = 50.00 V\nInstrument reading = 50.25 V\n\nError = 50.25 - 50.00\nError = +0.25 V\n\nCorrection = -0.25 V\n\nThe correction is the value added to the indication to compensate for the measured error, subject to the calibration procedure.",
+            "quiz": [
+              {
+                "question": "Why should calibration records be maintained?",
+                "options": [
+                  "To increase supply voltage",
+                  "To document instrument performance and traceability",
+                  "To eliminate the need for testing",
+                  "To change the measured physical quantity"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Calibration records document results, reference standards and traceability."
+              }
+            ]
+          },
+          {
+            "title": "Measurement Uncertainty",
+            "content": "Measurement uncertainty describes the range of doubt associated with a measurement result. It is not simply the same as measurement error. Error is the difference between a measured value and a reference value, while uncertainty characterizes the dispersion of values that could reasonably be attributed to the measured quantity.\n\nSources of uncertainty may include instrument resolution, calibration uncertainty, repeatability, environmental effects, reference standards and measurement procedures. Type A uncertainty is evaluated using statistical analysis of repeated observations. Type B uncertainty is evaluated using other information such as instrument specifications, calibration certificates or prior knowledge.\n\nCombined standard uncertainty is commonly calculated by combining individual standard uncertainty contributions using an appropriate mathematical model. Expanded uncertainty is obtained by multiplying combined standard uncertainty by a coverage factor selected for the intended level of coverage.",
+            "keyPoints": [
+              "Uncertainty describes doubt associated with a measurement result",
+              "Uncertainty and error are different concepts",
+              "Type A evaluation uses statistical methods",
+              "Type B evaluation uses other available information",
+              "Combined uncertainty includes relevant uncertainty contributions",
+              "Expanded uncertainty uses a coverage factor"
+            ],
+            "exampleCode": "Standard uncertainty contribution A = 0.2 V\nStandard uncertainty contribution B = 0.3 V\nAssume independent contributions.\n\nCombined standard uncertainty:\nuc = sqrt(0.2² + 0.3²)\nuc = sqrt(0.04 + 0.09)\nuc = sqrt(0.13)\nuc ≈ 0.361 V\n\nThis is an illustrative uncertainty combination.",
+            "quiz": [
+              {
+                "question": "Which type of uncertainty evaluation is based on statistical analysis of repeated measurements?",
+                "options": [
+                  "Type A",
+                  "Type B",
+                  "Absolute error only",
+                  "Calibration adjustment"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Type A uncertainty is evaluated using statistical analysis of measurement observations."
+              }
+            ]
+          },
+          {
+            "title": "Electrical Instrument Testing and Maintenance",
+            "content": "Electrical measuring instruments require regular inspection and maintenance to ensure safe and reliable operation. Common checks include visual inspection, probe and lead condition, fuse condition, zero adjustment, display operation, mechanical movement, calibration status and insulation condition.\n\nPanel instruments should be checked for secure mounting, correct wiring, appropriate ratings and environmental suitability. Instrument transformers should be inspected for signs of overheating, damaged insulation, loose terminals and abnormal operating conditions.\n\nMaintenance frequency depends on operating conditions, manufacturer recommendations, regulatory requirements and the criticality of the measurement. Instruments used in safety or protection systems may require more rigorous inspection and verification.",
+            "keyPoints": [
+              "Inspect leads, probes, fuses and terminals",
+              "Verify instrument ratings before use",
+              "Check calibration status",
+              "Inspect panel instruments for secure wiring",
+              "Monitor instrument transformers for abnormal conditions",
+              "Maintenance intervals depend on risk and operating conditions"
+            ],
+            "exampleCode": "Practical inspection sequence:\n1. Identify instrument and rated range.\n2. Inspect case, leads and probes.\n3. Verify fuse and terminal condition.\n4. Check calibration status.\n5. Perform an approved functional test.\n6. Record findings and remove defective instruments from service.",
+            "quiz": [
+              {
+                "question": "Which should be checked before using a digital multimeter on an electrical panel?",
+                "options": [
+                  "Only its display colour",
+                  "Its ratings, leads, terminals and condition",
+                  "Only the battery brand",
+                  "Only the instrument weight"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Instrument ratings and physical condition are essential for safe measurements."
+              }
+            ]
+          },
+          {
+            "title": "Electrical Measurement Safety",
+            "content": "Electrical measurement can expose technicians to electric shock, arc flash, burns and equipment damage. Safe measurement requires hazard assessment, suitable personal protective equipment, correct instrument ratings, approved test procedures and competent personnel.\n\nInstruments must be selected according to the expected voltage, current, transient environment and measurement category. Test leads and probes must have appropriate insulation and ratings. The instrument should be inspected before use, and damaged accessories must not be used.\n\nWhere required, circuits should be isolated, locked out and verified de-energized before work. Live testing should only be performed when justified and under approved procedures by appropriately qualified personnel. Current transformers, capacitors and other equipment may retain hazardous energy or develop dangerous voltages if handled incorrectly.",
+            "keyPoints": [
+              "Electrical measurement requires hazard assessment",
+              "Use instruments with suitable voltage and measurement-category ratings",
+              "Inspect probes and test leads before use",
+              "Use approved isolation and lockout procedures",
+              "Verify de-energized conditions using an appropriate method",
+              "Follow equipment-specific safety procedures"
+            ],
+            "exampleCode": "Before a measurement:\n1. Identify the circuit and hazards.\n2. Confirm instrument category and voltage rating.\n3. Inspect probes and test leads.\n4. Select the correct terminals and measurement mode.\n5. Follow the approved testing procedure.\n6. Remove the instrument safely and record the result.\n\nThis is a planning checklist, not a substitute for site safety procedures.",
+            "quiz": [
+              {
+                "question": "What should be verified before measuring voltage on an electrical installation?",
+                "options": [
+                  "Only the instrument colour",
+                  "Instrument rating and condition",
+                  "Only the display brightness",
+                  "The resistance of an unrelated component"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The instrument must be appropriately rated and in good condition for the electrical environment."
+              }
+            ]
+          },
+          {
+            "title": "Industrial Instrumentation Applications",
+            "content": "Electrical measurements and instrumentation are used throughout power generation, transmission, distribution, manufacturing and process industries. Power stations monitor generator voltage, current, frequency, power, temperature, pressure, vibration and other operating parameters.\n\nElectrical substations use instrument transformers, meters and protective relays to monitor system conditions and support protection. Manufacturing plants use sensors and PLCs to monitor motors, production lines, temperature, pressure, flow and liquid levels.\n\nIn renewable energy installations, instrumentation monitors solar panel voltage and current, inverter output, battery parameters, environmental conditions and energy production. Accurate measurements help operators identify abnormal behaviour, improve efficiency and maintain safe operation.",
+            "keyPoints": [
+              "Power stations monitor electrical and mechanical quantities",
+              "Substations use CTs and PTs for measurement and protection",
+              "Manufacturing plants use sensors and PLCs",
+              "Renewable energy systems require voltage and current monitoring",
+              "Instrumentation supports fault detection and maintenance",
+              "Measurement quality affects operational decisions"
+            ],
+            "exampleCode": "Solar plant monitoring:\nPanel voltage = 400 V\nPanel current = 8 A\nDC power = 400 × 8 = 3200 W\n\nInverter output:\nAC power and energy are monitored separately.\n\nThe monitoring platform compares actual performance with expected operating conditions.",
+            "quiz": [
+              {
+                "question": "Which instruments are commonly used to scale high voltage and current for substation measurement?",
+                "options": [
+                  "CTs and PTs",
+                  "LDRs and thermistors only",
+                  "Oscilloscopes only",
+                  "Strain gauges only"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Current transformers and potential transformers provide scaled signals for meters and protective relays."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      {
+        "question": "What is electrical measurement?",
+        "answer": "Electrical measurement is the process of determining electrical quantities such as voltage, current, resistance, power, energy and frequency using suitable instruments and measurement techniques.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between accuracy and precision?",
+        "answer": "Accuracy describes closeness to the true or accepted value, while precision describes consistency among repeated measurements.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What are the main types of measurement errors?",
+        "answer": "The main categories are gross errors, systematic errors and random errors. Instrumental, environmental and observational effects can contribute to these errors.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is calibration?",
+        "answer": "Calibration is the comparison of an instrument's indication with a suitable reference standard under specified conditions to establish its measurement performance.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why is a PMMC instrument mainly used for DC measurements?",
+        "answer": "In a basic PMMC movement, reversing the current reverses the deflecting torque. With AC, the torque reverses every half-cycle and the average deflection is approximately zero.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between PMMC and moving-iron instruments?",
+        "answer": "PMMC instruments use a permanent magnet and moving coil and are primarily used for DC. Moving-iron instruments use magnetized iron elements and can measure both AC and DC.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why is a moving-iron instrument scale nonlinear?",
+        "answer": "Its deflecting torque is approximately proportional to the square of current, so pointer deflection is not directly proportional to current and the scale is generally nonlinear.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the purpose of damping in measuring instruments?",
+        "answer": "Damping reduces pointer oscillations and helps the instrument settle at its final reading in a reasonable time.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "How is a galvanometer converted into an ammeter?",
+        "answer": "A low resistance called a shunt is connected in parallel with the galvanometer movement so that most of the measured current bypasses the movement.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "How is a galvanometer converted into a voltmeter?",
+        "answer": "A high resistance called a multiplier is connected in series with the galvanometer to limit current and extend the voltage measurement range.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why should an ammeter have low resistance?",
+        "answer": "An ammeter is connected in series. Low internal resistance minimizes voltage drop and reduces disturbance to the circuit current.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why should a voltmeter have high input resistance?",
+        "answer": "A voltmeter is connected in parallel. High input resistance minimizes the current drawn by the meter and reduces loading effects.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is a current transformer?",
+        "answer": "A current transformer reduces a large AC current to a smaller standardized current for measurement and protection while providing isolation between the power circuit and connected instruments.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why must a CT secondary never be open-circuited while energized?",
+        "answer": "An open CT secondary can develop a dangerously high voltage when primary current is flowing. The secondary must be handled using approved shorting and isolation procedures.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the difference between CT and PT?",
+        "answer": "A CT reduces current and has its primary connected in series with the circuit. A PT reduces voltage and has its primary connected in parallel with the circuit.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the balance condition of a Wheatstone bridge?",
+        "answer": "For bridge arms P, Q, R and S, the balance condition is P/Q = R/S. At balance, the detector current is zero.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why is a Kelvin double bridge used?",
+        "answer": "It is used for accurate measurement of very low resistance and reduces errors caused by connecting leads and contact resistance.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the function of a Megger?",
+        "answer": "A Megger is an insulation resistance tester that applies a specified DC test voltage and measures leakage current to determine insulation resistance.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "How does an electrodynamometer wattmeter measure power?",
+        "answer": "It uses the interaction between the magnetic fields of current and pressure coils. The average torque in AC operation is related to real power.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Explain the two-wattmeter method.",
+        "answer": "Two wattmeters are connected to measure total real power in a three-phase, three-wire system. The algebraic sum of their readings gives the total power, including for unbalanced loads.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the difference between an energy meter and a wattmeter?",
+        "answer": "A wattmeter measures instantaneous or average real power, while an energy meter accumulates electrical energy consumed over time, commonly in kilowatt-hours.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is a transducer?",
+        "answer": "A transducer converts a physical quantity or one form of energy into another form, commonly producing an electrical signal suitable for measurement.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between active and passive transducers?",
+        "answer": "An active transducer generates an electrical output from the measured quantity without requiring external excitation for its basic sensing action. A passive transducer requires external excitation and changes an electrical property such as resistance, inductance or capacitance.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is an LVDT?",
+        "answer": "A Linear Variable Differential Transformer is an inductive transducer used to measure linear displacement. Its differential secondary output indicates the magnitude and direction of core movement.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between an RTD and a thermocouple?",
+        "answer": "An RTD measures temperature through the resistance variation of a metal element, while a thermocouple generates a thermoelectric voltage due to a temperature difference between two junctions.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between a Pt100 and a thermistor?",
+        "answer": "A Pt100 is a platinum resistance temperature detector with a nominal resistance of 100 ohms at 0°C. A thermistor is a semiconductor temperature-sensitive resistor, commonly offering high sensitivity over a more limited temperature range.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the Seebeck effect?",
+        "answer": "The Seebeck effect is the generation of a thermoelectric voltage when two dissimilar conductors form junctions at different temperatures.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is signal conditioning?",
+        "answer": "Signal conditioning prepares sensor signals for measurement and processing through operations such as amplification, filtering, isolation, linearization and excitation.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is common-mode rejection ratio?",
+        "answer": "Common-mode rejection ratio, or CMRR, describes an amplifier's ability to reject signals common to both differential inputs while amplifying the difference between them.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the purpose of an ADC in a digital measuring instrument?",
+        "answer": "An analog-to-digital converter converts a conditioned analog signal into digital values that can be processed, stored and displayed.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the Nyquist sampling principle?",
+        "answer": "For a band-limited signal, the sampling frequency must be greater than twice the highest frequency component to avoid aliasing under ideal sampling conditions.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the purpose of an oscilloscope?",
+        "answer": "An oscilloscope displays electrical signals as waveforms and is used to analyze amplitude, frequency, time period, phase relationships and transient behaviour.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the purpose of a 4–20 mA current loop?",
+        "answer": "It is a widely used industrial analog signal standard for transmitting measurement values. Its live zero at 4 mA helps distinguish a valid zero-scale signal from certain fault conditions such as a broken loop.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between Modbus RTU and Modbus TCP?",
+        "answer": "Modbus RTU commonly communicates over serial networks, while Modbus TCP communicates over Ethernet using TCP/IP.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a PLC in industrial instrumentation?",
+        "answer": "A programmable logic controller is an industrial controller that receives signals from sensors, executes a control program and operates outputs such as motors, valves and alarms.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is measurement uncertainty?",
+        "answer": "Measurement uncertainty characterizes the dispersion of values that could reasonably be attributed to a measurement result. It is different from the error between a measured value and a reference value.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the difference between absolute, gauge and differential pressure?",
+        "answer": "Absolute pressure is referenced to a vacuum, gauge pressure is referenced to atmospheric pressure, and differential pressure is the difference between two pressure points.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "How does an electromagnetic flowmeter work?",
+        "answer": "It uses electromagnetic induction. A conductive fluid moving through a magnetic field produces a voltage related to its velocity, which is used to determine flow rate.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is predictive maintenance?",
+        "answer": "Predictive maintenance analyzes equipment condition data, such as temperature, vibration and current, to identify developing faults and plan maintenance before failure occurs.",
+        "difficulty": "intermediate"
+      }
+    ]
+  }
+}

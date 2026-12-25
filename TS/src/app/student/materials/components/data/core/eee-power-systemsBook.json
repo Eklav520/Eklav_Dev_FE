@@ -1,0 +1,1071 @@
+
+{
+  "eee-power-electronics": {
+    "subtitle": "Power Semiconductor Devices, Converters, Inverters and Industrial Applications",
+    "chapters": [
+      {
+        "title": "Introduction to Power Electronics",
+        "description": "Fundamentals of power conversion, semiconductor switching and power electronic systems",
+        "pages": [
+          {
+            "title": "Introduction to Power Electronics",
+            "content": "Power electronics is the branch of electrical engineering concerned with the conversion and control of electrical power using semiconductor switching devices. It combines power engineering, electronic circuits, control systems and semiconductor technology. Power electronic converters are used to control voltage, current, frequency and power delivered to electrical loads.\n\nUnlike conventional linear electronic circuits, power electronic systems generally operate semiconductor devices as switches. A switch is either fully ON or fully OFF, reducing the power dissipated within the device. This switching approach enables efficient power conversion at different voltage and current levels.\n\nThe major categories of power conversion are AC to DC conversion using rectifiers, DC to DC conversion using choppers, DC to AC conversion using inverters and AC to AC conversion using AC voltage controllers and cycloconverters.\n\nPower electronics is used in electric vehicles, renewable energy systems, industrial motor drives, battery chargers, computers, UPS systems, electric traction, induction heating and power supplies.",
+            "keyPoints": [
+              "Power electronics controls and converts electrical power",
+              "Semiconductor devices operate mainly as electronic switches",
+              "Rectifier: AC to DC",
+              "Chopper: DC to controlled DC",
+              "Inverter: DC to AC",
+              "AC voltage controller: AC to variable AC voltage",
+              "Cycloconverter: AC to AC at a different frequency"
+            ],
+            "exampleCode": "A DC motor requires a controlled 120 V DC supply, but the available source is 230 V AC.\n\nStep 1: Convert 230 V AC into DC using a rectifier.\nStep 2: Use a DC-DC converter to regulate the DC voltage.\nStep 3: Supply the controlled DC output to the motor.\n\nThe converter system controls motor voltage and therefore helps control motor speed.",
+            "quiz": [
+              {
+                "question": "Which branch deals with efficient conversion and control of electrical power using semiconductor devices?",
+                "options": ["Power Systems", "Power Electronics", "Electrical Measurements", "Control Theory"],
+                "correctAnswer": 1,
+                "explanation": "Power electronics uses semiconductor devices to convert and control electrical power."
+              },
+              {
+                "question": "Which converter changes DC power into AC power?",
+                "options": ["Rectifier", "Chopper", "Inverter", "Transformer"],
+                "correctAnswer": 2,
+                "explanation": "An inverter converts direct current into alternating current."
+              }
+            ]
+          },
+          {
+            "title": "Classification of Power Electronic Converters",
+            "content": "Power electronic converters are classified according to the type of input and output power. A rectifier converts AC into DC. An uncontrolled rectifier uses diodes, while a controlled rectifier uses devices such as thyristors to regulate the average DC output.\n\nA DC-DC converter, commonly called a chopper, converts a fixed DC input into a controlled DC output. A buck converter reduces the output voltage, a boost converter increases it and a buck-boost converter can provide an output magnitude above or below the input depending on its configuration.\n\nAn inverter converts DC into AC. Its output may be single-phase or three-phase and may have a controlled frequency and voltage. Inverters are essential in solar photovoltaic systems, battery energy storage, UPS systems and variable-frequency motor drives.\n\nAC voltage controllers regulate the RMS value of an AC output while maintaining the supply frequency. Cycloconverters directly convert AC at one frequency into AC at another frequency. Matrix converters also provide direct AC-to-AC conversion using controlled bidirectional switches.",
+            "keyPoints": [
+              "AC-DC: Rectifier",
+              "DC-DC: Chopper",
+              "DC-AC: Inverter",
+              "AC-AC: AC voltage controller or frequency converter",
+              "Buck converter reduces DC voltage",
+              "Boost converter increases DC voltage",
+              "Converter selection depends on source, load and control requirements"
+            ],
+            "exampleCode": "A renewable energy system has a 48 V DC battery and requires a 230 V AC output.\n\nInput: 48 V DC\nRequired output: 230 V AC\n\nA DC-AC inverter is selected.\nThe inverter uses switching devices to generate an alternating output waveform.\nA suitable filter and control circuit can improve output waveform quality.",
+            "quiz": [
+              {
+                "question": "Which converter is commonly used to step down a DC voltage?",
+                "options": ["Boost converter", "Buck converter", "Inverter", "Cycloconverter"],
+                "correctAnswer": 1,
+                "explanation": "A buck converter produces a lower average DC output voltage than its input under normal operating conditions."
+              }
+            ]
+          },
+          {
+            "title": "Power Electronic System Components",
+            "content": "A power electronic system generally contains a power source, semiconductor power circuit, control circuit, gate driver, sensors and protection components. The power circuit carries the load current and performs the actual energy conversion.\n\nThe control circuit generates switching commands based on reference values and feedback signals. A gate driver provides the electrical signal required to switch a semiconductor device. Since power devices may operate at high voltage and current, the gate driver also provides appropriate isolation and signal conditioning where necessary.\n\nSensors measure parameters such as voltage, current, temperature and speed. The controller compares measured values with reference commands and adjusts switching signals to maintain the desired output.\n\nProtection systems detect abnormal operating conditions such as overcurrent, overvoltage, short circuit, overheating and loss of control supply. Fuses, circuit breakers, snubber networks, current sensors and thermal protection circuits may be used depending on the converter design.",
+            "keyPoints": [
+              "Power circuit processes electrical energy",
+              "Control circuit generates switching commands",
+              "Gate driver interfaces the controller with power devices",
+              "Sensors provide feedback signals",
+              "Protection circuits detect abnormal operating conditions",
+              "Thermal design is essential for reliable operation"
+            ],
+            "exampleCode": "Example: Closed-loop DC motor drive\n\nReference speed = 1500 RPM\nMeasured speed = 1400 RPM\nSpeed error = 1500 - 1400 = 100 RPM\n\nThe controller detects the error and adjusts the PWM duty cycle.\nThe chopper changes the average armature voltage.\nThe motor accelerates toward the reference speed.",
+            "quiz": [
+              {
+                "question": "Which component provides the switching signal interface to a power semiconductor device?",
+                "options": ["Gate driver", "Transformer oil", "Mechanical bearing", "Load resistor"],
+                "correctAnswer": 0,
+                "explanation": "A gate driver supplies the appropriate control signal to the semiconductor device."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Power Semiconductor Devices",
+        "description": "Construction, operation and characteristics of diodes, SCRs, TRIACs, MOSFETs and IGBTs",
+        "pages": [
+          {
+            "title": "Power Diode",
+            "content": "A power diode is a two-terminal semiconductor device that allows current to flow mainly in one direction. Its terminals are called anode and cathode. When the anode is sufficiently positive relative to the cathode, the diode is forward biased and conducts current. When reverse biased, it blocks current up to its specified reverse-voltage limit.\n\nPower diodes are designed to handle higher currents and voltages than ordinary signal diodes. They are commonly used in rectifiers, freewheeling circuits, polarity protection and power supplies.\n\nImportant characteristics include forward voltage drop, reverse leakage current, reverse recovery time, maximum average forward current, surge current and peak reverse voltage. During reverse recovery, stored charge must be removed before the diode can fully block reverse voltage. This behavior is important in high-frequency switching circuits.",
+            "keyPoints": [
+              "Two terminals: Anode and cathode",
+              "Forward bias permits conduction",
+              "Reverse bias blocks current within rated limits",
+              "Forward voltage drop produces conduction loss",
+              "Reverse recovery affects high-frequency operation",
+              "Used in rectifier and freewheeling circuits"
+            ],
+            "exampleCode": "A diode supplies a DC load from an AC source through a half-wave rectifier.\n\nPositive half-cycle:\nThe diode is forward biased and load current flows.\n\nNegative half-cycle:\nThe diode is reverse biased and ideally blocks current.\n\nThe output is a pulsating DC waveform rather than a constant DC voltage.",
+            "quiz": [
+              {
+                "question": "A power diode normally conducts when it is:",
+                "options": ["Reverse biased", "Forward biased", "Disconnected", "Thermally isolated"],
+                "correctAnswer": 1,
+                "explanation": "A diode conducts when it is forward biased and the forward voltage is sufficient."
+              },
+              {
+                "question": "Which diode characteristic becomes important in high-frequency switching?",
+                "options": ["Reverse recovery time", "Mechanical strength", "Shaft speed", "Magnetic reluctance"],
+                "correctAnswer": 0,
+                "explanation": "Reverse recovery time determines how quickly a diode can transition from conduction to blocking."
+              }
+            ]
+          },
+          {
+            "title": "Silicon Controlled Rectifier (SCR)",
+            "content": "A silicon controlled rectifier is a three-terminal, four-layer PNPN semiconductor device. Its terminals are anode, cathode and gate. The SCR is a controlled rectifying device that can be turned ON by applying a suitable gate pulse while it is forward biased.\n\nIn the forward blocking state, the anode is positive relative to the cathode but the SCR does not conduct significantly. When a suitable gate current is applied, regenerative action causes the device to switch into its ON state. Once turned ON, the gate generally cannot turn it OFF. The anode current must fall below the holding current for the device to turn OFF, and the device must recover its forward-blocking capability.\n\nThe latching current is the minimum anode current required to keep the SCR conducting immediately after the gate signal is removed. The holding current is the minimum anode current required to maintain conduction after the device has been fully turned ON. Usually, latching current is greater than holding current.\n\nSCRs are used in controlled rectifiers, DC motor drives, battery chargers, industrial heating and high-power control applications.",
+            "keyPoints": [
+              "Three terminals: Anode, cathode and gate",
+              "Four semiconductor layers: PNPN",
+              "Gate pulse triggers the SCR into conduction",
+              "An ordinary SCR cannot generally be turned OFF through its gate",
+              "Latching current is normally greater than holding current",
+              "Used in high-power controlled rectifiers"
+            ],
+            "exampleCode": "An SCR controls the DC output of a single-phase controlled rectifier.\n\nSupply frequency = 50 Hz\nFiring angle = 60 degrees\n\nThe controller delays the gate pulse by the selected firing angle in each positive half-cycle.\nThe SCR begins conducting after the gate pulse, provided it is forward biased.\nChanging the firing angle changes the average output voltage.",
+            "quiz": [
+              {
+                "question": "What is the main function of the gate terminal in an SCR?",
+                "options": ["To trigger conduction", "To provide mechanical support", "To cool the device", "To measure output frequency"],
+                "correctAnswer": 0,
+                "explanation": "A suitable gate pulse triggers a forward-biased SCR into conduction."
+              },
+              {
+                "question": "Which current must fall below its specified value for a conventional SCR to turn OFF?",
+                "options": ["Gate current", "Holding current", "Leakage current", "Capacitor current"],
+                "correctAnswer": 1,
+                "explanation": "The anode current must fall below the holding current for the SCR to turn OFF."
+              }
+            ]
+          },
+          {
+            "title": "TRIAC and DIAC",
+            "content": "A TRIAC is a three-terminal bidirectional thyristor commonly used to control AC power. Its terminals are MT1, MT2 and gate. Unlike an SCR, which normally conducts in one direction, a TRIAC can conduct in both directions when appropriately triggered.\n\nA TRIAC is useful for controlling the RMS voltage supplied to AC loads. Common applications include lamp dimmers, fan speed controllers, heater controllers and small AC motor control systems. Its operation is based on triggering at selected points in the positive and negative half-cycles.\n\nA DIAC is a two-terminal bidirectional trigger device. It remains in its blocking state until the applied voltage reaches its breakover voltage. It then conducts and can provide a triggering pulse to the gate of a TRIAC. A DIAC-TRIAC combination is commonly used in simple phase-control circuits.\n\nPractical TRIAC circuits must account for load type, commutation behavior, current ratings, voltage ratings and electromagnetic interference.",
+            "keyPoints": [
+              "TRIAC can conduct in both directions",
+              "TRIAC terminals: MT1, MT2 and gate",
+              "DIAC is a bidirectional triggering device",
+              "DIAC can trigger a TRIAC",
+              "Common applications include dimmers and AC power controllers",
+              "Inductive loads require attention to commutation and protection"
+            ],
+            "exampleCode": "A lamp dimmer uses a DIAC and TRIAC.\n\n1. An RC network charges during each AC half-cycle.\n2. The capacitor voltage rises toward the DIAC breakover voltage.\n3. The DIAC conducts and sends a pulse to the TRIAC gate.\n4. The TRIAC conducts for the remaining part of the half-cycle.\n5. Changing the RC time constant changes the firing angle and lamp brightness.",
+            "quiz": [
+              {
+                "question": "Which device is commonly used for bidirectional AC power control?",
+                "options": ["SCR", "TRIAC", "Zener diode", "Photodiode"],
+                "correctAnswer": 1,
+                "explanation": "A TRIAC can conduct in both directions and is commonly used for AC power control."
+              }
+            ]
+          },
+          {
+            "title": "Power MOSFET",
+            "content": "A power MOSFET is a voltage-controlled semiconductor switching device. Its terminals are gate, drain and source. Applying a suitable gate-to-source voltage creates a conducting channel that allows current to flow between drain and source.\n\nPower MOSFETs have high input impedance and can switch rapidly. They are widely used in low- and medium-voltage, high-frequency converters such as DC-DC converters, switched-mode power supplies, battery management systems and electronic motor drives.\n\nThe ON-state conduction loss is strongly related to the drain current and the device's ON-state resistance. A simplified conduction-loss estimate is P = I²RDS(on), where I is the RMS current through the conducting device. Switching losses also occur during turn-on and turn-off because voltage and current overlap during transitions.\n\nGate charge, gate resistance, switching frequency, device capacitances and thermal resistance influence switching performance. The gate must be driven within its specified voltage limits.",
+            "keyPoints": [
+              "Terminals: Gate, drain and source",
+              "Voltage-controlled device",
+              "High input impedance",
+              "Fast switching capability",
+              "Conduction loss approximately equals I²RDS(on)",
+              "Used in switched-mode power supplies and DC-DC converters"
+            ],
+            "exampleCode": "A MOSFET carries 10 A with an ON-state resistance of 0.05 Ω.\n\nConduction loss = I²RDS(on)\n= 10² × 0.05\n= 5 W\n\nEstimated conduction loss = 5 W, excluding switching and other losses.",
+            "quiz": [
+              {
+                "question": "Which parameter is directly associated with MOSFET conduction loss?",
+                "options": ["RDS(on)", "Rotor slip", "Magnetic flux", "Transformer turns ratio"],
+                "correctAnswer": 0,
+                "explanation": "MOSFET conduction loss depends on current and its drain-to-source ON-state resistance."
+              }
+            ]
+          },
+          {
+            "title": "Insulated Gate Bipolar Transistor (IGBT)",
+            "content": "An IGBT combines the voltage-controlled gate characteristics of a MOSFET with the conduction characteristics of a bipolar transistor. Its terminals are gate, collector and emitter. A gate-to-emitter voltage controls the device's conduction state.\n\nIGBTs are commonly used in medium- and high-power converters, variable-frequency drives, traction systems, industrial inverters and renewable energy converters. They can handle substantial voltage and current ratings and are available in modules containing multiple switching devices.\n\nAn IGBT has conduction and switching losses. Its conduction behavior is commonly described using a collector-emitter voltage drop rather than the simple resistive model often used for a MOSFET. Switching loss depends on operating voltage, current, switching frequency, gate drive and device characteristics.\n\nUnlike a conventional SCR, an IGBT can generally be turned ON and OFF through its gate drive. Appropriate gate resistance, dead time, overcurrent protection and thermal management are important for reliable operation.",
+            "keyPoints": [
+              "Terminals: Gate, collector and emitter",
+              "Voltage-controlled gate",
+              "Combines MOS gate control with bipolar conduction",
+              "Can be actively turned ON and OFF",
+              "Used in industrial drives and high-power inverters",
+              "Requires gate drive and thermal protection"
+            ],
+            "exampleCode": "A three-phase inverter uses six IGBTs.\n\nThree upper switches connect the output phases to the positive DC bus.\nThree lower switches connect the output phases to the negative DC bus.\n\nThe controller generates switching pulses with suitable dead time.\nThe inverter produces controlled three-phase AC for a motor.",
+            "quiz": [
+              {
+                "question": "Which device is widely used in industrial variable-frequency drives?",
+                "options": ["IGBT", "Ordinary signal diode", "LDR", "Thermistor"],
+                "correctAnswer": 0,
+                "explanation": "IGBT modules are widely used in industrial inverters and motor drives."
+              }
+            ]
+          },
+          {
+            "title": "Comparison of Power Semiconductor Devices",
+            "content": "Power semiconductor devices are selected according to voltage rating, current rating, switching frequency, conduction loss, switching loss, gate-drive requirements and cost. Diodes provide uncontrolled rectification. SCRs provide controlled turn-on but generally require current reduction or commutation to turn OFF. TRIACs provide bidirectional AC control.\n\nPower MOSFETs are attractive for high-frequency switching, particularly at lower voltage ratings where their ON-state resistance can be low. IGBTs are commonly selected for medium- and high-power applications where their voltage and current capabilities are useful.\n\nThere is no single device that is best for every converter. The correct choice depends on the DC bus voltage, load current, switching frequency, thermal environment, control strategy and reliability requirements.",
+            "keyPoints": [
+              "Diode: Uncontrolled one-direction conduction",
+              "SCR: Gate-triggered turn-on and current-dependent turn-off",
+              "TRIAC: Bidirectional AC switching",
+              "MOSFET: Fast voltage-controlled switching",
+              "IGBT: Gate-controlled switching for many medium- and high-power applications",
+              "Device selection depends on voltage, current, frequency and losses"
+            ],
+            "exampleCode": "Device selection example:\n\nLow-voltage, high-frequency DC-DC converter:\nA power MOSFET may be suitable.\n\nIndustrial three-phase motor inverter:\nAn IGBT module may be suitable depending on voltage and switching requirements.\n\nHigh-power phase-controlled rectifier:\nSCRs may be selected.\n\nThe final selection must be verified against electrical and thermal ratings.",
+            "quiz": [
+              {
+                "question": "Which device is generally suitable for fast switching in many low-voltage DC-DC converters?",
+                "options": ["Power MOSFET", "Mechanical relay", "Transformer core", "Fuse"],
+                "correctAnswer": 0,
+                "explanation": "Power MOSFETs are commonly used in high-frequency DC-DC conversion."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Uncontrolled Rectifiers",
+        "description": "Single-phase and three-phase diode rectifiers and their output characteristics",
+        "pages": [
+          {
+            "title": "Half-Wave Rectifier",
+            "content": "A half-wave rectifier converts AC voltage into pulsating DC using a single diode and a load. During the positive half-cycle of the input voltage, the diode is forward biased and current flows through the load. During the negative half-cycle, the diode is reverse biased and blocks current.\n\nFor an ideal sinusoidal input with peak value Vm and a resistive load, the average output voltage is VDC = Vm/π. The RMS output voltage is Vrms = Vm/2. The output ripple frequency is equal to the input supply frequency.\n\nThe half-wave rectifier is simple but has poor transformer utilization, high ripple and relatively low average DC output. It is mainly used in simple, low-power applications and educational demonstrations.",
+            "keyPoints": [
+              "Uses one diode",
+              "Conducts during one half-cycle",
+              "Average output voltage: VDC = Vm/π",
+              "RMS output voltage: Vrms = Vm/2",
+              "Ripple frequency equals supply frequency",
+              "Output contains a large AC ripple component"
+            ],
+            "exampleCode": "A half-wave rectifier receives a sinusoidal input with peak voltage Vm = 100 V.\n\nAverage output voltage:\nVDC = Vm/π\nVDC = 100/3.1416\nVDC ≈ 31.83 V\n\nIdeal RMS output:\nVrms = Vm/2 = 50 V",
+            "quiz": [
+              {
+                "question": "How many diodes are required for a basic single-phase half-wave rectifier?",
+                "options": ["One", "Two", "Four", "Six"],
+                "correctAnswer": 0,
+                "explanation": "A basic half-wave rectifier uses one diode."
+              }
+            ]
+          },
+          {
+            "title": "Single-Phase Full-Wave Rectifier",
+            "content": "A full-wave rectifier converts both half-cycles of an AC input into output current flowing in the same direction through the load. It can be implemented using a centre-tapped transformer with two diodes or a bridge arrangement with four diodes.\n\nDuring each half-cycle, a different diode path conducts so that load current retains the same direction. For an ideal sinusoidal input with peak value Vm, the average output voltage is VDC = 2Vm/π. The RMS output voltage for an ideal full-wave rectified sine wave is Vm/√2.\n\nThe ripple frequency is twice the input frequency. Therefore, at a 50 Hz supply, the ideal full-wave rectified output has a ripple repetition frequency of 100 Hz. A capacitor filter can reduce voltage ripple by storing charge near the waveform peaks and supplying the load between peaks.",
+            "keyPoints": [
+              "Both input half-cycles contribute to output",
+              "Bridge rectifier uses four diodes",
+              "Average output voltage: VDC = 2Vm/π",
+              "Ideal RMS output voltage: Vrms = Vm/√2",
+              "Ripple frequency = 2f",
+              "Filtering reduces output ripple"
+            ],
+            "exampleCode": "A single-phase full-wave rectifier has input peak voltage Vm = 100 V.\n\nVDC = 2Vm/π\nVDC = 200/3.1416\nVDC ≈ 63.66 V\n\nFor a 50 Hz input:\nRipple frequency = 2 × 50 = 100 Hz",
+            "quiz": [
+              {
+                "question": "The ripple frequency of a single-phase full-wave rectifier supplied at 50 Hz is:",
+                "options": ["25 Hz", "50 Hz", "100 Hz", "150 Hz"],
+                "correctAnswer": 2,
+                "explanation": "A full-wave rectifier produces two output pulses per input cycle, giving 100 Hz ripple."
+              }
+            ]
+          },
+          {
+            "title": "Bridge Rectifier and Filter Circuits",
+            "content": "A single-phase bridge rectifier uses four diodes arranged so that two diodes conduct during each half-cycle. It does not require a centre-tapped transformer. The load current flows in the same direction for both input polarities.\n\nA practical bridge rectifier has two conducting diode voltage drops in the current path. These drops reduce the available output voltage and produce heat. The diode ratings must be selected according to peak reverse voltage, average current, surge current and thermal requirements.\n\nA capacitor filter connected across the load charges when the rectified voltage rises above its stored voltage. When the input voltage falls, the capacitor supplies current to the load and gradually discharges. A larger capacitance or a smaller load current generally reduces ripple, although capacitor ripple-current and voltage ratings must also be considered.\n\nOther filters include RC, LC and pi filters. The suitable filter depends on the load current, required ripple, cost and power level.",
+            "keyPoints": [
+              "Bridge rectifier uses four diodes",
+              "Two diodes conduct in each half-cycle",
+              "No centre-tapped transformer is required",
+              "Capacitor filters reduce ripple",
+              "Capacitor voltage and ripple-current ratings are important",
+              "Practical output is lower than ideal due to diode drops and losses"
+            ],
+            "exampleCode": "A bridge rectifier supplies a resistive load.\n\nPositive half-cycle:\nOne diagonal pair of diodes conducts.\n\nNegative half-cycle:\nThe opposite diagonal pair conducts.\n\nIn both cases, current flows through the load in the same direction.\n\nA capacitor across the load smooths the pulsating output.",
+            "quiz": [
+              {
+                "question": "How many diodes conduct simultaneously in a conventional single-phase bridge rectifier?",
+                "options": ["One", "Two", "Three", "Four"],
+                "correctAnswer": 1,
+                "explanation": "Two diodes conduct in series with the load during each half-cycle."
+              }
+            ]
+          },
+          {
+            "title": "Three-Phase Diode Rectifier",
+            "content": "A three-phase diode bridge rectifier converts three-phase AC into DC using six diodes. At any instant, one upper diode connected to the phase with the highest instantaneous voltage and one lower diode connected to the phase with the lowest instantaneous voltage conduct, subject to ideal assumptions.\n\nThe output is a six-pulse waveform. For an ideal three-phase bridge with continuous DC current, the average DC output voltage is approximately VDC = 1.35 VLL, where VLL is the RMS line-to-line input voltage.\n\nThe six-pulse arrangement produces lower ripple than a single-phase rectifier and is widely used in industrial DC supplies and the input stages of motor drives. Harmonic currents drawn from the AC supply may require filtering or other mitigation measures.",
+            "keyPoints": [
+              "Uses six power diodes",
+              "Produces a six-pulse output waveform",
+              "Average DC voltage: VDC ≈ 1.35 VLL",
+              "Two diodes conduct at a time under ideal conditions",
+              "Ripple frequency = 6f",
+              "Used in industrial DC power supplies and drives"
+            ],
+            "exampleCode": "A three-phase diode bridge is supplied from a 415 V line-to-line system.\n\nVDC ≈ 1.35 × VLL\nVDC ≈ 1.35 × 415\nVDC ≈ 560.25 V\n\nThis is the ideal average DC output under the standard assumptions.",
+            "quiz": [
+              {
+                "question": "A three-phase six-diode bridge rectifier is called a:",
+                "options": ["Two-pulse rectifier", "Three-pulse rectifier", "Six-pulse rectifier", "Twelve-pulse rectifier"],
+                "correctAnswer": 2,
+                "explanation": "A conventional three-phase diode bridge produces six output pulses per AC cycle."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Controlled Rectifiers",
+        "description": "SCR-based single-phase and three-phase converters and firing-angle control",
+        "pages": [
+          {
+            "title": "Principle of Controlled Rectification",
+            "content": "A controlled rectifier converts AC into controlled DC using controllable semiconductor devices such as SCRs. Unlike an uncontrolled diode rectifier, an SCR rectifier allows the average output voltage to be adjusted by changing the firing angle.\n\nThe firing angle alpha is the electrical angle measured from the natural point at which a device could begin conduction to the instant at which the gate pulse triggers it. For a single-phase fully controlled bridge with continuous load current and ideal devices, the average output voltage is VDC = (2Vm/π) cos alpha, where Vm is the peak AC input voltage.\n\nAt a firing angle of zero degrees, the average output is maximum and positive. As the firing angle increases toward 90 degrees, the average output decreases toward zero. Under suitable converter and DC-side conditions, operation beyond 90 degrees can produce inversion and power transfer from the DC side to the AC source.\n\nThe actual operating mode depends on current continuity, source inductance, commutation, load conditions and converter topology.",
+            "keyPoints": [
+              "SCRs provide controlled rectification",
+              "Firing angle controls average output voltage",
+              "For a single-phase full converter: VDC = (2Vm/π) cos alpha",
+              "At alpha = 0 degrees, ideal average output is maximum",
+              "At alpha = 90 degrees, ideal average output is zero",
+              "Inversion requires suitable DC-side conditions and continuous current"
+            ],
+            "exampleCode": "Single-phase fully controlled bridge:\nPeak input voltage Vm = 325 V\nFiring angle alpha = 60 degrees\n\nVDC = (2Vm/π) cos alpha\nVDC = (2 × 325 / 3.1416) × cos 60 degrees\nVDC ≈ 206.9 × 0.5\nVDC ≈ 103.45 V\n\nIdeal average output voltage ≈ 103.45 V.",
+            "quiz": [
+              {
+                "question": "Which parameter controls the average output voltage of an SCR rectifier?",
+                "options": ["Firing angle", "Transformer oil level", "Rotor diameter", "Cable colour"],
+                "correctAnswer": 0,
+                "explanation": "Changing the SCR firing angle changes the portion of the AC waveform applied to the load."
+              }
+            ]
+          },
+          {
+            "title": "Single-Phase Half-Wave Controlled Rectifier",
+            "content": "A single-phase half-wave controlled rectifier uses one SCR in series with a load. During the positive half-cycle, the SCR is forward biased but remains OFF until a gate pulse is applied. After triggering, the SCR conducts for the remaining portion of the positive half-cycle when the load is resistive.\n\nFor an ideal resistive load, the SCR conducts from firing angle alpha to the end of the positive half-cycle. Its average output voltage is VDC = Vm/(2π) × (1 + cos alpha). At alpha equal to zero degrees, the circuit behaves like an ideal half-wave rectifier. Increasing the firing angle reduces the average output voltage.\n\nWith an inductive load, current may continue after the supply voltage crosses zero because energy is stored in the magnetic field. The conduction interval and output waveform then depend on the load inductance and any freewheeling path.",
+            "keyPoints": [
+              "Uses one SCR",
+              "Gate pulse controls turn-on",
+              "For a resistive load, conduction begins at alpha",
+              "Average output: VDC = Vm/(2π)(1 + cos alpha)",
+              "Inductive loads can extend current beyond voltage zero crossing",
+              "A freewheeling diode may improve load-current behavior"
+            ],
+            "exampleCode": "A half-wave controlled rectifier has Vm = 100 V and alpha = 60 degrees.\n\nVDC = Vm/(2π) × (1 + cos alpha)\nVDC = 100/(2 × 3.1416) × (1 + 0.5)\nVDC ≈ 23.87 V\n\nIdeal average output ≈ 23.87 V for a resistive load.",
+            "quiz": [
+              {
+                "question": "What happens when the firing angle of a half-wave controlled rectifier is increased?",
+                "options": ["Average output generally decreases", "Average output always doubles", "Supply frequency changes", "The SCR becomes a diode"],
+                "correctAnswer": 0,
+                "explanation": "A later firing instant reduces the conduction interval and average output voltage for the resistive-load circuit."
+              }
+            ]
+          },
+          {
+            "title": "Single-Phase Full Converter",
+            "content": "A single-phase fully controlled bridge uses four SCRs. Two SCRs conduct together in each half-cycle, and alternate pairs are triggered to maintain the required load-current direction. With continuous load current and ideal source conditions, the average DC output voltage is VDC = (2Vm/π) cos alpha.\n\nThe firing angle controls the average output. For firing angles below 90 degrees, the average output is positive. At 90 degrees, the ideal average output is zero. For firing angles above 90 degrees, the ideal average output is negative, allowing inverter operation when the DC source and current direction support power transfer back to the AC source.\n\nA smoothing inductance may be used to maintain nearly continuous load current. Source inductance causes commutation overlap, which reduces the average output voltage and must be considered in practical designs.",
+            "keyPoints": [
+              "Uses four SCRs",
+              "Two SCRs conduct together in a bridge path",
+              "Continuous-current average output: VDC = (2Vm/π) cos alpha",
+              "Firing angle below 90 degrees gives positive average output",
+              "Firing angle above 90 degrees can support inverter operation",
+              "Commutation overlap reduces practical output voltage"
+            ],
+            "exampleCode": "A fully controlled bridge has peak input voltage Vm = 200 V.\nFiring angle alpha = 30 degrees.\n\nVDC = (2 × 200 / π) × cos 30 degrees\nVDC ≈ 127.32 × 0.866\nVDC ≈ 110.25 V\n\nIdeal average output ≈ 110.25 V under continuous-current assumptions.",
+            "quiz": [
+              {
+                "question": "How many SCRs are used in a single-phase fully controlled bridge rectifier?",
+                "options": ["One", "Two", "Four", "Six"],
+                "correctAnswer": 2,
+                "explanation": "A single-phase fully controlled bridge uses four SCRs."
+              }
+            ]
+          },
+          {
+            "title": "Three-Phase Controlled Rectifier",
+            "content": "A three-phase fully controlled bridge rectifier uses six SCRs connected in a bridge arrangement. Gate pulses are applied in a sequence synchronized with the three-phase supply. Each SCR conducts for approximately 120 electrical degrees under ideal continuous-current operation, and a pair of SCRs forms the current path at any instant.\n\nFor a three-phase fully controlled bridge with continuous DC current and negligible commutation overlap, the average output voltage is VDC = 1.35 VLL cos alpha, where VLL is the RMS line-to-line supply voltage.\n\nThree-phase controlled rectifiers are used in high-power DC drives, industrial electrochemical processes, large battery charging systems and controlled DC supplies. Their AC-side current contains harmonics, and their reactive power demand depends on the firing angle and operating condition.",
+            "keyPoints": [
+              "Uses six SCRs",
+              "Gate pulses are synchronized with the three-phase supply",
+              "Average output: VDC = 1.35 VLL cos alpha",
+              "Each SCR conducts for approximately 120 degrees in ideal continuous-current operation",
+              "Used in high-power industrial DC applications",
+              "Harmonic filtering and power factor considerations are important"
+            ],
+            "exampleCode": "Three-phase fully controlled bridge:\nLine voltage VLL = 415 V\nFiring angle alpha = 30 degrees\n\nVDC = 1.35 × 415 × cos 30 degrees\nVDC ≈ 560.25 × 0.866\nVDC ≈ 485.18 V\n\nIdeal average output ≈ 485.18 V.",
+            "quiz": [
+              {
+                "question": "The ideal average DC output of a three-phase fully controlled bridge is proportional to:",
+                "options": ["sin alpha", "cos alpha", "tan alpha", "alpha squared"],
+                "correctAnswer": 1,
+                "explanation": "For continuous current and negligible overlap, the average output is 1.35 VLL cos alpha."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "DC-DC Converters and Choppers",
+        "description": "Buck, boost and buck-boost converter operation, PWM control and applications",
+        "pages": [
+          {
+            "title": "Introduction to DC-DC Converters",
+            "content": "A DC-DC converter changes one DC voltage level into another. It is commonly called a chopper when a controlled semiconductor switch repeatedly connects and disconnects the source to regulate the load voltage.\n\nA basic chopper contains a controlled switch, diode or other current path, inductor, capacitor and load. The switch operates at a selected switching frequency. The duty cycle D is the ratio of ON time to total switching period: D = TON/T. By changing the duty cycle, the average output voltage can be controlled.\n\nDC-DC converters are widely used in electric vehicles, portable electronic equipment, battery charging, solar energy systems, LED drivers and regulated DC supplies. Converter design must consider switching losses, conduction losses, ripple, electromagnetic interference and thermal performance.",
+            "keyPoints": [
+              "DC-DC converters change one DC voltage level into another",
+              "Duty cycle: D = TON/T",
+              "Switching frequency: fs = 1/T",
+              "PWM controls average output voltage",
+              "Inductors and capacitors store and transfer energy",
+              "Applications include EVs, battery chargers and DC supplies"
+            ],
+            "exampleCode": "A chopper operates with a switching period of 100 microseconds.\nON time = 40 microseconds.\n\nDuty cycle D = TON/T\nD = 40/100\nD = 0.4 = 40%\n\nThe switch is ON for 40% of each switching period.",
+            "quiz": [
+              {
+                "question": "Duty cycle is defined as:",
+                "options": ["OFF time divided by ON time", "ON time divided by total period", "Voltage divided by current", "Frequency divided by resistance"],
+                "correctAnswer": 1,
+                "explanation": "Duty cycle is the fraction of each switching period for which the switch remains ON."
+              }
+            ]
+          },
+          {
+            "title": "Buck Converter",
+            "content": "A buck converter is a step-down DC-DC converter. It produces an average output voltage lower than the input voltage under normal ideal operation. Its main components are a controlled switch, freewheeling diode or synchronous switch, inductor and output capacitor.\n\nDuring the ON interval, the switch connects the source to the inductor and load. The inductor current increases when the input voltage exceeds the output voltage. During the OFF interval, the inductor maintains current through the freewheeling path and supplies energy to the load.\n\nFor an ideal buck converter operating in continuous conduction mode, the output voltage is Vout = D Vin. Therefore, the duty cycle controls the output voltage. Practical converters have voltage drops, switching losses, resistance and control limitations, so the actual output differs from the ideal relationship.",
+            "keyPoints": [
+              "Buck converter steps down DC voltage",
+              "Main components: Switch, diode, inductor and capacitor",
+              "Ideal CCM relationship: Vout = D Vin",
+              "Duty cycle controls average output voltage",
+              "Inductor current ripple depends on inductance and switching conditions",
+              "Used in DC power supplies and battery-powered devices"
+            ],
+            "exampleCode": "Input voltage Vin = 24 V\nDuty cycle D = 0.5\n\nVout = D × Vin\nVout = 0.5 × 24\nVout = 12 V\n\nIdeal buck output = 12 V.",
+            "quiz": [
+              {
+                "question": "An ideal buck converter with a 24 V input and 0.25 duty cycle produces:",
+                "options": ["6 V", "12 V", "24 V", "96 V"],
+                "correctAnswer": 0,
+                "explanation": "Vout = D Vin = 0.25 × 24 = 6 V."
+              }
+            ]
+          },
+          {
+            "title": "Boost Converter",
+            "content": "A boost converter is a step-up DC-DC converter that produces an output voltage higher than its input voltage under normal ideal operation. It contains a controlled switch, diode, inductor and output capacitor.\n\nDuring the ON interval, the switch connects the inductor to the source and the inductor stores energy. The diode is reverse biased in the basic circuit and the capacitor supplies the load. During the OFF interval, the inductor voltage adds to the source voltage, forcing current through the diode into the output capacitor and load.\n\nFor an ideal boost converter operating in continuous conduction mode, Vout = Vin/(1-D). As duty cycle increases, the ideal output voltage increases. In practical designs, very high duty cycles increase current stress and losses and are limited by device ratings, parasitic effects and control stability.\n\nBoost converters are used in solar photovoltaic systems, battery systems, LED drivers and applications requiring a DC bus voltage higher than the source.",
+            "keyPoints": [
+              "Boost converter increases DC voltage",
+              "Inductor stores energy during switch ON time",
+              "Inductor releases energy to the output during switch OFF time",
+              "Ideal CCM relationship: Vout = Vin/(1-D)",
+              "Higher duty cycle increases ideal output voltage",
+              "Used in renewable energy and battery systems"
+            ],
+            "exampleCode": "Input voltage Vin = 12 V\nDuty cycle D = 0.5\n\nVout = Vin/(1-D)\nVout = 12/(1-0.5)\nVout = 12/0.5\nVout = 24 V\n\nIdeal boost output = 24 V.",
+            "quiz": [
+              {
+                "question": "Which converter is used to increase a DC input voltage?",
+                "options": ["Buck converter", "Boost converter", "Half-wave rectifier", "AC voltage controller"],
+                "correctAnswer": 1,
+                "explanation": "A boost converter produces an output voltage higher than its input under normal ideal operation."
+              }
+            ]
+          },
+          {
+            "title": "Buck-Boost Converter",
+            "content": "A buck-boost converter can produce an output voltage whose magnitude is either higher or lower than the input voltage. In the conventional inverting buck-boost topology, the output polarity is opposite to the input polarity.\n\nDuring the switch ON interval, the inductor stores energy from the source while the diode is reverse biased. During the OFF interval, the inductor releases stored energy through the diode to the output capacitor and load. The output capacitor maintains the load voltage between switching intervals.\n\nFor an ideal conventional inverting buck-boost converter operating in continuous conduction mode, the magnitude of the output voltage is |Vout| = Vin D/(1-D). The negative sign in the voltage relationship indicates reversed output polarity.\n\nOther non-inverting buck-boost topologies are available where the output polarity is the same as the input. The topology should be selected according to voltage range, current, isolation and application requirements.",
+            "keyPoints": [
+              "Can step up or step down voltage magnitude",
+              "Conventional topology produces inverted output polarity",
+              "Ideal CCM magnitude: |Vout| = Vin D/(1-D)",
+              "Inductor stores and transfers energy",
+              "Output capacitor reduces voltage ripple",
+              "Non-inverting buck-boost topologies are also available"
+            ],
+            "exampleCode": "Input voltage Vin = 12 V\nDuty cycle D = 0.4\n\n|Vout| = Vin × D/(1-D)\n|Vout| = 12 × 0.4/0.6\n|Vout| = 8 V\n\nFor the conventional inverting topology, output voltage is approximately -8 V under ideal CCM assumptions.",
+            "quiz": [
+              {
+                "question": "What is a feature of the conventional inverting buck-boost converter?",
+                "options": ["It only increases voltage", "It only reduces voltage", "It can step up or down voltage magnitude and reverses polarity", "It converts DC into three-phase AC"],
+                "correctAnswer": 2,
+                "explanation": "The conventional buck-boost topology can produce a higher or lower output magnitude with reversed polarity."
+              }
+            ]
+          },
+          {
+            "title": "PWM Control of DC-DC Converters",
+            "content": "Pulse Width Modulation is a common technique for controlling the output of DC-DC converters. A PWM signal repeatedly switches a semiconductor device between ON and OFF states. The duty cycle determines the fraction of the switching period for which the switch remains ON.\n\nA controller compares a reference voltage with the measured output voltage. The resulting error is processed by a control algorithm, which adjusts the PWM duty cycle. This feedback mechanism helps maintain the desired output when the input voltage or load changes.\n\nPWM frequency affects switching losses, filter size, ripple and electromagnetic interference. A higher switching frequency can reduce the required size of passive components, but it generally increases switching losses. Designers choose a suitable compromise based on power level and device technology.",
+            "keyPoints": [
+              "PWM controls the switch ON-time",
+              "Duty cycle determines the average converter output",
+              "Feedback compares reference and measured output",
+              "Higher switching frequency can reduce passive component size",
+              "Higher frequency may increase switching losses",
+              "Control-loop stability must be considered"
+            ],
+            "exampleCode": "A buck converter has Vin = 48 V.\nRequired ideal output = 12 V.\n\nD = Vout/Vin\nD = 12/48\nD = 0.25\n\nRequired duty cycle = 25%.\n\nThe PWM controller adjusts the switch ON-time to approximately one-quarter of each switching period.",
+            "quiz": [
+              {
+                "question": "What does PWM vary to regulate the output of a DC-DC converter?",
+                "options": ["Duty cycle", "Magnetic pole count", "Cable length", "Supply frequency of the grid"],
+                "correctAnswer": 0,
+                "explanation": "PWM controls the fraction of the switching period during which the semiconductor switch is ON."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "DC-AC Inverters",
+        "description": "Single-phase and three-phase inverter operation, switching techniques and waveform generation",
+        "pages": [
+          {
+            "title": "Introduction to Inverters",
+            "content": "An inverter converts DC electrical power into AC electrical power. The input may come from a battery, rectifier or renewable energy source. The output can be single-phase or three-phase depending on the application.\n\nAn inverter uses semiconductor switches such as MOSFETs or IGBTs to connect the load terminals to different points of a DC supply. By controlling the switching sequence, the circuit produces an alternating output waveform. The output frequency is determined by the switching pattern and control system.\n\nInverters are used in uninterruptible power supplies, solar photovoltaic systems, electric vehicles, induction motor drives, battery energy storage and grid-connected renewable energy systems. Output waveform quality is influenced by modulation strategy, switching frequency, filtering and load characteristics.",
+            "keyPoints": [
+              "Inverter converts DC into AC",
+              "Uses controlled semiconductor switches",
+              "Can produce single-phase or three-phase AC",
+              "Output frequency is controlled by switching strategy",
+              "Used in solar systems, UPS and motor drives",
+              "Filters can reduce output harmonics"
+            ],
+            "exampleCode": "A battery provides 48 V DC to an inverter.\n\nThe switching circuit alternates the output polarity.\nA filter can reduce unwanted high-frequency components.\nThe output stage supplies an AC load at the required frequency.\n\nThe practical output voltage depends on the inverter topology and modulation method.",
+            "quiz": [
+              {
+                "question": "What is the primary function of an inverter?",
+                "options": ["AC to DC", "DC to AC", "AC to mechanical power", "DC to chemical energy"],
+                "correctAnswer": 1,
+                "explanation": "An inverter converts direct current into alternating current."
+              }
+            ]
+          },
+          {
+            "title": "Single-Phase Half-Bridge Inverter",
+            "content": "A single-phase half-bridge inverter uses two controlled switches connected in series across a split DC supply. The load is connected between the midpoint of the switches and the midpoint of the DC link capacitors or split source.\n\nWhen the upper switch is ON, the load receives a positive half of the DC bus voltage. When the lower switch is ON, the load receives a negative half. The two switches must not be turned ON simultaneously because that would create a short circuit across the DC supply.\n\nA dead time is inserted between complementary switching commands to prevent simultaneous conduction. The output voltage is a rectangular waveform in basic square-wave operation. More advanced modulation methods can control the fundamental component and reduce harmonic distortion.",
+            "keyPoints": [
+              "Uses two controlled switches",
+              "Requires a split DC link or equivalent midpoint",
+              "Produces positive and negative output voltage levels",
+              "Upper and lower switches must not conduct simultaneously",
+              "Dead time prevents shoot-through",
+              "Basic square-wave output contains harmonics"
+            ],
+            "exampleCode": "DC bus voltage = 200 V\n\nFor an ideal split DC link:\nUpper switch ON: output = +100 V\nLower switch ON: output = -100 V\n\nAlternating the switch states produces an AC square-wave output.",
+            "quiz": [
+              {
+                "question": "Why is dead time required in a half-bridge inverter?",
+                "options": ["To increase DC bus voltage", "To prevent both switches conducting simultaneously", "To change the number of phases", "To increase motor pole count"],
+                "correctAnswer": 1,
+                "explanation": "Dead time prevents shoot-through caused by simultaneous conduction of complementary switches."
+              }
+            ]
+          },
+          {
+            "title": "Single-Phase Full-Bridge Inverter",
+            "content": "A single-phase full-bridge inverter, also called an H-bridge inverter, uses four controlled switches. The load is connected between the midpoints of two switch legs. By turning ON diagonally opposite switches, the inverter applies positive or negative voltage across the load.\n\nWhen one diagonal pair conducts, the load receives positive DC bus voltage. When the opposite diagonal pair conducts, the polarity reverses. Appropriate switching sequences can generate a square-wave or pulse-width-modulated output.\n\nThe control circuit must prevent both switches in the same leg from conducting simultaneously. Dead time, gate-drive isolation, current sensing and overcurrent protection are important for practical operation.\n\nH-bridge inverters are used in single-phase UPS systems, battery-powered equipment, small motor drives and laboratory power conversion systems.",
+            "keyPoints": [
+              "Uses four controlled switches",
+              "Two diagonal switch pairs create opposite output polarities",
+              "Can generate square-wave or PWM output",
+              "Dead time is required in each inverter leg",
+              "Protection is required against shoot-through and overload",
+              "Used in single-phase UPS and motor drives"
+            ],
+            "exampleCode": "H-bridge switching sequence:\n\nState 1: S1 and S4 ON\nLoad voltage = +VDC\n\nState 2: S2 and S3 ON\nLoad voltage = -VDC\n\nAlternating these states creates a square-wave AC output.",
+            "quiz": [
+              {
+                "question": "How many controlled switches are used in a conventional single-phase full-bridge inverter?",
+                "options": ["Two", "Three", "Four", "Six"],
+                "correctAnswer": 2,
+                "explanation": "A conventional H-bridge inverter uses four controlled switches."
+              }
+            ]
+          },
+          {
+            "title": "Three-Phase Voltage Source Inverter",
+            "content": "A three-phase voltage source inverter converts DC power into three-phase AC power. It commonly uses six controlled switches arranged in three bridge legs. Each leg supplies one output phase, and the switches are controlled to generate three-phase voltages displaced by 120 electrical degrees.\n\nThe upper and lower devices in the same leg are operated in a complementary manner with suitable dead time. The DC link capacitor maintains the DC bus and supports the switching circuit. The output may supply a three-phase induction motor, synchronous motor or grid interface through suitable filtering and control.\n\nSix-step operation and sinusoidal PWM are common control methods. Space Vector PWM is another method used to improve DC bus utilization and control performance. Actual output voltage and harmonic content depend on the modulation method and load connection.",
+            "keyPoints": [
+              "Uses six controlled switches",
+              "Three inverter legs produce three output phases",
+              "Phase references are separated by 120 degrees",
+              "Dead time prevents leg shoot-through",
+              "Common methods: Six-step, SPWM and SVPWM",
+              "Used in three-phase motor drives and renewable energy systems"
+            ],
+            "exampleCode": "Three-phase inverter:\nDC link = 600 V\nOutput phases = A, B and C\n\nThe controller generates three voltage references:\nPhase A = sin(ωt)\nPhase B = sin(ωt - 120 degrees)\nPhase C = sin(ωt - 240 degrees)\n\nPWM switching signals control the six semiconductor switches.",
+            "quiz": [
+              {
+                "question": "What is the electrical phase displacement between balanced three-phase references?",
+                "options": ["60 degrees", "90 degrees", "120 degrees", "180 degrees"],
+                "correctAnswer": 2,
+                "explanation": "Balanced three-phase quantities are displaced by 120 electrical degrees."
+              }
+            ]
+          },
+          {
+            "title": "Sinusoidal Pulse Width Modulation",
+            "content": "Sinusoidal Pulse Width Modulation is a technique used to control inverter output voltage and frequency. A sinusoidal reference signal is compared with a high-frequency triangular carrier signal. The comparator output determines the switching state of the inverter.\n\nThe amplitude modulation index is the ratio of the reference signal peak amplitude to the carrier signal peak amplitude. In the linear modulation region, the fundamental output voltage is approximately proportional to the modulation index, subject to inverter topology and normalization.\n\nThe frequency modulation ratio is the ratio of carrier frequency to reference frequency. A higher carrier frequency generally moves switching harmonics to higher frequencies, making filtering easier, but increases switching losses. Modulation strategy must balance waveform quality, switching losses, DC bus utilization and thermal limits.",
+            "keyPoints": [
+              "SPWM compares a sinusoidal reference with a triangular carrier",
+              "Amplitude modulation index controls fundamental output magnitude",
+              "Frequency modulation ratio = carrier frequency/reference frequency",
+              "Switching harmonics occur around carrier-related frequencies",
+              "Higher switching frequency can improve filtering requirements",
+              "Switching losses increase with switching frequency"
+            ],
+            "exampleCode": "Reference frequency = 50 Hz\nCarrier frequency = 5 kHz\n\nFrequency modulation ratio = 5000/50\nFrequency modulation ratio = 100\n\nThe carrier frequency is 100 times the reference frequency.",
+            "quiz": [
+              {
+                "question": "In SPWM, the sinusoidal reference is compared with:",
+                "options": ["A triangular carrier", "A DC motor speed", "A transformer winding", "A mechanical torque signal only"],
+                "correctAnswer": 0,
+                "explanation": "SPWM uses a sinusoidal reference and a high-frequency triangular carrier."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "AC Voltage Controllers and Cycloconverters",
+        "description": "AC power regulation, phase-angle control and direct AC frequency conversion",
+        "pages": [
+          {
+            "title": "Single-Phase AC Voltage Controller",
+            "content": "An AC voltage controller regulates the RMS output voltage supplied to an AC load without changing the supply frequency. It commonly uses two SCRs connected in anti-parallel or a TRIAC. The firing angle determines the conduction interval in each half-cycle.\n\nFor a resistive load, the controller delays conduction until the selected firing angle and then conducts until the end of the half-cycle. Changing the firing angle changes the RMS output voltage and power delivered to the load.\n\nAC voltage controllers are used in lamp dimmers, heater control and some fan speed control applications. Inductive loads require careful consideration of current extinction, commutation and power factor. Harmonics and electromagnetic interference can also be produced by phase-angle control.",
+            "keyPoints": [
+              "Controls AC RMS output voltage",
+              "Normally maintains the supply frequency",
+              "Uses anti-parallel SCRs or a TRIAC",
+              "Firing angle controls load power",
+              "Used in heater control and dimmers",
+              "Inductive loads require commutation considerations"
+            ],
+            "exampleCode": "An AC heater is connected through a TRIAC voltage controller.\n\nAt a small firing angle:\nThe TRIAC conducts for a larger part of each half-cycle.\nThe RMS load voltage is higher.\n\nAt a larger firing angle:\nThe TRIAC conducts for a smaller part of each half-cycle.\nThe RMS load voltage is lower.",
+            "quiz": [
+              {
+                "question": "An AC voltage controller primarily changes:",
+                "options": ["RMS load voltage", "Supply frequency", "Number of phases", "Transformer core material"],
+                "correctAnswer": 0,
+                "explanation": "An AC voltage controller varies the RMS voltage delivered to the load."
+              }
+            ]
+          },
+          {
+            "title": "Three-Phase AC Voltage Controller",
+            "content": "A three-phase AC voltage controller regulates the RMS voltage supplied to a three-phase load. It is generally implemented using bidirectional switching devices in each phase, often anti-parallel SCR pairs or suitable TRIAC arrangements depending on the application.\n\nThe firing sequence must be synchronized with the three-phase supply. The output voltage and current waveforms depend on the firing angle, load power factor and whether the load is connected in star or delta. For resistive loads, conduction behavior is more straightforward than for inductive loads.\n\nApplications include industrial heating, soft-start arrangements for some motors and controlled AC power supplies. The controller introduces current harmonics and may have a reduced input power factor at certain operating points.",
+            "keyPoints": [
+              "Controls three-phase load RMS voltage",
+              "Uses bidirectional switching devices",
+              "Gate pulses must be synchronized with the supply",
+              "Load connection affects conduction behavior",
+              "Used in industrial heating and selected motor applications",
+              "Harmonics and power factor must be considered"
+            ],
+            "exampleCode": "A three-phase heater is supplied through an AC voltage controller.\n\nThe controller changes the firing angle of the phase switches.\nThe RMS voltage applied to the heater changes.\nThe electrical power and heating output are adjusted.\n\nThe supply frequency remains unchanged.",
+            "quiz": [
+              {
+                "question": "Which type of load is commonly controlled using a three-phase AC voltage controller?",
+                "options": ["Industrial resistive heater", "Mechanical spring only", "Unconnected antenna", "Passive magnetic core"],
+                "correctAnswer": 0,
+                "explanation": "Three-phase AC voltage controllers are commonly used for industrial resistive heating."
+              }
+            ]
+          },
+          {
+            "title": "Cycloconverter",
+            "content": "A cycloconverter converts AC power at one frequency directly into AC power at a different frequency without an intermediate DC link. It uses controlled semiconductor switching devices, commonly SCRs, arranged in converter groups.\n\nA conventional cycloconverter may contain positive and negative converter groups. By controlling their firing sequences, sections of the input AC waveform are combined to form a lower-frequency output waveform. The output frequency is generally lower than the input frequency in common line-commutated cycloconverter applications.\n\nCycloconverters are used in high-power, low-speed drives such as large rolling mills, cement mills, mine hoists and certain ship propulsion systems. Their circuits are complex and may introduce significant harmonics and reactive power demand.",
+            "keyPoints": [
+              "Direct AC-to-AC conversion",
+              "No intermediate DC link in a conventional cycloconverter",
+              "Commonly uses controlled thyristor converter groups",
+              "Often used for low-frequency, high-power applications",
+              "Output frequency is typically lower than input frequency",
+              "Harmonic filtering and reactive power are important"
+            ],
+            "exampleCode": "A cycloconverter is used for a low-speed industrial drive.\n\nInput supply frequency = 50 Hz\nRequired output frequency = 10 Hz\n\nThe converter controls sections of the input waveform to create a lower-frequency output.\nThe motor operates at a lower electrical frequency and corresponding controlled speed.",
+            "quiz": [
+              {
+                "question": "A conventional cycloconverter directly converts:",
+                "options": ["DC to DC", "DC to AC", "AC to AC at a different frequency", "Mechanical to electrical energy"],
+                "correctAnswer": 2,
+                "explanation": "A cycloconverter performs direct AC-to-AC frequency conversion."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Power Electronics in Electric Drives",
+        "description": "Motor speed control, variable-frequency drives, braking and industrial applications",
+        "pages": [
+          {
+            "title": "Introduction to Electric Drives",
+            "content": "An electric drive is a system that controls the motion of an electrical motor and its mechanical load. It typically includes an electric motor, power electronic converter, control unit, sensors and mechanical transmission. The drive controls parameters such as speed, torque, acceleration and braking.\n\nPower electronic converters allow motors to operate efficiently under different load conditions. A DC motor drive may use a controlled rectifier or chopper to regulate armature voltage. An AC motor drive commonly uses a rectifier, DC link and inverter to provide variable-frequency and variable-voltage power.\n\nElectric drives are used in industrial automation, elevators, pumps, conveyors, electric vehicles, cranes, machine tools and HVAC systems. The drive must be selected according to motor type, load torque, speed range, starting requirements, braking needs and duty cycle.",
+            "keyPoints": [
+              "An electric drive controls motor motion",
+              "Main parts include motor, converter and controller",
+              "Feedback sensors may measure speed, current and position",
+              "DC drives regulate armature voltage or field current",
+              "AC drives regulate motor supply frequency and voltage",
+              "Used in industrial automation and transportation"
+            ],
+            "exampleCode": "A conveyor uses an induction motor and variable-frequency drive.\n\nRequired speed = 900 RPM\nThe drive adjusts the inverter output frequency.\nThe motor speed changes according to its operating characteristics.\nThe controller maintains the required conveyor speed as the load changes.",
+            "quiz": [
+              {
+                "question": "Which component controls the electrical power supplied to a motor in a modern electric drive?",
+                "options": ["Power electronic converter", "Mechanical foundation", "Protective enclosure only", "Bearing housing"],
+                "correctAnswer": 0,
+                "explanation": "The power electronic converter regulates the electrical supply to the motor."
+              }
+            ]
+          },
+          {
+            "title": "Variable Frequency Drive",
+            "content": "A Variable Frequency Drive controls the speed of an AC motor by varying the frequency of the supply voltage. A typical voltage-source VFD contains a rectifier, DC link and inverter. The rectifier converts AC input into DC, the DC link filters and stores energy, and the inverter produces variable-frequency AC output.\n\nFor an induction motor, synchronous speed is Ns = 120f/P. Reducing the supply frequency reduces synchronous speed for a fixed number of poles. To maintain suitable air-gap flux over the normal operating range, the drive generally adjusts voltage approximately in proportion to frequency using a V/f control strategy.\n\nModern VFDs may use scalar control, vector control or direct torque control. The appropriate method depends on dynamic response, speed range, accuracy and cost requirements. Protection features include overcurrent, overvoltage, undervoltage, overload and overtemperature detection.",
+            "keyPoints": [
+              "VFD controls AC motor speed by varying frequency",
+              "Typical structure: Rectifier, DC link and inverter",
+              "Synchronous speed: Ns = 120f/P",
+              "V/f control maintains approximately constant flux over a normal range",
+              "Control methods include scalar and vector control",
+              "Protection is required for electrical and thermal faults"
+            ],
+            "exampleCode": "A 4-pole induction motor is supplied at 50 Hz.\n\nNs = 120 × 50 / 4\nNs = 1500 RPM\n\nIf the supply frequency is reduced to 30 Hz:\nNs = 120 × 30 / 4\nNs = 900 RPM\n\nThe synchronous speed reduces from 1500 RPM to 900 RPM.",
+            "quiz": [
+              {
+                "question": "Which parameter is directly varied by a VFD to control induction motor synchronous speed?",
+                "options": ["Supply frequency", "Bearing diameter", "Rotor weight", "Insulation colour"],
+                "correctAnswer": 0,
+                "explanation": "Synchronous speed is directly proportional to supply frequency for a fixed pole count."
+              }
+            ]
+          },
+          {
+            "title": "Regenerative Braking and Energy Recovery",
+            "content": "Regenerative braking is a method of slowing an electric motor while converting part of its mechanical energy back into electrical energy. During braking, the motor operates as a generator and electrical power is transferred to a suitable receiving system.\n\nIn an electric vehicle, the traction motor can generate electrical power during deceleration. A bidirectional converter and battery management system control the flow of energy into the battery. In industrial drives, a regenerative front end or active inverter may return energy to the AC supply. A conventional diode rectifier input generally does not allow power to flow back to the grid.\n\nThe amount of recovered energy depends on vehicle or load speed, braking torque, battery charge acceptance, converter limits and system efficiency. Regenerative braking is often combined with mechanical friction braking to meet safety and stopping requirements.",
+            "keyPoints": [
+              "Regenerative braking converts mechanical energy into electrical energy",
+              "Motor operates as a generator during regeneration",
+              "Energy may be returned to a battery or electrical supply",
+              "Bidirectional power conversion is required",
+              "A diode rectifier generally prevents grid-side regeneration",
+              "Friction braking may still be needed for safe stopping"
+            ],
+            "exampleCode": "An electric vehicle decelerates while its motor operates as a generator.\n\nMechanical energy from the moving vehicle drives the motor.\nThe motor generates electrical power.\nThe bidirectional converter regulates charging current.\nThe battery stores the recovered energy within its permitted limits.",
+            "quiz": [
+              {
+                "question": "During regenerative braking, an electric motor operates as a:",
+                "options": ["Generator", "Transformer", "Insulator", "Fuse"],
+                "correctAnswer": 0,
+                "explanation": "During regeneration, mechanical energy drives the motor so it produces electrical energy."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Power Quality, Protection and Thermal Management",
+        "description": "Harmonics, switching losses, protection methods and cooling of power electronic equipment",
+        "pages": [
+          {
+            "title": "Harmonics in Power Electronic Converters",
+            "content": "Power electronic converters use switching waveforms that are not always sinusoidal. These waveforms contain harmonic components at frequencies related to the fundamental and switching frequency. Harmonic currents can distort supply voltage, increase heating in transformers and motors, interfere with sensitive equipment and cause additional losses.\n\nTotal Harmonic Distortion is a measure of waveform distortion. For a voltage waveform, THD is commonly calculated as the square root of the sum of the squares of harmonic RMS voltages divided by the fundamental RMS voltage, multiplied by 100 percent. A similar expression applies to current distortion.\n\nHarmonic reduction methods include passive filters, active filters, multi-pulse converters, improved modulation strategies and appropriate system design. The selection depends on converter rating, harmonic spectrum, grid requirements and cost.",
+            "keyPoints": [
+              "Switching converters can produce harmonic distortion",
+              "Harmonics may increase heating and losses",
+              "THD measures harmonic content relative to the fundamental",
+              "Passive and active filters can reduce harmonics",
+              "PWM strategy influences harmonic spectrum",
+              "Power quality standards and grid requirements must be considered"
+            ],
+            "exampleCode": "A voltage waveform has fundamental RMS voltage of 100 V.\nThird harmonic = 5 V\nFifth harmonic = 3 V\n\nTHD = sqrt(5² + 3²)/100 × 100\nTHD = sqrt(34)/100 × 100\nTHD ≈ 5.83%\n\nThe voltage THD is approximately 5.83% considering only the listed harmonics.",
+            "quiz": [
+              {
+                "question": "What does THD represent?",
+                "options": ["Total Harmonic Distortion", "Thermal Holding Device", "Transformer Heating Design", "Total High-frequency Duty"],
+                "correctAnswer": 0,
+                "explanation": "THD measures the harmonic content of a waveform relative to its fundamental component."
+              }
+            ]
+          },
+          {
+            "title": "Switching Losses and Conduction Losses",
+            "content": "Power semiconductor devices experience conduction losses while they are ON and switching losses during turn-on and turn-off transitions. Conduction losses depend on device voltage drop or ON-state resistance and the current passing through the device.\n\nSwitching losses occur because voltage and current overlap for a short time during transitions. The energy lost in each switching event is related to the integral of instantaneous power over the switching interval. Average switching loss increases with switching frequency because more switching events occur each second.\n\nOther losses include gate-drive losses, diode reverse recovery losses, magnetic core losses and losses in capacitors and conductors. Converter efficiency depends on all these losses and on operating conditions.",
+            "keyPoints": [
+              "Conduction loss occurs during ON-state operation",
+              "Switching loss occurs during turn-on and turn-off",
+              "Higher switching frequency generally increases switching loss",
+              "MOSFET conduction loss is approximately I²RDS(on)",
+              "IGBT conduction loss depends on its ON-state voltage and current",
+              "Thermal design must consider total losses"
+            ],
+            "exampleCode": "A MOSFET carries 8 A with RDS(on) = 0.1 Ω.\n\nConduction loss = I²RDS(on)\n= 8² × 0.1\n= 6.4 W\n\nThis is the estimated conduction loss during continuous ON-state current, excluding switching and other losses.",
+            "quiz": [
+              {
+                "question": "What happens to switching losses when switching frequency increases, assuming similar switching energy per event?",
+                "options": ["They generally increase", "They become zero", "They are independent of switching frequency", "They become mechanical losses"],
+                "correctAnswer": 0,
+                "explanation": "More switching events per second generally produce greater average switching loss."
+              }
+            ]
+          },
+          {
+            "title": "Protection of Power Electronic Converters",
+            "content": "Power electronic converters require protection because semiconductor devices can be damaged by excessive current, voltage, temperature or switching stress. Overcurrent protection may use fuses, circuit breakers, current sensors and fast electronic shutdown circuits. Short-circuit protection is particularly important because semiconductor devices can fail rapidly under high fault current.\n\nOvervoltage protection may use snubber circuits, clamping devices, surge protection components and controlled switching strategies. A snubber network limits voltage rise or reduces switching stress. Gate-drive protection may detect undervoltage, desaturation or abnormal switching conditions depending on the device and driver.\n\nThermal protection monitors heatsink or junction-related temperature estimates. Cooling arrangements may include heatsinks, forced-air cooling and liquid cooling. Proper coordination between electrical protection and control logic improves converter reliability.",
+            "keyPoints": [
+              "Overcurrent protection prevents excessive device current",
+              "Overvoltage protection limits switching and surge stress",
+              "Snubbers reduce voltage or current stress during switching",
+              "Gate-driver protection can detect abnormal conditions",
+              "Thermal monitoring prevents overheating",
+              "Protection must be coordinated with semiconductor safe operating limits"
+            ],
+            "exampleCode": "An inverter detects a sudden current increase above its configured protection threshold.\n\n1. Current sensor measures the fault current.\n2. Protection logic identifies an overcurrent condition.\n3. Gate pulses are disabled according to the protection design.\n4. The fault is recorded.\n5. Restart is permitted only after the fault condition is checked and cleared.",
+            "quiz": [
+              {
+                "question": "What is the main purpose of a snubber circuit?",
+                "options": ["To limit switching voltage or current stress", "To increase motor pole count", "To store mechanical energy", "To change transformer frequency"],
+                "correctAnswer": 0,
+                "explanation": "Snubber circuits reduce switching transients and protect semiconductor devices."
+              }
+            ]
+          },
+          {
+            "title": "Thermal Management and Cooling",
+            "content": "Power semiconductor devices generate heat because of conduction and switching losses. If the junction temperature exceeds its specified limit, device performance and reliability can deteriorate, and permanent damage may occur.\n\nThermal management provides a low-resistance path for heat to move from the semiconductor junction through the package and heatsink into the surrounding environment. Thermal resistance is expressed in degrees Celsius per watt. A simplified steady-state temperature-rise relationship is temperature rise = power loss multiplied by total thermal resistance.\n\nCooling methods include natural convection, forced-air cooling, liquid cooling and specialized cooling arrangements for high-power modules. Heatsink selection depends on device losses, ambient temperature, airflow, mounting conditions and permissible junction temperature.",
+            "keyPoints": [
+              "Semiconductor losses generate heat",
+              "Junction temperature must remain within rated limits",
+              "Thermal resistance is measured in °C/W",
+              "Heatsinks transfer heat to the environment",
+              "Forced-air and liquid cooling support higher power levels",
+              "Thermal interface material improves heat transfer between surfaces"
+            ],
+            "exampleCode": "A power module dissipates 40 W.\nTotal thermal resistance from junction to ambient = 1.5 °C/W.\nAmbient temperature = 30 °C.\n\nTemperature rise = Power loss × Thermal resistance\n= 40 × 1.5\n= 60 °C\n\nEstimated junction temperature = 30 + 60 = 90 °C.\nThis simplified estimate assumes steady-state operation and the stated total thermal resistance.",
+            "quiz": [
+              {
+                "question": "Thermal resistance is commonly measured in:",
+                "options": ["Ohms", "°C/W", "Webers", "Hertz"],
+                "correctAnswer": 1,
+                "explanation": "Thermal resistance represents temperature rise per watt of heat flow."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Renewable Energy and Modern Power Electronic Applications",
+        "description": "Solar converters, wind energy conversion, battery storage and electric vehicle power electronics",
+        "pages": [
+          {
+            "title": "Solar Photovoltaic Power Conversion",
+            "content": "Solar photovoltaic panels convert sunlight directly into DC electrical power. Their output voltage and current depend on irradiance, temperature, cell characteristics and operating conditions. Since the available solar power changes throughout the day, a power electronic converter is used to extract energy efficiently and supply the required load or grid interface.\n\nA DC-DC converter can regulate the PV operating voltage. Maximum Power Point Tracking is a control technique that adjusts the converter operating point to extract maximum available power under changing environmental conditions. Common MPPT methods include Perturb and Observe and Incremental Conductance.\n\nFor grid-connected systems, an inverter converts DC power into synchronized AC power. Grid protection, anti-islanding, current control, filtering and electrical safety are important design considerations.",
+            "keyPoints": [
+              "PV panels generate DC power",
+              "PV output changes with irradiance and temperature",
+              "DC-DC converters regulate the PV operating point",
+              "MPPT extracts maximum available power",
+              "Grid-connected PV systems use DC-AC inverters",
+              "Anti-islanding and grid protection are important"
+            ],
+            "exampleCode": "A solar panel produces:\nVoltage = 36 V\nCurrent = 8 A\n\nPower = V × I\nPower = 36 × 8\nPower = 288 W\n\nAn MPPT controller adjusts the converter operating point to seek the maximum available panel power.",
+            "quiz": [
+              {
+                "question": "What is the main purpose of MPPT in a solar photovoltaic system?",
+                "options": ["Extract maximum available solar power", "Change sunlight into heat", "Increase grid frequency", "Reduce the number of solar cells"],
+                "correctAnswer": 0,
+                "explanation": "MPPT adjusts the operating point of the PV system to extract maximum available power."
+              }
+            ]
+          },
+          {
+            "title": "Wind Energy Conversion Systems",
+            "content": "A wind energy conversion system converts the kinetic energy of moving air into electrical energy. The wind turbine drives a generator, which may be a squirrel-cage induction generator, doubly fed induction generator or permanent magnet synchronous generator depending on the system design.\n\nPower electronic converters regulate generator output and enable the wind turbine to operate over a range of wind speeds. In variable-speed wind turbines, converters decouple generator electrical frequency from grid frequency and control active and reactive power according to the system architecture.\n\nThe converter system may include an AC-DC rectifier, DC link and DC-AC inverter. Grid synchronization, fault ride-through, protection and harmonic performance are important considerations in modern wind energy systems.",
+            "keyPoints": [
+              "Wind turbine converts wind energy into mechanical rotation",
+              "Generator converts mechanical power into electrical power",
+              "Converters enable variable-speed operation",
+              "DC link connects conversion stages in many architectures",
+              "Grid synchronization is essential",
+              "Generator type determines converter arrangement"
+            ],
+            "exampleCode": "A variable-speed wind turbine drives a generator.\n\nGenerator output frequency varies with rotor speed.\nA converter processes the generator output.\nThe grid-side inverter produces synchronized grid-frequency AC.\nThe controller regulates power according to wind conditions and grid requirements.",
+            "quiz": [
+              {
+                "question": "Why are power electronic converters used in variable-speed wind energy systems?",
+                "options": ["To regulate generator power and grid interface", "To increase wind speed", "To eliminate the generator", "To change the turbine blade material"],
+                "correctAnswer": 0,
+                "explanation": "Converters regulate variable generator output and provide controlled electrical power to the grid."
+              }
+            ]
+          },
+          {
+            "title": "Electric Vehicle Power Electronics",
+            "content": "Electric vehicles use power electronic converters to manage energy flow between the battery, traction motor, onboard charger and auxiliary loads. The traction inverter converts battery DC into controlled AC for an AC motor. A DC-DC converter supplies low-voltage auxiliary systems from the high-voltage battery.\n\nThe battery management system monitors cell voltage, current and temperature and controls charging and discharging limits. The motor controller adjusts torque and speed according to accelerator and braking commands. During regenerative braking, bidirectional power conversion allows electrical energy generated by the motor to flow back into the battery when conditions permit.\n\nOnboard chargers convert grid AC into controlled DC for battery charging. High-voltage isolation, contactors, pre-charge circuits, insulation monitoring and fault protection are important safety features in EV electrical systems.",
+            "keyPoints": [
+              "Traction inverter drives the electric motor",
+              "DC-DC converter supplies low-voltage loads",
+              "Onboard charger manages AC-to-DC charging",
+              "Battery management system monitors cell conditions",
+              "Regenerative braking recovers part of the vehicle's kinetic energy",
+              "High-voltage protection and isolation are essential"
+            ],
+            "exampleCode": "EV power flow during acceleration:\n\nBattery DC output\n-> Traction inverter\n-> Three-phase motor\n-> Mechanical torque at wheels\n\nDuring regenerative braking:\n\nWheels drive motor as generator\n-> Traction inverter processes generated energy\n-> Battery receives controlled charging current",
+            "quiz": [
+              {
+                "question": "Which converter drives an AC traction motor from an EV battery?",
+                "options": ["DC-AC inverter", "Half-wave rectifier only", "Mechanical gearbox only", "Uncontrolled AC voltage controller"],
+                "correctAnswer": 0,
+                "explanation": "The traction inverter converts battery DC into controlled AC for the motor."
+              }
+            ]
+          },
+          {
+            "title": "Battery Energy Storage and UPS Systems",
+            "content": "Battery energy storage systems use power electronic converters to control charging, discharging and connection to electrical loads or the grid. A bidirectional DC-DC converter can regulate power flow between a battery and a DC bus. A grid-connected inverter converts DC power into AC and synchronizes with the electrical network.\n\nAn Uninterruptible Power Supply provides backup power when the normal supply fails. A typical online UPS uses a rectifier to convert incoming AC to DC, a DC link with a battery and an inverter to supply a regulated AC output. In an online UPS, the load is normally supplied through the inverter, providing isolation from many input disturbances.\n\nUPS systems are used in data centres, hospitals, communication equipment, industrial control systems and critical computing environments. Battery condition monitoring, bypass arrangements, protection and safe maintenance procedures are important.",
+            "keyPoints": [
+              "Energy storage converters control battery charging and discharging",
+              "Bidirectional DC-DC converters support two-way power flow",
+              "Inverters connect DC storage to AC loads or grids",
+              "Online UPS commonly uses rectifier, DC link and inverter stages",
+              "UPS systems support critical loads during supply interruptions",
+              "Battery protection and monitoring are essential"
+            ],
+            "exampleCode": "Online UPS power flow:\n\nNormal supply available:\nAC input -> Rectifier -> DC link -> Inverter -> Critical load\n\nDuring mains failure:\nBattery -> DC link -> Inverter -> Critical load\n\nThe inverter continues supplying the load within the UPS design limits.",
+            "quiz": [
+              {
+                "question": "Which stage supplies AC output to the load in an online UPS?",
+                "options": ["Inverter", "Battery fuse only", "Transformer core", "Cooling fan"],
+                "correctAnswer": 0,
+                "explanation": "The inverter converts DC link power into the regulated AC output supplied to the load."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      {
+        "question": "What is power electronics?",
+        "answer": "Power electronics is the branch of electrical engineering that uses semiconductor switching devices and converter circuits to control and convert electrical power efficiently.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What are the four basic types of power conversion?",
+        "answer": "AC to DC conversion using rectifiers, DC to DC conversion using choppers, DC to AC conversion using inverters and AC to AC conversion using AC voltage controllers or frequency converters.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between a diode and an SCR?",
+        "answer": "A diode is an uncontrolled device that conducts when forward biased. An SCR is a controlled thyristor that can be triggered into conduction using a gate pulse while forward biased.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is latching current in an SCR?",
+        "answer": "Latching current is the minimum anode current required to keep the SCR conducting immediately after the gate signal is removed.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is holding current?",
+        "answer": "Holding current is the minimum anode current required to maintain an SCR in its ON state after it has been fully triggered.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between MOSFET and IGBT?",
+        "answer": "A MOSFET is a majority-carrier voltage-controlled device commonly used for fast switching, particularly in many lower-voltage converters. An IGBT combines MOS gate control with bipolar conduction and is widely used in medium- and high-power converters.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the function of a rectifier?",
+        "answer": "A rectifier converts AC electrical power into DC electrical power using semiconductor devices such as diodes or SCRs.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between half-wave and full-wave rectification?",
+        "answer": "A half-wave rectifier uses one half-cycle of the AC input, while a full-wave rectifier uses both half-cycles and produces a higher ripple frequency.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the firing angle of an SCR?",
+        "answer": "The firing angle is the electrical delay angle measured from the natural conduction reference point to the instant at which the SCR receives its triggering pulse.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a chopper?",
+        "answer": "A chopper is a DC-DC converter that controls the average DC output voltage by rapidly switching a semiconductor device.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between buck and boost converters?",
+        "answer": "A buck converter steps down DC voltage, whereas a boost converter steps up DC voltage. Their ideal continuous-conduction relationships are Vout = D Vin and Vout = Vin/(1-D), respectively.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the duty cycle in PWM?",
+        "answer": "Duty cycle is the ratio of switch ON time to the total switching period. It is expressed as D = TON/T.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is an inverter?",
+        "answer": "An inverter converts DC power into AC power using controlled semiconductor switches.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why is dead time required in an inverter?",
+        "answer": "Dead time prevents the upper and lower switches in the same inverter leg from conducting simultaneously, which could short-circuit the DC bus.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is SPWM?",
+        "answer": "Sinusoidal Pulse Width Modulation is an inverter control method in which a sinusoidal reference is compared with a high-frequency triangular carrier to generate switching signals.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is a variable frequency drive?",
+        "answer": "A variable frequency drive controls AC motor speed by varying the frequency of the supply and adjusting voltage as required by the motor control strategy.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is regenerative braking?",
+        "answer": "Regenerative braking is a process in which a motor operates as a generator during deceleration and converts part of the mechanical energy into electrical energy that can be returned to a battery or suitable electrical system.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is MPPT in a solar power system?",
+        "answer": "Maximum Power Point Tracking is a control method that adjusts the operating point of a photovoltaic system to extract maximum available power as sunlight and temperature change.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What are harmonics in power electronic systems?",
+        "answer": "Harmonics are frequency components at integer multiples of the fundamental frequency. They are produced by non-sinusoidal switching waveforms and can cause additional losses, heating and power quality problems.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the purpose of a snubber circuit?",
+        "answer": "A snubber circuit limits voltage or current transients during semiconductor switching and helps protect the power device from excessive electrical stress.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why is thermal management important in power electronics?",
+        "answer": "Power semiconductor devices generate heat through conduction and switching losses. Thermal management keeps junction temperature within safe limits and improves reliability.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Explain the basic structure of a variable frequency drive.",
+        "answer": "A typical voltage-source VFD contains a rectifier, DC link and inverter. The rectifier converts AC to DC, the DC link filters and stores energy, and the inverter produces controlled variable-frequency AC.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the purpose of a bidirectional DC-DC converter in an electric vehicle?",
+        "answer": "It controls power flow in both directions between electrical buses and energy storage systems, supporting battery charging, discharging and regenerative energy transfer depending on the architecture.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "How does switching frequency affect converter performance?",
+        "answer": "Higher switching frequency can reduce passive component size and move harmonics to higher frequencies, but it generally increases switching losses and electromagnetic interference considerations.",
+        "difficulty": "advanced"
+      }
+    ]
+  }
+}

@@ -1,0 +1,817 @@
+{
+  "eee-power-systems": {
+    "subtitle": "Electrical Power Generation, Transmission, Distribution, Protection and Smart Grids",
+    "chapters": [
+      {
+        "title": "Introduction to Power Systems",
+        "description": "Power system structure, generation, transmission, distribution and electrical load characteristics",
+        "pages": [
+          {
+            "title": "Structure and Components of an Electrical Power System",
+            "content": "An electrical power system is an interconnected network that generates, transmits, distributes and supplies electrical energy to consumers. Its main objective is to deliver reliable electrical power at the required voltage, frequency and quality while maintaining safety and economic operation.\n\nThe power system is generally divided into four major stages: generation, transmission, distribution and utilization.\n\nGeneration stations convert different forms of energy into electrical energy. Thermal power stations use heat from fuels, hydroelectric stations use the potential energy of stored water, nuclear stations use nuclear reactions, and renewable stations use sources such as solar and wind energy.\n\nTransmission systems transfer bulk electrical power over long distances. Generating stations commonly produce electricity at medium voltage, which is increased using step-up transformers to reduce current and transmission losses. Transmission lines carry this power to receiving substations.\n\nDistribution systems deliver electricity from substations to residential, commercial and industrial consumers. Distribution networks generally include primary distribution feeders, distribution transformers and secondary distribution lines.\n\nImportant power system components include generators, transformers, busbars, transmission lines, circuit breakers, isolators, protective relays, instrument transformers, insulators and earthing systems.\n\nA power system may operate as an interconnected grid. Interconnection allows multiple generating stations and regions to share power, improve reliability and support changing demand.",
+            "keyPoints": [
+              "A power system consists of generation, transmission, distribution and utilization",
+              "Step-up transformers reduce current for a given transmitted power",
+              "Receiving substations reduce transmission voltage",
+              "Distribution transformers supply consumer-level voltage",
+              "Protection equipment isolates faulty sections",
+              "Grid interconnection improves reliability and flexibility"
+            ],
+            "exampleCode": "Example: Power transfer through a transmission line\n\nThree-phase power = 100 MW\nLine voltage = 220 kV\nPower factor = 0.9\n\nP = √3 × VL × IL × pf\n\nIL = P / (√3 × VL × pf)\nIL = 100,000,000 / (1.732 × 220,000 × 0.9)\nIL ≈ 291.5 A\n\nIf the same power were transmitted at 33 kV:\nIL = 100,000,000 / (1.732 × 33,000 × 0.9)\nIL ≈ 1,941 A\n\nHigher transmission voltage significantly reduces current and therefore reduces I²R losses for the same conductor resistance.",
+            "quiz": [
+              {
+                "question": "Why is electrical power transmitted at high voltage?",
+                "options": [
+                  "To increase conductor resistance",
+                  "To reduce current and transmission losses",
+                  "To increase frequency",
+                  "To eliminate transformers"
+                ],
+                "correctAnswer": 1,
+                "explanation": "For a given power and power factor, increasing voltage reduces current. Since conductor losses are proportional to I²R, lower current reduces losses."
+              }
+            ]
+          },
+          {
+            "title": "Electrical Load Characteristics and Load Curves",
+            "content": "An electrical load is any equipment or system that consumes electrical energy. Examples include lighting systems, motors, heating equipment, computers, industrial machinery and electric vehicle chargers.\n\nPower system engineers study load characteristics to determine the amount of generation, transmission capacity and distribution infrastructure required. Load demand changes throughout the day depending on consumer activities, weather, industrial production and seasonal conditions.\n\nA load curve represents electrical demand against time. A daily load curve shows how demand changes during a 24-hour period. A monthly or annual load curve is used for longer-term planning.\n\nImportant load terms include connected load, maximum demand, average load, demand factor, load factor and diversity factor.\n\nConnected load is the total rated capacity of all connected equipment. Maximum demand is the highest demand recorded during a specified period. Average load is the total energy consumed divided by the time period.\n\nDemand factor is the ratio of maximum demand to connected load. Load factor is the ratio of average load to maximum demand. A higher load factor generally indicates more uniform utilization of installed capacity.\n\nDiversity factor compares the sum of individual maximum demands with the maximum demand of the complete group. It is generally greater than or equal to one because individual consumers do not usually reach their maximum demand at exactly the same time.",
+            "keyPoints": [
+              "A load curve shows demand variation with time",
+              "Connected load is the sum of equipment ratings",
+              "Maximum demand is the highest recorded demand",
+              "Load factor = Average load / Maximum demand",
+              "Demand factor = Maximum demand / Connected load",
+              "Diversity factor is generally greater than or equal to one"
+            ],
+            "exampleCode": "Load factor calculation:\n\nMaximum demand = 500 kW\nDaily energy consumption = 7,200 kWh\nTime = 24 hours\n\nAverage load = 7,200 / 24\nAverage load = 300 kW\n\nLoad factor = Average load / Maximum demand\n= 300 / 500\n= 0.6\n\nLoad factor = 60%\n\nDemand factor example:\nConnected load = 800 kW\nMaximum demand = 500 kW\n\nDemand factor = 500 / 800 = 0.625\nDemand factor = 62.5%",
+            "quiz": [
+              {
+                "question": "Load factor is defined as:",
+                "options": [
+                  "Maximum demand divided by connected load",
+                  "Average load divided by maximum demand",
+                  "Connected load divided by average load",
+                  "Maximum demand divided by average load"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Load factor is the ratio of average load over a specified period to the maximum demand during that period."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Electrical Power Generation",
+        "description": "Thermal, hydroelectric, nuclear and renewable energy generation systems",
+        "pages": [
+          {
+            "title": "Thermal and Hydroelectric Power Stations",
+            "content": "Thermal power stations generate electricity by converting the chemical energy of fuel into heat energy, mechanical energy and finally electrical energy. In a conventional steam power station, fuel is burned in a boiler to produce high-pressure steam. The steam expands through a turbine and rotates the turbine shaft. The turbine drives an alternator to generate electrical power.\n\nMajor thermal power station components include the boiler, superheater, economizer, air preheater, steam turbine, condenser, cooling system, feedwater pump and alternator.\n\nThe Rankine cycle is the ideal thermodynamic cycle used to explain steam power plant operation. It consists of pumping water to high pressure, heating it into steam, expanding the steam through a turbine and condensing the exhaust steam back into water.\n\nHydroelectric power stations convert the potential energy of stored water into mechanical energy and then electrical energy. Water stored behind a dam flows through a penstock and rotates a hydraulic turbine. The turbine drives an alternator.\n\nImportant hydroelectric plant components include the reservoir, dam, intake, penstock, surge tank, turbine, draft tube and powerhouse. The available hydroelectric power depends on water density, gravitational acceleration, discharge and effective head.\n\nHydroelectric stations can respond relatively quickly to changes in demand, depending on their design and water availability. Pumped-storage stations can also store energy by pumping water to an upper reservoir when electricity demand is low and generating power when demand is high.",
+            "keyPoints": [
+              "Thermal plants use steam turbines to drive alternators",
+              "The Rankine cycle describes conventional steam power generation",
+              "Hydroelectric plants convert water potential energy into electrical energy",
+              "Penstocks carry water to hydraulic turbines",
+              "Surge tanks help manage pressure variations in water conduits",
+              "Pumped-storage plants provide large-scale energy storage"
+            ],
+            "exampleCode": "Hydroelectric power calculation:\n\nWater density ρ = 1000 kg/m³\nDischarge Q = 20 m³/s\nEffective head H = 50 m\nGravitational acceleration g = 9.81 m/s²\nOverall efficiency η = 0.90\n\nP = ρ × g × Q × H × η\n\nP = 1000 × 9.81 × 20 × 50 × 0.90\nP = 8,829,000 W\n\nGenerated power ≈ 8.829 MW\n\nThe actual output depends on water flow, effective head and plant efficiency.",
+            "quiz": [
+              {
+                "question": "Which component converts the energy of steam into mechanical rotation in a conventional thermal power station?",
+                "options": [
+                  "Condenser",
+                  "Steam turbine",
+                  "Economizer",
+                  "Transformer"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The steam turbine converts the thermal and pressure energy of steam into mechanical shaft power."
+              }
+            ]
+          },
+          {
+            "title": "Nuclear and Renewable Power Generation",
+            "content": "Nuclear power stations generate heat through controlled nuclear fission. In a nuclear reactor, the nucleus of a heavy atom such as uranium-235 splits after absorbing a neutron. This reaction releases heat and additional neutrons, which can sustain a controlled chain reaction.\n\nThe heat produced in the reactor is transferred to a coolant. Depending on the reactor design, steam is generated directly or through a steam generator. The steam drives a turbine connected to an alternator.\n\nMajor nuclear plant components include the reactor core, fuel rods, moderator, control rods, coolant system, biological shielding, containment structure, steam generator and turbine system. Control rods regulate the nuclear reaction by absorbing neutrons.\n\nSolar photovoltaic systems convert sunlight directly into DC electrical energy using semiconductor cells. Multiple cells form modules, and modules are connected to form arrays. An inverter converts the generated DC power into AC power for grid connection or local use.\n\nSolar thermal systems use solar radiation to produce heat, which may be used directly or to operate a power cycle. Wind energy systems convert the kinetic energy of moving air into mechanical rotation using rotor blades. A generator and power electronic converter produce electrical output suitable for the grid.\n\nRenewable generation is influenced by environmental conditions. Solar output changes with irradiance, temperature and shading. Wind generation depends on wind speed, turbine characteristics and operating limits. Energy storage, forecasting and grid flexibility help integrate variable renewable generation.",
+            "keyPoints": [
+              "Nuclear stations use controlled nuclear fission",
+              "Control rods absorb neutrons and regulate reactor power",
+              "Photovoltaic cells convert sunlight directly into DC electricity",
+              "Inverters convert solar DC output into AC",
+              "Wind turbines convert wind energy into mechanical energy",
+              "Renewable generation requires forecasting and grid integration"
+            ],
+            "exampleCode": "Solar photovoltaic energy calculation:\n\nSolar panel rating = 400 W\nNumber of panels = 25\nAverage effective sunlight = 5 hours/day\nPerformance ratio = 0.80\n\nInstalled capacity = 400 × 25\n= 10,000 W\n= 10 kW\n\nEstimated daily energy:\nE = Installed capacity × Sunlight hours × Performance ratio\nE = 10 × 5 × 0.80\nE = 40 kWh/day\n\nThis is an estimate. Actual generation varies with irradiance, temperature, shading, orientation and system losses.",
+            "quiz": [
+              {
+                "question": "Which component regulates the nuclear chain reaction by absorbing neutrons?",
+                "options": [
+                  "Turbine blades",
+                  "Control rods",
+                  "Condenser tubes",
+                  "Solar cells"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Control rods absorb neutrons and are moved to regulate the fission reaction in a nuclear reactor."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Transmission Line Fundamentals",
+        "description": "Transmission line parameters, resistance, inductance, capacitance and performance",
+        "pages": [
+          {
+            "title": "Transmission Line Parameters",
+            "content": "Transmission lines carry electrical power from generating stations to receiving substations. Their electrical performance depends on resistance, inductance, capacitance and leakage conductance. These are called primary transmission line parameters.\n\nResistance is caused by the conductor material and opposes current flow. It produces power loss and heating. The DC resistance of a uniform conductor is R = ρl/A, where ρ is resistivity, l is conductor length and A is cross-sectional area. AC resistance may be higher due to skin effect and proximity effect.\n\nInductance is associated with the magnetic field surrounding a conductor when current flows. Transmission line inductance depends on conductor spacing, conductor radius and magnetic properties. Inductive reactance increases with frequency and inductance.\n\nCapacitance exists between conductors and between conductors and earth because of the electric field produced by line voltage. Charging current flows even when the receiving end is open, particularly in long AC transmission lines.\n\nLeakage conductance represents current leakage through insulation and surrounding air. It is often neglected in simplified overhead-line calculations but may be important in certain cable and insulation studies.\n\nTransmission line parameters are classified as series parameters and shunt parameters. Resistance and inductance are series parameters, while capacitance and leakage conductance are shunt parameters.",
+            "keyPoints": [
+              "Primary parameters are resistance, inductance, capacitance and conductance",
+              "Resistance causes I²R power loss",
+              "Inductance produces inductive reactance",
+              "Capacitance causes charging current",
+              "Skin effect increases AC conductor resistance",
+              "Resistance and inductance are series parameters"
+            ],
+            "exampleCode": "Conductor resistance calculation:\n\nConductor resistivity ρ = 1.72 × 10^-8 Ωm\nLength l = 1000 m\nArea A = 100 × 10^-6 m²\n\nR = ρl/A\nR = (1.72 × 10^-8 × 1000)/(100 × 10^-6)\nR = 0.172 Ω\n\nIf line current is 200 A:\nPower loss = I²R\n= 200² × 0.172\n= 6,880 W\n\nConductor resistance and temperature must be considered when calculating practical transmission losses.",
+            "quiz": [
+              {
+                "question": "Which of the following is a shunt parameter of an overhead transmission line?",
+                "options": [
+                  "Resistance",
+                  "Inductance",
+                  "Capacitance",
+                  "Series reactance"
+                ],
+                "correctAnswer": 2,
+                "explanation": "Capacitance exists between conductors and between conductors and earth, and is represented as a shunt parameter."
+              }
+            ]
+          },
+          {
+            "title": "Transmission Line Classification and Equivalent Models",
+            "content": "Transmission lines are classified as short, medium and long lines based on their length and the significance of distributed capacitance. The exact classification limits depend on the engineering convention and system voltage.\n\nFor a short transmission line, shunt capacitance is usually neglected. The line is represented mainly by series resistance and inductive reactance. This simplified model is suitable when the charging current is small compared with the load current.\n\nFor a medium transmission line, shunt capacitance is included using approximate equivalent circuits. Common models are the nominal-T model and nominal-π model. In the nominal-T model, the total series impedance is divided into two equal sections with shunt capacitance at the centre. In the nominal-π model, the total shunt capacitance is divided into two equal parts at the sending and receiving ends, with series impedance between them.\n\nFor a long transmission line, resistance, inductance, capacitance and conductance are treated as distributed parameters along the line. Voltage and current vary continuously with distance. Long-line analysis uses hyperbolic functions and propagation constants.\n\nThe ABCD parameters describe the relationship between sending-end and receiving-end voltage and current. They are useful for calculating voltage regulation, efficiency and operating conditions.",
+            "keyPoints": [
+              "Short lines are represented mainly by series impedance",
+              "Medium lines include shunt capacitance",
+              "Nominal-T and nominal-π are medium-line models",
+              "Long lines use distributed parameters",
+              "ABCD parameters relate sending-end and receiving-end quantities",
+              "The selected model depends on line length and operating conditions"
+            ],
+            "exampleCode": "Short-line voltage calculation:\n\nReceiving voltage VR = 11 kV per phase\nLine impedance Z = 2 + j4 Ω per phase\nLoad current I = 100 A at 0.8 lagging power factor\n\nFor lagging current:\nI = 100(0.8 - j0.6)\nI = 80 - j60 A\n\nVoltage drop = IZ\n= (80 - j60)(2 + j4)\n= 400 + j200 V\n\nSending voltage per phase:\nVS = VR + IZ\nVS = 11,000 + 400 + j200 V\n\nMagnitude of VS = √(11,400² + 200²)\n≈ 11,401.8 V\n\nThis is a simplified per-phase short-line calculation.",
+            "quiz": [
+              {
+                "question": "Which equivalent circuit is commonly used for a medium transmission line?",
+                "options": [
+                  "Nominal-T model",
+                  "Ideal resistor only",
+                  "Ideal transformer only",
+                  "Battery model"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The nominal-T model includes series impedance and shunt capacitance and is commonly used for medium transmission line analysis."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Transmission Line Performance",
+        "description": "Voltage regulation, transmission efficiency, corona and compensation",
+        "pages": [
+          {
+            "title": "Voltage Regulation and Transmission Efficiency",
+            "content": "Voltage regulation describes the change in receiving-end voltage between no-load and full-load conditions while sending-end voltage is maintained constant. It is an important measure of transmission and distribution system performance.\n\nPositive voltage regulation generally occurs when the receiving-end voltage decreases as load increases. For certain leading power-factor loads or long lines, the receiving-end voltage may rise above its no-load reference condition, resulting in negative regulation.\n\nTransmission efficiency is the ratio of receiving-end real power to sending-end real power, expressed as a percentage. Losses include conductor copper losses, corona losses, dielectric losses and losses in associated equipment.\n\nVoltage drop depends on line impedance and load current. The resistive component of voltage drop is influenced by the in-phase component of current, while the reactive component is influenced by the quadrature component of current.\n\nPower factor has a significant effect on line performance. Lagging power factor generally increases voltage drop for a given real power transfer. Power factor correction using capacitors or other reactive power equipment can improve voltage profile and reduce current for a given real power and voltage.",
+            "keyPoints": [
+              "Voltage regulation measures receiving-end voltage variation",
+              "Positive regulation usually indicates voltage drop under load",
+              "Leading power factor can produce negative regulation",
+              "Transmission efficiency = Receiving power / Sending power × 100",
+              "Conductor losses are proportional to current squared",
+              "Power factor correction can reduce line current"
+            ],
+            "exampleCode": "Transmission efficiency:\n\nSending-end power = 50 MW\nReceiving-end power = 47 MW\n\nPower loss = 50 - 47\n= 3 MW\n\nEfficiency = (47/50) × 100\n= 94%\n\nVoltage regulation example:\nNo-load receiving voltage = 220 kV\nFull-load receiving voltage = 210 kV\n\nRegulation = [(220 - 210)/210] × 100\n= 4.76%\n\nThe denominator convention should be stated when comparing regulation values.",
+            "quiz": [
+              {
+                "question": "Transmission efficiency is the ratio of:",
+                "options": [
+                  "Sending power to receiving power",
+                  "Receiving power to sending power",
+                  "Current to voltage",
+                  "Reactive power to real power"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Transmission efficiency is the receiving-end real power divided by the sending-end real power, multiplied by 100."
+              }
+            ]
+          },
+          {
+            "title": "Corona, Skin Effect and Ferranti Effect",
+            "content": "Corona is the ionization of air surrounding an overhead transmission line when the electric field intensity exceeds a critical value. It may produce a faint glow, hissing noise, ozone formation and power loss. Corona is influenced by conductor diameter, surface condition, conductor spacing, air density and operating voltage.\n\nCorona can be reduced by using larger-diameter conductors, bundled conductors, smooth conductor surfaces and suitable conductor spacing. Bundled conductors are widely used in high-voltage and extra-high-voltage transmission systems.\n\nSkin effect is the tendency of alternating current to concentrate near the outer surface of a conductor. It increases effective AC resistance compared with DC resistance. Skin effect becomes more significant at higher frequency and with larger conductor dimensions.\n\nProximity effect occurs when the magnetic field of nearby conductors changes the current distribution within a conductor. It also increases effective AC resistance.\n\nThe Ferranti effect is the rise in receiving-end voltage above the sending-end voltage under light-load or no-load conditions in a sufficiently long AC transmission line. It is caused by line capacitance and the charging current interacting with line inductance.\n\nShunt reactors may be used to absorb excess reactive power and control the receiving-end voltage of long transmission lines under light-load conditions.",
+            "keyPoints": [
+              "Corona is caused by ionization of air around high-voltage conductors",
+              "Bundled conductors help reduce corona effects",
+              "Skin effect increases AC resistance",
+              "Proximity effect changes current distribution due to nearby conductors",
+              "Ferranti effect is receiving-end voltage rise under light-load conditions",
+              "Shunt reactors help control excess capacitive voltage rise"
+            ],
+            "exampleCode": "Ferranti effect concept:\n\nSending-end voltage = 220 kV\nReceiving-end voltage at light load = 226 kV\n\nVoltage rise = 226 - 220\n= 6 kV\n\nPercentage rise relative to sending voltage:\n= (6/220) × 100\n≈ 2.73%\n\nThis simplified example illustrates receiving-end voltage rise. Actual Ferranti effect calculations require line parameters and the selected transmission-line model.",
+            "quiz": [
+              {
+                "question": "The Ferranti effect is commonly observed when a long AC transmission line operates under:",
+                "options": [
+                  "Heavy inductive load",
+                  "Light load or no load",
+                  "Short circuit",
+                  "DC supply only"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Line capacitance and charging current can cause the receiving-end voltage to rise above the sending-end voltage under light-load conditions."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Power System Substations and Distribution",
+        "description": "Substation equipment, distribution feeders, voltage levels and network arrangements",
+        "pages": [
+          {
+            "title": "Electrical Substations and Their Equipment",
+            "content": "A substation is an important part of the electrical power network where voltage is transformed, power is switched, circuits are protected and system parameters are monitored. Substations are installed at generating stations, transmission networks and distribution networks.\n\nA generating station switchyard connects generators to the transmission system. A transmission substation may step down extra-high voltage to a lower transmission or sub-transmission voltage. A distribution substation supplies feeders that serve local areas.\n\nMajor substation equipment includes power transformers, circuit breakers, isolators, busbars, current transformers, potential transformers, lightning arresters, protective relays, earthing equipment and control panels.\n\nA power transformer changes voltage levels. A circuit breaker can make or interrupt current under normal and specified fault conditions. An isolator provides visible isolation and is generally operated under no-load conditions. Current transformers and potential transformers provide scaled signals for measurement and protection.\n\nBusbars act as common electrical connection points for incoming and outgoing circuits. Different busbar arrangements provide different levels of reliability, flexibility and cost. Common arrangements include single busbar, sectionalized busbar, main and transfer busbar, double busbar and breaker-and-a-half arrangements.\n\nSubstations may be outdoor, indoor, gas-insulated or air-insulated. The choice depends on voltage, available space, environmental conditions, reliability and cost.",
+            "keyPoints": [
+              "Substations transform voltage and control power flow",
+              "Circuit breakers interrupt normal and fault currents within their ratings",
+              "Isolators provide visible isolation and are not intended to interrupt fault current",
+              "CTs and PTs provide signals for metering and protection",
+              "Busbars connect multiple electrical circuits",
+              "Busbar arrangement affects reliability and maintenance flexibility"
+            ],
+            "exampleCode": "Distribution transformer example:\n\nPrimary voltage = 11 kV\nSecondary voltage = 433 V line-to-line\n\nVoltage ratio = 11,000 / 433\n≈ 25.4\n\nThe transformer reduces the distribution voltage to a level suitable for a low-voltage three-phase supply.\n\nFor an ideal transformer:\nV1/V2 = N1/N2\n\nActual transformer performance includes winding losses, leakage reactance and voltage regulation.",
+            "quiz": [
+              {
+                "question": "Which equipment is primarily used to interrupt fault current in a substation?",
+                "options": [
+                  "Isolator",
+                  "Circuit breaker",
+                  "Busbar support",
+                  "Insulator"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A circuit breaker is designed to make and interrupt current under specified normal and fault conditions."
+              }
+            ]
+          },
+          {
+            "title": "Distribution Systems and Network Configurations",
+            "content": "An electrical distribution system delivers power from a distribution substation to consumers. It includes primary distribution feeders, distribution transformers, secondary distribution lines and service connections.\n\nA feeder carries power from a substation toward distribution areas. A distributor is a conductor from which consumer connections are taken at different points. A service mains connection links the distributor to an individual consumer installation.\n\nDistribution systems may be classified as radial, ring-main or interconnected networks. A radial system has a single supply path from the source to a load area. It is simple and economical but a fault can interrupt supply to downstream consumers.\n\nA ring-main system provides an alternative supply path. If a section is isolated due to a fault, power may be restored through the other side of the ring, subject to equipment ratings and operating arrangements.\n\nAn interconnected distribution system connects multiple sources or network sections. It can improve reliability and operational flexibility but requires more complex protection and control.\n\nDistribution networks may be overhead or underground. Overhead lines are generally easier to inspect and repair, while underground cables offer improved visual appearance and reduced exposure to certain environmental hazards. Underground systems can have higher installation and fault-location costs.\n\nDistribution planning considers voltage drop, load growth, fault levels, reliability, losses, conductor capacity and protection coordination.",
+            "keyPoints": [
+              "Feeders carry power from substations to distribution areas",
+              "Distributors provide multiple consumer tapping points",
+              "Radial systems are simple and economical",
+              "Ring-main systems provide alternative supply paths",
+              "Interconnected systems improve flexibility",
+              "Distribution planning considers voltage drop, losses and reliability"
+            ],
+            "exampleCode": "Three-phase distribution current:\n\nLoad power = 500 kW\nLine voltage = 11 kV\nPower factor = 0.9\n\nI = P/(√3 × V × pf)\n\nI = 500,000/(1.732 × 11,000 × 0.9)\nI ≈ 29.16 A\n\nThis current is used as a starting point for feeder capacity assessment. Practical design must also consider demand variation, conductor temperature, voltage drop, fault current and applicable standards.",
+            "quiz": [
+              {
+                "question": "Which distribution arrangement provides an alternative path for supplying consumers?",
+                "options": [
+                  "Radial system",
+                  "Ring-main system",
+                  "Single-ended isolated system",
+                  "Open circuit"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A ring-main arrangement can provide an alternative supply path when a section is isolated, depending on the switching configuration."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Power System Faults and Protection",
+        "description": "Fault types, fault current, protection principles and protective equipment",
+        "pages": [
+          {
+            "title": "Types of Power System Faults",
+            "content": "A fault is an abnormal condition in an electrical power system that causes current or voltage to deviate from normal operating conditions. Faults may result from insulation failure, lightning, equipment damage, conductor contact, environmental conditions or incorrect operation.\n\nPower system faults are broadly classified as symmetrical and unsymmetrical faults. A three-phase fault is symmetrical because all three phases are affected equally. It is usually associated with a high fault current and is important for equipment rating and system studies.\n\nUnsymmetrical faults affect phases unequally. Common types include single line-to-ground (LG), line-to-line (LL) and double line-to-ground (LLG) faults. Single line-to-ground faults are common in many grounded systems.\n\nFaults may also be classified as shunt faults and series faults. Shunt faults involve unintended connections between conductors or between a conductor and earth. Series faults include open-conductor conditions and broken connections.\n\nFault current depends on the source voltage, system impedance, transformer impedance, line impedance and fault impedance. A low-impedance fault near a strong source can produce a very high current.\n\nFault studies help engineers select circuit breakers, determine relay settings, assess equipment withstand capability and design effective protection schemes.",
+            "keyPoints": [
+              "Faults are abnormal electrical system conditions",
+              "Three-phase faults are symmetrical faults",
+              "LG, LL and LLG faults are unsymmetrical faults",
+              "Fault current depends on source voltage and equivalent impedance",
+              "Fault studies support breaker and relay selection",
+              "Open-conductor faults are examples of series faults"
+            ],
+            "exampleCode": "Simplified three-phase fault current:\n\nLine voltage = 11 kV\nEquivalent positive-sequence impedance = 2 Ω per phase\n\nPhase voltage = 11,000 / √3\n≈ 6,350.85 V\n\nFault current = Phase voltage / Impedance\n= 6,350.85 / 2\n≈ 3,175.4 A\n\nFault level:\nSsc = √3 × VL × Isc\n= 1.732 × 11,000 × 3,175.4\n≈ 60.5 MVA\n\nThis is a simplified calculation assuming a bolted three-phase fault and a per-phase equivalent impedance.",
+            "quiz": [
+              {
+                "question": "Which of the following is a symmetrical fault?",
+                "options": [
+                  "Single line-to-ground fault",
+                  "Line-to-line fault",
+                  "Three-phase fault",
+                  "Double line-to-ground fault"
+                ],
+                "correctAnswer": 2,
+                "explanation": "A balanced three-phase fault affects all three phases equally and is classified as a symmetrical fault."
+              }
+            ]
+          },
+          {
+            "title": "Protective Relays and Circuit Breakers",
+            "content": "Power system protection detects abnormal conditions and isolates the faulty section to minimize equipment damage and maintain supply to healthy parts of the network.\n\nA protection system generally includes current transformers, voltage transformers, protective relays, circuit breakers, DC control supply, trip circuits and communication equipment where required.\n\nA protective relay monitors electrical quantities such as current, voltage, frequency, impedance and phase angle. When the measured quantity satisfies the configured operating condition, the relay sends a trip command to the associated circuit breaker.\n\nOvercurrent relays operate when current exceeds a specified pickup value. Earth-fault relays detect current flowing through an unintended earth-return path. Differential relays compare currents entering and leaving a protected zone. Distance relays estimate the impedance between the relay location and the fault and are widely used for transmission-line protection.\n\nCircuit breakers are classified according to their interruption technology. Common types include vacuum, SF6 and air circuit breakers. The choice depends on voltage level, fault current, application, maintenance requirements and applicable environmental regulations.\n\nProtection systems should provide selectivity, sensitivity, speed, reliability and stability. Selectivity ensures that the protective device nearest to the fault operates first, where possible, so that the healthy network remains energized.",
+            "keyPoints": [
+              "Protective relays detect abnormal electrical conditions",
+              "Circuit breakers isolate faulty circuits",
+              "Overcurrent relays respond to excessive current",
+              "Differential relays protect defined equipment zones",
+              "Distance relays are commonly used for transmission lines",
+              "Protection should be selective, sensitive, fast and reliable"
+            ],
+            "exampleCode": "Overcurrent relay pickup example:\n\nCT ratio = 400/5 A\nRelay secondary pickup = 1.25 A\n\nPrimary pickup current:\nIprimary = 1.25 × 400/5\nIprimary = 100 A\n\nIf the primary current exceeds the effective pickup setting, the relay may operate according to its time-current characteristic.\n\nActual relay coordination also depends on relay curve, time multiplier setting, CT performance, fault level and coordination with downstream protection.",
+            "quiz": [
+              {
+                "question": "Which relay compares currents entering and leaving a protected zone?",
+                "options": [
+                  "Differential relay",
+                  "Frequency relay",
+                  "Thermal relay only",
+                  "Under-voltage relay"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A differential relay compares currents at the boundaries of a protected zone and operates when the difference exceeds its configured threshold."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Fault Analysis and Symmetrical Components",
+        "description": "Per-unit system, sequence networks and short-circuit calculations",
+        "pages": [
+          {
+            "title": "Per-Unit System and Base Quantities",
+            "content": "The per-unit system expresses electrical quantities as fractions of selected base values. It simplifies power system calculations because equipment ratings and impedances can be compared on a common base.\n\nPer-unit value is calculated as actual value divided by base value. Common base quantities include base apparent power and base voltage. Once these are selected, base current and base impedance can be calculated.\n\nFor a three-phase system, using three-phase base apparent power Sbase and line-to-line base voltage Vbase:\n\nIbase = Sbase / (√3 × Vbase)\n\nZbase = Vbase² / Sbase\n\nThe voltage base on the other side of a transformer is determined using the transformer turns or voltage ratio. This allows per-unit impedances to be transferred through transformer networks without repeatedly applying the turns ratio.\n\nPer-unit analysis is useful in load-flow studies, fault calculations, stability studies and equipment modelling. It reduces numerical complexity when a system contains transformers with different voltage ratings.\n\nWhen changing the base of a per-unit impedance, both the impedance base and voltage base must be considered. A common base-conversion equation is Zpu,new = Zpu,old × (Sbase,new/Sbase,old) × (Vbase,old/Vbase,new)².",
+            "keyPoints": [
+              "Per-unit value = Actual value / Base value",
+              "Three-phase base current uses line voltage and three-phase power",
+              "Zbase = Vbase² / Sbase",
+              "Transformer voltage bases follow the transformer ratio",
+              "Per-unit values simplify multi-voltage network calculations",
+              "Base conversion must account for both power and voltage bases"
+            ],
+            "exampleCode": "Per-unit impedance calculation:\n\nBase power = 100 MVA\nBase voltage = 220 kV line-to-line\nActual impedance = 48.4 Ω\n\nZbase = Vbase² / Sbase\n= 220² / 100\n= 484 Ω\n\nPer-unit impedance:\nZpu = 48.4 / 484\n= 0.1 pu\n\nThe impedance is 0.1 per unit on the selected 100 MVA and 220 kV base.",
+            "quiz": [
+              {
+                "question": "The per-unit value of an electrical quantity is:",
+                "options": [
+                  "Base value divided by actual value",
+                  "Actual value divided by base value",
+                  "Actual value multiplied by frequency",
+                  "Actual value divided by power factor"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A per-unit value is the actual quantity expressed relative to its selected base quantity."
+              }
+            ]
+          },
+          {
+            "title": "Symmetrical Components and Sequence Networks",
+            "content": "Symmetrical components are used to analyze unbalanced three-phase systems. Any set of three unbalanced phasors can be represented as the sum of three balanced sets: positive-sequence, negative-sequence and zero-sequence components.\n\nPositive-sequence components have equal magnitudes and are separated by 120 electrical degrees in the normal phase sequence. Negative-sequence components also have equal magnitudes and 120-degree separation but follow the reverse phase sequence. Zero-sequence components have equal magnitudes and are in phase with one another.\n\nThe symmetrical component transformation converts phase quantities into sequence quantities. The inverse transformation converts sequence quantities back into phase quantities.\n\nSequence networks represent the impedance seen by each sequence component. Positive-sequence networks represent normal phase-sequence behaviour. Negative-sequence networks represent reverse-sequence behaviour. Zero-sequence networks depend strongly on transformer connections, neutral grounding and the availability of a return path through earth or neutral conductors.\n\nFault analysis connects these sequence networks according to the fault type. For a single line-to-ground fault, positive-, negative- and zero-sequence networks are connected in series at the fault point. For a line-to-line fault, zero-sequence current is absent in the ideal fault model and the positive- and negative-sequence networks are involved.\n\nSymmetrical components are important for relay protection, fault calculations and understanding unbalanced loading.",
+            "keyPoints": [
+              "Unbalanced three-phase quantities can be resolved into three sequence sets",
+              "Positive sequence follows the normal phase order",
+              "Negative sequence follows the reverse phase order",
+              "Zero-sequence components are in phase",
+              "Zero-sequence behaviour depends on grounding and transformer connections",
+              "Sequence networks are connected according to the fault type"
+            ],
+            "exampleCode": "Conceptual single line-to-ground fault calculation:\n\nPositive-sequence impedance Z1 = j0.2 pu\nNegative-sequence impedance Z2 = j0.2 pu\nZero-sequence impedance Z0 = j0.1 pu\nPrefault phase voltage = 1 pu\nFault impedance Zf = 0\n\nFor an SLG fault:\nIf = 3V / (Z1 + Z2 + Z0 + 3Zf)\n\nIf = 3 × 1 / (j0.2 + j0.2 + j0.1)\nIf = 3 / j0.5\nIf = -j6 pu\n\nFault current magnitude = 6 pu\n\nThis example uses a simplified sequence-network model. Actual studies must include source and grounding impedances.",
+            "quiz": [
+              {
+                "question": "Which sequence components have equal magnitudes and are in phase with each other?",
+                "options": [
+                  "Positive sequence",
+                  "Negative sequence",
+                  "Zero sequence",
+                  "All three sequences"
+                ],
+                "correctAnswer": 2,
+                "explanation": "All three zero-sequence phasors are equal in magnitude and have zero phase displacement relative to one another."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Power System Stability and Control",
+        "description": "Rotor angle stability, frequency control, voltage control and reactive power management",
+        "pages": [
+          {
+            "title": "Power System Stability and Swing Equation",
+            "content": "Power system stability is the ability of an electrical power system to remain in an acceptable operating condition after a disturbance. Disturbances may include faults, sudden load changes, generator outages, switching operations and loss of transmission elements.\n\nRotor angle stability concerns the ability of synchronous machines to maintain synchronism after a disturbance. When mechanical input power and electrical output power are not equal, the generator rotor accelerates or decelerates.\n\nThe swing equation describes rotor motion in response to the difference between mechanical input power and electrical output power. In simplified form, the accelerating power is Pa = Pm - Pe. The rotor acceleration is related to this power imbalance and the machine inertia.\n\nTransient stability concerns the ability of the system to remain in synchronism following large disturbances such as severe faults. Small-signal stability concerns the response to small disturbances around an operating point.\n\nFrequency stability is related to maintaining system frequency after active-power imbalances. If generation is lower than demand, frequency tends to decrease. If generation exceeds demand, frequency tends to increase.\n\nVoltage stability concerns the ability of the system to maintain acceptable voltage levels after disturbances or changes in loading. Reactive power availability, network strength and load characteristics are important factors.",
+            "keyPoints": [
+              "Stability is the ability to maintain acceptable system operation after disturbances",
+              "Rotor angle stability concerns synchronism of synchronous machines",
+              "Accelerating power = Mechanical input power - Electrical output power",
+              "Transient stability concerns large disturbances",
+              "Frequency falls when generation is insufficient for demand",
+              "Voltage stability depends strongly on reactive power support"
+            ],
+            "exampleCode": "Simplified accelerating power:\n\nMechanical input power Pm = 0.90 pu\nElectrical output power Pe = 0.75 pu\n\nPa = Pm - Pe\nPa = 0.90 - 0.75\nPa = 0.15 pu\n\nPositive accelerating power means the rotor accelerates under the selected sign convention.\n\nIf electrical output exceeds mechanical input, accelerating power becomes negative and the rotor decelerates.",
+            "quiz": [
+              {
+                "question": "What happens to system frequency when generation is lower than demand?",
+                "options": [
+                  "Frequency tends to decrease",
+                  "Frequency always increases",
+                  "Voltage becomes infinite",
+                  "Frequency becomes zero immediately"
+                ],
+                "correctAnswer": 0,
+                "explanation": "An active-power deficit causes synchronous generators to release kinetic energy and slow down, causing system frequency to decrease."
+              }
+            ]
+          },
+          {
+            "title": "Frequency Control and Automatic Generation Control",
+            "content": "Power system frequency is determined by the balance between generation and demand. A sudden increase in load causes generators to supply additional active power. Before control action is completed, stored rotational energy helps support the system and frequency decreases.\n\nPrimary frequency control is provided by governor action. The governor detects speed or frequency deviation and adjusts the prime-mover input. This response helps arrest frequency changes but generally does not restore frequency exactly to its nominal value in an interconnected system.\n\nSecondary frequency control, often implemented through automatic generation control (AGC), adjusts generator setpoints to restore system frequency and scheduled tie-line power interchange. AGC operates over a slower time scale than primary governor response.\n\nTertiary control involves further generation rescheduling and reserve management to restore operating margins and prepare the system for future disturbances.\n\nThe frequency response depends on system inertia, governor characteristics, available reserves, generator limits and load damping. Modern power systems with increasing inverter-based generation require additional approaches to maintain frequency response and system strength.\n\nLoad shedding is an emergency action used when generation or network capability is insufficient. Under-frequency load shedding disconnects selected loads to prevent further frequency decline and possible system collapse.",
+            "keyPoints": [
+              "Frequency reflects active-power balance",
+              "Primary control uses governor action",
+              "Secondary control uses AGC to restore frequency and interchange schedules",
+              "Tertiary control restores reserves and operating flexibility",
+              "System inertia influences the initial rate of frequency change",
+              "Under-frequency load shedding protects the system during severe deficits"
+            ],
+            "exampleCode": "Frequency deviation example:\n\nNominal frequency = 50 Hz\nMeasured frequency = 49.7 Hz\n\nFrequency deviation:\nΔf = 49.7 - 50\nΔf = -0.3 Hz\n\nPercentage deviation:\n= (-0.3/50) × 100\n= -0.6%\n\nA negative deviation indicates that system frequency is below nominal frequency. The control response depends on system settings and available reserves.",
+            "quiz": [
+              {
+                "question": "Which control action is commonly used to restore system frequency and scheduled tie-line interchange?",
+                "options": [
+                  "Automatic Generation Control",
+                  "Lightning arrester",
+                  "Isolator operation",
+                  "Transformer oil filtration"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Automatic Generation Control adjusts generator setpoints to restore frequency and scheduled interchange between control areas."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Reactive Power and Power Factor Management",
+        "description": "Reactive power, compensation equipment and voltage improvement techniques",
+        "pages": [
+          {
+            "title": "Reactive Power and Power Factor",
+            "content": "In AC power systems, apparent power consists of active power and reactive power. Active power performs useful work such as producing mechanical output, heat and light. Reactive power supports electric and magnetic fields in equipment such as motors, transformers and capacitors.\n\nActive power P is measured in watts, reactive power Q is measured in volt-amperes reactive (var), and apparent power S is measured in volt-amperes (VA). For sinusoidal conditions, the relationship is S² = P² + Q².\n\nPower factor is the ratio of active power to apparent power. It is also equal to the cosine of the phase angle between voltage and current for sinusoidal waveforms. Inductive loads such as induction motors commonly operate at lagging power factor. Capacitive loads can provide leading reactive power.\n\nA low power factor increases current for a given active power and voltage. Higher current increases conductor losses, voltage drop and equipment loading. Improving power factor can release system capacity and reduce losses.\n\nPower factor correction may be performed using shunt capacitor banks, synchronous condensers, static VAR compensators and static synchronous compensators. The correct compensation method depends on the load profile, voltage level, dynamic response requirement and harmonic conditions.",
+            "keyPoints": [
+              "Active power performs useful work",
+              "Reactive power supports electric and magnetic fields",
+              "Apparent power combines active and reactive power",
+              "Power factor = P/S",
+              "Inductive loads generally have lagging power factor",
+              "Power factor correction reduces current for a given active power"
+            ],
+            "exampleCode": "Power factor calculation:\n\nActive power P = 80 kW\nReactive power Q = 60 kVAr\n\nApparent power:\nS = √(P² + Q²)\nS = √(80² + 60²)\nS = √10,000\nS = 100 kVA\n\nPower factor = P/S\n= 80/100\n= 0.8 lagging, if the reactive power is inductive.",
+            "quiz": [
+              {
+                "question": "A low power factor causes which of the following for a given active power and voltage?",
+                "options": [
+                  "Lower current",
+                  "Higher current",
+                  "Zero reactive power",
+                  "Higher frequency"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A lower power factor requires more current to deliver the same active power at the same voltage."
+              }
+            ]
+          },
+          {
+            "title": "Power Factor Correction and Reactive Power Compensation",
+            "content": "Power factor correction improves the power factor of an electrical installation by supplying part of the reactive power locally. Shunt capacitor banks are commonly installed near inductive loads or at distribution substations.\n\nA capacitor supplies leading reactive power that offsets part of the lagging reactive power drawn by motors and transformers. This reduces the reactive power flowing through upstream network equipment.\n\nThe required capacitor rating depends on the initial power factor, desired power factor and active load. Capacitor banks may be fixed or automatically switched in steps according to measured load conditions.\n\nSynchronous condensers are synchronous machines operated without a mechanical load and used to provide or absorb reactive power by adjusting field excitation. They can also contribute rotational inertia and short-circuit strength.\n\nStatic VAR compensators use power electronic or thyristor-controlled elements to provide dynamic reactive power compensation. Static synchronous compensators use voltage-source converter technology to inject or absorb reactive current.\n\nHarmonics and resonance must be considered when installing capacitor banks. Capacitors can interact with system inductance and create resonant conditions. Detuned reactors or harmonic filters may be required where harmonic levels are significant.",
+            "keyPoints": [
+              "Capacitor banks supply leading reactive power",
+              "Power factor correction reduces upstream current",
+              "Automatic capacitor banks switch stages according to demand",
+              "Synchronous condensers provide controllable reactive power",
+              "SVCs and STATCOMs provide dynamic compensation",
+              "Harmonic resonance must be considered in capacitor-bank design"
+            ],
+            "exampleCode": "Capacitor sizing example:\n\nActive load P = 100 kW\nInitial power factor = 0.75\nDesired power factor = 0.95\n\nInitial angle:\nφ1 = cos⁻¹(0.75)\n\nDesired angle:\nφ2 = cos⁻¹(0.95)\n\nRequired capacitor reactive power:\nQc = P(tan φ1 - tan φ2)\n\nQc ≈ 100 × (0.882 - 0.329)\nQc ≈ 55.3 kVAr\n\nA capacitor bank of approximately 55.3 kVAr is theoretically required. A practical selection must consider standard ratings, load variation, harmonics and switching arrangements.",
+            "quiz": [
+              {
+                "question": "Which device commonly supplies leading reactive power for power factor correction?",
+                "options": [
+                  "Shunt capacitor bank",
+                  "Series fuse",
+                  "Isolator",
+                  "Current transformer"
+                ],
+                "correctAnswer": 0,
+                "explanation": "A shunt capacitor bank supplies leading reactive power that offsets lagging reactive power drawn by inductive loads."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Power System Switchgear and Lightning Protection",
+        "description": "Switching equipment, insulation coordination, surge protection and earthing",
+        "pages": [
+          {
+            "title": "Switchgear, Circuit Breakers and Isolators",
+            "content": "Switchgear refers to equipment used for switching, protection, control and isolation in electrical power systems. It includes circuit breakers, switches, isolators, fuses, protective relays, control panels and associated instruments.\n\nA circuit breaker is designed to make and interrupt current under specified operating and fault conditions. When its contacts separate while current is flowing, an electric arc may form. The breaker uses an appropriate interruption medium and design to extinguish the arc and withstand the recovery voltage.\n\nVacuum circuit breakers interrupt current in a vacuum interrupter. They are widely used in medium-voltage systems. SF6 circuit breakers use sulphur hexafluoride gas for insulation and arc interruption in applications where their design is appropriate. SF6 is a potent greenhouse gas, so handling, leakage control and alternatives are important environmental considerations.\n\nAir circuit breakers use air as the arc-extinguishing medium and are commonly used in low-voltage systems. Oil circuit breakers use insulating oil for arc interruption and insulation, though many applications have moved to newer technologies.\n\nAn isolator is primarily used to provide visible isolation after the circuit breaker has interrupted the current. Interlocking arrangements help prevent unsafe switching sequences. Earthing switches may be used to ground isolated equipment during maintenance, following approved safety procedures.\n\nSwitchgear selection considers rated voltage, continuous current, short-circuit breaking capacity, making capacity, insulation level, operating duty and environmental conditions.",
+            "keyPoints": [
+              "Switchgear performs switching, protection and isolation",
+              "Circuit breakers interrupt current under specified conditions",
+              "An arc forms when contacts separate while carrying current",
+              "Vacuum breakers are widely used in medium-voltage systems",
+              "Isolators provide isolation and are generally not used to interrupt fault current",
+              "Equipment selection depends on voltage, current and fault ratings"
+            ],
+            "exampleCode": "Circuit breaker fault-rating example:\n\nSystem voltage = 11 kV\nProspective three-phase fault current = 20 kA\n\nFault level:\nSsc = √3 × V × I\n= 1.732 × 11 × 20\n≈ 381.1 MVA\n\nThe circuit breaker must have an appropriate rated short-circuit breaking capacity for the system conditions, with applicable design margins and standards considered.",
+            "quiz": [
+              {
+                "question": "What is the main purpose of an isolator in a substation?",
+                "options": [
+                  "Interrupt high fault current",
+                  "Provide isolation for maintenance",
+                  "Measure frequency",
+                  "Generate reactive power"
+                ],
+                "correctAnswer": 1,
+                "explanation": "An isolator provides a visible isolation point and is normally operated after the circuit breaker has interrupted the current."
+              }
+            ]
+          },
+          {
+            "title": "Lightning Arresters, Insulation and Earthing",
+            "content": "Lightning and switching operations can produce overvoltages in power systems. These overvoltages may damage transformers, cables, switchgear, insulators and other equipment if insulation coordination and surge protection are inadequate.\n\nA lightning arrester, commonly implemented as a metal-oxide surge arrester, provides a low-impedance path for surge current when voltage exceeds its protective operating level. Under normal voltage conditions, it presents a high resistance. It is generally connected between the energized conductor and earth near the equipment being protected.\n\nInsulation coordination is the selection of equipment insulation withstand levels and protective devices so that the insulation system is adequately protected against expected overvoltages. Important concepts include basic insulation level, protective level and coordination margin.\n\nEarthing connects selected conductive parts or system points to the earth through a designed grounding system. Protective earthing helps reduce dangerous touch voltages and provides a path for fault current so that protective devices can operate.\n\nSubstation grounding systems use earth electrodes, buried conductors, earth mats and bonding connections. Design considers soil resistivity, fault current magnitude, fault duration, step voltage and touch voltage.\n\nLightning protection and earthing systems must be inspected and maintained. Connections, corrosion, conductor continuity and earth resistance measurements are important maintenance considerations. Work on electrical installations must follow approved safety procedures and applicable standards.",
+            "keyPoints": [
+              "Lightning arresters protect equipment from transient overvoltages",
+              "Metal-oxide arresters conduct surge current during overvoltage conditions",
+              "Insulation coordination matches insulation strength with protective levels",
+              "Protective earthing helps control touch voltage",
+              "Substation earth mats distribute fault current into the ground",
+              "Grounding design considers soil resistivity and fault duration"
+            ],
+            "exampleCode": "Simplified earth resistance example:\n\nTest voltage = 20 V\nMeasured test current = 5 A\n\nR = V/I\nR = 20/5\nR = 4 Ω\n\nThis illustrates Ohm's law only. Actual earth resistance testing uses an appropriate earth tester and a method suitable for the electrode arrangement and site conditions. Acceptance limits depend on the applicable standard and installation requirements.",
+            "quiz": [
+              {
+                "question": "A lightning arrester is primarily used to protect equipment against:",
+                "options": [
+                  "Low power factor",
+                  "Transient overvoltages",
+                  "Mechanical vibration",
+                  "Normal load current"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A lightning arrester limits transient overvoltages by conducting surge current to earth."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Smart Grids and Modern Power Systems",
+        "description": "Grid automation, renewable integration, energy storage and intelligent power management",
+        "pages": [
+          {
+            "title": "Smart Grid Architecture and Technologies",
+            "content": "A smart grid is an electricity network that uses digital communication, sensing, automation and control technologies to improve reliability, efficiency, flexibility and consumer participation.\n\nTraditional power systems mainly deliver electricity from large generating stations to consumers through transmission and distribution networks. Smart grids introduce two-way communication and increasingly support distributed energy resources such as rooftop solar, battery storage and electric vehicles.\n\nImportant smart grid technologies include smart meters, communication networks, phasor measurement units, supervisory control and data acquisition systems, distribution automation, advanced metering infrastructure and energy management systems.\n\nSmart meters record electricity consumption at defined intervals and communicate readings to the utility. Advanced metering infrastructure supports remote meter reading, outage information, time-based tariffs and other utility services.\n\nSCADA systems collect data from field devices and allow operators to monitor and control power system equipment. Distribution automation uses sensors, communication and automated switching to identify faults and restore supply where system design permits.\n\nPhasor measurement units measure synchronized voltage and current phasors using a common time reference. They support wide-area monitoring and help operators observe dynamic behaviour across interconnected networks.\n\nCybersecurity and communication reliability are important in smart grids because digital control and monitoring systems create additional communication and data-protection requirements.",
+            "keyPoints": [
+              "Smart grids use digital monitoring and communication",
+              "Smart meters support interval measurement and remote communication",
+              "SCADA enables remote monitoring and control",
+              "Distribution automation improves fault detection and restoration",
+              "PMUs provide synchronized phasor measurements",
+              "Cybersecurity is essential for connected grid infrastructure"
+            ],
+            "exampleCode": "Smart meter interval data example:\n\nInterval 1: 08:00–09:00 → 2.4 kWh\nInterval 2: 09:00–10:00 → 3.1 kWh\nInterval 3: 10:00–11:00 → 2.8 kWh\n\nTotal energy:\nE = 2.4 + 3.1 + 2.8\nE = 8.3 kWh\n\nAverage power over three hours:\nPavg = 8.3 / 3\nPavg ≈ 2.77 kW\n\nInterval data can support demand analysis, time-of-use billing and energy management.",
+            "quiz": [
+              {
+                "question": "Which system is commonly used for remote monitoring and supervisory control of power system equipment?",
+                "options": [
+                  "SCADA",
+                  "Wheatstone bridge",
+                  "Megger",
+                  "Mechanical governor only"
+                ],
+                "correctAnswer": 0,
+                "explanation": "SCADA collects field data and provides supervisory monitoring and control capabilities."
+              }
+            ]
+          },
+          {
+            "title": "Renewable Integration, Energy Storage and Microgrids",
+            "content": "Modern power systems increasingly integrate renewable energy sources such as solar photovoltaic and wind generation. These resources may be connected at transmission level, distribution level or directly at consumer premises.\n\nDistributed energy resources include rooftop solar, small wind systems, battery storage, controllable loads and electric vehicle charging systems. Their integration changes traditional power flow patterns and creates new requirements for voltage management, protection coordination, forecasting and system operation.\n\nBattery energy storage systems store electrical energy in electrochemical form and release it when required. They can support frequency response, peak shaving, renewable energy shifting, backup supply and grid congestion management. Battery systems require battery management, thermal management, power conversion and protection.\n\nA microgrid is a group of interconnected loads and distributed energy resources that can operate connected to the main grid or, where designed and controlled to do so, in islanded mode. A microgrid controller coordinates generation, storage and load to maintain stable operation.\n\nIn islanded operation, the microgrid must balance local generation and demand. Grid-forming inverters can establish voltage and frequency references in suitable systems. Grid-following inverters normally synchronize to an existing voltage waveform and inject controlled current.\n\nElectric vehicles can act as flexible electrical loads. With suitable bidirectional equipment and grid arrangements, vehicle-to-grid operation can also allow energy to flow from vehicle batteries back to the grid. Such applications require appropriate communication, control, safety and interconnection standards.",
+            "keyPoints": [
+              "Distributed energy resources connect generation and storage closer to loads",
+              "Renewable integration requires forecasting and voltage management",
+              "Battery storage supports peak shaving and frequency response",
+              "Microgrids can operate grid-connected or islanded",
+              "Grid-forming inverters can establish voltage and frequency references",
+              "Vehicle-to-grid requires bidirectional equipment and suitable grid arrangements"
+            ],
+            "exampleCode": "Battery energy storage calculation:\n\nBattery nominal energy = 100 kWh\nUsable depth of discharge = 80%\nDischarge efficiency = 95%\n\nUsable stored energy:\n= 100 × 0.80\n= 80 kWh\n\nApproximate energy delivered:\n= 80 × 0.95\n= 76 kWh\n\nIf the load requires 20 kW:\nBackup duration = 76/20\n= 3.8 hours\n\nActual backup time depends on inverter efficiency, battery temperature, discharge rate, reserve limits and load variation.",
+            "quiz": [
+              {
+                "question": "What is a microgrid?",
+                "options": [
+                  "A single electrical appliance",
+                  "A local network of loads and distributed energy resources",
+                  "A type of circuit breaker",
+                  "A transformer cooling system"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A microgrid is a local electrical network containing loads and distributed resources that can operate connected to the main grid or in islanded mode when designed for it."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      {
+        "question": "What are the main stages of an electrical power system?",
+        "answer": "The main stages are generation, transmission, distribution and utilization. Generation produces electricity, transmission carries bulk power, distribution supplies local consumers and utilization refers to the use of electrical energy by equipment.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why is electrical power transmitted at high voltage?",
+        "answer": "For a given power and power factor, increasing transmission voltage reduces current. Lower current reduces I²R losses and can reduce the required conductor cross-sectional area for a given loss target.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between a feeder and a distributor?",
+        "answer": "A feeder carries power from a substation toward a distribution area and generally has no consumer tapping along its route in the basic distribution model. A distributor has multiple consumer connections along its length.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Define load factor.",
+        "answer": "Load factor is the ratio of average load over a specified period to the maximum demand during that period. It indicates how uniformly the electrical load is used.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between demand factor and diversity factor?",
+        "answer": "Demand factor is maximum demand divided by connected load. Diversity factor is the sum of individual maximum demands divided by the maximum demand of the complete group.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Explain the working principle of a thermal power station.",
+        "answer": "Fuel is burned to produce heat in a boiler. The heat converts water into high-pressure steam, which drives a steam turbine connected to an alternator. The alternator converts mechanical energy into electrical energy.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the function of a surge tank in a hydroelectric power station?",
+        "answer": "A surge tank helps reduce pressure variations in the water conduit caused by rapid changes in turbine flow. It helps control water hammer and supports stable hydraulic operation.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between solar photovoltaic and solar thermal generation?",
+        "answer": "Solar photovoltaic systems convert sunlight directly into electrical energy using semiconductor cells. Solar thermal systems collect solar heat, which may be used directly or to operate a thermodynamic power cycle.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What are the primary parameters of a transmission line?",
+        "answer": "The primary parameters are resistance, inductance, capacitance and leakage conductance. They determine the voltage drop, losses, charging current and overall line performance.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why is the nominal-π model used for medium transmission lines?",
+        "answer": "The nominal-π model includes the line's series impedance and shunt capacitance. It provides a practical approximate representation of medium-length transmission lines.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the Ferranti effect?",
+        "answer": "The Ferranti effect is the rise in receiving-end voltage above the sending-end voltage under light-load or no-load conditions in a sufficiently long AC transmission line. It is associated with line capacitance and charging current.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is corona in a transmission line?",
+        "answer": "Corona is the ionization of air surrounding an energized conductor when the electric field exceeds a critical value. It can produce power loss, noise, light and chemical effects.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "How can corona loss be reduced?",
+        "answer": "Corona can be reduced by increasing conductor diameter, using bundled conductors, maintaining smooth conductor surfaces and selecting suitable conductor spacing.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between a radial and ring-main distribution system?",
+        "answer": "A radial system has a single supply path and is simple and economical. A ring-main system provides an alternative supply path, which can improve continuity of supply when a section is isolated.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the purpose of a substation?",
+        "answer": "A substation transforms voltage levels, switches electrical circuits, protects equipment, measures electrical quantities and controls power flow within the electrical network.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between a circuit breaker and an isolator?",
+        "answer": "A circuit breaker is designed to make and interrupt current under specified normal and fault conditions. An isolator provides visible isolation and is generally operated after the circuit breaker has interrupted the current.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is a current transformer?",
+        "answer": "A current transformer scales a high primary current to a standardized secondary current for measurement and protection. Its secondary must not be left open while primary current is flowing because dangerous voltage can develop.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What are symmetrical and unsymmetrical faults?",
+        "answer": "A symmetrical fault affects all three phases equally, such as a balanced three-phase fault. Unsymmetrical faults affect phases unequally and include single line-to-ground, line-to-line and double line-to-ground faults.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why is short-circuit analysis important?",
+        "answer": "Short-circuit analysis determines prospective fault currents and fault levels. It supports circuit-breaker selection, equipment withstand assessment, relay coordination and protection-system design.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the per-unit system?",
+        "answer": "The per-unit system expresses an electrical quantity as a fraction of a selected base value. It simplifies calculations across networks with multiple voltage levels and different equipment ratings.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What are symmetrical components?",
+        "answer": "Symmetrical components represent an unbalanced three-phase set as the sum of positive-sequence, negative-sequence and zero-sequence balanced sets. They simplify unbalanced fault analysis.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the function of a differential relay?",
+        "answer": "A differential relay compares currents entering and leaving a defined protection zone. It operates when the difference exceeds its configured threshold, indicating a possible internal fault.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is power system stability?",
+        "answer": "Power system stability is the ability of the system to maintain or return to an acceptable operating condition after a disturbance. It includes rotor angle, frequency and voltage stability.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between primary and secondary frequency control?",
+        "answer": "Primary frequency control uses generator governor action to arrest frequency changes following an imbalance. Secondary control, commonly through AGC, adjusts generator setpoints to restore frequency and scheduled interchange.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "Why is reactive power important in power systems?",
+        "answer": "Reactive power supports electric and magnetic fields in AC equipment and strongly influences voltage levels. Insufficient reactive power can contribute to poor voltage regulation and voltage instability.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the purpose of a capacitor bank in a distribution system?",
+        "answer": "A capacitor bank supplies leading reactive power to offset lagging reactive power drawn by inductive loads. It can improve power factor, reduce current and support voltage.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is a lightning arrester?",
+        "answer": "A lightning arrester is a surge protection device that limits transient overvoltages by conducting surge current to earth while presenting high resistance under normal operating voltage.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is insulation coordination?",
+        "answer": "Insulation coordination is the selection of equipment insulation withstand levels and protective device characteristics so that equipment is adequately protected against expected overvoltages.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is SCADA in a power system?",
+        "answer": "SCADA stands for Supervisory Control and Data Acquisition. It collects information from field equipment and enables operators to monitor and control power system assets remotely.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the role of a smart meter?",
+        "answer": "A smart meter records electricity consumption at defined intervals and communicates readings to the utility. It can support remote meter reading, time-based tariffs and improved consumption monitoring.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is a microgrid?",
+        "answer": "A microgrid is a local electrical network containing loads and distributed energy resources. It can operate connected to the main grid or in islanded mode when designed with suitable controls and protection.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between grid-following and grid-forming inverters?",
+        "answer": "A grid-following inverter synchronizes with an existing grid voltage waveform and injects controlled current. A grid-forming inverter can establish a voltage and frequency reference for a local electrical network.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "How does battery energy storage support a power system?",
+        "answer": "Battery energy storage can provide peak shaving, frequency response, backup supply, renewable energy shifting and support for grid congestion management.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What are the major challenges in integrating renewable energy into the grid?",
+        "answer": "Challenges include variable generation, forecasting uncertainty, voltage management, frequency response, protection coordination, power quality, storage requirements and transmission capacity.",
+        "difficulty": "advanced"
+      }
+    ]
+  }
+}

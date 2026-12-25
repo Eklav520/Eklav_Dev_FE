@@ -1,0 +1,442 @@
+{
+  "eee-technology": {
+    "subtitle": "Transformers, DC Machines, Induction Motors and Synchronous Machines",
+    "chapters": [
+      {
+        "title": "Fundamentals of Electrical Machines",
+        "description": "Energy conversion principles, magnetic fields and operating fundamentals of electrical machines",
+        "pages": [
+          {
+            "title": "Introduction to Electrical Machines",
+            "content": "Electrical machines are devices that convert energy from one form to another using electromagnetic principles. They are broadly classified into generators, motors and transformers. A generator converts mechanical energy into electrical energy, while a motor converts electrical energy into mechanical energy. A transformer transfers electrical energy between circuits through electromagnetic induction without changing its frequency.\n\nElectrical machines operate based on Faraday's law of electromagnetic induction and the force experienced by a current-carrying conductor placed in a magnetic field. These principles form the foundation of power generation, transmission, industrial drives and electric transportation.\n\nGenerators are commonly used in power stations, motors are used in pumps, fans, compressors and industrial machinery, and transformers are used in electrical substations and distribution networks.",
+            "keyPoints": [
+              "Generator: Mechanical energy to electrical energy",
+              "Motor: Electrical energy to mechanical energy",
+              "Transformer: Transfers electrical energy between circuits",
+              "Electromagnetic induction is the fundamental operating principle",
+              "Electrical machines are widely used in power systems and industries"
+            ],
+            "exampleCode": "A motor receives 5 kW of electrical input and delivers 4.5 kW mechanical output.\nEfficiency = (Output / Input) × 100\nEfficiency = (4.5 / 5) × 100 = 90%\n\nThe motor converts 90% of its input electrical power into mechanical output.",
+            "quiz": [
+              {
+                "question": "Which electrical machine converts mechanical energy into electrical energy?",
+                "options": ["Motor", "Generator", "Transformer", "Rectifier"],
+                "correctAnswer": 1,
+                "explanation": "A generator converts mechanical energy into electrical energy using electromagnetic induction."
+              },
+              {
+                "question": "Which machine transfers electrical energy without changing its frequency?",
+                "options": ["DC Motor", "Alternator", "Transformer", "Induction Motor"],
+                "correctAnswer": 2,
+                "explanation": "A transformer transfers AC electrical energy between circuits at the same frequency."
+              }
+            ]
+          },
+          {
+            "title": "Electromagnetic Principles in Electrical Machines",
+            "content": "Electromagnetic principles explain how electrical machines produce voltage, torque and magnetic fields. When a conductor moves through a magnetic field, an electromotive force is induced in it. The magnitude of induced EMF depends on the magnetic flux density, conductor length and relative velocity.\n\nThe force on a current-carrying conductor in a magnetic field is given by F = BIL sin θ, where B is magnetic flux density, I is current, L is the active conductor length and θ is the angle between the conductor and magnetic field.\n\nFaraday's law states that the induced EMF is proportional to the rate of change of magnetic flux linkage. Lenz's law determines its direction: the induced EMF opposes the change that produces it. These principles explain generator action, motor action and transformer operation.",
+            "keyPoints": [
+              "Induced EMF: e = -N(dΦ/dt)",
+              "Force on conductor: F = BIL sin θ",
+              "Magnetic flux is measured in webers (Wb)",
+              "Flux density is measured in tesla (T)",
+              "Lenz's law determines the direction of induced EMF"
+            ],
+            "exampleCode": "A conductor of length 0.5 m carries 10 A in a magnetic field of 0.8 T.\nAssume the conductor is perpendicular to the field.\n\nF = BIL sin 90°\nF = 0.8 × 10 × 0.5 × 1\nF = 4 N\n\nThe magnetic force acting on the conductor is 4 newtons.",
+            "quiz": [
+              {
+                "question": "Which law determines the direction of induced EMF?",
+                "options": ["Ohm's law", "Lenz's law", "Kirchhoff's law", "Coulomb's law"],
+                "correctAnswer": 1,
+                "explanation": "Lenz's law states that induced EMF opposes the change in magnetic flux responsible for producing it."
+              },
+              {
+                "question": "The SI unit of magnetic flux is:",
+                "options": ["Tesla", "Weber", "Henry", "Ampere"],
+                "correctAnswer": 1,
+                "explanation": "Magnetic flux is measured in webers."
+              }
+            ]
+          },
+          {
+            "title": "Magnetic Materials and Core Losses",
+            "content": "Magnetic materials are used in electrical machines to provide a low-reluctance path for magnetic flux. Common materials include silicon steel, cast steel and ferrite. Laminated silicon steel is widely used in transformer and machine cores because it offers good magnetic properties and reduces eddy current losses.\n\nWhen a magnetic material is repeatedly magnetized and demagnetized, energy is lost due to hysteresis. This loss is called hysteresis loss. Alternating magnetic flux also induces circulating currents within the core, producing eddy current losses. Laminating the core into thin insulated sheets reduces these currents.\n\nCore losses are approximately constant at a given voltage and frequency during normal operation. They are important when estimating the efficiency and temperature rise of electrical machines.",
+            "keyPoints": [
+              "Hysteresis loss occurs due to repeated magnetization",
+              "Eddy current loss is caused by circulating currents in the core",
+              "Laminations reduce eddy current losses",
+              "Silicon steel is commonly used in magnetic cores",
+              "Core losses contribute to heating and reduce efficiency"
+            ],
+            "exampleCode": "A magnetic core has hysteresis loss of 80 W and eddy current loss of 45 W.\n\nTotal core loss = Hysteresis loss + Eddy current loss\nTotal core loss = 80 + 45\nTotal core loss = 125 W\n\nThe total magnetic core loss is 125 W.",
+            "quiz": [
+              {
+                "question": "Why are transformer cores laminated?",
+                "options": ["To increase copper loss", "To reduce eddy current loss", "To increase resistance of windings", "To reduce frequency"],
+                "correctAnswer": 1,
+                "explanation": "Thin insulated laminations interrupt circulating current paths and reduce eddy current losses."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Single-Phase Transformers",
+        "description": "Transformer construction, operating principles, EMF equations and voltage transformation",
+        "pages": [
+          {
+            "title": "Transformer Construction and Working Principle",
+            "content": "A transformer is a static electrical device that transfers AC power from one electrical circuit to another through mutual electromagnetic induction. It consists mainly of a laminated magnetic core, primary winding and secondary winding. The primary winding receives electrical energy from the AC source, while the secondary winding supplies electrical energy to the connected load.\n\nWhen AC voltage is applied to the primary winding, alternating current produces alternating magnetic flux in the core. This flux links both windings and induces EMF in the primary and secondary windings. When a load is connected to the secondary, current flows and power is transferred through the magnetic field.\n\nTransformers are classified as step-up and step-down transformers. A step-up transformer increases voltage and reduces current for a given ideal power transfer. A step-down transformer decreases voltage and increases current. Transformers are essential in power transmission and distribution because they allow voltage levels to be changed efficiently.",
+            "keyPoints": [
+              "Main parts: Core, primary winding and secondary winding",
+              "Operating principle: Mutual electromagnetic induction",
+              "Step-up transformer increases secondary voltage",
+              "Step-down transformer decreases secondary voltage",
+              "A transformer operates with alternating magnetic flux"
+            ],
+            "exampleCode": "A transformer has 500 primary turns and 1000 secondary turns.\nPrimary voltage = 230 V\n\nVs / Vp = Ns / Np\nVs / 230 = 1000 / 500\nVs = 460 V\n\nThe transformer is a step-up transformer with an ideal secondary voltage of 460 V.",
+            "quiz": [
+              {
+                "question": "A transformer operates on the principle of:",
+                "options": ["Electrostatic induction", "Mutual electromagnetic induction", "Chemical reaction", "Thermal conduction"],
+                "correctAnswer": 1,
+                "explanation": "A transformer transfers energy through mutual electromagnetic induction between its windings."
+              },
+              {
+                "question": "Which component provides the magnetic path in a transformer?",
+                "options": ["Copper winding", "Laminated core", "Insulation paper", "Terminal box"],
+                "correctAnswer": 1,
+                "explanation": "The laminated magnetic core provides a low-reluctance path for alternating magnetic flux."
+              }
+            ]
+          },
+          {
+            "title": "EMF Equation and Transformation Ratio",
+            "content": "The EMF equation of a transformer relates the induced voltage to the number of turns, frequency and maximum magnetic flux. For sinusoidal flux, the RMS induced EMF is E = 4.44 f N Φm, where f is frequency in hertz, N is the number of turns and Φm is maximum flux in webers.\n\nFor the primary winding, E1 = 4.44 f N1 Φm. For the secondary winding, E2 = 4.44 f N2 Φm. Therefore, for an ideal transformer, the voltage ratio is E2/E1 = N2/N1.\n\nThe transformation ratio is commonly represented as k = N2/N1. If k is greater than one, the transformer is step-up. If k is less than one, it is step-down. In an ideal transformer, the current ratio is inversely proportional to the turns ratio, so I2/I1 = N1/N2.",
+            "keyPoints": [
+              "Transformer EMF equation: E = 4.44 f N Φm",
+              "Primary EMF: E1 = 4.44 f N1 Φm",
+              "Secondary EMF: E2 = 4.44 f N2 Φm",
+              "Transformation ratio: k = N2/N1",
+              "Ideal current ratio: I2/I1 = N1/N2"
+            ],
+            "exampleCode": "A transformer operates at 50 Hz with 200 primary turns and maximum flux of 0.01 Wb.\n\nE1 = 4.44 × f × N1 × Φm\nE1 = 4.44 × 50 × 200 × 0.01\nE1 = 444 V\n\nThe RMS induced primary EMF is 444 V.",
+            "quiz": [
+              {
+                "question": "The EMF equation of a transformer is:",
+                "options": ["E = 2.22 f N Φm", "E = 4.44 f N Φm", "E = f/N", "E = IR"],
+                "correctAnswer": 1,
+                "explanation": "For sinusoidal magnetic flux, the RMS induced EMF is 4.44 times frequency, turns and maximum flux."
+              }
+            ]
+          },
+          {
+            "title": "Transformer Losses and Efficiency",
+            "content": "A practical transformer has losses that reduce its efficiency. The major losses are copper losses and core losses. Copper losses occur due to winding resistance and are calculated using I²R. They vary with the square of load current. Core losses consist mainly of hysteresis and eddy current losses and are primarily determined by supply voltage and frequency.\n\nTransformer efficiency is the ratio of output power to input power, expressed as a percentage. Efficiency is given by η = (Output power/Input power) × 100. Since input power equals output power plus losses, efficiency can also be calculated as output power divided by output power plus total losses.\n\nMaximum efficiency occurs when variable copper loss equals constant core loss. This condition helps engineers determine the load at which a transformer operates most efficiently.",
+            "keyPoints": [
+              "Copper loss = I²R",
+              "Core losses include hysteresis and eddy current losses",
+              "Efficiency = Output power / Input power × 100",
+              "Maximum efficiency occurs when copper loss equals core loss",
+              "Transformer losses cause heating and reduce useful output"
+            ],
+            "exampleCode": "A transformer supplies 8 kW output and has total losses of 400 W.\n\nInput power = Output power + Losses\nInput power = 8000 + 400 = 8400 W\n\nEfficiency = (8000 / 8400) × 100\nEfficiency ≈ 95.24%\n\nThe transformer efficiency is approximately 95.24%.",
+            "quiz": [
+              {
+                "question": "Copper loss in a transformer is proportional to:",
+                "options": ["Voltage", "Frequency", "Square of load current", "Number of turns only"],
+                "correctAnswer": 2,
+                "explanation": "Copper loss is I²R, so it varies with the square of winding current when resistance is constant."
+              },
+              {
+                "question": "Maximum transformer efficiency occurs when:",
+                "options": ["Copper loss equals core loss", "Copper loss is zero", "Core loss is zero", "Output power is zero"],
+                "correctAnswer": 0,
+                "explanation": "Maximum efficiency occurs when variable copper loss equals constant core loss under the usual operating assumptions."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "DC Machines",
+        "description": "Construction, operation, EMF generation, torque production and characteristics of DC generators and motors",
+        "pages": [
+          {
+            "title": "Construction of DC Machines",
+            "content": "A DC machine can operate as either a DC generator or a DC motor. Its main components include the yoke, poles, field windings, armature core, armature winding, commutator, brushes and shaft. The yoke provides mechanical support and a magnetic return path. Poles carry the field windings and produce the main magnetic field.\n\nThe armature core is mounted on the rotating shaft and contains slots for armature conductors. The commutator is a segmented copper cylinder connected to the armature winding. Carbon brushes maintain electrical contact with the rotating commutator. In generator operation, the commutator helps provide unidirectional output at the brushes. In motor operation, it reverses the current in armature conductors at appropriate positions to maintain torque in the same rotational direction.\n\nDC machines are used in applications requiring convenient speed control, variable-speed drives and certain traction or industrial systems.",
+            "keyPoints": [
+              "Yoke provides support and magnetic return path",
+              "Poles and field windings produce the magnetic field",
+              "Armature winding carries generated or motor current",
+              "Commutator provides mechanical current switching",
+              "Brushes provide electrical contact with the commutator"
+            ],
+            "exampleCode": "A DC machine has 4 poles and 600 armature conductors.\n\nThe armature conductors are distributed in slots around the rotor.\nThe field winding establishes magnetic flux.\nDuring rotation, conductors cut magnetic flux and an EMF is induced.\n\nThe commutator provides DC at the external generator terminals.",
+            "quiz": [
+              {
+                "question": "Which component of a DC machine provides electrical contact with the rotating commutator?",
+                "options": ["Yoke", "Brushes", "Pole shoe", "Shaft"],
+                "correctAnswer": 1,
+                "explanation": "Brushes maintain sliding electrical contact with the commutator."
+              }
+            ]
+          },
+          {
+            "title": "EMF Equation of a DC Generator",
+            "content": "A DC generator produces EMF when its armature conductors rotate and cut magnetic flux. The generated EMF depends on the number of poles, flux per pole, total armature conductors, speed and winding arrangement.\n\nThe generated EMF equation is Eg = (P Φ Z N)/(60 A), where P is the number of poles, Φ is flux per pole in webers, Z is the total number of armature conductors, N is speed in revolutions per minute and A is the number of parallel paths.\n\nFor a simplex lap winding, A = P. For a simplex wave winding, A = 2. The equation shows that generated voltage increases with flux and speed when the other parameters remain constant.",
+            "keyPoints": [
+              "Generated EMF: Eg = P Φ Z N / (60 A)",
+              "P = Number of poles",
+              "Φ = Flux per pole in webers",
+              "Z = Total armature conductors",
+              "A = Number of parallel paths",
+              "N = Armature speed in RPM"
+            ],
+            "exampleCode": "A 4-pole DC generator has 400 conductors, flux per pole of 0.02 Wb, speed of 1500 RPM and 4 parallel paths.\n\nEg = (P × Φ × Z × N) / (60 × A)\nEg = (4 × 0.02 × 400 × 1500) / (60 × 4)\nEg = 200 V\n\nGenerated EMF = 200 V.",
+            "quiz": [
+              {
+                "question": "Generated EMF in a DC generator is directly proportional to:",
+                "options": ["Armature speed and flux", "Armature resistance only", "Brush width only", "Load resistance only"],
+                "correctAnswer": 0,
+                "explanation": "For a given machine and winding arrangement, generated EMF is proportional to flux per pole multiplied by speed."
+              }
+            ]
+          },
+          {
+            "title": "DC Motor Working Principle and Back EMF",
+            "content": "A DC motor converts electrical energy into mechanical energy. When armature conductors carry current in the magnetic field produced by the field poles, electromagnetic forces act on them and create torque. The direction of force can be determined using Fleming's left-hand rule.\n\nAs the armature rotates, its conductors cut magnetic flux and generate an EMF that opposes the applied voltage. This opposing voltage is called back EMF. The voltage equation for a motor is V = Eb + IaRa, where V is the supply voltage, Eb is back EMF, Ia is armature current and Ra is armature resistance, ignoring brush drop.\n\nBack EMF limits armature current during normal operation. At starting, motor speed is zero and back EMF is nearly zero, so a large current may flow unless a suitable starter or current-limiting controller is used.",
+            "keyPoints": [
+              "Motor converts electrical energy into mechanical energy",
+              "Torque is produced by interaction of current and magnetic field",
+              "Fleming's left-hand rule gives motor force direction",
+              "Back EMF opposes the applied voltage",
+              "Motor voltage equation: V = Eb + IaRa"
+            ],
+            "exampleCode": "A DC motor has supply voltage 220 V, armature resistance 0.5 Ω and armature current 20 A.\n\nEb = V - IaRa\nEb = 220 - (20 × 0.5)\nEb = 210 V\n\nThe back EMF is 210 V.",
+            "quiz": [
+              {
+                "question": "Why is back EMF important in a DC motor?",
+                "options": ["It increases current without limit", "It opposes the applied voltage and limits armature current", "It eliminates magnetic flux", "It stops the commutator"],
+                "correctAnswer": 1,
+                "explanation": "Back EMF opposes the supply voltage and helps regulate armature current as motor speed changes."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Three-Phase Induction Motors",
+        "description": "Rotating magnetic fields, slip, torque production and industrial applications of induction motors",
+        "pages": [
+          {
+            "title": "Construction and Working of Three-Phase Induction Motors",
+            "content": "A three-phase induction motor is an AC motor widely used in industrial applications because of its rugged construction, simple operation and relatively low maintenance. It consists of two major parts: the stator and the rotor. The stator contains three-phase windings placed in slots and displaced electrically by 120 degrees. The rotor is separated from the stator by a small air gap.\n\nWhen a balanced three-phase supply is applied to the stator winding, it produces a rotating magnetic field. This field rotates at synchronous speed and cuts the rotor conductors. An EMF is induced in the rotor, and because the rotor circuit is closed, current flows. The interaction between the rotor current and the rotating magnetic field produces electromagnetic torque.\n\nInduction motors are commonly classified as squirrel-cage and wound-rotor motors. Squirrel-cage motors are widely used because they are mechanically robust and require little maintenance. Wound-rotor motors allow external rotor resistance to be introduced for starting and speed control.",
+            "keyPoints": [
+              "Main parts: Stator, rotor and air gap",
+              "Three-phase stator supply produces a rotating magnetic field",
+              "Rotor current is induced by electromagnetic induction",
+              "Torque is produced by interaction of magnetic field and rotor current",
+              "Common types: Squirrel-cage and wound-rotor induction motors"
+            ],
+            "exampleCode": "A three-phase induction motor is connected to a 415 V supply.\n\nThe stator creates a rotating magnetic field.\nThe rotating field induces EMF and current in the rotor.\nThe rotor develops torque and begins to rotate in the same direction as the field.\n\nThe rotor runs below synchronous speed during normal motoring operation.",
+            "quiz": [
+              {
+                "question": "Which part of an induction motor produces the rotating magnetic field?",
+                "options": ["Rotor", "Stator", "Shaft", "Bearing"],
+                "correctAnswer": 1,
+                "explanation": "The three-phase stator winding produces the rotating magnetic field."
+              }
+            ]
+          },
+          {
+            "title": "Synchronous Speed and Slip",
+            "content": "The rotating magnetic field of a three-phase induction motor rotates at synchronous speed. Synchronous speed depends on the supply frequency and the number of stator poles. It is calculated using Ns = 120f/P, where Ns is synchronous speed in RPM, f is supply frequency in hertz and P is the number of poles.\n\nThe rotor must run at a speed different from synchronous speed to maintain relative motion between the rotating magnetic field and rotor conductors. The difference between synchronous speed and rotor speed is expressed as slip. Slip is calculated as s = (Ns - N)/Ns. Percentage slip is s × 100.\n\nAt standstill, rotor speed is zero and slip is one. During normal motoring operation, slip is positive and usually relatively small. If the rotor reaches synchronous speed, there is no relative motion between the field and rotor conductors, so no rotor EMF is induced and electromagnetic torque becomes zero.",
+            "keyPoints": [
+              "Synchronous speed: Ns = 120f/P",
+              "Slip: s = (Ns - N)/Ns",
+              "Percentage slip = s × 100",
+              "At standstill, slip = 1",
+              "During motoring, rotor speed is below synchronous speed"
+            ],
+            "exampleCode": "A 4-pole induction motor operates at 50 Hz and runs at 1440 RPM.\n\nNs = 120 × 50 / 4 = 1500 RPM\n\nSlip = (1500 - 1440) / 1500\nSlip = 0.04\nPercentage slip = 4%\n\nThe motor has a slip of 4%.",
+            "quiz": [
+              {
+                "question": "The synchronous speed of a 4-pole motor operating at 50 Hz is:",
+                "options": ["750 RPM", "1000 RPM", "1500 RPM", "3000 RPM"],
+                "correctAnswer": 2,
+                "explanation": "Ns = 120f/P = 120 × 50 / 4 = 1500 RPM."
+              },
+              {
+                "question": "What is the slip at standstill?",
+                "options": ["0", "0.5", "1", "2"],
+                "correctAnswer": 2,
+                "explanation": "At standstill rotor speed is zero, so slip equals (Ns - 0)/Ns = 1."
+              }
+            ]
+          },
+          {
+            "title": "Induction Motor Torque and Applications",
+            "content": "The torque of an induction motor is produced by the interaction between the rotating magnetic field and rotor currents. The torque depends on rotor resistance, rotor reactance, slip and the applied voltage. A simplified torque relationship for a given supply condition is T proportional to (sR2)/(R2² + (sX2)²), where R2 is rotor resistance per phase and X2 is standstill rotor reactance per phase.\n\nAt low slip, torque approximately increases with slip. Maximum torque occurs at a particular slip related to rotor resistance and reactance. Increasing rotor resistance in a wound-rotor motor shifts the maximum torque point to a higher slip, improving starting torque under suitable conditions.\n\nInduction motors are used in pumps, fans, conveyors, machine tools, compressors, agricultural equipment and many industrial drives. Motor selection depends on power rating, starting requirements, load characteristics, operating environment and speed-control needs.",
+            "keyPoints": [
+              "Electromagnetic torque is produced by rotor current and rotating field interaction",
+              "At low slip, torque is approximately proportional to slip",
+              "Maximum torque is called breakdown or pull-out torque",
+              "Rotor resistance influences starting performance",
+              "Common applications include pumps, fans, compressors and conveyors"
+            ],
+            "exampleCode": "A 50 Hz, 4-pole induction motor runs at 1470 RPM.\n\nNs = 120 × 50 / 4 = 1500 RPM\nSlip = (1500 - 1470) / 1500\nSlip = 0.02 = 2%\n\nThe rotor operates at 2% slip, indicating that it runs slightly below synchronous speed.",
+            "quiz": [
+              {
+                "question": "Which induction motor type permits external resistance to be added to its rotor circuit?",
+                "options": ["Squirrel-cage motor", "Wound-rotor motor", "Single-phase capacitor motor", "Shaded-pole motor"],
+                "correctAnswer": 1,
+                "explanation": "A wound-rotor induction motor has accessible rotor windings through slip rings, allowing external resistance to be connected."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Synchronous Machines",
+        "description": "Alternators, synchronous motors, excitation, voltage regulation and power factor control",
+        "pages": [
+          {
+            "title": "Alternator Construction and Working",
+            "content": "An alternator is a synchronous generator that converts mechanical energy into three-phase AC electrical energy. It is widely used in thermal, hydroelectric, nuclear and other generating stations. Its main components are the stator and rotor. The stator carries the three-phase armature winding, while the rotor carries the DC field winding that produces the magnetic field.\n\nA prime mover rotates the rotor, causing its magnetic field to rotate relative to the stator conductors. This produces alternating EMFs in the stator windings. The three phase windings are arranged to produce voltages displaced by 120 electrical degrees.\n\nAlternators may use salient-pole rotors for lower-speed applications such as many hydroelectric generators, and cylindrical rotors for high-speed turbine-driven applications. The generated frequency depends on rotor speed and number of poles.",
+            "keyPoints": [
+              "Alternator converts mechanical energy into AC electrical energy",
+              "Stator generally carries the armature winding",
+              "Rotor carries the field winding",
+              "Three-phase EMFs are displaced by 120 electrical degrees",
+              "Generated frequency: f = PN/120"
+            ],
+            "exampleCode": "A 4-pole alternator runs at 1500 RPM.\n\nf = P × N / 120\nf = 4 × 1500 / 120\nf = 50 Hz\n\nThe alternator generates a 50 Hz electrical frequency.",
+            "quiz": [
+              {
+                "question": "Which part of a typical alternator carries the three-phase armature winding?",
+                "options": ["Rotor", "Stator", "Shaft", "Bearing"],
+                "correctAnswer": 1,
+                "explanation": "The stator generally carries the armature winding, while the rotor carries the field winding."
+              }
+            ]
+          },
+          {
+            "title": "Synchronous Motor Working and Applications",
+            "content": "A synchronous motor operates at synchronous speed when supplied with AC power and properly excited. Its stator produces a rotating magnetic field, while the rotor produces a magnetic field through DC excitation or permanent magnets. The rotor magnetic field locks with the rotating stator field under stable operating conditions.\n\nThe synchronous speed is Ns = 120f/P. Unlike an induction motor, a conventional synchronous motor does not normally develop average starting torque when connected directly to a fixed-frequency supply without a starting arrangement. Starting may be achieved using damper windings, a variable-frequency drive or an auxiliary motor.\n\nBy adjusting field excitation, a synchronous motor can operate at lagging, unity or leading power factor under appropriate load conditions. This makes over-excited synchronous motors useful for power factor improvement in industrial systems.",
+            "keyPoints": [
+              "A synchronous motor runs at synchronous speed in steady operation",
+              "Speed: Ns = 120f/P",
+              "Rotor field locks with the rotating stator field",
+              "Starting requires a suitable starting method",
+              "Field excitation controls the motor's power factor"
+            ],
+            "exampleCode": "A 6-pole synchronous motor is connected to a 50 Hz supply.\n\nNs = 120 × 50 / 6\nNs = 1000 RPM\n\nThe synchronous motor operates at 1000 RPM when running in synchronism.",
+            "quiz": [
+              {
+                "question": "A synchronous motor's steady-state speed is determined by:",
+                "options": ["Load resistance only", "Supply frequency and number of poles", "Rotor temperature only", "Armature resistance only"],
+                "correctAnswer": 1,
+                "explanation": "Synchronous speed depends on supply frequency and the number of poles."
+              },
+              {
+                "question": "An over-excited synchronous motor can operate at:",
+                "options": ["Leading power factor", "Only zero power factor", "Only lagging power factor", "No-load speed only"],
+                "correctAnswer": 0,
+                "explanation": "An over-excited synchronous motor can draw leading current and supply reactive power to the system."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Electrical Machine Testing, Losses and Maintenance",
+        "description": "Performance evaluation, efficiency, testing methods, protection and preventive maintenance",
+        "pages": [
+          {
+            "title": "Losses and Efficiency in Electrical Machines",
+            "content": "Electrical machines experience different losses during operation. Copper losses occur in windings due to electrical resistance. Core losses occur in magnetic materials due to hysteresis and eddy currents. Mechanical losses include friction in bearings and windage caused by air resistance. Stray load losses arise from additional effects such as leakage flux and non-uniform current distribution.\n\nEfficiency is the ratio of useful output power to input power. For a motor, output is mechanical power and input is electrical power. For a generator, output is electrical power and input is mechanical power. Efficiency is usually expressed as a percentage.\n\nReducing losses improves energy efficiency, lowers operating temperature and reduces lifetime operating costs. Appropriate conductor sizing, quality magnetic materials, proper ventilation, lubrication and correct loading help improve machine performance.",
+            "keyPoints": [
+              "Copper loss = I²R",
+              "Core loss includes hysteresis and eddy current losses",
+              "Mechanical losses include friction and windage",
+              "Efficiency = Output / Input × 100",
+              "Proper cooling and maintenance improve machine life"
+            ],
+            "exampleCode": "A motor consumes 10 kW electrical power and produces 9 kW mechanical output.\n\nEfficiency = (9 / 10) × 100\nEfficiency = 90%\n\nTotal losses = 10 - 9 = 1 kW\n\nThe motor has 90% efficiency and 1 kW total losses.",
+            "quiz": [
+              {
+                "question": "Which of the following is a mechanical loss in an electrical machine?",
+                "options": ["Copper loss", "Hysteresis loss", "Bearing friction loss", "Eddy current loss"],
+                "correctAnswer": 2,
+                "explanation": "Bearing friction is a mechanical loss caused by moving machine parts."
+              }
+            ]
+          },
+          {
+            "title": "Testing and Preventive Maintenance",
+            "content": "Electrical machine testing is carried out to verify insulation condition, winding continuity, electrical performance and mechanical health. Common tests include insulation resistance measurement, winding resistance measurement, no-load testing, load testing and vibration monitoring.\n\nAn insulation resistance tester is used to check insulation between windings and between windings and earth. A low insulation resistance reading may indicate moisture, contamination or insulation deterioration. Winding resistance measurements help identify open circuits, loose connections and phase imbalance.\n\nPreventive maintenance includes cleaning air passages, checking terminal connections, inspecting bearings, monitoring vibration, measuring temperature and ensuring that cooling systems work correctly. Before maintenance, the machine must be isolated from the supply, locked out where applicable and verified de-energized using suitable procedures.",
+            "keyPoints": [
+              "Insulation resistance tests assess winding insulation condition",
+              "Winding resistance tests help identify winding abnormalities",
+              "Vibration monitoring can identify mechanical problems",
+              "Bearing lubrication and cooling are important maintenance tasks",
+              "Isolate and verify de-energization before maintenance"
+            ],
+            "exampleCode": "A three-phase motor has the following measured winding resistances:\nR1 = 2.1 Ω\nR2 = 2.1 Ω\nR3 = 3.4 Ω\n\nThe third phase resistance is significantly higher than the other two.\n\nPossible causes include a poor terminal connection, damaged winding or measurement error.\n\nThe motor should be isolated and inspected by a qualified technician before being returned to service.",
+            "quiz": [
+              {
+                "question": "Which test is commonly used to assess insulation condition in a motor winding?",
+                "options": ["Speed test", "Insulation resistance test", "Torque test only", "Power factor correction test"],
+                "correctAnswer": 1,
+                "explanation": "An insulation resistance test measures the resistance of insulation between conductors and earth or between windings."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      {
+        "question": "What is the difference between a motor and a generator?",
+        "answer": "A motor converts electrical energy into mechanical energy, while a generator converts mechanical energy into electrical energy.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why are transformer cores laminated?",
+        "answer": "Transformer cores are laminated to reduce eddy current losses by increasing the resistance of circulating current paths.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the transformation ratio of a transformer?",
+        "answer": "It is the ratio of secondary turns to primary turns, k = N2/N1. For an ideal transformer, it is also the secondary-to-primary voltage ratio.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is back EMF in a DC motor?",
+        "answer": "Back EMF is the voltage induced in the rotating armature that opposes the applied supply voltage. It limits armature current during normal operation.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why does an induction motor operate below synchronous speed?",
+        "answer": "The rotor must have relative motion with respect to the rotating magnetic field to induce rotor EMF and current. This interaction produces torque, so the rotor runs below synchronous speed during motoring.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Define slip in an induction motor.",
+        "answer": "Slip is the difference between synchronous speed and rotor speed expressed as a fraction of synchronous speed: s = (Ns - N)/Ns.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why is a synchronous motor not inherently self-starting when directly connected to a fixed-frequency supply?",
+        "answer": "At standstill, the rotating stator field produces alternating torque on the rotor that has no sustained average starting value. A starting arrangement such as damper windings or a variable-frequency drive is used.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the condition for maximum efficiency of a transformer?",
+        "answer": "Under the usual assumptions, maximum efficiency occurs when variable copper loss equals constant core loss.",
+        "difficulty": "intermediate"
+      }
+    ]
+  }
+}

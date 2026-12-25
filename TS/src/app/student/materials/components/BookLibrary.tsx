@@ -3,7 +3,7 @@ import { booksList } from "./data/booksList"
 import { coreBranches, coreBookKey } from "./data/core/coreBooks"
 import {
   FaSearch, FaFilter, FaBookOpen, FaArrowRight, FaStar, FaClock, FaBrain, FaChevronDown,
-  FaLaptopCode, FaMicrochip, FaBolt, FaCogs, FaHardHat,
+  FaLaptopCode, FaMicrochip, FaBolt, FaCogs, FaHardHat, FaBook,
 } from "react-icons/fa"
 import type { IconType } from "react-icons"
 import { BsBookHalf } from "react-icons/bs"

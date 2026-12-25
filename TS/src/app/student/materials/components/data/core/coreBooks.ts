@@ -37,6 +37,36 @@ export interface CoreBranch {
 
 export const coreBranches: CoreBranch[] = coreLibrary.branches
 
+// Full EEE books, one file each (eee-*Book.json, control-systemsBook.json). Every file is
+// picked up automatically and read as text, so an empty or half-written file is skipped
+// instead of breaking the build. The file name decides the book (see pickCatalogBooks).
+const eeeBookFiles: { file: string; size: number; data: Record<string, any> }[] = Object.entries(
+  import.meta.glob(["./eee-*Book.json", "./control-systemsBook.json"], { query: "?raw", import: "default", eager: true }) as Record<string, string>,
+).flatMap(([path, raw]) => {
+  try {
+    const data = raw.trim() ? JSON.parse(raw) : null
+    return data && typeof data === "object" ? [{ file: path.replace(/^.*\//, ""), size: raw.length, data }] : []
+  } catch {
+    console.warn(`[books] ${path} is not valid JSON yet: skipped`)
+    return []
+  }
+})
+
+/** For each catalog book: the file named after it (`<id>Book.json`) supplies it, whatever id is
+ *  written inside that file. Books without their own file use a file that holds that id, if any. */
+function pickCatalogBooks(files: typeof eeeBookFiles, catalog: Record<string, any>) {
+  const isBook = (b: any) => Array.isArray(b?.chapters) && b.chapters.length > 0
+  const out: Record<string, any> = {}
+  for (const id of Object.keys(catalog)) {
+    const own = files.find((f) => f.file === `${id}Book.json`)
+    const ownBook = own && (isBook(own.data[id]) ? own.data[id] : Object.values(own.data).find(isBook))
+    if (ownBook) { out[id] = ownBook; continue }
+    const holder = files.filter((f) => isBook(f.data[id])).sort((a, b) => b.size - a.size)[0]
+    if (holder) out[id] = holder.data[id]
+  }
+  return out
+}
+
 const content: Record<string, any> = {
   ...Object.fromEntries(
     Object.entries(eceBooks).filter(
@@ -51,6 +81,7 @@ const content: Record<string, any> = {
     ),
   ),
   ...eeeBooks,
+  ...pickCatalogBooks(eeeBookFiles, eeeBooks),
   ...mechBooks,
   ...civilBooks,
   ...eceEdcBook,

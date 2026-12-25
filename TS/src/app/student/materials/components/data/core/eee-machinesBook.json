@@ -1,0 +1,1449 @@
+
+{
+  "eee-machines": {
+    "subtitle": "DC Machines, Transformers and AC Machines",
+    "chapters": [
+      {
+        "title": "Fundamentals of Electrical Machines",
+        "description": "Introduction to energy conversion, magnetic circuits, electromagnetic induction and operating principles of electrical machines.",
+        "pages": [
+          {
+            "title": "Introduction to Electrical Machines",
+            "content": "Electrical machines are devices that convert energy from one form to another using electromagnetic principles. Generators convert mechanical energy into electrical energy, while motors convert electrical energy into mechanical energy. Transformers transfer electrical energy between circuits through electromagnetic induction without changing the supply frequency. Electrical machines are widely used in power generation, transmission, industrial automation, transportation, electric vehicles and domestic appliances. The operation of most electrical machines is based on two fundamental principles: electromagnetic induction and the force experienced by a current-carrying conductor in a magnetic field. Machines are broadly classified into static machines and rotating machines. Transformers are static machines because they have no rotating parts. DC machines, induction machines and synchronous machines are rotating machines. The performance of an electrical machine is evaluated using efficiency, voltage regulation, losses, torque, speed, power factor and temperature rise.",
+            "keyPoints": [
+              "Generators convert mechanical energy into electrical energy.",
+              "Motors convert electrical energy into mechanical energy.",
+              "Transformers transfer electrical energy through mutual induction.",
+              "Electrical machines operate using electromagnetic principles.",
+              "Rotating machines contain stator and rotor assemblies.",
+              "Transformers are classified as static electrical machines.",
+              "Efficiency is the ratio of useful output power to input power."
+            ],
+            "exampleCode": "A motor receives 10 kW electrical input and delivers 8.8 kW mechanical output.\\nEfficiency = (Output / Input) × 100\\nEfficiency = (8.8 / 10) × 100\\nEfficiency = 88%\\nPower loss = 10 - 8.8 = 1.2 kW",
+            "quiz": [
+              {
+                "question": "Which electrical machine converts mechanical energy into electrical energy?",
+                "options": ["Motor", "Generator", "Transformer", "Rectifier"],
+                "correctAnswer": 1,
+                "explanation": "A generator converts mechanical input energy into electrical output energy through electromagnetic induction."
+              },
+              {
+                "question": "Which machine transfers electrical energy without changing its frequency?",
+                "options": ["DC motor", "Induction motor", "Transformer", "Alternator"],
+                "correctAnswer": 2,
+                "explanation": "A transformer transfers AC energy between circuits through mutual induction and normally maintains the same frequency."
+              }
+            ]
+          },
+          {
+            "title": "Magnetic Circuits and Electromagnetic Principles",
+            "content": "A magnetic circuit is a closed path followed by magnetic flux. It is commonly formed using ferromagnetic materials such as iron or silicon steel. Magnetomotive force (MMF) produces magnetic flux in a magnetic circuit. The MMF is calculated as NI, where N is the number of turns and I is the current. Magnetic reluctance represents opposition to the establishment of magnetic flux and is analogous to electrical resistance. Reluctance depends on the length of the magnetic path, cross-sectional area and permeability of the material. The magnetic field intensity is related to current and the length of the magnetic path. Faraday's law states that an EMF is induced whenever the magnetic flux linking a circuit changes. Lenz's law states that the induced EMF opposes the change responsible for producing it. These principles explain transformer action, generator action and the development of back EMF in motors. Magnetic saturation occurs when an increase in magnetizing force produces only a small increase in flux density. Hysteresis is associated with repeated magnetization and demagnetization of magnetic materials.",
+            "keyPoints": [
+              "Magnetic flux is represented by Φ and measured in webers.",
+              "MMF = NI ampere-turns.",
+              "Reluctance = l / (μA).",
+              "Flux = MMF / Reluctance.",
+              "Faraday's law explains induced EMF.",
+              "Lenz's law determines the direction of induced EMF.",
+              "Magnetic saturation limits the increase in flux density.",
+              "Hysteresis produces energy loss in magnetic materials."
+            ],
+            "exampleCode": "A magnetic core has 500 turns carrying 2 A current.\\nMMF = N × I\\nMMF = 500 × 2\\nMMF = 1000 ampere-turns\\nIf reluctance is 2 × 10^5 AT/Wb:\\nFlux = MMF / Reluctance\\nFlux = 1000 / 200000\\nFlux = 0.005 Wb",
+            "quiz": [
+              {
+                "question": "What is the unit of magnetic flux?",
+                "options": ["Tesla", "Weber", "Henry", "Ampere-turn"],
+                "correctAnswer": 1,
+                "explanation": "Magnetic flux is measured in webers."
+              },
+              {
+                "question": "Which law states that induced EMF opposes the change producing it?",
+                "options": ["Ohm's law", "Kirchhoff's law", "Lenz's law", "Coulomb's law"],
+                "correctAnswer": 2,
+                "explanation": "Lenz's law determines the opposing direction of induced EMF."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "DC Machines",
+        "description": "Construction, operating principles, EMF generation, torque production, characteristics, speed control and testing of DC machines.",
+        "pages": [
+          {
+            "title": "Construction of DC Machines",
+            "content": "A DC machine consists of a stationary field system and a rotating armature system. The yoke forms the outer frame, provides mechanical protection and provides a low-reluctance path for magnetic flux. Pole cores and pole shoes support the field windings and distribute flux over the armature surface. Field windings produce the main magnetic field when supplied with DC current. The armature core is made from laminated steel to reduce eddy-current losses and contains slots for armature conductors. The commutator consists of copper segments insulated from one another by mica. Carbon brushes maintain electrical contact with the rotating commutator. The shaft transfers mechanical power between the machine and its load. Interpoles may be provided to improve commutation and reduce sparking. Compensating windings are used in larger machines to counteract armature reaction under load. The air gap between the pole shoes and armature must be kept small and reasonably uniform to reduce magnetizing current and obtain suitable flux distribution.",
+            "keyPoints": [
+              "Yoke provides mechanical support and a magnetic return path.",
+              "Pole shoes spread the magnetic flux.",
+              "Field windings produce the main magnetic field.",
+              "Armature core contains slots for conductors.",
+              "Laminations reduce eddy-current losses.",
+              "Commutator converts internally generated alternating EMF into unidirectional terminal EMF.",
+              "Brushes provide electrical connection to the rotating commutator.",
+              "Interpoles improve commutation."
+            ],
+            "exampleCode": "DC machine construction identification:\\n1. Outer frame: Yoke\\n2. Stationary magnetic poles: Pole cores and pole shoes\\n3. Main field production: Field winding\\n4. Rotating conductor assembly: Armature\\n5. Mechanical rotation: Shaft\\n6. Electrical switching: Commutator\\n7. External electrical contact: Brushes",
+            "quiz": [
+              {
+                "question": "Which component provides electrical contact with the rotating commutator?",
+                "options": ["Pole shoe", "Brush", "Yoke", "Armature shaft"],
+                "correctAnswer": 1,
+                "explanation": "Brushes maintain electrical contact between the stationary external circuit and rotating commutator."
+              },
+              {
+                "question": "Why is the armature core laminated?",
+                "options": ["To increase friction", "To reduce eddy-current losses", "To increase resistance", "To eliminate copper loss"],
+                "correctAnswer": 1,
+                "explanation": "Thin insulated laminations restrict circulating eddy currents within the armature core."
+              }
+            ]
+          },
+          {
+            "title": "DC Generator Working Principle and EMF Equation",
+            "content": "A DC generator operates on Faraday's law of electromagnetic induction. When armature conductors rotate in a magnetic field, they cut magnetic flux and an EMF is induced. The direction of induced EMF can be determined using Fleming's right-hand rule. The EMF induced in individual armature coils is alternating. The commutator mechanically rectifies the generated EMF so that the external terminals deliver unidirectional voltage. The generated EMF depends on the number of poles, flux per pole, armature speed, total armature conductors and the number of parallel paths. The generated EMF equation is E = PΦZN/(60A). Here P is the number of poles, Φ is flux per pole in webers, Z is the total number of armature conductors, N is speed in revolutions per minute and A is the number of parallel paths. In simplex lap winding A equals P, while in simplex wave winding A equals 2. Lap winding is suitable for low-voltage, high-current applications. Wave winding is suitable for high-voltage, low-current applications. Generator terminal voltage is lower than generated EMF because of armature resistance and other voltage drops.",
+            "keyPoints": [
+              "DC generator works on Faraday's law.",
+              "Fleming's right-hand rule determines generated EMF direction.",
+              "Generated EMF E = PΦZN / 60A.",
+              "Lap winding has P parallel paths.",
+              "Wave winding has two parallel paths.",
+              "Terminal voltage is approximately V = E - IaRa for a generator, neglecting brush drop.",
+              "Generated EMF increases with speed and flux, provided other quantities remain constant."
+            ],
+            "exampleCode": "Given:\\nP = 4 poles\\nΦ = 0.02 Wb\\nZ = 480 conductors\\nN = 1000 rpm\\nLap winding, so A = P = 4\\nE = PΦZN / 60A\\nE = (4 × 0.02 × 480 × 1000) / (60 × 4)\\nE = 160 V",
+            "quiz": [
+              {
+                "question": "The EMF equation of a DC generator is:",
+                "options": ["PΦZN / 60A", "60A / PΦZN", "PZN / 60ΦA", "ΦN / 60"],
+                "correctAnswer": 0,
+                "explanation": "The generated EMF is E = PΦZN/(60A)."
+              },
+              {
+                "question": "How many parallel paths are present in a simplex wave winding?",
+                "options": ["P", "2", "2P", "P/2"],
+                "correctAnswer": 1,
+                "explanation": "A simplex wave winding has two parallel paths regardless of the number of poles."
+              }
+            ]
+          },
+          {
+            "title": "Types of DC Generators and Characteristics",
+            "content": "DC generators are classified according to how their field windings are excited. A separately excited generator receives field current from an independent DC source. A self-excited generator obtains field current from its own generated voltage. Self-excited generators are classified as shunt, series and compound generators. In a shunt generator, the field winding is connected in parallel with the armature terminals and has many turns of fine wire. In a series generator, the field winding is connected in series with the armature and load and carries load current. A compound generator contains both shunt and series field windings. Cumulative compounding means that the series field assists the shunt field, while differential compounding means that the series field opposes it. The open-circuit characteristic shows generated EMF against field current at constant speed. The external characteristic shows terminal voltage against load current. Residual magnetism is important for voltage build-up in self-excited generators. A shunt generator may fail to build up voltage if residual magnetism is absent, field connections are incorrect, field resistance is too high or the machine rotates in the wrong direction.",
+            "keyPoints": [
+              "Separately excited generators use an independent field supply.",
+              "Shunt field winding is connected in parallel.",
+              "Series field winding is connected in series.",
+              "Compound generators contain shunt and series fields.",
+              "Cumulative compounding improves voltage regulation under load.",
+              "Differential compounding reduces the resultant field as load increases.",
+              "Residual magnetism supports voltage build-up."
+            ],
+            "exampleCode": "A shunt generator has generated EMF of 250 V, armature current of 40 A and armature resistance of 0.2 ohm.\\nIgnoring brush drop:\\nV = E - IaRa\\nV = 250 - (40 × 0.2)\\nV = 242 V\\nArmature voltage drop = 8 V",
+            "quiz": [
+              {
+                "question": "In a DC shunt generator, the field winding is connected:",
+                "options": ["In series with the load", "In parallel with the armature terminals", "Only to the shaft", "In parallel with the armature conductors individually"],
+                "correctAnswer": 1,
+                "explanation": "The shunt field winding is connected across the generator terminals."
+              },
+              {
+                "question": "Which type of compounding makes the series field oppose the shunt field?",
+                "options": ["Cumulative", "Differential", "Long-shunt", "Short-shunt"],
+                "correctAnswer": 1,
+                "explanation": "In differential compounding, the series field opposes the shunt field."
+              }
+            ]
+          },
+          {
+            "title": "DC Motor Working Principle and Back EMF",
+            "content": "A DC motor converts electrical energy into mechanical energy. When a current-carrying conductor is placed in a magnetic field, it experiences a mechanical force. Fleming's left-hand rule determines the direction of this force. The forces acting on armature conductors create a turning moment or torque that rotates the armature. As the armature rotates, its conductors cut magnetic flux and generate an EMF that opposes the applied voltage. This is known as back EMF. Back EMF is essential for limiting armature current during normal operation. At the instant of starting, the motor speed is zero, so back EMF is approximately zero. Therefore, a large current can flow if the armature is connected directly to the supply. Starters or electronic drive circuits limit this starting current. The DC motor torque is proportional to the product of flux per pole and armature current. The speed is approximately proportional to back EMF divided by flux per pole. These relationships explain why changing armature voltage or field current can control motor speed.",
+            "keyPoints": [
+              "A DC motor converts electrical energy into mechanical energy.",
+              "Fleming's left-hand rule determines force direction.",
+              "Back EMF opposes the applied armature voltage.",
+              "Eb = V - IaRa, neglecting brush drop.",
+              "Torque T is proportional to ΦIa.",
+              "At starting, back EMF is nearly zero.",
+              "A starter limits the high initial armature current."
+            ],
+            "exampleCode": "A DC motor operates at 220 V. Armature resistance is 0.5 ohm and armature current is 20 A.\\nBack EMF = V - IaRa\\nEb = 220 - (20 × 0.5)\\nEb = 210 V\\nElectrical power converted across the armature = Eb × Ia\\n= 210 × 20 = 4200 W",
+            "quiz": [
+              {
+                "question": "Back EMF in a DC motor acts:",
+                "options": ["In the direction of supply voltage", "Opposite to the applied voltage", "At right angles to current", "Only during starting"],
+                "correctAnswer": 1,
+                "explanation": "Back EMF opposes the applied voltage according to Lenz's law."
+              },
+              {
+                "question": "Why is a starter required for a DC motor?",
+                "options": ["To increase friction", "To limit starting current", "To reduce the number of poles", "To eliminate the magnetic field"],
+                "correctAnswer": 1,
+                "explanation": "At starting, back EMF is nearly zero and the armature current can become dangerously high."
+              }
+            ]
+          },
+          {
+            "title": "DC Motor Characteristics and Applications",
+            "content": "The characteristics of a DC motor describe the relationship between torque, speed and armature current. A DC shunt motor has nearly constant field flux, so its speed remains approximately constant from no load to full load. It is suitable for machine tools, fans, lathes and conveyors where relatively stable speed is required. A DC series motor has its field winding in series with the armature. Before magnetic saturation, its flux increases approximately with armature current, resulting in very high starting torque. It is suitable for traction, cranes and hoists. A series motor must not be operated without mechanical load because its speed can rise to a dangerously high value. A compound motor combines characteristics of shunt and series motors. Cumulative compound motors provide better starting torque than shunt motors while maintaining more stable speed than series motors. Motor characteristics are commonly represented by torque-current, speed-current and speed-torque curves. The selection of a motor depends on starting torque, speed regulation, duty cycle, overload capability and operating environment.",
+            "keyPoints": [
+              "Shunt motors provide nearly constant speed.",
+              "Series motors provide high starting torque.",
+              "Series motors must not run without suitable load.",
+              "Compound motors combine shunt and series characteristics.",
+              "Torque is proportional to flux multiplied by armature current.",
+              "Motor selection depends on load characteristics and duty cycle."
+            ],
+            "exampleCode": "Motor selection examples:\\nLathe machine: DC shunt motor because relatively constant speed is useful.\\nElectric traction: DC series motor because high starting torque is required.\\nHeavy conveyor: Cumulative compound motor where starting torque and speed regulation are both important.\\nNote: Modern installations may use AC motors with variable-frequency drives or permanent-magnet motors for these applications.",
+            "quiz": [
+              {
+                "question": "Which DC motor is traditionally suitable for high starting torque applications?",
+                "options": ["Shunt motor", "Series motor", "Separately excited generator", "Synchronous motor"],
+                "correctAnswer": 1,
+                "explanation": "A DC series motor develops high starting torque because its flux increases with armature current before saturation."
+              },
+              {
+                "question": "Which motor has approximately constant speed under varying load?",
+                "options": ["DC shunt motor", "DC series motor", "Universal motor only", "Series generator"],
+                "correctAnswer": 0,
+                "explanation": "The nearly constant shunt field flux gives a DC shunt motor relatively stable speed."
+              }
+            ]
+          },
+          {
+            "title": "Speed Control of DC Motors",
+            "content": "The speed of a DC motor is approximately proportional to (V - IaRa)/Φ. This relationship provides two major methods of speed control: armature voltage control and field flux control. Armature voltage control varies the voltage applied to the armature while maintaining approximately constant field flux. It is commonly used for speed adjustment below the rated or base speed. Field control varies the field current and therefore the flux. Weakening the field increases speed and is commonly used for operation above base speed, subject to mechanical and commutation limits. A series resistance can also be inserted in the armature circuit, but this method wastes energy and gives poor speed regulation. Modern DC drives use controlled rectifiers, DC choppers and closed-loop electronic controllers. A speed-control system may use a speed sensor or an estimated speed signal to compare actual speed with the reference speed. The controller adjusts the armature voltage or field current to reduce the speed error.",
+            "keyPoints": [
+              "N is approximately proportional to Eb/Φ.",
+              "Armature voltage control is suitable below base speed.",
+              "Field weakening can provide speeds above base speed.",
+              "Series resistance control is inefficient.",
+              "DC choppers provide efficient armature voltage control.",
+              "Closed-loop drives use feedback to maintain the required speed."
+            ],
+            "exampleCode": "A DC motor operates at 1000 rpm with flux Φ. If the flux is reduced to 80% of its original value while back EMF remains approximately constant:\\nN2 / N1 = Φ1 / Φ2\\nN2 = 1000 / 0.8\\nN2 = 1250 rpm\\nThis is an idealized calculation; actual speed is limited by load, armature reaction, commutation and mechanical constraints.",
+            "quiz": [
+              {
+                "question": "Which method is commonly used to obtain speeds above base speed in a DC motor?",
+                "options": ["Field weakening", "Increasing armature resistance", "Increasing friction", "Removing the commutator"],
+                "correctAnswer": 0,
+                "explanation": "Reducing field flux increases speed for approximately constant back EMF."
+              },
+              {
+                "question": "Which DC motor speed-control method is generally inefficient?",
+                "options": ["Electronic chopper control", "Armature voltage control", "Series resistance control", "Closed-loop voltage control"],
+                "correctAnswer": 2,
+                "explanation": "Series resistance control wastes power in the external resistor."
+              }
+            ]
+          },
+          {
+            "title": "Losses, Efficiency and Testing of DC Machines",
+            "content": "The losses in DC machines are classified into copper losses, iron losses and mechanical losses. Armature copper loss is Ia²Ra, while field copper loss depends on field current and field resistance. Iron losses include hysteresis and eddy-current losses in the magnetic core. Mechanical losses include bearing friction, brush friction and windage. Stray-load losses account for additional effects not fully represented by the basic loss categories. Efficiency is output power divided by input power. For a generator, output is electrical power delivered to the load. For a motor, output is mechanical shaft power. The Swinburne test is an indirect no-load test used to estimate the efficiency of a shunt machine at different loads, assuming constant losses remain approximately unchanged. The Hopkinson test is a regenerative test using two mechanically coupled DC machines. It allows testing at substantial load with power drawn mainly to cover losses. The brake test is a direct loading test that measures shaft torque and speed.",
+            "keyPoints": [
+              "Armature copper loss = Ia²Ra.",
+              "Field copper loss = If²Rf.",
+              "Iron loss includes hysteresis and eddy-current losses.",
+              "Mechanical losses include friction and windage.",
+              "Efficiency = Output/Input × 100%.",
+              "Swinburne test is an indirect no-load test.",
+              "Hopkinson test is a regenerative test.",
+              "Brake test measures mechanical output directly."
+            ],
+            "exampleCode": "A DC motor takes 5 kW input and delivers 4.4 kW shaft output.\\nTotal losses = 5000 - 4400\\nTotal losses = 600 W\\nEfficiency = (4400 / 5000) × 100\\nEfficiency = 88%",
+            "quiz": [
+              {
+                "question": "Which test is a regenerative test for DC machines?",
+                "options": ["Open-circuit test", "Hopkinson test", "Short-circuit test", "Polarity test"],
+                "correctAnswer": 1,
+                "explanation": "The Hopkinson test uses two coupled machines and circulates power between them."
+              },
+              {
+                "question": "Armature copper loss is calculated using:",
+                "options": ["IaRa", "Ia²Ra", "V/Ia", "ΦN"],
+                "correctAnswer": 1,
+                "explanation": "Copper loss in a resistance is current squared multiplied by resistance."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Transformers",
+        "description": "Transformer construction, electromagnetic operation, equivalent circuits, losses, regulation, efficiency, testing and practical applications.",
+        "pages": [
+          {
+            "title": "Transformer Construction and Working Principle",
+            "content": "A transformer is a static electrical device that transfers AC electrical energy from one circuit to another through mutual electromagnetic induction. It changes voltage and current levels while maintaining the same frequency. A transformer contains a magnetic core, primary winding, secondary winding, insulation system, cooling arrangement and protective accessories depending on its rating and application. When an alternating voltage is applied to the primary winding, a magnetizing current produces alternating magnetic flux in the core. This flux links both windings and induces EMFs according to Faraday's law. A core-type transformer has windings arranged around the core limbs, while a shell-type transformer has the core surrounding a substantial portion of the windings. The core is generally made from laminated silicon steel in power-frequency transformers to reduce eddy-current losses. Windings may be made from copper or aluminium. Insulation separates turns, windings and the core. Large oil-immersed transformers use insulating oil for cooling and dielectric strength, while dry-type transformers use air or solid insulation systems.",
+            "keyPoints": [
+              "Transformer action is based on mutual induction.",
+              "Primary winding receives electrical input.",
+              "Secondary winding supplies electrical output.",
+              "Transformer frequency remains unchanged.",
+              "Laminated silicon-steel cores reduce core losses.",
+              "Core-type and shell-type are common construction forms.",
+              "Cooling and insulation are essential for safe operation."
+            ],
+            "exampleCode": "Transformer energy transfer:\\nAC supply → Primary winding → Alternating core flux → Secondary induced EMF → Load\\nThe transformer changes voltage according to its turns ratio, but the output frequency equals the input frequency.",
+            "quiz": [
+              {
+                "question": "A transformer operates mainly on:",
+                "options": ["Electrostatic induction", "Mutual electromagnetic induction", "Chemical reaction", "Mechanical friction"],
+                "correctAnswer": 1,
+                "explanation": "A changing magnetic flux links primary and secondary windings and induces EMF."
+              },
+              {
+                "question": "The frequency of a conventional transformer secondary is:",
+                "options": ["Always doubled", "Always halved", "Equal to primary frequency", "Zero"],
+                "correctAnswer": 2,
+                "explanation": "A transformer changes voltage and current levels but does not change supply frequency."
+              }
+            ]
+          },
+          {
+            "title": "EMF Equation and Transformer Turns Ratio",
+            "content": "The transformer EMF equation is derived from Faraday's law for sinusoidal magnetic flux. If the maximum flux in the core is Φm and the supply frequency is f, the RMS induced EMF per winding is E = 4.44 f N Φm. The primary induced EMF is E1 = 4.44 f N1 Φm, and the secondary induced EMF is E2 = 4.44 f N2 Φm. For an ideal transformer, voltage ratio equals turns ratio: V1/V2 = N1/N2. If the secondary has more turns than the primary, the transformer is step-up. If the secondary has fewer turns, it is step-down. In an ideal transformer, input power equals output power, so V1I1 = V2I2. Therefore, current ratio is inversely proportional to turns ratio. Practical transformer voltage ratios differ slightly because of winding resistance and leakage reactance. The maximum flux depends on applied voltage, frequency and number of turns. Operating a transformer at excessive voltage or reduced frequency can cause core saturation and high magnetizing current.",
+            "keyPoints": [
+              "E = 4.44 f N Φm for sinusoidal flux.",
+              "E1/E2 = N1/N2.",
+              "A step-up transformer increases secondary voltage.",
+              "A step-down transformer reduces secondary voltage.",
+              "Ideal input power equals output power.",
+              "Current ratio is inverse to turns ratio.",
+              "Excessive voltage-to-frequency ratio can cause saturation."
+            ],
+            "exampleCode": "A transformer has 500 primary turns and 100 secondary turns. Primary voltage is 230 V.\\nV1 / V2 = N1 / N2\\nV2 = 230 × (100 / 500)\\nV2 = 46 V\\nFor an ideal transformer, if secondary current is 5 A:\\nPrimary current = V2 × I2 / V1\\n= 46 × 5 / 230 = 1 A",
+            "quiz": [
+              {
+                "question": "The transformer EMF equation for sinusoidal flux is:",
+                "options": ["E = 4.44fNΦm", "E = 2πNΦm", "E = f/N", "E = 60N/P"],
+                "correctAnswer": 0,
+                "explanation": "The RMS induced EMF is 4.44 times frequency, turns and maximum flux."
+              },
+              {
+                "question": "A transformer with more secondary turns than primary turns is:",
+                "options": ["Step-down", "Step-up", "Isolation only", "A DC generator"],
+                "correctAnswer": 1,
+                "explanation": "A higher secondary-to-primary turns ratio produces a higher secondary voltage."
+              }
+            ]
+          },
+          {
+            "title": "Ideal and Practical Transformer Equivalent Circuit",
+            "content": "An ideal transformer has zero winding resistance, zero leakage flux, no core losses and infinite core permeability. In practice, winding resistance causes copper losses and leakage flux produces leakage reactance. The core requires magnetizing current to establish flux, and iron losses occur due to hysteresis and eddy currents. A practical transformer equivalent circuit represents these effects using series resistance and reactance together with a shunt excitation branch. The shunt branch contains a core-loss resistance Rc and magnetizing reactance Xm. The primary winding resistance and leakage reactance are R1 and X1, while secondary values are R2 and X2. To simplify analysis, secondary parameters can be referred to the primary side using the square of the turns ratio. If a = N1/N2, then R2 referred to primary equals a²R2 and X2 referred to primary equals a²X2. The approximate equivalent circuit is widely used to calculate voltage regulation, efficiency and performance under different loads.",
+            "keyPoints": [
+              "Ideal transformer assumes no losses or leakage.",
+              "Winding resistance represents copper loss.",
+              "Leakage reactance represents leakage flux effects.",
+              "Rc represents core-loss behavior.",
+              "Xm represents magnetizing behavior.",
+              "Secondary resistance referred to primary = a²R2.",
+              "Equivalent circuits simplify performance calculations."
+            ],
+            "exampleCode": "A transformer has turns ratio a = 4 and secondary resistance R2 = 0.05 ohm.\\nResistance referred to primary:\\nR2' = a²R2\\nR2' = 4² × 0.05\\nR2' = 0.8 ohm",
+            "quiz": [
+              {
+                "question": "Which equivalent-circuit element represents core loss?",
+                "options": ["Magnetizing reactance", "Core-loss resistance", "Leakage reactance", "Load resistance"],
+                "correctAnswer": 1,
+                "explanation": "The shunt core-loss resistance represents hysteresis and eddy-current losses."
+              },
+              {
+                "question": "When referring secondary resistance to the primary side, it is multiplied by:",
+                "options": ["Turns ratio", "Square of turns ratio", "Inverse frequency", "Power factor"],
+                "correctAnswer": 1,
+                "explanation": "Impedance is referred across an ideal transformer using the square of the turns ratio."
+              }
+            ]
+          },
+          {
+            "title": "Transformer Losses and Efficiency",
+            "content": "Transformer losses are mainly divided into core losses and copper losses. Core losses consist of hysteresis loss and eddy-current loss. Hysteresis loss depends on the magnetic properties of the core, frequency and maximum flux density. Eddy-current loss is caused by circulating currents induced within the core material. Laminated cores reduce eddy-current paths. Copper loss occurs due to winding resistance and is proportional to the square of load current. At a fraction x of rated load, copper loss is approximately x² times full-load copper loss, assuming unchanged winding resistance. Efficiency is output power divided by input power. For a transformer supplying load apparent power S at power factor cosφ, output real power is S cosφ. Maximum efficiency occurs when variable copper loss equals constant core loss. All-day efficiency is important for distribution transformers because their load changes throughout the day. It is calculated using energy output and energy input over a 24-hour period rather than using only instantaneous power.",
+            "keyPoints": [
+              "Core loss = hysteresis loss + eddy-current loss.",
+              "Copper loss varies approximately as load current squared.",
+              "Core loss is nearly constant at rated voltage and frequency.",
+              "Maximum efficiency occurs when copper loss equals core loss.",
+              "Power factor affects transformer real output power.",
+              "All-day efficiency is important for distribution transformers."
+            ],
+            "exampleCode": "A transformer has core loss of 120 W and full-load copper loss of 480 W.\\nLet x be the fraction of full load at maximum efficiency.\\nx² × 480 = 120\\nx² = 0.25\\nx = 0.5\\nMaximum efficiency occurs at approximately 50% of full load.",
+            "quiz": [
+              {
+                "question": "Which transformer loss varies approximately with the square of load current?",
+                "options": ["Core loss", "Copper loss", "Dielectric loss only", "Mechanical loss"],
+                "correctAnswer": 1,
+                "explanation": "Winding copper loss is I²R, so it varies with current squared."
+              },
+              {
+                "question": "Maximum transformer efficiency occurs when:",
+                "options": ["Copper loss equals core loss", "Copper loss is always zero", "Load power factor is zero", "Secondary voltage is zero"],
+                "correctAnswer": 0,
+                "explanation": "The maximum-efficiency condition is equality between variable copper loss and approximately constant core loss."
+              }
+            ]
+          },
+          {
+            "title": "Voltage Regulation and Transformer Tests",
+            "content": "Voltage regulation describes the change in secondary terminal voltage between no-load and a specified load condition while primary voltage is maintained constant. It is commonly expressed as a percentage of full-load secondary voltage. Positive regulation generally occurs for lagging power-factor loads because winding impedance causes a voltage drop. Leading power-factor loads can produce negative regulation under certain conditions. The open-circuit test is performed by applying rated voltage to one winding, usually the low-voltage winding, while leaving the other winding open. It measures input power, current and voltage, allowing estimation of core loss and shunt parameters. The short-circuit test is performed by shorting one winding and applying a reduced voltage to the other until rated current flows. The applied voltage and input power are used to estimate equivalent series impedance and full-load copper loss. These tests avoid the need to apply full load directly and are commonly used to predict transformer efficiency and regulation.",
+            "keyPoints": [
+              "Voltage regulation measures secondary voltage change under load.",
+              "Lagging power factor generally produces positive regulation.",
+              "Leading power factor can produce negative regulation.",
+              "Open-circuit test estimates core loss and shunt parameters.",
+              "Short-circuit test estimates series impedance and copper loss.",
+              "OC and SC tests are used to predict efficiency and regulation."
+            ],
+            "exampleCode": "A transformer has no-load secondary voltage of 240 V and full-load secondary voltage of 230 V.\\nVoltage regulation = [(VNL - VFL) / VFL] × 100\\n= [(240 - 230) / 230] × 100\\n= 4.35%",
+            "quiz": [
+              {
+                "question": "Which test is mainly used to estimate transformer core loss?",
+                "options": ["Short-circuit test", "Open-circuit test", "Brake test", "Load test only"],
+                "correctAnswer": 1,
+                "explanation": "The open-circuit test is performed at approximately rated voltage and measures core loss."
+              },
+              {
+                "question": "The short-circuit test is mainly used to determine:",
+                "options": ["Full-load copper loss and series impedance", "Magnetic pole count", "Synchronous speed", "Rotor slip"],
+                "correctAnswer": 0,
+                "explanation": "The short-circuit test provides the equivalent series impedance and copper-loss estimate."
+              }
+            ]
+          },
+          {
+            "title": "Three-Phase Transformers and Connections",
+            "content": "Three-phase transformers are used in industrial power systems and electrical distribution networks. They may be constructed as a single three-phase unit or as a bank of three single-phase transformers. Common winding connections include star-star, delta-delta, star-delta and delta-star. In a star connection, line voltage is √3 times phase voltage, while line current equals phase current. In a delta connection, line voltage equals phase voltage and line current is √3 times phase current. Star connections provide a neutral point that can be grounded or used for supplying phase-to-neutral loads. Delta connections provide a closed path for certain triplen harmonic currents and can continue operating in some open-delta arrangements at reduced capacity. Transformer vector groups describe winding connections and phase displacement between primary and secondary voltages. Parallel operation requires compatible voltage ratios, polarity, phase sequence, phase displacement and suitable impedance characteristics. Incorrect connections can cause circulating currents or short circuits.",
+            "keyPoints": [
+              "Three-phase transformers are used in generation, transmission and distribution.",
+              "Star line voltage = √3 × phase voltage.",
+              "Delta line current = √3 × phase current.",
+              "Star connections provide a neutral point.",
+              "Delta connections provide a closed path for triplen harmonic currents.",
+              "Vector groups indicate connection and phase displacement.",
+              "Parallel transformers require compatible electrical characteristics."
+            ],
+            "exampleCode": "A balanced star-connected transformer winding has phase voltage of 230 V.\\nLine voltage = √3 × phase voltage\\nLine voltage = 1.732 × 230\\nLine voltage ≈ 398.4 V\\nThis is approximately a 400 V three-phase system.",
+            "quiz": [
+              {
+                "question": "In a star-connected system, line voltage is:",
+                "options": ["Equal to phase voltage", "√3 times phase voltage", "Three times phase voltage", "Half the phase voltage"],
+                "correctAnswer": 1,
+                "explanation": "For a balanced star connection, line voltage is √3 times phase voltage."
+              },
+              {
+                "question": "Which information is represented by a transformer vector group?",
+                "options": ["Only core material", "Winding connection and phase displacement", "Only copper resistance", "Only transformer temperature"],
+                "correctAnswer": 1,
+                "explanation": "Vector groups identify winding connection arrangements and the phase relationship between windings."
+              }
+            ]
+          },
+          {
+            "title": "Special Transformers and Applications",
+            "content": "Special transformers are designed for particular measurement, protection, isolation and power-conversion requirements. A current transformer (CT) produces a reduced secondary current proportional to the primary current and is used with meters and protective relays. A voltage transformer (VT), also called a potential transformer, produces a reduced secondary voltage for measurement and protection. CT secondary circuits must not be left open while primary current is flowing because a dangerously high secondary voltage may develop. A VT secondary should not be short-circuited. An autotransformer uses a common winding section shared by primary and secondary circuits. It can be smaller and more efficient than a two-winding transformer for certain voltage ratios, but it does not provide electrical isolation. Isolation transformers are used to provide galvanic separation between circuits. Welding transformers supply low voltage and high current. Furnace transformers are designed for high-current industrial heating applications. Pulse transformers are used to transfer fast electrical pulses while maintaining isolation.",
+            "keyPoints": [
+              "CT reduces current for measurement and protection.",
+              "VT reduces voltage for measurement and protection.",
+              "Never leave a CT secondary open during primary current flow.",
+              "A VT secondary must not be short-circuited.",
+              "Autotransformers share a common winding section.",
+              "An autotransformer does not provide galvanic isolation.",
+              "Isolation transformers separate electrical circuits."
+            ],
+            "exampleCode": "A current transformer has a ratio of 200/5 A.\\nPrimary current = 100 A\\nSecondary current = 100 × (5 / 200)\\nSecondary current = 2.5 A\\nThe meter connected to the CT secondary measures a scaled current.",
+            "quiz": [
+              {
+                "question": "What is the main function of a current transformer?",
+                "options": ["Increase frequency", "Reduce current for measurement and protection", "Convert AC into DC", "Increase mechanical speed"],
+                "correctAnswer": 1,
+                "explanation": "A CT provides a proportional reduced current for meters and protective relays."
+              },
+              {
+                "question": "Which transformer does not provide electrical isolation between input and output?",
+                "options": ["Isolation transformer", "Autotransformer", "Pulse transformer", "Two-winding transformer"],
+                "correctAnswer": 1,
+                "explanation": "An autotransformer uses a shared winding and therefore has an electrical connection between input and output."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Three-Phase Induction Motors",
+        "description": "Rotating magnetic fields, rotor construction, slip, torque production, equivalent circuits, starting, speed control and industrial applications.",
+        "pages": [
+          {
+            "title": "Construction and Working Principle",
+            "content": "A three-phase induction motor is one of the most widely used industrial motors because of its rugged construction, reliability and relatively low maintenance. It consists of a stationary stator and a rotating rotor separated by a small air gap. The stator contains a laminated core with three-phase windings placed in slots. When supplied with a balanced three-phase voltage, the stator produces a rotating magnetic field. The synchronous speed of this field is Ns = 120f/P, where f is supply frequency and P is the number of poles. The rotating field cuts rotor conductors and induces EMF according to Faraday's law. Since the rotor circuit is closed, current flows in the rotor conductors. Interaction between the stator field and rotor current produces electromagnetic torque. The rotor accelerates in the direction of the rotating field but cannot reach synchronous speed during normal motoring operation. If it reached synchronous speed, relative motion between the field and rotor would disappear, rotor EMF would become zero and electromagnetic torque would fall to zero.",
+            "keyPoints": [
+              "Stator is the stationary part of the motor.",
+              "Rotor is the rotating part.",
+              "A three-phase stator produces a rotating magnetic field.",
+              "Synchronous speed Ns = 120f/P.",
+              "Rotor EMF is induced by relative motion.",
+              "Electromagnetic torque is produced by interaction of magnetic fields.",
+              "The rotor normally runs below synchronous speed."
+            ],
+            "exampleCode": "A 4-pole induction motor is supplied from a 50 Hz source.\\nNs = 120f/P\\nNs = (120 × 50) / 4\\nNs = 1500 rpm",
+            "quiz": [
+              {
+                "question": "The rotating magnetic field is produced by:",
+                "options": ["A single DC winding", "A balanced three-phase stator supply", "Mechanical friction", "A permanent brake"],
+                "correctAnswer": 1,
+                "explanation": "Balanced three-phase currents in spatially displaced stator windings produce a rotating magnetic field."
+              },
+              {
+                "question": "The synchronous speed of a 4-pole, 50 Hz motor is:",
+                "options": ["750 rpm", "1000 rpm", "1500 rpm", "3000 rpm"],
+                "correctAnswer": 2,
+                "explanation": "Ns = 120 × 50 / 4 = 1500 rpm."
+              }
+            ]
+          },
+          {
+            "title": "Squirrel-Cage and Slip-Ring Induction Motors",
+            "content": "Induction motor rotors are mainly classified as squirrel-cage rotors and wound or slip-ring rotors. A squirrel-cage rotor contains conducting bars placed in rotor slots and short-circuited by end rings. The bars are often skewed to reduce magnetic locking, noise and torque pulsations. Squirrel-cage motors are mechanically robust, economical and require little maintenance. They are widely used in pumps, fans, compressors, machine tools and conveyors. A slip-ring rotor contains a three-phase insulated winding connected to slip rings mounted on the rotor shaft. External resistance can be inserted into the rotor circuit during starting to improve starting torque and limit starting current. The resistance is gradually removed as the motor accelerates. Slip-ring motors are useful for applications requiring high starting torque and controlled acceleration. Modern variable-frequency drives can also provide controlled starting and speed adjustment for many squirrel-cage motors.",
+            "keyPoints": [
+              "Squirrel-cage rotors use bars short-circuited by end rings.",
+              "Rotor bars are often skewed.",
+              "Squirrel-cage motors are rugged and low maintenance.",
+              "Slip-ring motors have wound rotors and slip rings.",
+              "External rotor resistance improves starting characteristics.",
+              "Variable-frequency drives provide modern speed-control solutions."
+            ],
+            "exampleCode": "Motor selection:\\nWater pump: Squirrel-cage motor for reliable continuous operation.\\nHeavy crane: Slip-ring motor may be selected where high starting torque is required.\\nModern alternative: A squirrel-cage motor with a suitably rated variable-frequency drive may also meet controlled-starting requirements.",
+            "quiz": [
+              {
+                "question": "Which rotor uses conducting bars short-circuited by end rings?",
+                "options": ["Wound rotor", "Squirrel-cage rotor", "Salient-pole rotor", "DC armature"],
+                "correctAnswer": 1,
+                "explanation": "The squirrel-cage rotor consists of bars connected by end rings."
+              },
+              {
+                "question": "Why is external resistance inserted into a slip-ring motor rotor during starting?",
+                "options": ["To eliminate the stator", "To improve starting torque and limit current", "To increase supply frequency", "To stop rotor current"],
+                "correctAnswer": 1,
+                "explanation": "External rotor resistance can improve the starting torque characteristics and limit starting current."
+              }
+            ]
+          },
+          {
+            "title": "Slip, Rotor Frequency and Speed",
+            "content": "Slip is the difference between synchronous speed and rotor speed expressed as a fraction of synchronous speed. It is calculated as s = (Ns - N)/Ns. Slip is zero at synchronous speed and approximately one at standstill. During normal motoring operation, slip is positive and typically small at rated load. The rotor current frequency is fr = sf, where f is supply frequency. At standstill, rotor frequency equals supply frequency. As the rotor accelerates, slip and rotor frequency decrease. The speed of the rotor is N = Ns(1-s). Slip is necessary because it creates relative motion between the rotating magnetic field and rotor conductors. Increasing mechanical load generally increases slip so that the motor develops more electromagnetic torque. Excessive slip can cause overheating and poor efficiency. Slip can be measured using a tachometer and calculated from the known synchronous speed.",
+            "keyPoints": [
+              "Slip s = (Ns - N)/Ns.",
+              "Rotor speed N = Ns(1-s).",
+              "Rotor frequency fr = sf.",
+              "At standstill, slip is one.",
+              "At synchronous speed, slip is zero.",
+              "Slip is required for induction motor torque production.",
+              "Load increase normally causes a small increase in slip."
+            ],
+            "exampleCode": "A 4-pole, 50 Hz motor runs at 1440 rpm.\\nNs = 1500 rpm\\ns = (1500 - 1440) / 1500\\ns = 0.04 = 4%\\nRotor frequency = sf\\nfr = 0.04 × 50\\nfr = 2 Hz",
+            "quiz": [
+              {
+                "question": "The slip of an induction motor at standstill is:",
+                "options": ["Zero", "0.5", "One", "Infinite"],
+                "correctAnswer": 2,
+                "explanation": "At standstill rotor speed is zero, so slip is (Ns - 0)/Ns = 1."
+              },
+              {
+                "question": "If supply frequency is 50 Hz and slip is 0.04, rotor frequency is:",
+                "options": ["50 Hz", "25 Hz", "4 Hz", "2 Hz"],
+                "correctAnswer": 3,
+                "explanation": "Rotor frequency is slip multiplied by supply frequency: 0.04 × 50 = 2 Hz."
+              }
+            ]
+          },
+          {
+            "title": "Torque Production and Torque-Slip Characteristics",
+            "content": "The torque of an induction motor depends on rotor resistance, rotor reactance, supply conditions and slip. At low slip, torque is approximately proportional to slip. As slip increases, torque increases until maximum or breakdown torque is reached. Beyond the maximum-torque point, torque decreases as slip increases further. The slip at maximum torque depends on rotor resistance and reactance. Increasing rotor resistance shifts the maximum-torque point toward higher slip, although the value of maximum torque remains approximately unchanged in the simplified equivalent-circuit model. This is why external rotor resistance can improve the starting torque of slip-ring motors. The stable motoring region is normally the low-slip region before breakdown torque. If load torque exceeds the available breakdown torque, the motor may decelerate and stall. The torque-slip curve is important when selecting motors for cranes, hoists, elevators, compressors and other loads with demanding starting conditions.",
+            "keyPoints": [
+              "Torque initially increases approximately with slip.",
+              "Maximum torque is also called breakdown torque.",
+              "Rotor resistance affects the slip at maximum torque.",
+              "Increasing rotor resistance can improve starting torque.",
+              "The stable operating region is normally below maximum torque.",
+              "Excessive load can cause motor stalling."
+            ],
+            "exampleCode": "Illustrative torque-slip behavior:\\nAt low slip: s = 0.02, torque is relatively low.\\nAt increased slip: s = 0.05, torque increases.\\nAt breakdown point: torque reaches its maximum.\\nBeyond breakdown: further slip increase reduces torque.\\nExact torque values require motor equivalent-circuit parameters.",
+            "quiz": [
+              {
+                "question": "The maximum torque of an induction motor is known as:",
+                "options": ["Starting torque", "Breakdown torque", "Friction torque", "No-load torque"],
+                "correctAnswer": 1,
+                "explanation": "Breakdown torque is the maximum torque available before the torque-slip curve begins to fall."
+              },
+              {
+                "question": "Increasing rotor resistance in a slip-ring motor generally shifts maximum torque to:",
+                "options": ["Lower slip", "Higher slip", "Zero slip", "Negative frequency"],
+                "correctAnswer": 1,
+                "explanation": "Higher rotor resistance increases the slip at which maximum torque occurs."
+              }
+            ]
+          },
+          {
+            "title": "Starting Methods of Induction Motors",
+            "content": "An induction motor draws a high current when started directly because the rotor is initially stationary and the motor has no rotational back action to limit the current to its normal operating value. Different starting methods are selected according to motor rating, supply capacity, load torque and permissible voltage drop. Direct-on-line starting connects the motor directly to the supply and is simple but produces high starting current. Star-delta starting initially connects a suitable motor in star and later changes it to delta. The starting phase voltage is reduced to 1/√3 of the delta phase voltage, and the starting line current and torque are correspondingly reduced compared with direct delta starting. An autotransformer starter applies reduced voltage during starting. A primary-resistance starter uses series resistance to reduce applied voltage but wastes energy. A soft starter uses power electronic devices to control the applied voltage during acceleration. A variable-frequency drive controls both voltage and frequency and can provide controlled acceleration with improved torque performance.",
+            "keyPoints": [
+              "DOL starting applies full supply voltage.",
+              "Star-delta starting reduces starting voltage.",
+              "Autotransformer starting provides selectable reduced voltage.",
+              "Soft starters control motor terminal voltage electronically.",
+              "VFDs control supply frequency and voltage.",
+              "Starter selection depends on motor size and load requirements."
+            ],
+            "exampleCode": "For a star-delta starter, assuming the motor is designed to run in delta at the rated line voltage:\\nStar phase voltage = Line voltage / √3\\nFor a 400 V line supply:\\nStar phase voltage = 400 / 1.732\\n≈ 231 V\\nThe motor must have the correct winding voltage rating and terminal configuration for star-delta starting.",
+            "quiz": [
+              {
+                "question": "Which starter applies full line voltage directly to the motor?",
+                "options": ["DOL starter", "Star-delta starter", "Autotransformer starter", "Soft starter"],
+                "correctAnswer": 0,
+                "explanation": "Direct-on-line starting connects the motor directly to the supply."
+              },
+              {
+                "question": "Which device controls both frequency and voltage for induction motor speed control?",
+                "options": ["Fuse", "Variable-frequency drive", "Contactor only", "Thermal relay"],
+                "correctAnswer": 1,
+                "explanation": "A VFD controls output frequency and voltage to regulate motor speed and torque."
+              }
+            ]
+          },
+          {
+            "title": "Speed Control and Applications of Induction Motors",
+            "content": "The synchronous speed of an induction motor is determined by supply frequency and number of poles. Therefore, speed can be controlled by changing supply frequency, changing the number of poles or changing rotor circuit resistance in suitable wound-rotor motors. Variable-frequency drives are widely used because they provide smooth and efficient speed control. When frequency is reduced, voltage is generally reduced proportionally below base frequency to maintain approximately constant air-gap flux. Above base frequency, voltage may reach its limit and field weakening occurs, reducing available torque capability. Pole-changing motors provide discrete speed steps. Rotor-resistance control is available for slip-ring motors but wastes energy in the external resistance. Induction motors are used in pumps, fans, compressors, conveyors, elevators, machine tools, agricultural equipment and industrial production lines. Fans and pumps often benefit significantly from variable-speed operation because reducing speed can reduce the required mechanical power.",
+            "keyPoints": [
+              "Synchronous speed depends on frequency and pole count.",
+              "VFD control is the common modern speed-control method.",
+              "Voltage is adjusted with frequency to maintain flux below base speed.",
+              "Pole changing provides discrete speed control.",
+              "Rotor resistance control is suitable for wound-rotor motors.",
+              "Induction motors are widely used in industrial applications."
+            ],
+            "exampleCode": "A 4-pole motor operates at 50 Hz.\\nNs1 = 120 × 50 / 4 = 1500 rpm\\nIf frequency is reduced to 40 Hz while pole count remains unchanged:\\nNs2 = 120 × 40 / 4 = 1200 rpm\\nThe actual rotor speed will be slightly lower than 1200 rpm during motoring operation because of slip.",
+            "quiz": [
+              {
+                "question": "Which parameter can be varied to control induction motor synchronous speed?",
+                "options": ["Supply frequency", "Bearing friction", "Insulation thickness", "Shaft diameter"],
+                "correctAnswer": 0,
+                "explanation": "Synchronous speed is directly proportional to supply frequency."
+              },
+              {
+                "question": "Which application commonly benefits from VFD speed control?",
+                "options": ["Fixed resistor", "Variable-flow water pump", "Fuse link", "Transformer core"],
+                "correctAnswer": 1,
+                "explanation": "A variable-speed pump can adjust its output to match demand and reduce energy consumption."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Synchronous Machines and Alternators",
+        "description": "Alternator construction, generated EMF, voltage regulation, synchronization, synchronous motors and power-factor control.",
+        "pages": [
+          {
+            "title": "Alternator Construction and Operating Principle",
+            "content": "An alternator is a synchronous generator that converts mechanical energy into three-phase AC electrical energy. It consists of a stator carrying the armature winding and a rotor carrying the field system. The rotor is supplied with DC excitation through slip rings and brushes or through a brushless excitation arrangement. When a prime mover rotates the rotor, its magnetic field moves relative to the stator conductors and induces three-phase EMF. The stator is generally used for the armature winding because its stationary construction makes insulation, cooling and high-voltage terminal connections easier. Rotors are classified as salient-pole and cylindrical-rotor types. Salient-pole rotors have projecting poles and are generally used for low-speed machines such as hydroelectric generators. Cylindrical rotors have a smooth rotor surface and are suitable for high-speed turbo-alternators driven by steam or gas turbines. Alternator frequency depends on rotor speed and number of poles according to f = PN/120.",
+            "keyPoints": [
+              "An alternator converts mechanical energy into AC electrical energy.",
+              "Stator generally carries the armature winding.",
+              "Rotor carries the DC field system.",
+              "Salient-pole rotors are used for low-speed applications.",
+              "Cylindrical rotors are suitable for high-speed turbo-alternators.",
+              "Generated frequency f = PN/120."
+            ],
+            "exampleCode": "A 20-pole alternator runs at 300 rpm.\\nf = PN / 120\\nf = (20 × 300) / 120\\nf = 50 Hz",
+            "quiz": [
+              {
+                "question": "Which part of a conventional alternator generally carries the armature winding?",
+                "options": ["Rotor", "Stator", "Shaft", "Bearing"],
+                "correctAnswer": 1,
+                "explanation": "The stator normally carries the armature winding, while the rotor carries the field system."
+              },
+              {
+                "question": "Which rotor is commonly used in high-speed turbo-alternators?",
+                "options": ["Cylindrical rotor", "Salient-pole rotor", "Squirrel-cage rotor", "DC commutator rotor"],
+                "correctAnswer": 0,
+                "explanation": "Cylindrical rotors have a mechanically strong, smooth construction suitable for high speeds."
+              }
+            ]
+          },
+          {
+            "title": "EMF Equation of an Alternator",
+            "content": "The generated EMF of an alternator depends on frequency, flux per pole, number of series turns per phase and winding factors. The RMS phase EMF is commonly expressed as E = 4.44 Kp Kd f Φ T, where Kp is the pitch factor, Kd is the distribution factor, f is frequency, Φ is flux per pole and T is the number of series turns per phase. The pitch factor accounts for short-pitched coils, while the distribution factor accounts for the distribution of conductors across multiple slots. Short-pitching can reduce certain harmonic components and may save copper in the end connections. Distributed windings improve the waveform of generated EMF. In a star-connected alternator, line voltage is √3 times phase voltage. In a delta-connected alternator, line voltage equals phase voltage. The actual terminal voltage under load depends on armature resistance, synchronous reactance, load current and power factor.",
+            "keyPoints": [
+              "Alternator phase EMF = 4.44 KpKd fΦT.",
+              "Pitch factor accounts for coil span.",
+              "Distribution factor accounts for distributed winding slots.",
+              "Star line voltage = √3 times phase voltage.",
+              "Delta line voltage equals phase voltage.",
+              "Winding design influences waveform quality and harmonics."
+            ],
+            "exampleCode": "An alternator has:\\nf = 50 Hz\\nΦ = 0.05 Wb\\nT = 100 turns per phase\\nKp = 0.96\\nKd = 0.95\\nE = 4.44 × Kp × Kd × f × Φ × T\\nE = 4.44 × 0.96 × 0.95 × 50 × 0.05 × 100\\nE ≈ 1011 V per phase",
+            "quiz": [
+              {
+                "question": "Which factor accounts for the distribution of conductors in alternator slots?",
+                "options": ["Pitch factor", "Distribution factor", "Slip factor", "Power factor"],
+                "correctAnswer": 1,
+                "explanation": "The distribution factor represents the effect of distributing the winding across multiple slots."
+              },
+              {
+                "question": "In a star-connected alternator, line voltage is:",
+                "options": ["Equal to phase voltage", "√3 times phase voltage", "Half the phase voltage", "Zero"],
+                "correctAnswer": 1,
+                "explanation": "A balanced star connection has line voltage equal to √3 times phase voltage."
+              }
+            ]
+          },
+          {
+            "title": "Voltage Regulation of Alternators",
+            "content": "Alternator voltage regulation is the change in terminal voltage when the load is removed while speed and excitation are maintained constant, expressed as a percentage of full-load terminal voltage. The terminal voltage of an alternator changes with load because of armature resistance, leakage reactance, armature reaction and synchronous reactance. At lagging power factor, the terminal voltage generally falls as load increases. At leading power factor, terminal voltage may rise under load, depending on the operating condition. Voltage regulation can be estimated using the EMF method, MMF method or Potier method. The EMF method uses open-circuit and short-circuit characteristics to estimate synchronous impedance. It is relatively simple but often gives a pessimistic estimate. The MMF method works with equivalent field current requirements and often gives a lower estimate. The Potier method separates leakage reactance drop and armature reaction using the zero-power-factor characteristic. Accurate voltage control in generators is achieved using automatic voltage regulators that adjust field excitation.",
+            "keyPoints": [
+              "Voltage regulation compares no-load and full-load terminal voltage.",
+              "Armature resistance and synchronous reactance influence regulation.",
+              "Load power factor affects terminal voltage.",
+              "EMF method uses open-circuit and short-circuit characteristics.",
+              "MMF method uses field current requirements.",
+              "Automatic voltage regulators control excitation."
+            ],
+            "exampleCode": "An alternator has full-load terminal voltage of 11 kV and no-load voltage of 11.8 kV at the same excitation and speed.\\nRegulation = [(11.8 - 11) / 11] × 100\\nRegulation ≈ 7.27%",
+            "quiz": [
+              {
+                "question": "Which system automatically adjusts alternator excitation to control terminal voltage?",
+                "options": ["AVR", "DOL starter", "Fuse", "Slip ring only"],
+                "correctAnswer": 0,
+                "explanation": "An automatic voltage regulator controls field excitation to maintain the desired terminal voltage."
+              },
+              {
+                "question": "Which characteristic is used with the short-circuit characteristic in the EMF method?",
+                "options": ["Open-circuit characteristic", "Torque-speed curve", "Slip curve", "Efficiency curve only"],
+                "correctAnswer": 0,
+                "explanation": "The EMF method uses open-circuit and short-circuit test characteristics to estimate synchronous impedance."
+              }
+            ]
+          },
+          {
+            "title": "Synchronization of Alternators",
+            "content": "Synchronization is the process of connecting an alternator to an energized power system or another alternator while satisfying the required electrical conditions. Before closing the circuit breaker, the incoming alternator must have the same voltage magnitude, frequency, phase sequence and phase angle as the busbar. If synchronization conditions are not satisfied, large circulating currents and mechanical disturbances may occur. The lamp method and synchroscope method are commonly used to identify synchronization conditions. A synchroscope indicates whether the incoming alternator is running faster or slower than the busbar frequency and shows the phase relationship. In large power stations, automatic synchronizing systems measure voltage, frequency and phase angle and control the breaker closing process. Once synchronized, active power sharing is mainly controlled by the prime-mover input, while reactive power sharing is mainly controlled by excitation. This separation is important for stable parallel operation.",
+            "keyPoints": [
+              "Synchronization connects an alternator to a live busbar.",
+              "Voltage magnitudes must be suitably matched.",
+              "Frequencies must be equal or sufficiently close.",
+              "Phase sequence must be identical.",
+              "Phase angle must be close to zero at breaker closure.",
+              "Prime-mover input controls active power sharing.",
+              "Excitation controls reactive power sharing."
+            ],
+            "exampleCode": "Synchronization checklist:\\n1. Confirm identical phase sequence.\\n2. Adjust incoming alternator voltage to busbar voltage.\\n3. Adjust speed to match busbar frequency.\\n4. Check phase-angle alignment using a synchroscope or approved synchronizing system.\\n5. Close the breaker only when all required conditions are satisfied.",
+            "quiz": [
+              {
+                "question": "Which condition is essential before connecting an alternator in parallel with a live busbar?",
+                "options": ["Different phase sequence", "Matching phase sequence", "Zero excitation", "Different frequency"],
+                "correctAnswer": 1,
+                "explanation": "The incoming alternator must have the same phase sequence as the busbar."
+              },
+              {
+                "question": "Active power sharing of a synchronized alternator is primarily controlled by:",
+                "options": ["Prime-mover input", "Bearing temperature", "Insulation thickness", "Terminal paint"],
+                "correctAnswer": 0,
+                "explanation": "Changing mechanical input from the prime mover changes the active power supplied by the alternator."
+              }
+            ]
+          },
+          {
+            "title": "Synchronous Motor Operation and Power Factor",
+            "content": "A synchronous motor operates at synchronous speed when it is synchronized with the rotating stator magnetic field. Unlike an induction motor, its steady-state rotor speed does not decrease as load increases, provided it remains in synchronism. A conventional synchronous motor is not inherently self-starting and requires a suitable starting method such as damper windings, a pony motor or a variable-frequency drive. The rotor field is supplied with DC excitation. By changing excitation, the motor can operate at lagging, unity or leading power factor for a given mechanical load within its operating limits. An under-excited synchronous motor draws lagging current, while an over-excited synchronous motor can draw leading current and supply reactive power to the system. An over-excited synchronous motor running without significant mechanical load is often called a synchronous condenser when used for power-factor correction. The relationship between armature current and field current is represented by V-curves.",
+            "keyPoints": [
+              "Synchronous motor runs at synchronous speed.",
+              "A conventional synchronous motor is not self-starting.",
+              "Damper windings can assist starting.",
+              "Under-excitation produces lagging power factor.",
+              "Over-excitation can produce leading power factor.",
+              "Synchronous condensers provide reactive power support.",
+              "V-curves show armature current against field current."
+            ],
+            "exampleCode": "Synchronous motor excitation states:\\nUnder-excited: Draws lagging current.\\nNormally excited: Operates near unity power factor.\\nOver-excited: Draws leading current and can supply reactive power.\\nThe operating point must remain within the machine capability curve.",
+            "quiz": [
+              {
+                "question": "An over-excited synchronous motor can operate at:",
+                "options": ["Leading power factor", "Only zero power factor", "Only lagging power factor", "Zero speed"],
+                "correctAnswer": 0,
+                "explanation": "Over-excitation can make the synchronous motor draw leading current and supply reactive power."
+              },
+              {
+                "question": "A synchronous motor is traditionally considered:",
+                "options": ["Self-starting under all conditions", "Not inherently self-starting", "A DC generator", "A transformer"],
+                "correctAnswer": 1,
+                "explanation": "A conventional synchronous motor requires an appropriate starting arrangement."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Single-Phase Motors and Special Electrical Machines",
+        "description": "Single-phase induction motors, universal motors, stepper motors, servo motors and permanent-magnet machines.",
+        "pages": [
+          {
+            "title": "Single-Phase Induction Motor",
+            "content": "A single-phase induction motor is widely used in domestic and small industrial appliances. It has a single-phase stator winding and an induction rotor, usually of squirrel-cage construction. A single-phase alternating supply produces a pulsating magnetic field rather than a naturally rotating magnetic field. According to double-revolving-field theory, this pulsating field can be represented as two rotating fields of equal magnitude rotating in opposite directions. At standstill, the torques produced by the two fields cancel, so the motor has no inherent starting torque. An auxiliary winding, capacitor, shaded pole or other starting arrangement is used to establish starting torque. Capacitor-start motors provide high starting torque. Capacitor-run motors provide improved running power factor and performance. Split-phase motors use a main winding and an auxiliary winding with different electrical characteristics. Single-phase motors are commonly used in fans, pumps, refrigerators, washing machines and small compressors.",
+            "keyPoints": [
+              "Single-phase supply produces a pulsating magnetic field.",
+              "A basic single-phase induction motor is not self-starting.",
+              "Double-revolving-field theory explains starting behavior.",
+              "Auxiliary windings provide starting torque.",
+              "Capacitor-start motors provide high starting torque.",
+              "Single-phase motors are common in household appliances."
+            ],
+            "exampleCode": "Single-phase motor starting sequence:\\n1. Apply single-phase AC supply.\\n2. Main winding produces a pulsating field.\\n3. Auxiliary winding creates a phase difference.\\n4. The combined magnetic effect produces starting torque.\\n5. The rotor accelerates and continues running.",
+            "quiz": [
+              {
+                "question": "Why is a basic single-phase induction motor not self-starting?",
+                "options": ["It has no copper", "Its starting torques in opposite directions cancel", "It has no stator", "It operates only on DC"],
+                "correctAnswer": 1,
+                "explanation": "At standstill, the forward and backward field torques cancel in the idealized double-revolving-field model."
+              },
+              {
+                "question": "Which motor arrangement is commonly used where high starting torque is required?",
+                "options": ["Capacitor-start motor", "Shaded-pole motor only", "Synchronous condenser", "Transformer"],
+                "correctAnswer": 0,
+                "explanation": "Capacitor-start motors produce a substantial phase shift and high starting torque."
+              }
+            ]
+          },
+          {
+            "title": "Universal Motors",
+            "content": "A universal motor is a series-wound commutator motor designed to operate on either AC or DC supply. When supplied with AC, both the field current and armature current reverse direction together during each half-cycle. Since the direction of the developed torque depends on the product of field flux and armature current, the torque remains in the same rotational direction. Universal motors can operate at high speeds and provide high starting torque relative to their size. They are commonly used in portable drills, mixers, vacuum cleaners and other small appliances. Because the machine contains brushes and a commutator, maintenance and electrical noise must be considered. On AC, inductive reactance and magnetic effects influence performance. Modern appliances may use electronic controls or brushless motor technologies as alternatives.",
+            "keyPoints": [
+              "Universal motors can operate on AC or DC.",
+              "They are series-wound commutator motors.",
+              "Field and armature current reverse together on AC.",
+              "Torque remains in the same direction.",
+              "They can operate at high speeds.",
+              "Brush and commutator maintenance is required."
+            ],
+            "exampleCode": "Universal motor operation:\\nPositive AC half-cycle: Field current and armature current flow in one direction.\\nNegative AC half-cycle: Both currents reverse.\\nBecause both reverse together, the torque direction remains unchanged.",
+            "quiz": [
+              {
+                "question": "A universal motor can operate on:",
+                "options": ["AC only", "DC only", "Both AC and DC", "Three-phase DC only"],
+                "correctAnswer": 2,
+                "explanation": "A universal motor is designed to operate on either alternating or direct current."
+              },
+              {
+                "question": "Why does torque direction remain unchanged in a universal motor on AC?",
+                "options": ["Only the field reverses", "Only armature current reverses", "Field and armature current reverse together", "The commutator is removed"],
+                "correctAnswer": 2,
+                "explanation": "Both field flux and armature current reverse together, so their torque-producing product retains its direction."
+              }
+            ]
+          },
+          {
+            "title": "Stepper Motors",
+            "content": "A stepper motor is a brushless electromechanical device that converts electrical pulses into discrete angular movements called steps. The motor moves by energizing stator windings in a specified sequence. Each input pulse causes the rotor to move through a fixed step angle. The number of pulses determines the angular displacement, while pulse frequency determines stepping speed. Direction is controlled by changing the excitation sequence. Stepper motors are commonly classified as variable-reluctance, permanent-magnet and hybrid types. A hybrid stepper combines features of permanent-magnet and variable-reluctance designs and can provide fine positioning resolution. Stepper motors are widely used in 3D printers, CNC machines, scanners, robotics, camera positioning and laboratory equipment. They can operate in full-step, half-step and microstepping modes. Open-loop stepper systems are simple, but they may lose steps if the load exceeds available torque or acceleration is too high. Closed-loop stepper systems use feedback to detect position errors.",
+            "keyPoints": [
+              "A stepper motor converts pulses into discrete movements.",
+              "Pulse count determines angular displacement.",
+              "Pulse frequency determines stepping speed.",
+              "Excitation sequence controls direction.",
+              "Common types are variable-reluctance, permanent-magnet and hybrid.",
+              "Microstepping improves motion resolution.",
+              "Overload can cause missed steps in open-loop operation."
+            ],
+            "exampleCode": "A stepper motor has a step angle of 1.8 degrees.\\nSteps per revolution = 360 / 1.8\\nSteps per revolution = 200\\nFor 100 pulses:\\nAngular movement = 100 × 1.8\\nAngular movement = 180 degrees",
+            "quiz": [
+              {
+                "question": "What determines the angular displacement of a stepper motor?",
+                "options": ["Number of input pulses", "Supply cable length", "Bearing color", "Ambient light"],
+                "correctAnswer": 0,
+                "explanation": "Each pulse commands a step, so pulse count determines the commanded displacement."
+              },
+              {
+                "question": "Which technique divides a full step into smaller commanded increments?",
+                "options": ["Short circuiting", "Microstepping", "Transformer action", "Slip-ring excitation"],
+                "correctAnswer": 1,
+                "explanation": "Microstepping controls phase currents to create smaller incremental movements."
+              }
+            ]
+          },
+          {
+            "title": "Servo Motors and Permanent-Magnet Machines",
+            "content": "A servo motor is used in a closed-loop motion-control system where accurate position, speed or torque control is required. A servo system normally contains a motor, drive, controller and feedback sensor such as an encoder or resolver. The controller compares the reference command with the measured output and generates a corrective signal. Servo motors may be AC synchronous, brushless DC or other motor types depending on the application. Permanent-magnet synchronous motors use permanent magnets on or within the rotor to establish the rotor field. Brushless DC motors use electronic commutation rather than a mechanical commutator. The drive switches current through stator windings according to rotor position information. Servo systems are used in industrial robots, CNC machines, packaging equipment, semiconductor manufacturing, automated inspection and precision positioning systems. Important selection parameters include rated torque, peak torque, speed range, inertia, encoder resolution, thermal rating and drive compatibility.",
+            "keyPoints": [
+              "Servo systems use feedback for controlled motion.",
+              "An encoder measures position or speed.",
+              "The controller compares reference and measured values.",
+              "Brushless motors use electronic commutation.",
+              "Permanent magnets provide rotor excitation.",
+              "Servo motors are common in robotics and CNC equipment."
+            ],
+            "exampleCode": "Closed-loop position control:\\nReference position = 90 degrees\\nMeasured position = 84 degrees\\nPosition error = 90 - 84 = 6 degrees\\nThe controller commands the drive to reduce the error.\\nFeedback continues until the position reaches the acceptable tolerance.",
+            "quiz": [
+              {
+                "question": "Which component provides position feedback in many servo systems?",
+                "options": ["Encoder", "Fuse", "Transformer oil", "Commutator segment"],
+                "correctAnswer": 0,
+                "explanation": "An encoder measures motor position and can also provide speed feedback."
+              },
+              {
+                "question": "How does a brushless DC motor perform commutation?",
+                "options": ["Mechanical brushes only", "Electronic switching", "Hydraulic pressure", "Magnetic friction"],
+                "correctAnswer": 1,
+                "explanation": "Electronic switching controls current in the stator windings according to rotor position."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Electrical Machine Testing and Performance",
+        "description": "Practical testing methods, measurement instruments, efficiency, power factor, temperature, maintenance and troubleshooting.",
+        "pages": [
+          {
+            "title": "Electrical Measurement Instruments",
+            "content": "Electrical machine testing requires suitable instruments to measure voltage, current, power, energy, speed, resistance, insulation condition and temperature. A voltmeter is connected in parallel with the circuit whose voltage is measured. An ammeter is connected in series and should have low internal resistance. A wattmeter measures real power and has current and voltage coils. A power-factor meter measures the phase relationship between voltage and current in AC systems. A tachometer measures rotational speed. A clamp meter measures current without disconnecting the conductor. A megohmmeter is used to assess insulation resistance by applying a specified DC test voltage. A digital multimeter measures several electrical quantities. Instrument transformers such as CTs and VTs extend measurement capability for high-current and high-voltage systems. Correct instrument range, connection, calibration and electrical safety are essential for reliable measurements.",
+            "keyPoints": [
+              "Voltmeter is connected in parallel.",
+              "Ammeter is connected in series.",
+              "Wattmeter measures real power.",
+              "Tachometer measures rotational speed.",
+              "Clamp meter measures current without opening the circuit.",
+              "Megohmmeter measures insulation resistance.",
+              "CTs and VTs support high-current and high-voltage measurement."
+            ],
+            "exampleCode": "A single-phase load has voltage 230 V, current 5 A and power factor 0.8.\\nReal power = VI cosφ\\nP = 230 × 5 × 0.8\\nP = 920 W\\nApparent power = VI = 1150 VA",
+            "quiz": [
+              {
+                "question": "Which instrument measures rotational speed?",
+                "options": ["Wattmeter", "Tachometer", "Megohmmeter", "Voltmeter"],
+                "correctAnswer": 1,
+                "explanation": "A tachometer measures the rotational speed of a shaft or machine."
+              },
+              {
+                "question": "A voltmeter is normally connected:",
+                "options": ["In series", "In parallel", "Only to earth", "Across a fuse only"],
+                "correctAnswer": 1,
+                "explanation": "A voltmeter measures potential difference and is connected across the points of interest."
+              }
+            ]
+          },
+          {
+            "title": "Power Factor and Reactive Power in AC Machines",
+            "content": "Power factor is the ratio of real power to apparent power in an AC circuit. It indicates how effectively electrical power is converted into useful work. Inductive loads such as induction motors and transformers commonly draw lagging current because they require magnetizing reactive power. Capacitors can provide leading reactive power and reduce the amount of reactive power drawn from the supply. Synchronous motors can also provide reactive power support when over-excited. Poor power factor increases current for a given real power, which increases conductor losses and voltage drop and may require larger electrical equipment. Power factor correction is commonly achieved using capacitor banks, automatic power-factor correction panels, synchronous condensers or suitable power-electronic converters. Harmonics must be considered when selecting capacitor banks because resonance can create excessive currents and voltage distortion.",
+            "keyPoints": [
+              "Power factor = real power / apparent power.",
+              "Inductive loads commonly have lagging power factor.",
+              "Capacitors provide leading reactive power.",
+              "Poor power factor increases current for a given real power.",
+              "Power-factor correction can reduce losses and voltage drop.",
+              "Harmonics and resonance must be considered in capacitor-bank design."
+            ],
+            "exampleCode": "A three-phase motor takes 20 kW at 400 V and power factor 0.8.\\nApparent power = P / pf\\nS = 20 / 0.8 = 25 kVA\\nLine current = S × 1000 / (√3 × 400)\\nI ≈ 36.1 A",
+            "quiz": [
+              {
+                "question": "Which device is commonly used for power-factor correction of inductive loads?",
+                "options": ["Capacitor bank", "Fuse wire", "Incandescent lamp", "Resistor only"],
+                "correctAnswer": 0,
+                "explanation": "Capacitor banks supply leading reactive power to offset part of the lagging reactive power."
+              },
+              {
+                "question": "Power factor is the ratio of:",
+                "options": ["Apparent power to real power", "Real power to apparent power", "Reactive power to voltage", "Current to resistance"],
+                "correctAnswer": 1,
+                "explanation": "Power factor is P/S, the ratio of real power to apparent power."
+              }
+            ]
+          },
+          {
+            "title": "Thermal Management and Insulation Classes",
+            "content": "Electrical machines produce heat due to copper loss, core loss, mechanical friction and additional stray losses. Excessive temperature accelerates insulation ageing and reduces equipment life. Insulation systems are classified according to their thermal endurance, and common IEC insulation classes include A, E, B, F and H with different temperature limits under specified conditions. Actual permissible operating temperature depends on the insulation system, ambient conditions, cooling arrangement and applicable standards. Cooling methods include natural air cooling, forced-air cooling, oil circulation, water cooling and heat exchangers. Large machines may use dedicated ventilation paths and temperature sensors embedded in windings. RTDs and thermistors are commonly used for temperature monitoring. Overload protection, blocked-ventilation alarms and bearing-temperature monitoring help prevent thermal damage. Machine design must balance output rating, cooling capacity, efficiency and expected service life.",
+            "keyPoints": [
+              "Copper and core losses produce heat.",
+              "Excessive temperature accelerates insulation ageing.",
+              "Insulation classes indicate thermal endurance.",
+              "Cooling methods include air, oil and water systems.",
+              "RTDs and thermistors monitor temperature.",
+              "Blocked ventilation can cause overheating.",
+              "Thermal protection improves machine reliability."
+            ],
+            "exampleCode": "Illustrative temperature monitoring:\\nWinding temperature = 105°C\\nAlarm threshold = 130°C\\nTrip threshold = 145°C\\nIf the measured temperature reaches the alarm threshold, investigate cooling and loading. Actual alarm and trip settings must follow the manufacturer's instructions and applicable standards.",
+            "quiz": [
+              {
+                "question": "What is a major effect of excessive winding temperature?",
+                "options": ["Improved insulation life", "Accelerated insulation ageing", "Zero copper loss", "Increased pole count"],
+                "correctAnswer": 1,
+                "explanation": "High operating temperatures accelerate insulation degradation."
+              },
+              {
+                "question": "Which sensor is commonly used for winding temperature measurement?",
+                "options": ["RTD", "Fuse", "Contactor", "Circuit breaker"],
+                "correctAnswer": 0,
+                "explanation": "Resistance temperature detectors are commonly installed for machine temperature monitoring."
+              }
+            ]
+          },
+          {
+            "title": "Electrical Machine Maintenance and Troubleshooting",
+            "content": "Preventive maintenance helps identify developing problems before they cause machine failure. Common inspection activities include checking terminal tightness, cable condition, earthing, bearing noise, vibration, cooling airflow, insulation resistance and winding temperature. Excessive vibration may indicate rotor imbalance, misalignment, bearing damage, looseness or foundation problems. Overheating may be caused by overload, poor ventilation, voltage imbalance, incorrect connections or bearing friction. Unusual noise may indicate bearing wear, magnetic vibration or mechanical contact. Insulation deterioration may be detected through insulation-resistance tests, polarization-index measurements where appropriate, and trend analysis. Three-phase motors should be checked for phase imbalance and single-phasing because loss of one phase can cause excessive current and overheating. Maintenance records should include measured values, test conditions, inspection dates and corrective actions. Electrical isolation, lockout and tagout procedures must be followed before maintenance work.",
+            "keyPoints": [
+              "Preventive maintenance reduces unexpected failures.",
+              "Vibration can indicate imbalance or bearing damage.",
+              "Overheating can result from overload or poor ventilation.",
+              "Phase imbalance can cause additional motor heating.",
+              "Insulation resistance should be monitored over time.",
+              "Maintenance records support condition-based maintenance.",
+              "Lockout and tagout procedures are essential before maintenance."
+            ],
+            "exampleCode": "Motor troubleshooting example:\\nObservation: Motor temperature is unusually high.\\nCheck 1: Measure three-phase supply voltages.\\nCheck 2: Compare phase currents.\\nCheck 3: Inspect cooling fan and air passages.\\nCheck 4: Inspect bearing condition and mechanical load.\\nCheck 5: Compare insulation and temperature measurements with previous records.\\nIsolate the machine before physical inspection or repair.",
+            "quiz": [
+              {
+                "question": "Which condition can cause excessive vibration in a rotating machine?",
+                "options": ["Rotor imbalance", "Correct alignment", "Normal lubrication", "Stable foundation"],
+                "correctAnswer": 0,
+                "explanation": "Rotor imbalance produces periodic forces that can cause excessive vibration."
+              },
+              {
+                "question": "What should be done before maintenance on an electrical motor?",
+                "options": ["Increase the load", "Follow isolation and lockout procedures", "Remove the earth connection", "Start the motor at maximum speed"],
+                "correctAnswer": 1,
+                "explanation": "Electrical isolation and lockout procedures help prevent accidental energization during maintenance."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Modern Drives and Industrial Applications",
+        "description": "Power-electronic motor drives, variable-frequency drives, regenerative operation, electric vehicles and industrial automation.",
+        "pages": [
+          {
+            "title": "Electrical Drives and Drive System Components",
+            "content": "An electrical drive is a system that controls the motion of an electric motor to meet the requirements of a mechanical load. A drive system typically includes an electrical motor, power converter, controller, sensors and mechanical load. The power converter controls the voltage, current or frequency supplied to the motor. The controller processes reference commands and feedback signals to regulate speed, torque or position. Sensors may measure speed, position, current and temperature. Electrical drives are classified as DC drives, AC drives, servo drives and specialized drives. Operating modes include motoring, braking and regenerative operation. The load characteristics determine the required torque-speed profile. Constant-torque loads include many conveyors and hoists, while fan and pump loads often have torque that varies approximately with the square of speed. Correct drive selection improves energy efficiency, process control and equipment protection.",
+            "keyPoints": [
+              "A drive controls motor motion to meet load requirements.",
+              "Main components include motor, converter and controller.",
+              "Feedback sensors improve control accuracy.",
+              "Operating modes include motoring and braking.",
+              "Regenerative drives can return energy to the supply.",
+              "Load torque characteristics influence drive selection."
+            ],
+            "exampleCode": "Basic drive structure:\\nSpeed reference → Controller → Power converter → Motor → Mechanical load\\n                         ↑                       │\\n                         └──── Speed feedback ───┘\\nThe controller adjusts converter output to reduce the difference between reference and measured speed.",
+            "quiz": [
+              {
+                "question": "Which component controls the electrical power supplied to a motor in a modern drive?",
+                "options": ["Power converter", "Bearing", "Mechanical coupling", "Motor frame"],
+                "correctAnswer": 0,
+                "explanation": "The power converter regulates voltage, current or frequency supplied to the motor."
+              },
+              {
+                "question": "Which type of load commonly has torque approximately proportional to speed squared?",
+                "options": ["Fan load", "Constant-torque conveyor", "Fixed resistor", "Static capacitor"],
+                "correctAnswer": 0,
+                "explanation": "For many centrifugal fan and pump loads, torque varies approximately with the square of speed."
+              }
+            ]
+          },
+          {
+            "title": "Variable-Frequency Drives",
+            "content": "A variable-frequency drive controls the speed of an AC motor by varying the frequency supplied to its stator. A common voltage-source VFD contains a rectifier, DC link and inverter. The rectifier converts incoming AC into DC. The DC link filters and stores energy using capacitors and sometimes inductors. The inverter uses power semiconductor switches such as IGBTs or MOSFETs to synthesize a variable-frequency AC output. Pulse-width modulation controls the output waveform. Scalar V/f control maintains approximately constant flux below base frequency and is relatively simple. Vector control regulates torque-producing and flux-producing current components separately and provides improved dynamic performance. Direct torque control is another method that directly regulates torque and flux within selected limits. VFDs are used in pumps, fans, compressors, elevators, conveyors and process-control systems. Installation requires attention to harmonics, electromagnetic interference, motor insulation stress, cable length and cooling.",
+            "keyPoints": [
+              "VFD controls AC motor speed by varying supply frequency.",
+              "A typical VFD contains rectifier, DC link and inverter.",
+              "PWM controls inverter output voltage.",
+              "V/f control is relatively simple.",
+              "Vector control provides improved torque response.",
+              "VFD installations require harmonic and EMC considerations."
+            ],
+            "exampleCode": "A 4-pole induction motor is supplied at 50 Hz.\\nSynchronous speed = 120 × 50 / 4 = 1500 rpm\\nIf a VFD changes frequency to 30 Hz:\\nSynchronous speed = 120 × 30 / 4 = 900 rpm\\nActual motor speed is slightly lower during motoring operation because of slip.",
+            "quiz": [
+              {
+                "question": "Which stage of a conventional VFD converts DC into variable-frequency AC?",
+                "options": ["Rectifier", "Inverter", "Transformer core", "Mechanical coupling"],
+                "correctAnswer": 1,
+                "explanation": "The inverter switches the DC-link voltage to synthesize AC output at the required frequency."
+              },
+              {
+                "question": "Which control method separates flux-producing and torque-producing current components?",
+                "options": ["Vector control", "DOL starting", "Fuse protection", "Open-circuit testing"],
+                "correctAnswer": 0,
+                "explanation": "Vector control regulates flux and torque components separately to improve motor dynamic response."
+              }
+            ]
+          },
+          {
+            "title": "Regenerative Braking and Energy Recovery",
+            "content": "Regenerative braking is an operating mode in which a motor acts as a generator and converts mechanical energy from the moving load into electrical energy. Instead of dissipating all braking energy as heat in a resistor or mechanical brake, a regenerative drive can return energy to the electrical supply or store it in an energy-storage system. Regeneration occurs when the mechanical system drives the motor and the electrical machine develops opposing torque. Applications include electric vehicles, elevators, cranes, trains and industrial hoists. A drive must be designed to support bidirectional power flow for energy to be returned to the supply. In some systems, a braking chopper and resistor dissipate excess energy when regeneration to the supply is unavailable. Battery-powered systems can recover energy by charging the battery within its permitted operating limits. Regenerative braking improves energy efficiency but does not eliminate the need for mechanical safety brakes in applications where they are required.",
+            "keyPoints": [
+              "Regenerative braking converts mechanical energy into electrical energy.",
+              "The motor operates as a generator during regeneration.",
+              "Energy can be returned to the supply or stored.",
+              "Four-quadrant drives can support motoring and braking in both directions.",
+              "Braking resistors dissipate energy as heat.",
+              "Safety brakes may still be required."
+            ],
+            "exampleCode": "An electric vehicle recovers 2 kWh of electrical energy during braking.\\nIf the battery and drive can accept all recovered energy:\\nEnergy returned to battery = 2 kWh\\nIf the overall recovery efficiency is 80% from the available mechanical braking energy:\\nMechanical braking energy = 2 / 0.8\\n= 2.5 kWh",
+            "quiz": [
+              {
+                "question": "During regenerative braking, the motor operates as:",
+                "options": ["A generator", "A transformer only", "A resistor only", "A mechanical fuse"],
+                "correctAnswer": 0,
+                "explanation": "The motor converts mechanical energy into electrical energy during regeneration."
+              },
+              {
+                "question": "Which application commonly uses regenerative braking?",
+                "options": ["Electric vehicle", "Fixed lighting resistor", "Manual switch", "Ordinary fuse"],
+                "correctAnswer": 0,
+                "explanation": "Electric vehicles can recover part of their kinetic energy during braking."
+              }
+            ]
+          },
+          {
+            "title": "Electrical Machines in Electric Vehicles",
+            "content": "Electric vehicles use electrical machines to provide propulsion and, in many designs, regenerative braking. Common traction motor technologies include permanent-magnet synchronous motors, induction motors and switched-reluctance motors. The traction inverter converts DC battery power into controlled AC power for the motor. A vehicle control unit coordinates torque commands, battery limits, traction control and regenerative braking. Permanent-magnet motors offer high torque density and efficiency, while induction motors avoid permanent magnets and can provide robust high-speed operation. Switched-reluctance motors have a simple rotor structure but may require careful acoustic and torque-ripple control. Thermal management is essential because the battery, inverter and motor generate heat during operation. The motor must meet peak torque, continuous power, speed range and efficiency requirements. Transmission gearing, vehicle mass, wheel radius and driving cycle all influence motor selection.",
+            "keyPoints": [
+              "Traction motors provide vehicle propulsion.",
+              "The inverter controls motor power from the battery.",
+              "Common technologies include PMSM, induction and switched-reluctance motors.",
+              "Regenerative braking recovers part of the vehicle's kinetic energy.",
+              "Thermal management is essential.",
+              "Motor selection depends on torque, power, speed and efficiency."
+            ],
+            "exampleCode": "A traction motor produces 250 N·m torque at 3000 rpm.\\nAngular speed ω = 2πN/60\\nω = 2π × 3000 / 60\\nω ≈ 314.16 rad/s\\nMechanical power = Tω\\nP = 250 × 314.16\\nP ≈ 78.54 kW",
+            "quiz": [
+              {
+                "question": "Which component converts battery DC into controlled AC for an AC traction motor?",
+                "options": ["Inverter", "Mechanical brake", "Bearing", "Fuse holder"],
+                "correctAnswer": 0,
+                "explanation": "The traction inverter converts battery DC into controlled AC for the motor."
+              },
+              {
+                "question": "Which quantity is calculated using torque multiplied by angular speed?",
+                "options": ["Mechanical power", "Magnetic reluctance", "Insulation resistance", "Frequency ratio"],
+                "correctAnswer": 0,
+                "explanation": "Mechanical power is P = Tω, where T is torque and ω is angular speed."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Power System Applications and Machine Protection",
+        "description": "Transformers and generators in power systems, protective devices, machine faults, grounding and operational safety.",
+        "pages": [
+          {
+            "title": "Role of Electrical Machines in Power Generation and Distribution",
+            "content": "Electrical machines are essential components of electric power systems. Synchronous generators convert turbine or engine mechanical power into electrical energy at generating stations. Power transformers increase generator voltage for efficient long-distance transmission and reduce voltage at substations for distribution and utilization. Distribution transformers supply consumers at suitable voltage levels. Auxiliary motors operate pumps, fans, cooling systems and material-handling equipment in power plants. Instrument transformers provide scaled current and voltage signals for meters and protective relays. The overall power system must maintain voltage, frequency and stability within acceptable operating limits. Generator excitation supports voltage control and reactive power management, while turbine governors regulate mechanical input and influence system frequency. Transformer tap changers adjust voltage ratios to maintain distribution voltage. Reliable operation requires coordinated protection, cooling, insulation monitoring and preventive maintenance.",
+            "keyPoints": [
+              "Alternators generate electrical power.",
+              "Step-up transformers support efficient transmission.",
+              "Step-down transformers supply distribution networks.",
+              "Generator excitation influences voltage and reactive power.",
+              "Turbine governors influence system frequency.",
+              "Tap changers help regulate transformer voltage.",
+              "Protection and maintenance support reliable operation."
+            ],
+            "exampleCode": "Typical power-system energy path:\\nPrime mover → Alternator → Step-up transformer → Transmission line → Substation transformer → Distribution network → Consumer load",
+            "quiz": [
+              {
+                "question": "Why are step-up transformers used near generating stations?",
+                "options": ["To increase transmission current", "To increase voltage and reduce current for a given power", "To convert AC into DC", "To change frequency"],
+                "correctAnswer": 1,
+                "explanation": "Higher transmission voltage reduces current for a given power and helps reduce resistive losses."
+              },
+              {
+                "question": "Which generator subsystem primarily supports terminal voltage control?",
+                "options": ["Excitation system", "Bearing lubrication system", "Cooling fan only", "Shaft coupling"],
+                "correctAnswer": 0,
+                "explanation": "The excitation system controls rotor field current and therefore influences generated voltage."
+              }
+            ]
+          },
+          {
+            "title": "Protection of Motors, Generators and Transformers",
+            "content": "Electrical machine protection detects abnormal operating conditions and disconnects or alarms before serious damage occurs. Motor protection may include overload relays, short-circuit protection, earth-fault protection, phase-failure protection, under-voltage protection, locked-rotor protection and winding-temperature monitoring. Transformer protection may include differential protection, overcurrent protection, restricted earth-fault protection, temperature alarms, pressure relief devices and gas-actuated protection in suitable oil-filled units. Generator protection may include stator differential protection, rotor earth-fault protection, loss-of-excitation protection, reverse-power protection, overcurrent protection and abnormal-frequency protection. Protective relay settings must be coordinated with equipment ratings and the wider electrical network. Differential protection compares currents entering and leaving a protected zone. A significant difference can indicate an internal fault, subject to appropriate restraint and compensation. Protective devices must be tested periodically to confirm correct operation.",
+            "keyPoints": [
+              "Overload protection prevents prolonged excessive current.",
+              "Differential protection detects internal faults in a defined zone.",
+              "Earth-fault protection detects current flowing through unintended earth paths.",
+              "Phase-failure protection helps protect three-phase motors.",
+              "Transformer temperature protection detects overheating.",
+              "Generator reverse-power protection detects unintended motoring.",
+              "Protection settings require coordination and periodic testing."
+            ],
+            "exampleCode": "Illustrative motor protection sequence:\\n1. Current rises above the overload threshold.\\n2. The overload relay evaluates current and time.\\n3. If the overload persists, the relay trips the contactor or breaker.\\n4. The motor is disconnected.\\n5. The fault is investigated before restarting.",
+            "quiz": [
+              {
+                "question": "Which protection is commonly used to detect internal transformer winding faults?",
+                "options": ["Differential protection", "Room lighting control", "Speed governor only", "Manual lubrication"],
+                "correctAnswer": 0,
+                "explanation": "Differential protection compares current entering and leaving the protected transformer zone."
+              },
+              {
+                "question": "Which condition is detected by reverse-power protection on a generator?",
+                "options": ["Generator absorbing power from the system", "Normal insulation resistance", "High bearing lubrication", "Correct phase sequence"],
+                "correctAnswer": 0,
+                "explanation": "Reverse-power protection detects a generator operating as a motor and absorbing active power."
+              }
+            ]
+          },
+          {
+            "title": "Grounding, Electrical Safety and Machine Installation",
+            "content": "Grounding and bonding provide a controlled path for fault current and help reduce dangerous touch voltages. Exposed conductive machine frames should be connected to the protective earthing system according to applicable electrical standards. Neutral grounding arrangements influence earth-fault current and protection behavior. Before installation, the foundation, alignment, ventilation, cable sizing, short-circuit rating and environmental conditions must be checked. Rotating equipment requires guards around couplings, shafts and fans. Electrical panels must have suitable isolation, overcurrent protection and clear identification. Maintenance work must follow approved permit-to-work, isolation, lockout and tagout procedures. Stored energy in capacitors, DC links and rotating machinery must be considered before work begins. Insulation resistance and winding continuity checks should be performed using appropriate methods before energization. Commissioning should verify phase sequence, rotation direction, protection operation, vibration, current balance and operating temperature.",
+            "keyPoints": [
+              "Protective earthing helps control fault-current paths.",
+              "Bonding reduces dangerous potential differences.",
+              "Machine frames must be properly earthed.",
+              "Rotating shafts and couplings require suitable guards.",
+              "Stored electrical and mechanical energy must be considered.",
+              "Commissioning includes insulation, phase-sequence and protection checks.",
+              "Follow applicable standards and approved safety procedures."
+            ],
+            "exampleCode": "Basic motor commissioning checklist:\\n1. Inspect mechanical foundation and alignment.\\n2. Verify earthing and cable termination.\\n3. Test insulation resistance using an appropriate procedure.\\n4. Confirm supply voltage and phase sequence.\\n5. Check protection and emergency-stop functions.\\n6. Perform an approved no-load test.\\n7. Record current, vibration and temperature.\\nAll tests must be performed by qualified personnel using appropriate safety procedures.",
+            "quiz": [
+              {
+                "question": "What is the main purpose of protective earthing?",
+                "options": ["Increase motor speed", "Provide a controlled fault-current path and reduce touch-voltage risk", "Increase winding resistance", "Change supply frequency"],
+                "correctAnswer": 1,
+                "explanation": "Protective earthing helps ensure exposed conductive parts do not remain at dangerous voltages during faults."
+              },
+              {
+                "question": "Which check confirms the intended direction of rotation before normal operation?",
+                "options": ["Phase-sequence and rotation check", "Paint inspection only", "Room temperature check", "Oil color check only"],
+                "correctAnswer": 0,
+                "explanation": "Phase sequence determines the direction of the rotating magnetic field in a three-phase motor."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      {
+        "question": "What is the main difference between a motor and a generator?",
+        "answer": "A motor converts electrical energy into mechanical energy, while a generator converts mechanical energy into electrical energy.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why is a DC machine called a reversible machine?",
+        "answer": "A DC machine can operate as either a motor or a generator. The same electromagnetic structure can convert electrical energy into mechanical energy or mechanical energy into electrical energy.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the function of a commutator in a DC machine?",
+        "answer": "The commutator provides mechanical rectification of the alternating EMF induced in armature coils and maintains unidirectional torque in motor operation.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why are DC machine armature cores laminated?",
+        "answer": "Laminations restrict circulating eddy currents in the core and reduce associated energy losses and heating.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is back EMF in a DC motor?",
+        "answer": "Back EMF is the EMF induced in the rotating armature that opposes the applied armature voltage according to Lenz's law.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why is a starter required for a DC motor?",
+        "answer": "At starting, the motor has almost zero back EMF. Since armature resistance is low, direct connection can produce excessive current. A starter or electronic drive limits the starting current.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why should a DC series motor not run without mechanical load?",
+        "answer": "At very light load, armature current and field flux can become small. The motor may accelerate to a dangerously high speed, creating a mechanical safety risk.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is armature reaction?",
+        "answer": "Armature reaction is the effect of armature magnetic flux on the main field flux. It can distort and weaken the main field and shift the magnetic neutral axis.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between lap winding and wave winding?",
+        "answer": "A simplex lap winding has P parallel paths and is suitable for high-current, low-voltage applications. A simplex wave winding has two parallel paths and is suitable for high-voltage, lower-current applications.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why is a transformer rated in kVA instead of kW?",
+        "answer": "Transformer heating depends mainly on voltage-related core losses and current-related copper losses. These losses do not directly depend on load power factor, so transformer capacity is expressed in kVA.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why does a transformer not operate normally on DC?",
+        "answer": "A transformer requires changing magnetic flux to induce secondary EMF. With steady DC, the flux becomes nearly constant after the switching transient, and the primary may draw excessive current because there is no normal inductive reactance limitation.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is mutual induction?",
+        "answer": "Mutual induction is the phenomenon in which a changing current in one winding produces changing magnetic flux that induces EMF in another magnetically linked winding.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why are transformer cores made from laminated steel?",
+        "answer": "Laminations electrically isolate thin core sections and restrict eddy-current circulation, reducing core heating and energy loss.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is transformer voltage regulation?",
+        "answer": "Voltage regulation is the change in secondary terminal voltage between no-load and a specified load condition, expressed as a percentage of the full-load secondary voltage.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why is an open-circuit test performed on a transformer?",
+        "answer": "The open-circuit test measures no-load current and input power at approximately rated voltage. It is used to estimate core loss and shunt-branch parameters.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why is a short-circuit test performed on a transformer?",
+        "answer": "The short-circuit test uses a reduced applied voltage to produce rated current. It helps determine equivalent series impedance and full-load copper loss.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "When does a transformer achieve maximum efficiency?",
+        "answer": "For the usual approximate condition, maximum efficiency occurs when variable copper loss equals constant core loss.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between a step-up and a step-down transformer?",
+        "answer": "A step-up transformer has more secondary turns than primary turns and increases voltage. A step-down transformer has fewer secondary turns and reduces voltage.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why must a current transformer secondary not be left open?",
+        "answer": "An open CT secondary can develop a dangerously high voltage while primary current is flowing, creating insulation and personnel safety hazards.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is an autotransformer?",
+        "answer": "An autotransformer uses a winding with a shared section for primary and secondary circuits. It can be compact and efficient for suitable ratios, but it does not provide galvanic isolation.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is synchronous speed?",
+        "answer": "Synchronous speed is the speed of the rotating magnetic field in an AC machine. It is calculated as Ns = 120f/P rpm.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why is an induction motor called an asynchronous motor?",
+        "answer": "Its rotor normally runs at a speed different from synchronous speed. Slip is necessary to induce rotor EMF and current and to produce electromagnetic torque.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is slip in an induction motor?",
+        "answer": "Slip is the difference between synchronous speed and rotor speed divided by synchronous speed. It is expressed as s = (Ns - N)/Ns.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What happens to rotor frequency when slip decreases?",
+        "answer": "Rotor frequency decreases because rotor frequency is the product of slip and supply frequency, fr = sf.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between squirrel-cage and slip-ring induction motors?",
+        "answer": "A squirrel-cage motor uses rotor bars short-circuited by end rings. A slip-ring motor uses a wound rotor connected to slip rings, allowing external resistance to be inserted into the rotor circuit.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is breakdown torque?",
+        "answer": "Breakdown torque is the maximum torque an induction motor can develop under a specified operating condition before its torque decreases with further increase in slip.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "Why is a star-delta starter used?",
+        "answer": "It reduces the voltage applied to each motor winding during starting, thereby reducing starting current and starting torque compared with direct delta starting.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "How does a variable-frequency drive control motor speed?",
+        "answer": "A VFD changes the frequency supplied to the motor. Since synchronous speed is proportional to frequency, changing frequency changes the motor's operating speed.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between a salient-pole and cylindrical rotor?",
+        "answer": "A salient-pole rotor has projecting poles and is generally used in low-speed machines. A cylindrical rotor has a smooth, mechanically strong surface and is suitable for high-speed turbo-alternators.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why is the alternator armature winding generally placed on the stator?",
+        "answer": "A stationary armature winding simplifies high-voltage insulation, cooling, terminal connections and maintenance. Only the relatively low-power field excitation needs to be supplied to the rotating rotor.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the purpose of alternator synchronization?",
+        "answer": "Synchronization ensures that voltage magnitude, frequency, phase sequence and phase angle are suitably matched before an alternator is connected to an energized busbar.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What happens if an alternator is connected with an incorrect phase sequence?",
+        "answer": "Incorrect phase sequence can create severe electrical disturbances and high circulating currents when connected to a live system. Phase sequence must be verified before synchronization.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "How does excitation affect a synchronous motor's power factor?",
+        "answer": "An under-excited synchronous motor generally operates at lagging power factor, while an over-excited motor can operate at leading power factor and supply reactive power.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "Why is a single-phase induction motor not inherently self-starting?",
+        "answer": "A single-phase supply creates a pulsating magnetic field. At standstill, the equivalent forward and backward field torques cancel, so an auxiliary starting arrangement is required.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the operating principle of a universal motor?",
+        "answer": "A universal motor is a series-wound commutator motor. On AC, field current and armature current reverse together, allowing torque to remain in the same direction.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "How does a stepper motor control position?",
+        "answer": "It converts a sequence of electrical pulses into discrete angular movements. Pulse count determines commanded displacement, while pulse frequency controls stepping speed.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the purpose of an encoder in a servo system?",
+        "answer": "An encoder provides position or speed feedback so the controller can compare actual motion with the reference command and correct errors.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is regenerative braking?",
+        "answer": "Regenerative braking occurs when a motor operates as a generator during deceleration and converts mechanical energy into electrical energy that can be returned to a supply or stored.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the function of an automatic voltage regulator in an alternator?",
+        "answer": "An AVR adjusts field excitation to regulate alternator terminal voltage as load and operating conditions change.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why is power-factor correction important in industrial installations?",
+        "answer": "Improving power factor reduces current for a given real power, which can reduce cable losses, voltage drop and the required capacity of some electrical equipment.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between motoring and generating operation?",
+        "answer": "In motoring operation, electrical energy is converted into mechanical energy. In generating operation, mechanical energy is converted into electrical energy.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the function of differential protection?",
+        "answer": "Differential protection compares currents entering and leaving a protected zone. A significant difference can indicate an internal fault, subject to the relay's restraint and compensation methods.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "Why is temperature monitoring important in electrical machines?",
+        "answer": "Excessive temperature accelerates insulation ageing and can damage windings, bearings and other components. Temperature monitoring supports early fault detection and reliable operation.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the difference between a soft starter and a VFD?",
+        "answer": "A soft starter mainly controls motor voltage during starting and stopping. A VFD controls supply frequency and voltage, allowing continuous speed control as well as controlled starting and stopping.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "How is mechanical power calculated for a rotating machine?",
+        "answer": "Mechanical power is calculated as P = Tω, where T is shaft torque in newton-metres and ω is angular speed in radians per second.",
+        "difficulty": "beginner"
+      }
+    ]
+  }
+}

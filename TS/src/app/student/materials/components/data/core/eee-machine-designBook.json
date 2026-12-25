@@ -1,0 +1,610 @@
+{
+  "eee-machine-design": {
+    "subtitle": "Design Principles for Transformers and Rotating Machines",
+    "chapters": [
+      {
+        "title": "Design Fundamentals",
+        "description": "Materials, design factors, output equations, magnetic and electric loading, insulation and thermal limitations",
+        "pages": [
+          {
+            "title": "Principles of Electrical Machine Design",
+            "content": "Electrical machine design is the process of determining the dimensions, materials, winding arrangements, magnetic circuits, insulation systems and cooling methods required to manufacture a machine that satisfies specified electrical and mechanical requirements. The primary objective is to obtain the required output with acceptable efficiency, voltage regulation, temperature rise, reliability, service life and manufacturing cost.\n\nThe design process begins with the machine rating, supply voltage, frequency, speed, duty cycle, operating environment and applicable standards. Based on these requirements, the designer selects the magnetic material, conductor material, insulation system, core dimensions, air gap and cooling arrangement.\n\nImportant design considerations include magnetic saturation, copper and iron losses, mechanical stress, vibration, noise, insulation breakdown, temperature rise and manufacturing tolerances. A design that minimises material cost alone may not provide acceptable efficiency or reliability.\n\nMagnetic loading represents the average magnetic flux density in the air gap. It influences the required core dimensions and magnetic saturation. Electric loading represents the total ampere-conductors distributed around the armature per metre of circumference. Higher electric loading can increase machine output for a given volume but also increases copper loss and temperature rise.\n\nThe designer must balance magnetic and electric loading to obtain a practical machine. The final design is checked through electrical calculations, thermal calculations, mechanical analysis and performance testing.",
+            "keyPoints": [
+              "Electrical machine design balances performance, cost, reliability and safety.",
+              "Specific magnetic loading is represented by Bav in Wb/m².",
+              "Specific electric loading is represented by ac in A-conductors/m.",
+              "Magnetic saturation limits the permissible flux density.",
+              "Temperature rise depends on losses and cooling capability.",
+              "IS and IEC standards provide rating and testing requirements."
+            ],
+            "exampleCode": "DESIGN INPUTS\nRated output       = 10 kW\nSupply voltage     = 415 V\nFrequency          = 50 Hz\nRated speed        = 1440 rpm\nEfficiency         = 90%\nPower factor       = 0.85\n\nINPUT POWER\nPin = Pout / Efficiency\nPin = 10000 / 0.90\nPin = 11111.11 W\n\nTOTAL LOSSES\nLosses = Pin - Pout\nLosses = 11111.11 - 10000\nLosses = 1111.11 W\n\nThe cooling system must remove approximately 1111 W of heat at rated operating conditions.",
+            "quiz": [
+              {
+                "question": "What is the primary objective of electrical machine design?",
+                "options": [
+                  "To maximise machine weight",
+                  "To meet performance requirements economically and reliably",
+                  "To eliminate all electrical losses",
+                  "To use the largest possible conductor"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Machine design aims to achieve specified performance, reliability and safety at an economical cost."
+              },
+              {
+                "question": "Specific magnetic loading is expressed in:",
+                "options": [
+                  "A/m",
+                  "Wb/m²",
+                  "Ohm/m",
+                  "Joule/second"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Specific magnetic loading represents average air-gap flux density and is measured in tesla or Wb/m²."
+              }
+            ]
+          },
+          {
+            "title": "Magnetic and Electric Loading",
+            "content": "Magnetic loading and electric loading are two important quantities used in the preliminary design of electrical machines. They determine the amount of magnetic flux and electrical current that can be accommodated within the machine dimensions.\n\nSpecific magnetic loading, Bav, is the average flux density over the air-gap surface. It is influenced by the magnetic material, air-gap length, cooling conditions and permissible saturation. Excessively high magnetic loading causes saturation, increases magnetising current and can increase iron losses.\n\nSpecific electric loading, ac, is the total ampere-conductors around the armature per metre of armature circumference. It is influenced by conductor size, winding arrangement, current density and available cooling. Higher electric loading increases copper loss because copper loss is proportional to the square of current.\n\nThe selection of these quantities is an optimisation problem. A higher magnetic loading can reduce machine dimensions but may increase iron losses. A higher electric loading can reduce the required active material but may increase copper losses and temperature rise.\n\nThe final values are selected based on machine type, rating, speed, cooling method, insulation system and operating duty.",
+            "keyPoints": [
+              "Bav represents average air-gap flux density.",
+              "ac represents ampere-conductors per metre of armature circumference.",
+              "High magnetic loading may cause core saturation.",
+              "High electric loading increases conductor losses and heating.",
+              "Loading values influence machine size and cost."
+            ],
+            "exampleCode": "Assume:\nTotal armature ampere-conductors = 24000\nArmature diameter D = 0.30 m\n\nSpecific electric loading:\nac = Total ampere-conductors / (π × D)\nac = 24000 / (3.1416 × 0.30)\nac ≈ 25464 A-conductors/m\n\nIf the average air-gap flux density is 0.55 T:\nBav = 0.55 Wb/m²\n\nThese values are preliminary design parameters and must be checked against thermal and magnetic limits.",
+            "quiz": [
+              {
+                "question": "Increasing specific electric loading generally increases:",
+                "options": [
+                  "Copper losses",
+                  "Insulation resistance",
+                  "Core permeability",
+                  "Supply frequency"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Higher electric loading generally requires greater current or conductor utilisation, increasing copper losses and heating."
+              },
+              {
+                "question": "Excessive magnetic loading can cause:",
+                "options": [
+                  "Magnetic saturation",
+                  "Zero core loss",
+                  "Zero magnetising current",
+                  "Infinite efficiency"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Magnetic material has a finite saturation limit. Excessive flux density increases magnetising requirements and losses."
+              }
+            ]
+          },
+          {
+            "title": "Insulation and Temperature Limitations",
+            "content": "Insulation is essential for separating conductors from one another and from the machine core or frame. It prevents short circuits, leakage currents and electrical breakdown. The insulation system must withstand operating voltage, transient overvoltage, temperature, moisture, vibration and mechanical stress.\n\nTemperature is one of the most important factors affecting insulation life. Excessive operating temperature accelerates thermal ageing and can cause insulation deterioration. The permissible temperature depends on the insulation system and applicable standards.\n\nCommon thermal classes include Class A, E, B, F and H. Their traditional class temperatures are 105°C, 120°C, 130°C, 155°C and 180°C respectively. These values describe thermal classes and should not be interpreted as an automatic permissible temperature rise above ambient. Actual design limits depend on the applicable standard, ambient temperature, hot-spot allowance and measurement method.\n\nMachine losses are converted into heat. Copper losses occur in windings, while iron losses occur in the magnetic core. Mechanical friction, windage and stray-load losses also contribute to heating. Cooling systems transfer this heat to the surrounding environment.\n\nThermal design considers winding temperature, core temperature, cooling-air or oil flow, ventilation passages and heat-transfer surfaces. Proper insulation and cooling improve machine reliability and service life.",
+            "keyPoints": [
+              "Insulation prevents electrical contact between conductors and grounded parts.",
+              "Temperature strongly influences insulation ageing.",
+              "Class A: 105°C; Class E: 120°C; Class B: 130°C.",
+              "Class F: 155°C; Class H: 180°C.",
+              "Copper losses and iron losses contribute to heating.",
+              "Permissible temperature rise depends on standards and cooling conditions."
+            ],
+            "exampleCode": "COMMON INSULATION THERMAL CLASSES\nClass A = 105 °C\nClass E = 120 °C\nClass B = 130 °C\nClass F = 155 °C\nClass H = 180 °C\n\nExample thermal check:\nAmbient temperature = 40 °C\nMeasured winding temperature = 125 °C\nTemperature rise = 125 - 40\nTemperature rise = 85 °C\n\nThe measured temperature must be compared with the applicable standard and the insulation system's permissible limits.",
+            "quiz": [
+              {
+                "question": "What is the thermal class temperature associated with Class F insulation?",
+                "options": [
+                  "105°C",
+                  "130°C",
+                  "155°C",
+                  "180°C"
+                ],
+                "correctAnswer": 2,
+                "explanation": "Class F has a traditional thermal class temperature of 155°C."
+              },
+              {
+                "question": "Which factor strongly affects the service life of electrical insulation?",
+                "options": [
+                  "Ambient light",
+                  "Operating temperature",
+                  "Machine colour",
+                  "Shaft length alone"
+                ],
+                "correctAnswer": 1,
+                "explanation": "High operating temperature accelerates insulation ageing and reduces service life."
+              }
+            ]
+          },
+          {
+            "title": "Output Equation of Electrical Machines",
+            "content": "The output equation establishes a relationship between the rating of an electrical machine, its main dimensions, speed and specific loadings. It is used during preliminary design to estimate the active volume required for a given output.\n\nFor a typical rotating AC machine, the output equation is expressed as Q = Co D² L ns, where Q is the apparent output in kVA, D is the armature or air-gap diameter in metres, L is the effective core length in metres, ns is synchronous speed in revolutions per second and Co is the output coefficient.\n\nThe output coefficient depends on the winding factor, magnetic loading and specific electric loading. A commonly used form is Co = 11 Kw Bav ac × 10^-3, with units and numerical constants dependent on the chosen convention.\n\nThe product D²L represents the principal active volume parameter. For a specified output and loading, increasing speed reduces the required D²L. This explains why high-speed machines can achieve high power ratings with relatively compact active dimensions.\n\nThe output equation is a starting point, not a complete design. The selected dimensions must also satisfy winding space, insulation, cooling, mechanical strength, efficiency and manufacturing constraints.",
+            "keyPoints": [
+              "Q = Co D² L ns is a common AC machine output equation.",
+              "D is the air-gap diameter in metres.",
+              "L is the effective core length in metres.",
+              "ns is synchronous speed in revolutions per second.",
+              "Co depends on winding factor and specific loadings.",
+              "D²L indicates the active volume requirement."
+            ],
+            "exampleCode": "Given:\nQ = 20 kVA\nns = 25 revolutions/second\nKw = 0.955\nBav = 0.45 T\nac = 25000 A-conductors/m\n\nCo = 11 × Kw × Bav × ac × 10^-3\nCo = 11 × 0.955 × 0.45 × 25000 × 10^-3\nCo ≈ 118.22\n\nD²L = Q / (Co × ns)\nD²L = 20 / (118.22 × 25)\nD²L ≈ 0.00677 m³\n\nThe result is a preliminary active-dimension estimate. Final dimensions require further design checks.",
+            "quiz": [
+              {
+                "question": "Which expression represents the common AC machine output equation?",
+                "options": [
+                  "Q = Co D² L ns",
+                  "Q = IR",
+                  "Q = V²/R",
+                  "Q = D/L"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The output equation relates apparent output to the main dimensions and synchronous speed."
+              },
+              {
+                "question": "For a fixed output coefficient and output, increasing synchronous speed causes D²L to:",
+                "options": [
+                  "Increase",
+                  "Decrease",
+                  "Remain infinite",
+                  "Become zero in every case"
+                ],
+                "correctAnswer": 1,
+                "explanation": "D²L = Q/(Co × ns), so a higher speed reduces the required active volume parameter."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Transformer Design",
+        "description": "Transformer output equation, magnetic core design, winding calculations, insulation and cooling",
+        "pages": [
+          {
+            "title": "Transformer Design Requirements",
+            "content": "Transformer design involves determining the core dimensions, winding turns, conductor sizes, insulation clearances, cooling arrangement and tank construction needed to transfer electrical power between circuits at different voltage levels.\n\nThe major design inputs are rated kVA, primary voltage, secondary voltage, frequency, number of phases, winding connection, impedance, temperature rise and cooling method. The designer must also consider voltage regulation, efficiency, short-circuit withstand capability and dielectric strength.\n\nThe transformer core provides a low-reluctance path for alternating magnetic flux. The windings produce the required voltage transformation through electromagnetic induction. Insulation separates the windings from one another and from the core.\n\nCore-type and shell-type are the two major construction arrangements. In a core-type transformer, windings surround a substantial portion of the core limbs. In a shell-type transformer, the core surrounds a substantial portion of the windings.\n\nThe choice depends on rating, voltage, mechanical requirements, manufacturing practices and application. The design must ensure that the transformer operates without excessive saturation, overheating or insulation stress.",
+            "keyPoints": [
+              "Transformer rating is normally specified in kVA.",
+              "The core provides a low-reluctance magnetic path.",
+              "Windings provide primary and secondary voltage transformation.",
+              "Core-type and shell-type are common construction arrangements.",
+              "Design must satisfy electrical, thermal and mechanical requirements."
+            ],
+            "exampleCode": "TRANSFORMER DESIGN DATA\nRating = 100 kVA\nPrimary voltage = 11000 V\nSecondary voltage = 415 V\nFrequency = 50 Hz\nPhases = 3\nCooling = ONAN\n\nDESIGN CHECKS\n1. Calculate phase voltages based on connection.\n2. Calculate rated winding currents.\n3. Select permissible flux density.\n4. Determine volts per turn and core area.\n5. Calculate winding turns and conductor areas.\n6. Check insulation and cooling requirements.",
+            "quiz": [
+              {
+                "question": "Transformer rating is generally expressed in:",
+                "options": [
+                  "kW only",
+                  "kVA",
+                  "kWh",
+                  "rpm"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Transformer rating is expressed in kVA because its capacity is limited by voltage and current, not by load power factor."
+              },
+              {
+                "question": "The main function of the transformer core is to:",
+                "options": [
+                  "Store electrical charge",
+                  "Provide a magnetic flux path",
+                  "Generate mechanical torque",
+                  "Control shaft speed"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The magnetic core provides a low-reluctance path for alternating flux linking the windings."
+              }
+            ]
+          },
+          {
+            "title": "Transformer Output Equation",
+            "content": "The transformer output equation relates its kVA rating to frequency, maximum flux density, current density, window space factor, core area and window area. It is used to estimate the dimensions of the core and winding window.\n\nFor a single-phase transformer, a commonly used form is Q = 2.22 f Bm δ Kw Ai Aw × 10^-3 kVA, where f is frequency, Bm is maximum flux density, δ is current density, Kw is window space factor, Ai is net core area and Aw is window area. For a three-phase core-type transformer, a corresponding common form uses a coefficient of approximately 3.33 under the same convention.\n\nThese expressions depend on the precise definitions and units used in the derivation. The designer must use a consistent formula convention rather than mixing constants or units from different references.\n\nThe induced voltage equation is E = 4.44 f Φm T for sinusoidal flux. Since Φm = Bm Ai, the voltage per turn is Et = 4.44 f Bm Ai. Therefore, the net core area can be estimated once volts per turn and maximum flux density are selected.\n\nThe window area must accommodate the primary and secondary conductors, insulation, cooling ducts and clearances. Window space factor represents the proportion of the window area occupied by conductors.",
+            "keyPoints": [
+              "Transformer output depends on frequency, flux density and winding space.",
+              "Single-phase output equation commonly uses a coefficient of 2.22.",
+              "Three-phase core-type form commonly uses a coefficient of 3.33.",
+              "E = 4.44 f Φm T for sinusoidal flux.",
+              "Et = 4.44 f Bm Ai.",
+              "Window space factor accounts for conductor occupation of the window."
+            ],
+            "exampleCode": "Given:\nTransformer rating = 100 kVA\nEmpirical constant K = 0.45\nBm = 1.5 T\nFrequency = 50 Hz\n\nEstimated volts per turn:\nEt = K × √Q\nEt = 0.45 × √100\nEt = 4.5 V/turn\n\nNet core area:\nAi = Et / (4.44 × f × Bm)\nAi = 4.5 / (4.44 × 50 × 1.5)\nAi ≈ 0.01351 m²\n\nThis is an illustrative preliminary estimate. The empirical constant must be appropriate to the rating convention and transformer design.",
+            "quiz": [
+              {
+                "question": "The transformer emf equation for sinusoidal flux is:",
+                "options": [
+                  "E = 2πfL",
+                  "E = 4.44 f Φm T",
+                  "E = IR",
+                  "E = V/I"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The RMS induced emf for sinusoidal flux is E = 4.44 f Φm T."
+              },
+              {
+                "question": "Window space factor represents:",
+                "options": [
+                  "Core weight",
+                  "Fraction of window occupied by conductors",
+                  "Oil volume",
+                  "Transformer efficiency"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The window space factor indicates the fraction of the window area occupied by winding conductors."
+              }
+            ]
+          },
+          {
+            "title": "Transformer Core Design and Materials",
+            "content": "The transformer core is designed to carry alternating magnetic flux with low hysteresis and eddy-current losses. Core material selection has a major effect on transformer efficiency, temperature rise and operating cost.\n\nCold-rolled grain-oriented electrical steel, commonly called CRGO steel, is widely used in power-frequency transformer cores. Its magnetic properties are better along the rolling direction, so core laminations are arranged to make effective use of this direction.\n\nThe core is built from thin insulated laminations. Laminating the core increases the electrical resistance between adjacent sheets and reduces circulating eddy currents. Core joints are designed to minimise reluctance and local flux concentration.\n\nThe core cross-section may use stepped or cruciform construction. This approximates a circular shape and allows the winding to fit efficiently around the core. Better space utilisation can reduce the mean length of turn and copper requirement.\n\nThe selected maximum flux density must remain within the acceptable region of the material's magnetisation curve. Excessive flux density increases magnetising current and core loss. Core clamping and mechanical support must also withstand vibration and short-circuit forces.",
+            "keyPoints": [
+              "CRGO steel is commonly used in power transformer cores.",
+              "Grain orientation improves magnetic performance along the rolling direction.",
+              "Thin insulated laminations reduce eddy-current losses.",
+              "Stepped cores improve winding space utilisation.",
+              "Core joints and clamping affect losses and mechanical stability."
+            ],
+            "exampleCode": "CORE DESIGN EXAMPLE\nNet core area = 0.015 m²\nMaximum flux density = 1.5 T\n\nMaximum flux:\nΦm = Bm × Ai\nΦm = 1.5 × 0.015\nΦm = 0.0225 Wb\n\nAt 50 Hz, emf per turn:\nEt = 4.44 × f × Φm\nEt = 4.44 × 50 × 0.0225\nEt = 4.995 V/turn\n\nThe core area and flux density determine the flux and therefore the voltage generated per turn.",
+            "quiz": [
+              {
+                "question": "Why are transformer cores constructed using thin laminations?",
+                "options": [
+                  "To increase eddy-current losses",
+                  "To reduce eddy-current losses",
+                  "To increase winding resistance",
+                  "To eliminate magnetic flux"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Thin insulated laminations restrict circulating eddy currents and reduce associated losses."
+              },
+              {
+                "question": "CRGO steel is preferred because it offers:",
+                "options": [
+                  "High electrical conductivity",
+                  "Good magnetic properties along the rolling direction",
+                  "Zero mechanical strength",
+                  "High winding resistance"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Grain orientation improves magnetic permeability and reduces core losses in the intended flux direction."
+              }
+            ]
+          },
+          {
+            "title": "Transformer Winding Design",
+            "content": "Transformer windings are designed to carry rated current while maintaining acceptable temperature rise, voltage drop and short-circuit strength. The winding turns are calculated from the induced voltage equation and the selected volts per turn.\n\nFor a single-phase transformer, the primary and secondary turns are approximately proportional to their respective voltages. The turns ratio is N1/N2 = V1/V2 for an ideal transformer. Actual design calculations account for winding connection, phase voltage and voltage drops.\n\nConductor cross-section is selected using permissible current density. Current density is the current carried per unit conductor cross-sectional area. A larger conductor reduces resistance and copper loss but requires more window space and material.\n\nLow-voltage windings are commonly placed nearer to the core because the core is normally grounded and the lower voltage winding generally requires less insulation clearance to the core. The high-voltage winding is placed outside the low-voltage winding with suitable inter-winding insulation.\n\nWinding arrangements include cylindrical, helical, disc and layer windings. Selection depends on current, voltage, power rating, cooling and mechanical strength. The windings must withstand thermal expansion and electromagnetic forces during short circuits.",
+            "keyPoints": [
+              "Turns ratio is approximately equal to the voltage ratio.",
+              "Conductor area is selected using current density.",
+              "LV winding is commonly placed nearest to the core.",
+              "HV winding requires suitable insulation from the LV winding and core.",
+              "Winding construction depends on rating, voltage and current."
+            ],
+            "exampleCode": "Given:\nSecondary winding current = 139 A\nSelected current density = 2.5 A/mm²\n\nConductor cross-sectional area:\nA = I / δ\nA = 139 / 2.5\nA = 55.6 mm²\n\nFor a three-phase 100 kVA transformer with 415 V line voltage and star-connected secondary:\nIline = S / (√3 × Vline)\nIline = 100000 / (1.732 × 415)\nIline ≈ 139.1 A\n\nThe conductor area is then selected after considering insulation, cooling, available space and permissible current density.",
+            "quiz": [
+              {
+                "question": "Why is the low-voltage winding commonly placed nearest to the transformer core?",
+                "options": [
+                  "It requires less insulation to the grounded core",
+                  "It produces more flux",
+                  "It has a higher frequency",
+                  "It eliminates copper losses"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The low-voltage winding generally requires less insulation clearance to the grounded core than the high-voltage winding."
+              },
+              {
+                "question": "If current increases while permissible current density remains constant, conductor area must:",
+                "options": [
+                  "Decrease",
+                  "Increase",
+                  "Remain zero",
+                  "Become independent of current"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Conductor area is A = I/δ. For constant current density, greater current requires a larger conductor area."
+              }
+            ]
+          },
+          {
+            "title": "Transformer Cooling and Thermal Design",
+            "content": "Transformer losses generate heat in the core and windings. Thermal design ensures that this heat is transferred to the surrounding environment without exceeding permissible temperature limits.\n\nThe principal transformer losses are core loss and winding copper loss. Core loss includes hysteresis and eddy-current losses. Copper loss is approximately proportional to the square of winding current. Stray losses and dielectric losses also contribute to total heating.\n\nOil-immersed transformers use insulating oil for electrical insulation and heat transfer. Natural oil circulation and natural air circulation are used in ONAN cooling. In ONAF cooling, fans improve heat removal from radiators. OFAF uses forced oil circulation and forced air cooling.\n\nDry-type transformers commonly use air cooling and may use forced ventilation for higher ratings. Cooling ducts, radiator surfaces, oil flow paths and ventilation openings are designed to provide effective heat transfer.\n\nThermal design must consider ambient temperature, loading profile, overload duration, hot-spot temperature and insulation ageing. A transformer that operates continuously above its thermal limits may experience accelerated insulation deterioration and reduced service life.",
+            "keyPoints": [
+              "Core loss includes hysteresis and eddy-current losses.",
+              "Copper loss is approximately proportional to current squared.",
+              "ONAN means Oil Natural Air Natural.",
+              "ONAF means Oil Natural Air Forced.",
+              "OFAF means Oil Forced Air Forced.",
+              "Cooling design controls winding and core temperature."
+            ],
+            "exampleCode": "TRANSFORMER LOSS CALCULATION\nCore loss = 800 W\nFull-load copper loss = 1200 W\n\nTotal full-load loss:\nPtotal = 800 + 1200\nPtotal = 2000 W\n\nAt 75% load, assuming copper loss varies with load squared:\nPcu = (0.75)² × 1200\nPcu = 675 W\n\nTotal loss at 75% load:\nPtotal = 800 + 675\nPtotal = 1475 W\n\nCooling must be capable of removing the heat generated under the specified operating conditions.",
+            "quiz": [
+              {
+                "question": "Which cooling method uses natural oil circulation and natural air circulation?",
+                "options": [
+                  "ONAN",
+                  "OFAF",
+                  "OFWF",
+                  "Forced air only"
+                ],
+                "correctAnswer": 0,
+                "explanation": "ONAN stands for Oil Natural Air Natural."
+              },
+              {
+                "question": "Copper loss at a fraction of rated load x is approximately:",
+                "options": [
+                  "x times full-load copper loss",
+                  "x² times full-load copper loss",
+                  "Independent of load",
+                  "Zero at every load"
+                ],
+                "correctAnswer": 1,
+                "explanation": "Copper loss is proportional to current squared, so it varies approximately with the square of load current."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Rotating Machine Design",
+        "description": "Induction motor and synchronous machine dimensions, air-gap selection, winding design and rotor construction",
+        "pages": [
+          {
+            "title": "Induction Motor Design Fundamentals",
+            "content": "Induction motor design involves determining the stator and rotor dimensions, air-gap length, winding arrangement, slot numbers, conductor sizes and cooling system. The main design objective is to provide the required torque and output with acceptable efficiency, power factor, starting performance and temperature rise.\n\nThe main dimensions are the stator bore diameter and effective core length. These are initially estimated using the output equation and a suitable ratio between core length and pole pitch. The pole pitch is the circumferential distance between adjacent poles measured along the air-gap surface.\n\nThe stator carries the three-phase winding that produces a rotating magnetic field. The rotor receives electromagnetic energy by induction and develops torque. The rotor may be squirrel-cage or wound type.\n\nSlot combinations are selected to reduce undesirable harmonic effects, cogging and crawling. The air gap is kept small enough to reduce magnetising current, while allowing for manufacturing tolerances, shaft deflection, bearing movement and thermal expansion.\n\nThe final design requires electromagnetic, thermal, mechanical and acoustic checks. Rotor strength and balancing are particularly important at higher speeds.",
+            "keyPoints": [
+              "Main dimensions include stator bore diameter and core length.",
+              "The stator winding produces a rotating magnetic field.",
+              "The rotor develops torque through electromagnetic induction.",
+              "Slot selection helps reduce harmonic torque effects.",
+              "Air-gap length affects magnetising current and power factor."
+            ],
+            "exampleCode": "INDUCTION MOTOR DESIGN DATA\nRated output = 15 kW\nSupply frequency = 50 Hz\nPoles = 4\n\nSynchronous speed:\nNs = 120 × f / P\nNs = 120 × 50 / 4\nNs = 1500 rpm\n\nIf rated rotor speed = 1440 rpm:\nSlip = (Ns - N) / Ns\nSlip = (1500 - 1440) / 1500\nSlip = 0.04 = 4%\n\nThe motor's electromagnetic and thermal design must support the required operating torque at this slip.",
+            "quiz": [
+              {
+                "question": "The stator of a three-phase induction motor produces:",
+                "options": [
+                  "A rotating magnetic field",
+                  "A stationary electric charge",
+                  "Mechanical friction",
+                  "DC output voltage"
+                ],
+                "correctAnswer": 0,
+                "explanation": "The three-phase stator winding produces a rotating magnetic field when supplied with three-phase AC."
+              },
+              {
+                "question": "A small air gap in an induction motor generally helps to:",
+                "options": [
+                  "Increase magnetising current",
+                  "Reduce magnetising current",
+                  "Eliminate rotor current",
+                  "Stop torque production"
+                ],
+                "correctAnswer": 1,
+                "explanation": "A smaller air gap reduces the magnetising MMF required to establish the air-gap flux."
+              }
+            ]
+          },
+          {
+            "title": "Air-Gap and Slot Design",
+            "content": "The air gap is the clearance between the stator and rotor. It is necessary for mechanical rotation and prevents physical contact between the two members. Its length has an important influence on machine performance.\n\nA larger air gap increases the reluctance of the magnetic circuit and requires greater magnetising MMF. This generally increases magnetising current and reduces power factor. A smaller air gap improves the magnetic circuit but cannot be selected without considering mechanical tolerances, bearing clearance, rotor eccentricity, vibration and thermal expansion.\n\nStator and rotor slots accommodate windings or rotor bars. Slot shape influences conductor accommodation, leakage reactance, cooling, tooth flux density and mechanical strength. The number of slots and their combination must be selected to avoid harmful magnetic locking and harmonic torque effects.\n\nCogging occurs when stator and rotor teeth tend to align magnetically and may prevent smooth starting. Crawling is a tendency of an induction motor to run at an unusually low speed because of harmonic torque effects.\n\nSlot design also considers tooth width, slot opening, insulation thickness, conductor fill and manufacturing processes. The completed design must maintain adequate tooth strength and acceptable local flux density.",
+            "keyPoints": [
+              "The air gap provides mechanical clearance between stator and rotor.",
+              "An excessively large air gap increases magnetising current.",
+              "Slot geometry affects leakage reactance and cooling.",
+              "Cogging is associated with magnetic locking between teeth.",
+              "Harmonic torque can contribute to crawling."
+            ],
+            "exampleCode": "ILLUSTRATIVE AIR-GAP ESTIMATE\nFor a small motor, an empirical relation may be used during preliminary design:\nlg (mm) = 0.2 + 2√(D × L)\n\nD = 0.20 m\nL = 0.15 m\n\nlg = 0.2 + 2√(0.20 × 0.15)\nlg = 0.2 + 2√0.03\nlg ≈ 0.546 mm\n\nThis is an illustrative empirical estimate only. Actual air-gap design must use a formula appropriate to the motor type and dimensions and must satisfy mechanical clearances.",
+            "quiz": [
+              {
+                "question": "Cogging in an induction motor is mainly associated with:",
+                "options": [
+                  "Magnetic locking between stator and rotor teeth",
+                  "Excessive oil circulation",
+                  "Low ambient temperature",
+                  "High insulation resistance"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Cogging occurs when stator and rotor teeth tend to align magnetically, potentially preventing smooth starting."
+              },
+              {
+                "question": "A larger air gap generally causes:",
+                "options": [
+                  "Lower magnetising MMF",
+                  "Higher magnetising current",
+                  "Zero leakage flux",
+                  "Higher insulation resistance"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The larger magnetic reluctance requires greater magnetising MMF and generally increases magnetising current."
+              }
+            ]
+          },
+          {
+            "title": "Rotor Design and Starting Performance",
+            "content": "The rotor is the rotating part of an induction motor. Its design determines starting behaviour, running slip, torque characteristics, losses and mechanical reliability.\n\nA squirrel-cage rotor consists of conducting bars placed in rotor slots and connected at both ends by end rings. The bars and end rings form a closed conducting path. The rotor bars are commonly skewed to reduce cogging, harmonic effects and magnetic noise.\n\nA wound-rotor induction motor uses a three-phase rotor winding connected to slip rings. External resistance can be inserted into the rotor circuit during starting to improve starting torque and limit starting current. The external resistance is progressively removed as the motor accelerates.\n\nRotor resistance has an important effect on torque-speed characteristics. Increasing rotor resistance shifts the maximum torque point towards higher slip. It can improve starting torque, but additional resistance in the running circuit increases losses and reduces efficiency.\n\nThe rotor must also withstand centrifugal forces, electromagnetic forces and thermal stress. Shaft dimensions, rotor core construction, end-ring strength, balancing and bearing arrangements are included in the mechanical design.",
+            "keyPoints": [
+              "Squirrel-cage rotors use bars connected by end rings.",
+              "Wound rotors use three-phase windings and slip rings.",
+              "External rotor resistance can improve starting performance.",
+              "Increasing rotor resistance shifts maximum torque towards higher slip.",
+              "Rotor bars are often skewed to reduce harmonic effects."
+            ],
+            "exampleCode": "ROTOR SLIP EXAMPLE\nSynchronous speed = 1500 rpm\nRotor speed = 1440 rpm\n\nSlip:\ns = (1500 - 1440) / 1500\ns = 0.04\n\nRotor frequency:\nfr = s × f\nfr = 0.04 × 50\nfr = 2 Hz\n\nAt standstill:\ns = 1\nfr = 50 Hz\n\nRotor frequency decreases as the motor accelerates.",
+            "quiz": [
+              {
+                "question": "What is the function of end rings in a squirrel-cage rotor?",
+                "options": [
+                  "Connect rotor bars electrically",
+                  "Provide external excitation",
+                  "Increase stator voltage",
+                  "Reduce supply frequency"
+                ],
+                "correctAnswer": 0,
+                "explanation": "End rings connect the rotor bars at both ends to form closed conducting paths."
+              },
+              {
+                "question": "Increasing rotor resistance in a wound-rotor motor can:",
+                "options": [
+                  "Improve starting torque",
+                  "Eliminate slip",
+                  "Stop induction",
+                  "Increase synchronous speed"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Additional rotor resistance can improve starting torque by changing the torque-slip characteristic."
+              }
+            ]
+          },
+          {
+            "title": "Synchronous Machine Design",
+            "content": "Synchronous machines operate at a speed determined by supply frequency and number of poles. They are widely used as alternators in generating stations and as synchronous motors in industrial applications.\n\nThe two common rotor constructions are salient-pole and cylindrical-rotor types. Salient-pole machines have projecting poles and are generally used for low- and medium-speed applications such as hydroelectric generators. They typically have a large diameter and relatively short axial length.\n\nCylindrical-rotor machines have a smooth rotor with field windings placed in slots. They are commonly used in high-speed turbo-alternators driven by steam or gas turbines. Their rotor diameter is relatively small and their axial length is relatively large to withstand high peripheral speeds.\n\nThe short-circuit ratio is the ratio of field current required to produce rated voltage on open circuit to the field current required to produce rated armature current under short-circuit conditions. Under consistent test and base conventions, it is approximately the reciprocal of direct-axis synchronous reactance in per unit.\n\nA higher short-circuit ratio is generally associated with lower synchronous reactance and improved voltage regulation and steady-state stability, but it may require a larger air gap and greater machine size. The final design balances electrical performance, mechanical strength, cost and application requirements.",
+            "keyPoints": [
+              "Synchronous speed is Ns = 120f/P.",
+              "Salient-pole machines are common in low-speed hydro applications.",
+              "Cylindrical-rotor machines are common in high-speed turbo-alternators.",
+              "Turbo-alternators use smaller rotor diameters to limit peripheral speed.",
+              "Short-circuit ratio is approximately reciprocal to direct-axis synchronous reactance in per unit."
+            ],
+            "exampleCode": "TURBO-ALTERNATOR SPEED\nFrequency = 50 Hz\nNumber of poles = 2\n\nSynchronous speed:\nNs = 120 × 50 / 2\nNs = 3000 rpm\n\nConvert speed to revolutions per second:\nn = 3000 / 60 = 50 rps\n\nIf the permitted peripheral speed is 175 m/s:\nv = π × D × n\nD = v / (π × n)\nD = 175 / (3.1416 × 50)\nD ≈ 1.114 m\n\nThis simplified estimate illustrates why high-speed rotors require restricted diameters.",
+            "quiz": [
+              {
+                "question": "Which type of synchronous machine is commonly used in high-speed turbo-generators?",
+                "options": [
+                  "Cylindrical rotor",
+                  "Salient-pole rotor only",
+                  "Squirrel-cage rotor",
+                  "Split-phase rotor"
+                ],
+                "correctAnswer": 0,
+                "explanation": "Cylindrical rotors are mechanically suitable for high-speed turbo-alternator applications."
+              },
+              {
+                "question": "A higher short-circuit ratio generally indicates:",
+                "options": [
+                  "Higher synchronous reactance",
+                  "Lower synchronous reactance",
+                  "Zero excitation",
+                  "No magnetic field"
+                ],
+                "correctAnswer": 1,
+                "explanation": "The short-circuit ratio is approximately the reciprocal of direct-axis synchronous reactance in per unit."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      {
+        "question": "What is electrical machine design?",
+        "answer": "Electrical machine design is the process of selecting dimensions, materials, windings, insulation and cooling arrangements to meet specified electrical, mechanical and thermal requirements economically and reliably.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is specific magnetic loading?",
+        "answer": "Specific magnetic loading is the average magnetic flux density over the air-gap surface of a rotating machine. It is commonly represented by Bav and expressed in tesla or Wb/m².",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is specific electric loading?",
+        "answer": "Specific electric loading is the total ampere-conductors distributed around the armature per metre of its circumference. It influences machine output, copper loss and temperature rise.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the significance of the output coefficient?",
+        "answer": "The output coefficient relates machine output to its main dimensions and speed. It incorporates the influence of magnetic loading, electric loading and winding factor under a specified equation convention.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why are higher magnetic and electric loadings not always desirable?",
+        "answer": "Higher loadings can reduce the active dimensions but may increase magnetic saturation, core loss, copper loss, temperature rise and cooling requirements.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why is CRGO steel used in transformer cores?",
+        "answer": "CRGO steel has favourable magnetic properties along its rolling direction, providing high permeability and relatively low core loss when the laminations are correctly oriented.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why are transformer cores laminated?",
+        "answer": "Laminations electrically isolate adjacent sheets and restrict circulating eddy currents, thereby reducing eddy-current losses.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why are stepped transformer cores used?",
+        "answer": "Stepped cores approximate a circular cross-section, allowing better utilisation of the winding space and potentially reducing mean length of turn and copper requirement.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why is the LV winding placed near the transformer core?",
+        "answer": "The core is normally grounded, and the low-voltage winding generally requires less insulation clearance to the core than the high-voltage winding. This arrangement can reduce insulation requirements.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the transformer emf equation?",
+        "answer": "For sinusoidal core flux, the RMS induced emf is E = 4.44 f Φm T, where f is frequency, Φm is maximum flux and T is the number of turns.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is current density in winding design?",
+        "answer": "Current density is the current carried per unit cross-sectional area of a conductor. It is expressed in A/mm² and is used to select conductor dimensions while controlling losses and heating.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the function of transformer cooling?",
+        "answer": "Transformer cooling removes heat generated by core, winding and other losses. It maintains permissible operating temperatures and helps preserve insulation life.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "What is the difference between ONAN and ONAF cooling?",
+        "answer": "ONAN uses natural oil circulation and natural air circulation. ONAF uses natural oil circulation with forced air circulation, generally provided by fans.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why should the air gap of an induction motor be small?",
+        "answer": "A smaller air gap reduces magnetic circuit reluctance and the magnetising MMF required to establish the air-gap flux. This generally reduces magnetising current and improves power factor.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is cogging in an induction motor?",
+        "answer": "Cogging is a magnetic locking condition between stator and rotor teeth that can prevent smooth starting. Appropriate slot combinations and design measures help avoid it.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why are rotor bars skewed in squirrel-cage induction motors?",
+        "answer": "Rotor bar skewing helps reduce cogging, harmonic torque effects and magnetic noise, and can improve smooth operation.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "How does rotor resistance affect induction motor starting torque?",
+        "answer": "Increasing rotor resistance can improve starting torque by shifting the maximum torque point towards higher slip. Excessive resistance during normal operation increases losses and reduces efficiency.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What is the difference between salient-pole and cylindrical-rotor synchronous machines?",
+        "answer": "Salient-pole machines have projecting poles, large diameters and shorter axial lengths and are commonly used at lower speeds. Cylindrical-rotor machines have smooth rotors, smaller diameters and longer axial lengths and are suitable for high-speed turbo-alternators.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why do turbo-alternators have relatively small rotor diameters?",
+        "answer": "At high rotational speeds, centrifugal stress and mechanical strength limit the permissible rotor peripheral speed. A smaller diameter helps keep the peripheral speed within acceptable limits.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "What is the short-circuit ratio of a synchronous machine?",
+        "answer": "It is the ratio of the field current required to produce rated voltage on open circuit to the field current required to produce rated armature current on short circuit. It is approximately the reciprocal of direct-axis synchronous reactance in per unit under consistent conventions.",
+        "difficulty": "advanced"
+      },
+      {
+        "question": "What are the major losses in electrical machines?",
+        "answer": "Major losses include winding copper losses, core hysteresis and eddy-current losses, mechanical friction and windage losses, and additional stray-load losses.",
+        "difficulty": "beginner"
+      },
+      {
+        "question": "Why is thermal analysis important in machine design?",
+        "answer": "Thermal analysis predicts temperature rise in windings, cores and other components. It helps select conductor sizes, insulation systems, ventilation and cooling arrangements to maintain reliable operation.",
+        "difficulty": "advanced"
+      }
+    ]
+  }
+}
