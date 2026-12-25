@@ -145,7 +145,7 @@ const EditProfile = () => {
   const fallbackUrl = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name || 'User')}`
 
   const yearOptions       = Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i)
-  const departmentOptions = ['Computer Science and Engineering','Electronics and Communication Engineering','Electrical and Electronics Engineering','Mechanical Engineering','Civil Engineering','Information Technology','Artificial Intelligence and Machine Learning','Data Science','Internet of Things','Biomedical Engineering','Chemical Engineering','Master of Computer Applications','Bachelor of Technology'].sort()
+  const departmentOptions = ['Computer Science and Engineering','Electronics and Communication Engineering','Electrical and Electronics Engineering','Mechanical Engineering','Civil Engineering','Information Technology','Artificial Intelligence and Machine Learning','Artificial Intelligence and Data Science','Data Science','Internet of Things','Biomedical Engineering','Chemical Engineering','Master of Computer Applications','Bachelor of Technology'].sort()
 
   /* watched values for completion + preview */
   const [wName, wPhone, wCollege, wYear, wDept, wAbout] =
