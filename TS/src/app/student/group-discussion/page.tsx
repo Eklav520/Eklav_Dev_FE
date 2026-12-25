@@ -486,7 +486,7 @@ export default function GroupDiscussionPage() {
             <b className="gd-quota-n">{quota.remaining}</b>
             <div className="gd-quota-t">
               <strong>{quota.access ? 'GDs left' : `Single GD${quota.remaining === 1 ? '' : 's'} left`}</strong>
-              <small>{quota.remaining <= 0 ? 'More open on the 1st' : quota.access ? `of ${total} this month` : 'Use any time'}</small>
+              {!(quota.access && quota.remaining > 0) && <small>{quota.remaining <= 0 ? 'More open on the 1st' : 'Use any time'}</small>}
             </div>
           </div>
         )
