@@ -2,7 +2,8 @@
    and the CAD Design / Machine Simulation workspaces. Designs are saved to the same per-student
    lab-design store as the ECE labs (lab = 'mech-cad' | 'mech-sim'). */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock, FolderOpen, Loader2, Lock, Save, Send, Trash2, Cog, BookOpen, ListOrdered, X, Target, Box, Flame, Drill, LayoutGrid, ListChecks } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock, FolderOpen, Loader2, Lock, Save, Send, Trash2, Cog, BookOpen, ListOrdered, X, Target, Box, Flame, Drill, LayoutGrid, ListChecks, Dumbbell, Award, Users } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useAuthContext } from '@/context/useAuthContext'
 import CadLab, { type CadDoc, type CadHandle } from './CadLab'
 import MachineSimLab, { type SimHandle } from './MachineSimLab'
@@ -49,7 +50,10 @@ function HeroArt() {
   )
 }
 /* ═══════════════════════════ page ═══════════════════════════ */
-const MechVirtualLabs = () => {
+/** practice: My Colleges → Mech Virtual Labs (free practice, saved for the student only).
+    experiments: Intern Projects → Intern Project Mech (each experiment submitted for evaluation). */
+const MechVirtualLabs = ({ mode = 'practice' }: { mode?: 'practice' | 'experiments' }) => {
+  const isExp = mode === 'experiments'
   const { user } = useAuthContext()
   const token = user?.token
   const baseURL = import.meta.env.VITE_API_BASE_URL
@@ -57,7 +61,7 @@ const MechVirtualLabs = () => {
     fetch(`${baseURL}/api/institute/ece-labs${path}`, { ...init, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...(init.headers || {}) } })
       .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok || j.success === false) throw new Error(j.message || 'Something went wrong'); return j }), [baseURL, token])
 
-  const [view, setView] = useState<View>('overview')
+  const [view, setView] = useState<View>(isExp ? 'experiments' : 'overview')
   const [expId, setExpId] = useState<Record<MechLab, string>>({ cad: 'cad-bevel', sim: 'sim-idler', thermal: 'th-fins', cnc: 'cnc-face-turn' })
   const [docs, setDocs] = useState<Record<MechLab, DocState>>({ cad: blankDoc(), sim: blankDoc(), thermal: blankDoc(), cnc: blankDoc() })
   const [wsKey, setWsKey] = useState(0)
@@ -78,17 +82,37 @@ const MechVirtualLabs = () => {
 
   const load = useCallback(() => {
     if (!token) return
-    api('/designs?labs=mech-cad,mech-sim,mech-thermal,mech-cnc').then(j => setDesigns((j.data || []).filter((d: Design) => d.lab in LAB_FROM))).catch(() => setDesigns([]))
+    api(`/designs?labs=mech-cad,mech-sim,mech-thermal,mech-cnc&kind=${isExp ? 'experiment' : 'practice'}`).then(j => setDesigns((j.data || []).filter((d: Design) => d.lab in LAB_FROM))).catch(() => setDesigns([]))
   }, [api, token])
   useEffect(load, [load])
   useEffect(() => { if (!flash) return; const t = setTimeout(() => setFlash(null), 4000); return () => clearTimeout(t) }, [flash])
 
-  const completed = useMemo(() => new Set((designs || []).filter(d => d.status === 'submitted').map(d => d.experimentId)), [designs])
+  // Intern Project Mech: submitted experiments; Mech Virtual Labs: experiments practised (saved at least once)
+  const completed = useMemo(() => new Set((designs || []).filter(d => !isExp || d.status === 'submitted').map(d => d.experimentId)), [designs, isExp])
+  const started = useMemo(() => new Set((designs || []).map(d => d.experimentId)), [designs])
+  const [statusFilter, setStatusFilter] = useState<'all' | 'new' | 'wip' | 'done'>('all')
+  /** Intern Project Mech: each experiment's AI picture (saved in the DB) and how many students submitted it */
+  const [catalog, setCatalog] = useState<Record<string, { image: string; imagePending: boolean; completed: number }>>({})
+  const catalogPolls = useRef(0)
+  const loadCatalog = useCallback(() => {
+    const items = MECH_EXPERIMENTS.map(e => ({ id: e.id, title: e.title, lab: `${LAB_NAME[e.lab]} (mechanical engineering)`, aim: e.aim }))
+    return api('/catalog', { method: 'POST', body: JSON.stringify({ items }) }).then(j => setCatalog(j.data || {})).catch(() => setCatalog(c => ({ ...c })))
+  }, [api])
+  useEffect(() => { if (token && isExp) loadCatalog() }, [token, isExp, loadCatalog])
+  const imagesPending = Object.values(catalog).some(c => c.imagePending)
+  useEffect(() => {
+    if (!isExp || !imagesPending || catalogPolls.current >= 40) return
+    const t = window.setTimeout(() => { catalogPolls.current++; loadCatalog() }, 15000)
+    return () => window.clearTimeout(t)
+  }, [catalog, imagesPending, isExp, loadCatalog])
   const pct = Math.round((completed.size / MECH_EXPERIMENTS.length) * 100)
   const nextUp = MECH_EXPERIMENTS.filter(e => !completed.has(e.id)).slice(0, 3)
 
   const confirmLeave = async () => !dirty || mxConfirm({ title: 'Leave without saving?', message: 'You have unsaved changes in this workspace. If you leave now, they will be lost.', confirmText: 'Leave without saving', cancelText: 'Keep working', tone: 'warn' })
   const openExperiment = async (e: MechExperiment) => {
+    // Intern Project Mech: continue the student's own attempt
+    const mine = isExp ? (designs || []).find(d => d.experimentId === e.id) : undefined
+    if (mine) { openDesign(mine); return }
     if (lab && !(await confirmLeave())) return
     setExpId(x => ({ ...x, [e.lab]: e.id }))
     setDocs(d => ({ ...d, [e.lab]: blankDoc() }))
@@ -107,6 +131,7 @@ const MechVirtualLabs = () => {
     return () => window.removeEventListener('keydown', onKey)
   }, [briefOpen])
   const [expFilter, setExpFilter] = useState<'all' | MechLab>('all')
+  const shownExps = MECH_EXPERIMENTS.filter(e => (expFilter === 'all' || e.lab === expFilter) && (statusFilter === 'all' || (statusFilter === 'done' ? completed.has(e.id) : statusFilter === 'wip' ? started.has(e.id) && !completed.has(e.id) : !started.has(e.id))))
   const switchView = async (v: View) => { if (lab && v !== lab && !(await confirmLeave())) return; setView(v); setDirty(false) }
   const openDesign = async (d: Design) => {
     if (lab && !(await confirmLeave())) return
@@ -133,21 +158,23 @@ const MechVirtualLabs = () => {
     if (!cur.id && !name) { setNameVal(exp.title); setAsk({ submit }); return }
     try {
       setBusy(true)
-      const body = { lab: LAB_OF[lab], name: (name || cur.name).slice(0, 120), experimentId: exp.id, data: snap.data, results: snap.results, status: submit ? 'submitted' : (cur.status || 'draft') }
+      const body = { lab: LAB_OF[lab], name: (name || cur.name).slice(0, 120), experimentId: exp.id, kind: isExp ? 'experiment' : 'practice', data: snap.data, results: snap.results, status: submit && isExp ? 'submitted' : (cur.status || 'draft') }
       const j = cur.id ? await api(`/designs/${cur.id}`, { method: 'PUT', body: JSON.stringify(body) }) : await api('/designs', { method: 'POST', body: JSON.stringify(body) })
       setDocs(d => ({ ...d, [lab]: { id: j.design?._id || cur.id, name: body.name, data: cur.data, status: body.status as 'draft' | 'submitted' } }))
       setDirty(false); setFlash({ ok: true, text: submit ? 'Experiment submitted' : 'Saved' }); load()
     } catch (e) { setFlash({ ok: false, text: (e as Error).message }) } finally { setBusy(false) }
   }
 
-  const TABS: { k: View; label: string; icon: JSX.Element; soon?: boolean }[] = [
+  const TABS: { k: View; label: string; icon: JSX.Element; soon?: boolean }[] = isExp ? [
+    { k: 'experiments', label: 'Experiments', icon: <ListChecks size={16} /> },
+    { k: 'work', label: 'My Submissions', icon: <FolderOpen size={16} /> },
+  ] : [
     { k: 'overview', label: 'Overview', icon: <LayoutGrid size={16} /> },
-    { k: 'experiments', label: 'All Experiments', icon: <ListChecks size={16} /> },
     { k: 'cad', label: 'CAD Lab', icon: <Box size={16} /> },
     { k: 'sim', label: 'Machine Simulation', icon: <Cog size={16} /> },
     { k: 'thermal', label: 'Thermal & CFD', icon: <Flame size={16} /> },
     { k: 'cnc', label: 'Manufacturing', icon: <Drill size={16} /> },
-    { k: 'work', label: 'My Work', icon: <FolderOpen size={16} /> },
+    { k: 'work', label: 'My Practice', icon: <FolderOpen size={16} /> },
   ]
   const MODULES: { k: MechLab; title: string; desc: string; icon: JSX.Element; soon?: boolean }[] = [
     { k: 'cad', title: 'CAD Design Lab', desc: 'Sketch, extrude and revolve parts, design involute gears and build assemblies with drawings.', icon: <Box size={15} /> },
@@ -166,13 +193,19 @@ const MechVirtualLabs = () => {
       <div className="mx-hero">
         <span className="mx-hero-bg" />
         <div className="mx-hero-txt">
-          <span className="mx-eyebrow"><Cog size={12} /> Virtual Labs</span>
-          <h1>Mechanical Engineering <em>Virtual Labs</em></h1>
-          <p className="mx-hero-tag">Design <i>•</i> Simulate <i>•</i> Analyze <i>•</i> Practice <i>•</i> Report</p>
+          <span className="mx-eyebrow"><Cog size={12} /> {isExp ? 'Intern Projects' : 'Virtual Labs'}</span>
+          {isExp ? <h1>Intern Project <em>Mechanical</em></h1> : <h1>Mechanical Engineering <em>Virtual Labs</em></h1>}
+          <p className="mx-hero-tag">{isExp ? <>Design <i>•</i> Simulate <i>•</i> Submit <i>•</i> Get Evaluated</> : <>Design <i>•</i> Simulate <i>•</i> Analyze <i>•</i> Practice</>}</p>
           <div className="mx-hero-stats">
-            <span><b>4</b> live labs</span>
-            <span><b>{MECH_EXPERIMENTS.length}</b> guided experiments</span>
-            <span>Runs in your browser · no installs</span>
+            {isExp ? <>
+              <span><b>{MECH_EXPERIMENTS.length}</b> experiments</span>
+              <span><b>{completed.size}</b> submitted</span>
+              <span><b>{Math.max(0, started.size - completed.size)}</b> in progress</span>
+            </> : <>
+              <span><b>4</b> live labs</span>
+              <span>Practice as often as you like</span>
+              <span>Runs in your browser · no installs</span>
+            </>}
           </div>
         </div>
         <HeroArt />
@@ -187,6 +220,16 @@ const MechVirtualLabs = () => {
           </button>
         ))}
       </nav>
+
+      <div className={`mx-mode-note${isExp ? ' is-exp' : ''}`}>
+        {isExp ? <Award size={18} /> : <Dumbbell size={18} />}
+        <span>{isExp
+          ? <><b>Experiments for evaluation.</b> Open an experiment, complete its checklist and press <b>Submit</b>. Your submissions are listed under My Submissions.</>
+          : <><b>Lab practice.</b> Try any lab and experiment as often as you like; nothing here is submitted or graded.</>}</span>
+        {isExp
+          ? <Link to="/student/mini-projects-mech" className="mx-mode-link">Want to practise first? Mech Virtual Labs <ArrowRight size={14} /></Link>
+          : <Link to="/student/intern-projects-mech" className="mx-mode-link">Submit for evaluation: Intern Project Mech <ArrowRight size={14} /></Link>}
+      </div>
 
       {!lab && flash && <div className={`mx-flash${flash.ok ? ' ok' : ''}`}>{flash.ok ? <CheckCircle2 size={15} /> : '⚠'} {flash.text}</div>}
 
@@ -213,7 +256,7 @@ const MechVirtualLabs = () => {
               <div className="mx-prog-in">
                 <div className="mx-ring" style={{ background: `conic-gradient(#22c55e ${pct * 3.6}deg, #e2e8f0 0)` }}><span>{pct}%</span></div>
                 <div>
-                  <b>{completed.size} / {MECH_EXPERIMENTS.length} experiments submitted</b>
+                  <b>{completed.size} / {MECH_EXPERIMENTS.length} experiments practised</b>
                   <p>Mechanical Engineering</p>
                   <div className="mx-prog-split">
                     {LABS.map(l => <span key={l}>{LAB_SHORT[l]} {MECH_EXPERIMENTS.filter(e => e.lab === l && completed.has(e.id)).length}/{MECH_EXPERIMENTS.filter(e => e.lab === l).length}</span>)}
@@ -222,12 +265,12 @@ const MechVirtualLabs = () => {
               </div>
             </div>
             <div className="mx-card">
-              <div className="mx-sub">{nextUp.length ? 'Up next' : 'All experiments submitted 🎉'}</div>
+              <div className="mx-sub">{nextUp.length ? 'Try next' : 'All experiments practised 🎉'}</div>
               {nextUp.map(e => (
                 <div key={e.id} className="mx-next">
                   <span className="ic"><LabIcon lab={e.lab} /></span>
                   <div><b>{e.title}</b><small>{LAB_NAME[e.lab]} · {e.level} · <Clock size={10} /> {e.minutes} min</small></div>
-                  <button className="mx-btn ghost sm" onClick={() => openExperiment(e)}>Start</button>
+                  <button className="mx-btn ghost sm" onClick={() => openExperiment(e)}>Practice</button>
                 </div>
               ))}
             </div>
@@ -239,7 +282,6 @@ const MechVirtualLabs = () => {
       {view === 'experiments' && (
         <>
           <div className="mx-sec-h">
-            <h2>All Experiments</h2>
             <div className="mx-chips">
               {(['all', ...LABS] as const).map(k => {
                 const n = k === 'all' ? MECH_EXPERIMENTS.length : MECH_EXPERIMENTS.filter(e => e.lab === k).length
@@ -247,16 +289,34 @@ const MechVirtualLabs = () => {
               })}
             </div>
           </div>
-          <div className="mx-exps">
-            {MECH_EXPERIMENTS.filter(e => expFilter === 'all' || e.lab === expFilter).map(e => (
-              <button key={e.id} className="mx-exp" onClick={() => openExperiment(e)}>
-                <span className={`lab ${e.lab}`}>{LAB_SHORT[e.lab]}</span>
-                {completed.has(e.id) && <span className="done"><CheckCircle2 size={13} /> Submitted</span>}
-                <b>{e.title}</b>
-                <p>{e.aim}</p>
-                <small>{e.level} · {e.minutes} min</small>
-              </button>
-            ))}
+          <div className="mx-ip-head">
+            <b>All Experiments</b><small>{shownExps.length}</small>
+            <select value={statusFilter} onChange={e => setStatusFilter(e.target.value as typeof statusFilter)} aria-label="Filter by status">
+              <option value="all">All statuses</option><option value="new">Not started</option><option value="wip">In progress</option><option value="done">Submitted</option>
+            </select>
+          </div>
+          <div className="mx-ip-list">
+            {shownExps.map(e => {
+              const info = catalog[e.id]
+              const st = completed.has(e.id) ? 'done' : started.has(e.id) ? 'wip' : 'new'
+              return (
+                <div key={e.id} className="mx-ip-card" role="button" tabIndex={0} onClick={() => openExperiment(e)} onKeyDown={k => { if (k.key === 'Enter') openExperiment(e) }}>
+                  <MxThumb src={info?.image ? `${baseURL}${info.image}` : ''} pending={!!info?.imagePending} lab={e.lab} />
+                  <div className="mx-ip-main">
+                    <h4>{e.title}</h4>
+                    <div className="mx-ip-tags"><span className={`mx-ip-tag ${e.lab}`}>{LAB_NAME[e.lab]}</span><span className={`mx-ip-tag lv ${e.level.toLowerCase()}`}>{e.level}</span></div>
+                    <p>{e.aim}</p>
+                    <div className="mx-ip-done"><Users size={13} /> {info?.completed ? <><b>{info.completed}</b> {info.completed === 1 ? 'student' : 'students'} submitted</> : 'No one has submitted this yet'}</div>
+                  </div>
+                  <div className="mx-ip-col"><Clock size={16} /><div><small>Duration</small><b>{e.minutes} min</b></div></div>
+                  <div className="mx-ip-col"><Award size={16} /><div><small>Status</small><b className={`mx-ip-st ${st}`}>{st === 'done' ? 'Submitted' : st === 'wip' ? 'In progress' : 'Not started'}</b></div></div>
+                  <div className="mx-ip-act">
+                    <button className={`mx-btn${st === 'done' ? ' ghost' : ''}`} onClick={k => { k.stopPropagation(); openExperiment(e) }}>{st === 'done' ? 'View Experiment' : st === 'wip' ? 'Continue' : 'Start Experiment'} <ArrowRight size={14} /></button>
+                  </div>
+                </div>
+              )
+            })}
+            {!shownExps.length && <div className="mx-blank">No experiments match this filter.</div>}
           </div>
         </>
       )}
@@ -266,7 +326,7 @@ const MechVirtualLabs = () => {
         <div className="mx-full" role="dialog" aria-label={LAB_NAME[lab]}>
           <div className="mx-expbar">
             <div className="mx-expbar-l">
-              <button className="mx-back" onClick={() => switchView('overview')} title="Back to all labs"><ArrowLeft size={15} /> All labs</button>
+              <button className="mx-back" onClick={() => switchView(isExp ? 'experiments' : 'overview')} title={isExp ? 'Back to the experiments' : 'Back to all labs'}><ArrowLeft size={15} /> {isExp ? 'Experiments' : 'All labs'}</button>
               <span className="mx-labname"><span className="mx-labico"><LabIcon lab={lab} /></span>{LAB_NAME[lab]}</span>
               <label className="mx-exp-pick">Experiment:
                 <select value={exp.id} onChange={e => { const x = mechExp(e.target.value); if (x) openExperiment(x) }}>
@@ -278,7 +338,7 @@ const MechVirtualLabs = () => {
             </div>
             <div className="mx-acts">
               <button className="mx-btn ghost" onClick={() => save(false)} disabled={busy}>{busy ? <Loader2 size={14} className="spin" /> : <Save size={14} />} Save</button>
-              <button className="mx-btn" onClick={() => save(true)} disabled={busy}><Send size={14} /> Submit</button>
+              {isExp && <button className="mx-btn" onClick={() => save(true)} disabled={busy}><Send size={14} /> Submit</button>}
             </div>
           </div>
           <div className="mx-full-body">
@@ -320,10 +380,10 @@ const MechVirtualLabs = () => {
       {/* ── my work ── */}
       {view === 'work' && (
         <div className="mx-card">
-          <div className="mx-sub">My saved designs & submissions</div>
+          <div className="mx-sub">{isExp ? 'My experiments & submissions' : 'My saved practice'}</div>
           {designs === null ? <div className="mx-blank"><Loader2 className="spin" size={18} /> Loading…</div>
             : designs.length ? <WorkTable designs={designs} onOpen={openDesign} onDelete={remove} />
-              : <div className="mx-blank">Nothing saved yet. Open an experiment and press Save.</div>}
+              : <div className="mx-blank">{isExp ? 'Nothing yet. Open an experiment, then press Save or Submit.' : 'Nothing saved yet. Open a lab and press Save.'}</div>}
         </div>
       )}
 
@@ -341,6 +401,13 @@ const MechVirtualLabs = () => {
   )
 }
 export default MechVirtualLabs
+
+/* Intern Project Mech card picture: the AI photo from the DB, or the lab icon (pulsing while the photo is being made) */
+function MxThumb({ src, pending, lab }: { src: string; pending: boolean; lab: MechLab }) {
+  const [broken, setBroken] = useState(false)
+  if (src && !broken) return <img className="mx-ip-img" src={src} alt="" width={132} height={99} loading="lazy" decoding="async" crossOrigin="anonymous" onError={() => setBroken(true)} />
+  return <span className={`mx-ip-img is-icon ${lab}${pending ? ' is-pending' : ''}`}><LabIcon lab={lab} size={30} /></span>
+}
 
 function WorkTable({ designs, onOpen, onDelete }: { designs: Design[]; onOpen: (d: Design) => void; onDelete: (d: Design) => void }) {
   return (

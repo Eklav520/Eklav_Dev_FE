@@ -709,7 +709,8 @@ const VerticalMenu = ({
     if (!isMainDomain && batchAllowed) {
       items = items
         .filter(i => batchAllowed.includes(i.key) && (i.key !== 'miniProjects' || batchAllowed.includes('myColleges')))
-        .map(i => i.children ? { ...i, children: i.children.filter(c => batchAllowed.includes(c.key)) } : i)
+        // Intern Projects (CSE / ECE) is switched on and off as a whole, not per child
+        .map(i => i.children && i.key !== 'miniProjects' ? { ...i, children: i.children.filter(c => batchAllowed.includes(c.key)) } : i)
         .filter(i => !i.children || i.children.length > 0)
     } else {
       if (!isMainDomain && allowedNavKeys?.length) items = items.filter(i => allowedNavKeys.includes(i.key === 'miniProjects' ? 'myColleges' : i.key))

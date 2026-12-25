@@ -1045,7 +1045,29 @@ export const STUDENT_MENU_ITEMS: MenuItemType[] = [
     key: 'miniProjects',
     label: 'Intern Projects',
     icon: BsFolderCheck,
-    url: '/student/mini-projects',
+    children: [
+      {
+        key: 'internProjectsCse',
+        label: 'Intern Project CSE',
+        icon: BsFolderCheck,
+        url: '/student/mini-projects',
+        parentKey: 'miniProjects',
+      },
+      {
+        key: 'internProjectsEce',
+        label: 'Intern Project ECE',
+        icon: BsCpu,
+        url: '/student/intern-projects-ece',
+        parentKey: 'miniProjects',
+      },
+      {
+        key: 'internProjectsMech',
+        label: 'Intern Project Mech',
+        icon: BsGearWideConnected,
+        url: '/student/intern-projects-mech',
+        parentKey: 'miniProjects',
+      },
+    ],
   },
 
   {

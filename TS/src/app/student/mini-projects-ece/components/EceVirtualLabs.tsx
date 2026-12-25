@@ -4,8 +4,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   Cpu, RadioTower, AudioWaveform, CircuitBoard, Cloud, Microchip, Layers, FlaskConical, History, BookOpen, Sparkles,
-  Save, Send, FilePlus, X, Search, ListChecks, FileText, UploadCloud, ArrowRight, ArrowLeft, Clock, CheckCircle2, Trash2, FolderOpen, Loader2, Lightbulb, AlertCircle, Lock, Maximize2, Minimize2, PanelsTopLeft,
+  Save, Send, FilePlus, X, Search, ListChecks, FileText, ArrowRight, ArrowLeft, Clock, CheckCircle2, Trash2, FolderOpen, Loader2, Lightbulb, AlertCircle, Lock, Maximize2, Minimize2, PanelsTopLeft, Dumbbell, Award, Users,
 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useAuthContext } from '@/context/useAuthContext'
 import EceStyles from './EceStyles'
 import EceModuleArt from './EceModuleArt'
@@ -34,12 +35,12 @@ const LABS: { id: LabId; label: string; card: string; sub: string; Icon: typeof 
   { id: 'iot', label: 'IoT Lab', card: 'IoT Lab', sub: 'ESP32, sensors, MQTT & cloud', Icon: Cloud, color: '#38bdf8', edge: '#14b8a6' },
   { id: 'vlsi', label: 'VLSI / HDL Lab', card: 'VLSI / HDL Lab', sub: 'Verilog, simulation & synthesis', Icon: Microchip, color: '#c084fc', edge: '#a855f7' },
 ]
-const FLOW: { Icon: typeof Cpu; title: string; text: string }[] = [
+const PRACTICE_FLOW: { Icon: typeof Cpu; title: string; text: string }[] = [
   { Icon: ListChecks, title: 'Select Lab', text: 'Circuit / Communication / Signal / Embedded / VLSI' },
-  { Icon: BookOpen, title: 'Choose Experiment', text: 'e.g. RC filter, AM modulation, FIR filter, counter' },
+  { Icon: BookOpen, title: 'Pick a Setup', text: 'e.g. RC filter, AM modulation, FIR filter, counter' },
   { Icon: FlaskConical, title: 'Simulate & Analyze', text: 'Build the circuit or set parameters, run and observe' },
-  { Icon: FileText, title: 'Record Results', text: 'Waveforms, readings and observations are captured' },
-  { Icon: UploadCloud, title: 'Submit Experiment', text: 'Submit your work with results for evaluation' },
+  { Icon: FileText, title: 'Check Results', text: 'Waveforms, readings and observations' },
+  { Icon: Save, title: 'Save Practice', text: 'Keep your design in My Practice and try again any time' },
 ]
 const labOf = (id: string) => LABS.find(l => l.id === id) || LABS[0]
 const WS_TITLE: Record<SaveLab, string> = { circuit: 'Circuit Simulation Workspace', vlsi: 'VLSI / HDL Workspace', comm: 'Communication Lab Workspace', dsp: 'Signal Processing Workspace', embedded: 'Embedded Systems Workspace', iot: 'IoT Lab Workspace' }
@@ -258,6 +259,13 @@ const freshDoc = (lab: SaveLab): Doc => {
   if (lab === 'vlsi') { const e = HDL_EXPERIMENTS[0]; return { data: e.params(), experimentId: e.id, name: e.title } }
   return { data: lab === 'circuit' ? emptyCircuit('analog') : emptyCircuit('digital') }
 }
+/** the experiment's blocks / parts / devices removed, so the student builds the setup (HDL keeps its starting code) */
+const emptyData = (l: SaveLab, d: any): Doc['data'] =>
+  l === 'circuit' ? emptyCircuit('analog') : l === 'vlsi' && !isHdl(d) ? emptyCircuit('digital')
+    : l === 'comm' || l === 'dsp' ? { ...d, graph: { blocks: [], wires: [], ...(l === 'dsp' ? { fs: d.graph?.fs ?? 8000 } : {}) }, obs: {} }
+      : l === 'iot' || l === 'embedded' ? { ...d, devs: [], obs: {} } : d
+/** in ECE Virtual Labs (practice) the guide does not talk about submitting */
+const practiceText = (p: string) => p.replace(/[;,.]? ?Submit Experiment sends it to your faculty\.?/, '.').replace(/ and submit the experiment with its report\./, '.').replace(/,? open the Report tab and submit the experiment\./, ', open the Report tab to see your lab report.').replace(/\.\.$/, '.')
 const fmtDate = (d: string) => new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
 const GUIDE: Record<SaveLab | 'vlsiOld', { title: string; points: string[] }> = {
@@ -272,7 +280,10 @@ const GUIDE: Record<SaveLab | 'vlsiOld', { title: string; points: string[] }> = 
 
 /* ─────────────────────────── page ─────────────────────────── */
 
-const EceVirtualLabs = () => {
+/** practice: My Colleges → ECE Virtual Labs (free practice, saved for the student only).
+    experiments: Intern Projects → Intern Project ECE (each experiment built from an empty canvas and submitted for evaluation). */
+const EceVirtualLabs = ({ mode = 'practice' }: { mode?: 'practice' | 'experiments' }) => {
+  const exp = mode === 'experiments'
   const { user } = useAuthContext()
   const token = user?.token
   const baseURL = import.meta.env.VITE_API_BASE_URL
@@ -280,7 +291,7 @@ const EceVirtualLabs = () => {
     fetch(`${baseURL}/api/institute/ece-labs${path}`, { ...init, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...(init.headers || {}) } })
       .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok || j.success === false) throw new Error(j.message || 'Something went wrong'); return j }), [baseURL, token])
 
-  const [tab, setTab] = useState<'workspaces' | 'experiments' | 'activities'>('workspaces')
+  const [tab, setTab] = useState<'workspaces' | 'experiments' | 'activities'>(exp ? 'experiments' : 'workspaces')
   const [lab, setLab] = useState<SaveLab>('circuit')
   const [docs, setDocs] = useState<Record<SaveLab, Doc>>(() => ({ circuit: freshDoc('circuit'), vlsi: freshDoc('vlsi'), comm: freshDoc('comm'), dsp: freshDoc('dsp'), embedded: freshDoc('embedded'), iot: freshDoc('iot') }))
   const [wsKey, setWsKey] = useState(0)
@@ -293,6 +304,10 @@ const EceVirtualLabs = () => {
   const [designs, setDesigns] = useState<Design[] | null>(null)
   const [expFilter, setExpFilter] = useState<'all' | SaveLab>('all')
   const [expQuery, setExpQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState<'all' | 'new' | 'wip' | 'done'>('all')
+  /** Intern Project ECE: each experiment's AI picture (saved in the DB) and how many students submitted it */
+  const [catalog, setCatalog] = useState<Record<string, { image: string; imagePending: boolean; completed: number }>>({})
+  const catalogPolls = useRef(0)
   const [briefOpen, setBriefOpen] = useState(false)
   const [labOpen, setLabOpen] = useState(false)
   const [isFull, setIsFull] = useState(false)
@@ -315,7 +330,19 @@ const EceVirtualLabs = () => {
   const experiment = findExperiment(doc.experimentId)
   const hdl = lab === 'vlsi' && isHdl(doc.data)
 
-  const loadDesigns = useCallback(() => { api('/designs').then(j => setDesigns(j.data || [])).catch(e => { setDesigns([]); say(false, e.message) }) }, [api])
+  const loadDesigns = useCallback(() => { api(`/designs?kind=${exp ? 'experiment' : 'practice'}`).then(j => setDesigns(j.data || [])).catch(e => { setDesigns([]); say(false, e.message) }) }, [api])
+  const loadCatalog = useCallback(() => {
+    const items = ALL_EXPERIMENTS.map(e => ({ id: e.id, title: e.title, lab: labOf(expLab(e)).label, aim: e.aim }))
+    return api('/catalog', { method: 'POST', body: JSON.stringify({ items }) }).then(j => setCatalog(j.data || {})).catch(() => setCatalog(c => ({ ...c })))
+  }, [api])
+  useEffect(() => { if (token && exp) loadCatalog() }, [token, exp, loadCatalog])
+  // pictures still being made: look again every 15 s, for at most 10 minutes
+  const imagesPending = Object.values(catalog).some(c => c.imagePending)
+  useEffect(() => {
+    if (!exp || !imagesPending || labOpen || catalogPolls.current >= 40) return
+    const t = window.setTimeout(() => { catalogPolls.current++; loadCatalog() }, 15000)
+    return () => window.clearTimeout(t)
+  }, [catalog, imagesPending, labOpen, exp, loadCatalog])
   useEffect(() => { if (token && (tab === 'activities' || designs === null)) loadDesigns() }, [tab, token]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const setDoc = (l: SaveLab, d: Doc) => setDocs(x => ({ ...x, [l]: d }))
@@ -336,8 +363,18 @@ const EceVirtualLabs = () => {
 
   const startExperiment = (e: AnyExperiment) => {
     const l = expLab(e)
+    const data = 'circuit' in e ? e.circuit() : 'params' in e ? e.params() : embParams(e)
+    if (exp) {
+      // Intern Project ECE: continue the student's own attempt, or start it on an empty canvas
+      const mine = (designs || []).find(d => d.experimentId === e.id)
+      if (mine) { openDesign(mine); return }
+      if (!confirmLeave(l)) return
+      openDoc(l, { data: emptyData(l, data), experimentId: e.id, name: e.title })
+      say(true, `Build the ${e.title} setup yourself from the procedure, run it, fill the observations and press Submit Experiment.`)
+      return
+    }
     if (!confirmLeave(l)) return
-    openDoc(l, { data: 'circuit' in e ? e.circuit() : 'params' in e ? e.params() : embParams(e), experimentId: e.id, name: e.title })
+    openDoc(l, { data, experimentId: e.id, name: e.title })
   }
   /** New: an unsaved design for the experiment that is open (or the lab's first one) with an empty canvas, so the
       student builds the setup; Reference setup / Reference wiring loads the experiment's wiring again */
@@ -347,7 +384,8 @@ const EceVirtualLabs = () => {
     const base: Doc = cur ? { data: 'circuit' in cur ? cur.circuit() : 'params' in cur ? cur.params() : embParams(cur), experimentId: cur.id, name: cur.title } : freshDoc(lab)
     const d = base.data as any
     let data: Doc['data'] = base.data, msg = 'New design started on an empty canvas.'
-    if (lab === 'circuit' || (lab === 'vlsi' && !isHdl(d))) { data = lab === 'circuit' ? emptyCircuit('analog') : emptyCircuit('digital'); base.experimentId = undefined; base.name = undefined; msg = 'New design started: empty canvas (free design). Pick an experiment above to load a ready-wired circuit.' }
+    if ((lab === 'circuit' || (lab === 'vlsi' && !isHdl(d))) && exp && cur) { data = emptyData(lab, d); msg = `New attempt for ${base.name}: the canvas is empty. Build the circuit from the procedure.` }
+    else if (lab === 'circuit' || (lab === 'vlsi' && !isHdl(d))) { data = lab === 'circuit' ? emptyCircuit('analog') : emptyCircuit('digital'); base.experimentId = undefined; base.name = undefined; msg = 'New design started: empty canvas (free design). Pick an experiment above to load a ready-wired circuit.' }
     else if (lab === 'comm' || lab === 'dsp') { data = { ...d, graph: { blocks: [], wires: [], ...(lab === 'dsp' ? { fs: d.graph?.fs ?? 8000 } : {}) }, obs: {} }; msg = `New design for ${base.name}: the canvas is empty. Build the setup from the Components Library, or press Reference setup.` }
     else if (lab === 'iot' || lab === 'embedded') { data = { ...d, devs: [], obs: {} }; msg = `New design for ${base.name}: the board is empty. Add the devices yourself, or press Reference wiring.` }
     else msg = `New design for ${base.name}: the design and testbench are back to the starting code.`
@@ -374,12 +412,13 @@ const EceVirtualLabs = () => {
     if (hdl && !(data as HdlParams).design.trim()) { say(false, 'Write the Verilog design before saving.'); return }
     if ((lab === 'circuit' || (lab === 'vlsi' && !hdl)) && !(data as Circuit).parts.length) { say(false, 'Add some components before saving.'); return }
     const results = currentResults()
+    if (submit && !exp) return
     if (submit && !results) { say(false, 'Run the simulation first so your observations are recorded with the submission.'); return }
     const nm = name ?? doc.name
     if (!doc.designId && !name) { setNameVal(nm || (experiment ? experiment.title : `${labOf(lab).label} design`)); setNameAsk({ submit }); return }
     setSaving(true)
     try {
-      const body = { lab, name: nm || 'Untitled design', experimentId: doc.experimentId || '', data: JSON.stringify(data), ...(submit ? { results, status: 'submitted' } : results ? { results } : {}) }
+      const body = { lab, name: nm || 'Untitled design', experimentId: doc.experimentId || '', kind: exp ? 'experiment' : 'practice', data: JSON.stringify(data), ...(submit ? { results, status: 'submitted' } : results ? { results } : {}) }
       const j = doc.designId ? await api(`/designs/${doc.designId}`, { method: 'PUT', body: JSON.stringify(body) }) : await api('/designs', { method: 'POST', body: JSON.stringify(body) })
       setDoc(lab, { ...doc, data, designId: j.design._id, name: j.design.name, dirty: false, status: j.design.status })
       say(true, submit ? 'Experiment submitted with your observations.' : 'Design saved')
@@ -402,7 +441,7 @@ const EceVirtualLabs = () => {
       <button className="cl-btn" onClick={() => setGuide(true)}><BookOpen size={15} /> Guidelines</button>
       <button className="cl-btn cl-btn-ai" onClick={() => setAi(true)}><Sparkles size={15} /> AI Assistant</button>
       <button className="cl-btn" onClick={() => save()} disabled={saving} title="Save (Ctrl+S)">{saving ? <Loader2 size={15} className="spin" /> : <Save size={15} />} Save{doc.dirty ? ' *' : ''}</button>
-      <button className="cl-btn cl-btn-primary" onClick={() => save(true)} disabled={saving} title="Save with your results as a submitted experiment"><Send size={15} /> Submit Experiment</button>
+      {exp && <button className="cl-btn cl-btn-primary" onClick={() => save(true)} disabled={saving} title="Save with your results as a submitted experiment"><Send size={15} /> Submit Experiment</button>}
       <button className={`cl-btn ece-focus ${focus ? 'is-on' : ''}`} onClick={() => setFocus(f => !f)} aria-pressed={focus} title={focus ? 'Show the result panels again' : 'Hide the result panels and use the space for practice'}><PanelsTopLeft size={15} /> <span>{focus ? 'Show results' : 'Bigger practice area'}</span></button>
       <button className="cl-btn cl-btn-icon" onClick={() => (isFull ? document.exitFullscreen().catch(() => undefined) : goFull())} title={isFull ? 'Leave full screen (hold Esc)' : 'Use the whole screen'} aria-label={isFull ? 'Leave full screen' : 'Use the whole screen'}>{isFull ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
       <button className="cl-btn cl-btn-icon ece-labwin-x" onClick={() => setLabOpen(false)} title="Close lab" aria-label="Close lab"><X size={17} /></button>
@@ -418,11 +457,17 @@ const EceVirtualLabs = () => {
 
   const stats = useMemo(() => {
     const ds = designs || []
-    return { total: ds.length, submitted: ds.filter(d => d.status === 'submitted').length, labs: new Set(ds.map(d => d.lab)).size, last: ds[0]?.updatedAt }
+    return { total: ds.length, submitted: ds.filter(d => d.status === 'submitted').length, practised: new Set(ds.map(d => d.experimentId).filter(Boolean)).size, labs: new Set(ds.map(d => d.lab)).size, last: ds[0]?.updatedAt }
   }, [designs])
 
-  const filteredExps = ALL_EXPERIMENTS.filter(e => (expFilter === 'all' || expLab(e) === expFilter) && (!expQuery.trim() || `${e.title} ${e.aim}`.toLowerCase().includes(expQuery.trim().toLowerCase())))
+  const filteredExps: AnyExperiment[] = ALL_EXPERIMENTS.filter(e => (expFilter === 'all' || expLab(e) === expFilter) && (!expQuery.trim() || `${e.title} ${e.aim}`.toLowerCase().includes(expQuery.trim().toLowerCase())))
   const submittedIds = new Set((designs || []).filter(d => d.status === 'submitted').map(d => d.experimentId))
+  const startedIds = new Set((designs || []).map(d => d.experimentId).filter(Boolean))
+  const shownExps = filteredExps.filter(e => statusFilter === 'all' || (statusFilter === 'done' ? submittedIds.has(e.id) : statusFilter === 'wip' ? startedIds.has(e.id) && !submittedIds.has(e.id) : !startedIds.has(e.id)))
+  const allExpLabs = new Set(ALL_EXPERIMENTS.map(expLab))
+  const tabs = (exp
+    ? [['experiments', 'Experiments', FlaskConical], ['activities', 'My Submissions', History]]
+    : [['workspaces', 'Workspaces', Layers], ['activities', 'My Practice', History]]) as [typeof tab, string, typeof Layers][]
 
   return (
     <div className="ece">
@@ -430,24 +475,40 @@ const EceVirtualLabs = () => {
       <div className="ece-hero">
         <HeroTraces />
         <div className="ece-hero-txt">
-          <h1><em>ECE</em> <span>–</span> Virtual Labs</h1>
-          <div className="ece-hero-tag">{['Simulate', 'Experiment', 'Analyze', 'Learn'].map((w, i) => <span key={w}>{i > 0 && <i />}{w}</span>)}</div>
-          <p>A hands-on, browser-based lab to design, simulate and test ECE experiments and mini projects.</p>
+          {exp ? <h1>Intern Project <span>–</span> <em>ECE</em></h1> : <h1><em>ECE</em> <span>–</span> Virtual Labs</h1>}
+          <div className="ece-hero-tag">{(exp ? ['Build', 'Simulate', 'Submit', 'Get Evaluated'] : ['Simulate', 'Practice', 'Analyze', 'Learn']).map((w, i) => <span key={w}>{i > 0 && <i />}{w}</span>)}</div>
+          <p>{exp ? 'Do each ECE experiment yourself: build the setup on an empty canvas, run it, record your observations and submit it for evaluation.' : 'Practise ECE experiments freely: load the reference setup or build it yourself, simulate and learn. Your practice is saved only for you.'}</p>
           <div className="ece-hero-stats">
-            <span><b>{LABS.length}</b> virtual labs</span>
-            <span><b>{ALL_EXPERIMENTS.length}</b> guided experiments</span>
-            <span>Runs in your browser · no installs</span>
+            {exp ? <>
+              <span><b>{ALL_EXPERIMENTS.length}</b> experiments</span>
+              <span><b>{submittedIds.size}</b> submitted</span>
+              <span><b>{Math.max(0, startedIds.size - submittedIds.size)}</b> in progress</span>
+            </> : <>
+              <span><b>{LABS.length}</b> virtual labs</span>
+              <span>Practice as often as you like</span>
+              <span>Runs in your browser · no installs</span>
+            </>}
           </div>
         </div>
         <HeroArt />
       </div>
 
-      <div className="ece-tabs" role="tablist">
-        {([['workspaces', 'Workspaces', Layers], ['experiments', 'Lab Experiments', FlaskConical], ['activities', 'My Activities', History]] as const).map(([k, l, Ic]) => (
+      <div className="ece-tabs" role="tablist" style={{ ["--tabs" as string]: tabs.length } as CSSProperties}>
+        {tabs.map(([k, l, Ic]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={`ece-tab ${tab === k ? 'is-on' : ''}`} onClick={() => setTab(k)}>
             <Ic size={17} /> {l}{k === 'experiments' && <small>{ALL_EXPERIMENTS.length}</small>}{k === 'activities' && designs?.length ? <small>{designs.length}</small> : null}
           </button>
         ))}
+      </div>
+
+      <div className={`ece-mode-note ${exp ? 'is-exp' : ''}`}>
+        {exp ? <Award size={18} /> : <Dumbbell size={18} />}
+        <span>{exp
+          ? <><b>Experiments for evaluation.</b> Each experiment starts on an empty canvas — build it from the procedure, run it and press <b>Submit Experiment</b>. Your submissions are listed under My Submissions.</>
+          : <><b>Lab practice.</b> Try any experiment as often as you like; nothing here is submitted or graded.</>}</span>
+        {exp
+          ? <Link to="/student/mini-projects-ece" className="ece-mode-link">Want to practise first? ECE Virtual Labs <ArrowRight size={14} /></Link>
+          : <Link to="/student/intern-projects-ece" className="ece-mode-link">Submit for evaluation: Intern Project ECE <ArrowRight size={14} /></Link>}
       </div>
 
       {tab === 'workspaces' && (
@@ -455,7 +516,6 @@ const EceVirtualLabs = () => {
           <div className="ece-cards">
             {LABS.map(l => {
               const exps = ALL_EXPERIMENTS.filter(e => expLab(e) === l.id)
-              const done = exps.filter(e => submittedIds.has(e.id)).length
               return (
                 <button key={l.id} className={`ece-card${l.soon ? ' is-soon' : ''}`} style={{ '--edge': l.edge } as CSSProperties}
                   title={l.soon ? `${l.card} — coming soon` : `Open the ${l.card}`}
@@ -463,7 +523,7 @@ const EceVirtualLabs = () => {
                   <span className="ece-card-art"><EceModuleArt kind={l.id} />{l.soon && <span className="ece-card-soon"><Lock size={10} /> Soon</span>}</span>
                   <b>{l.card}</b><small>{l.sub}</small>
                   {l.soon ? <span className="ece-card-cta soon"><Lock size={12} /> Coming soon</span>
-                    : <span className="ece-card-cta">{exps.length} experiments{done > 0 && ` · ${done} submitted`}<i>Open Lab <ArrowRight size={13} /></i></span>}
+                    : <span className="ece-card-cta">{exps.length} practice setups<i>Open Lab <ArrowRight size={13} /></i></span>}
                 </button>
               )
             })}
@@ -471,12 +531,12 @@ const EceVirtualLabs = () => {
           <div className="ece-flow">
             <div className="ece-flow-head"><ListChecks size={26} /><b>How It Works –<br />Student Flow</b></div>
             <ol className="ece-flow-steps">
-              {FLOW.map((f, i) => (
+              {PRACTICE_FLOW.map((f, i) => (
                 <li key={f.title}>
                   <span className="ece-flow-n">{i + 1}</span>
                   <f.Icon size={28} strokeWidth={1.6} className="ece-flow-ico" />
                   <div><b>{f.title}</b><span>{f.text}</span></div>
-                  {i < FLOW.length - 1 && <ArrowRight size={16} className="ece-flow-arrow" />}
+                  {i < PRACTICE_FLOW.length - 1 && <ArrowRight size={16} className="ece-flow-arrow" />}
                 </li>
               ))}
             </ol>
@@ -533,31 +593,46 @@ const EceVirtualLabs = () => {
       {tab === 'experiments' && (
         <>
           <div className="ece-filter">
-            {([['all', 'All'], ['circuit', 'Circuit Simulation'], ['comm', 'Communication'], ['dsp', 'Signal Processing'], ['embedded', 'Embedded Systems'], ['iot', 'IoT'], ['vlsi', 'VLSI / HDL']] as const).map(([k, l]) => (
+            {([['all', 'All'], ['circuit', 'Circuit Simulation'], ['comm', 'Communication'], ['dsp', 'Signal Processing'], ['embedded', 'Embedded Systems'], ['iot', 'IoT'], ['vlsi', 'VLSI / HDL']] as const).filter(([k]) => k === 'all' || allExpLabs.has(k)).map(([k, l]) => (
               <button key={k} className={`ece-chip ${expFilter === k ? 'is-on' : ''}`} onClick={() => setExpFilter(k)}>{l}</button>
             ))}
             <label className="ece-search"><Search size={14} /><input value={expQuery} onChange={e => setExpQuery(e.target.value)} placeholder="Search experiments…" /></label>
           </div>
-          <div className="ece-exps">
-            {filteredExps.map(e => {
+          <div className="ece-ip-head">
+            <b>All Experiments</b><small>{shownExps.length}</small>
+            <select className="ece-ip-status" value={statusFilter} onChange={e => setStatusFilter(e.target.value as typeof statusFilter)} aria-label="Filter by status">
+              <option value="all">All statuses</option><option value="new">Not started</option><option value="wip">In progress</option><option value="done">Submitted</option>
+            </select>
+          </div>
+          <div className="ece-ip-list">
+            {shownExps.map(e => {
               const l = labOf(expLab(e))
+              const info = catalog[e.id]
+              const st = submittedIds.has(e.id) ? 'done' : startedIds.has(e.id) ? 'wip' : 'new'
               return (
-                <div key={e.id} className="ece-exp">
-                  <div className="ece-exp-top">
-                    <span className="ece-exp-ico" style={{ color: l.color, background: `${l.color}1a` }}><l.Icon size={20} /></span>
+                <div key={e.id} className="ece-ip-card" role="button" tabIndex={0} onClick={() => startExperiment(e)} onKeyDown={k => { if (k.key === 'Enter') startExperiment(e) }}>
+                  <ExpThumb src={info?.image ? `${baseURL}${info.image}` : ''} pending={!!info?.imagePending} color={l.color} Icon={l.Icon} />
+                  <div className="ece-ip-main">
                     <h4>{e.title}</h4>
+                    <div className="ece-ip-tags">
+                      <span className="ece-ip-tag" style={{ color: l.color, background: `${l.color}1c`, borderColor: `${l.color}44` }}>{l.label}</span>
+                      <span className={`ece-pill ${e.level.toLowerCase()}`}>{e.level}</span>
+                    </div>
+                    <p>{e.aim}</p>
+                    <div className="ece-ip-done"><Users size={13} /> {info?.completed ? <><b>{info.completed}</b> {info.completed === 1 ? 'student' : 'students'} submitted</> : 'No one has submitted this yet'}</div>
                   </div>
-                  <p>{e.aim}</p>
-                  <div className="ece-exp-meta">
-                    <span className={`ece-pill ${e.level.toLowerCase()}`}>{e.level}</span>
-                    <span><Clock size={12} style={{ verticalAlign: -2 }} /> {e.minutes} min</span>
-                    {submittedIds.has(e.id) && <span className="ece-pill ok"><CheckCircle2 size={11} /> Done</span>}
-                    <button className="ece-btn ece-btn-primary ece-btn-sm" onClick={() => startExperiment(e)}>Start</button>
+                  <div className="ece-ip-col"><Clock size={16} /><div><small>Duration</small><b>{e.minutes} min</b></div></div>
+                  <div className="ece-ip-col"><Award size={16} /><div><small>Status</small>
+                    <b className={`ece-ip-st is-${st}`}>{st === 'done' ? 'Submitted' : st === 'wip' ? 'In progress' : 'Not started'}</b></div></div>
+                  <div className="ece-ip-act">
+                    <button className={`ece-btn ${st === 'done' ? '' : 'ece-btn-primary'}`} onClick={k => { k.stopPropagation(); startExperiment(e) }}>
+                      {st === 'done' ? 'View Experiment' : st === 'wip' ? 'Continue' : 'Start Experiment'} <ArrowRight size={14} />
+                    </button>
                   </div>
                 </div>
               )
             })}
-            {!filteredExps.length && <div className="ece-empty"><Search size={26} /><b>No experiments match</b>Try another search.</div>}
+            {!shownExps.length && <div className="ece-empty"><Search size={26} /><b>No experiments match</b>Try another search or status.</div>}
           </div>
         </>
       )}
@@ -566,13 +641,13 @@ const EceVirtualLabs = () => {
       {tab === 'activities' && (
         <>
           <div className="ece-stats">
-            <div className="ece-stat"><small>Saved designs</small><b>{stats.total}</b></div>
-            <div className="ece-stat"><small>Experiments submitted</small><b>{stats.submitted}</b></div>
+            <div className="ece-stat"><small>{exp ? 'Experiments started' : 'Saved designs'}</small><b>{stats.total}</b></div>
+            <div className="ece-stat"><small>{exp ? 'Experiments submitted' : 'Experiments practised'}</small><b>{exp ? stats.submitted : stats.practised}</b></div>
             <div className="ece-stat"><small>Labs used</small><b>{stats.labs}</b></div>
             <div className="ece-stat"><small>Last activity</small><b style={{ fontSize: 16 }}>{stats.last ? fmtDate(stats.last) : '—'}</b></div>
           </div>
           {designs === null ? <div className="ece-empty"><Loader2 size={24} className="spin" /></div> : !designs.length ? (
-            <div className="ece-empty"><FolderOpen size={30} /><b>No saved designs yet</b>Open a workspace or start a Lab Experiment, then press Save or Submit Experiment.</div>
+            <div className="ece-empty"><FolderOpen size={30} />{exp ? <><b>No experiments yet</b>Open the Experiments tab, start one and press Save or Submit Experiment.</> : <><b>No saved practice yet</b>Open a workspace or a Lab Experiment and press Save to keep your design.</>}</div>
           ) : (
             <div className="ece-list">
               <div className="ece-row head"><span /><span>Design</span><span>Lab</span><span>Updated</span><span>Status</span><span /></div>
@@ -623,11 +698,13 @@ const EceVirtualLabs = () => {
             <div className="ece-modal-h"><BookOpen size={18} style={{ color: '#fb923c' }} /><h4>Guidelines · {GUIDE[lab === 'vlsi' && !hdl ? 'vlsiOld' : lab].title}</h4><button className="cl-x" onClick={() => setGuide(false)} aria-label="Close"><X size={16} /></button></div>
             <div className="ece-modal-b">
               <h5>How to use this workspace</h5>
-              <ul>{GUIDE[lab === 'vlsi' && !hdl ? 'vlsiOld' : lab].points.map((p, i) => <li key={i}>{p}</li>)}</ul>
+              <ul>{GUIDE[lab === 'vlsi' && !hdl ? 'vlsiOld' : lab].points.map((p, i) => <li key={i}>{exp ? p : practiceText(p)}</li>)}</ul>
               <h5>Lab rules</h5>
               <ul>
-                <li>Save your work often (Ctrl+S). Saved designs are in My Activities.</li>
-                <li>For a guided experiment, follow the procedure, compare your readings with the expected observations and press Submit Experiment — your measurements are recorded with the design.</li>
+                <li>Save your work often (Ctrl+S). Saved work is in {exp ? 'My Submissions' : 'My Practice'}.</li>
+                {exp
+                  ? <li>Build the setup yourself from the procedure, compare your readings with the expected observations and press Submit Experiment — your measurements are recorded with the design.</li>
+                  : <li>This is practice: nothing is submitted. To submit an experiment for evaluation, do it in Intern Projects → Intern Project ECE.</li>}
                 <li>The simulator models real parts closely (diode drops, transistor gain, op-amp saturation), so results match the theory within a few percent.</li>
                 <li>Use the AI Assistant to understand a concept or debug your circuit; write your lab record and viva answers in your own words.</li>
               </ul>
@@ -650,6 +727,13 @@ const EceVirtualLabs = () => {
   )
 }
 export default EceVirtualLabs
+
+/* Intern Project ECE card picture: the AI photo from the DB, or the lab icon (pulsing while the photo is being made) */
+const ExpThumb = ({ src, pending, color, Icon }: { src: string; pending: boolean; color: string; Icon: typeof Cpu }) => {
+  const [broken, setBroken] = useState(false)
+  if (src && !broken) return <img className="ece-ip-img" src={src} alt="" width={132} height={99} loading="lazy" decoding="async" crossOrigin="anonymous" onError={() => setBroken(true)} />
+  return <span className={`ece-ip-img is-icon${pending ? ' is-pending' : ''}`} style={{ color, background: `${color}1a` }}><Icon size={30} /></span>
+}
 
 /* ─────────────────────────── AI assistant drawer ─────────────────────────── */
 

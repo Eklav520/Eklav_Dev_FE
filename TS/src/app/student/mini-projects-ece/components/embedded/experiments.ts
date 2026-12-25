@@ -1,6 +1,7 @@
 /* ECE Virtual Labs → Embedded Systems Lab: the experiments (wiring + starter sketch + lab sheet). */
 import type { Dev, Hardware, Inputs } from './arduino'
 import type { Bench } from './bench'
+import { MORE_EMB } from './moreExperiments'
 
 export type EmbExperiment = {
   id: string
@@ -568,3 +569,6 @@ export const hardwareOf = (id: string): Hardware => {
   return { id: e.id, name: e.title, devs: e.hw }
 }
 export const embParams = (e: EmbExperiment): EmbeddedParams => ({ kind: 'embedded', hw: e.id, code: e.code })
+
+// the extra experiments (Intern Project ECE has about 100 in all)
+EMB_EXPERIMENTS.push(...MORE_EMB)

@@ -1,6 +1,7 @@
 /* ECE Virtual Labs → VLSI / HDL Lab experiments: each has the Verilog design, a self-checking testbench, the
    equivalent VHDL (reference), theory and procedure. Simulated by ./verilog.ts. */
 import type { Tech } from './verilog'
+import { MORE_HDL } from './moreExperiments'
 
 export type HdlParams = { kind: 'hdl'; exp: string; design: string; tb: string; tech: Tech; clock: number; /** simulate without gate delays */ ideal?: boolean; obs?: Record<string, string> }
 export type HdlExperiment = {
@@ -702,7 +703,7 @@ const DEFS: Def[] = [
   },
 ]
 
-export const HDL_EXPERIMENTS: HdlExperiment[] = DEFS.map(d => ({
+export const HDL_EXPERIMENTS: HdlExperiment[] = [...DEFS, ...MORE_HDL].map(d => ({
   ...d, lab: 'vlsi' as const, apparatus: d.apparatus || APP,
   params: () => ({ kind: 'hdl' as const, exp: d.id, design: d.design, tb: d.tb, tech: '180' as Tech, clock: d.clock }),
 }))
