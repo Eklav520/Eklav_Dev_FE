@@ -7,6 +7,7 @@ import { useAuthContext } from '@/context/useAuthContext'
 import { useGazeDetection } from '@/app/student/self-interview/components/useGazeDetection'
 import GazeScanOverlay from '@/app/student/self-interview/components/GazeScanOverlay'
 import { useProctorGuard } from '@/app/student/final-assessment/helper/useProctorGuard'
+import { levelQS } from '../lsrwLevel'
 
 const PAGE_BG     = 'var(--dash-page-bg, #f8fafc)'
 const CARD_BG     = 'var(--dash-card-bg, #ffffff)'
@@ -76,7 +77,7 @@ const JumbledSentencesModal = ({ show, onClose, onSubmitted, practiceMode, setNo
   useEffect(() => {
     if (!show || !user?.token) return
     setShowResults(false)
-    fetch(`${baseURL}/api/student/lsrw-jumbled-content${!practiceMode && setNo ? `?set=${setNo}` : ''}`, { headers: { Authorization: `Bearer ${user.token}` } })
+    fetch(`${baseURL}/api/student/lsrw-jumbled-content${!practiceMode && setNo ? `?set=${setNo}${levelQS()}` : ''}`, { headers: { Authorization: `Bearer ${user.token}` } })
       .then((r) => r.json())
       .then((data) => { if (data.success) setDbItems(data.items) })
       .catch(() => {})

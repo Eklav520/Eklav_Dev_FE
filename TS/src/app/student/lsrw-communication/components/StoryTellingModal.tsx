@@ -2,12 +2,13 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   FaBookOpen, FaImage, FaArrowLeft, FaArrowRight, FaPaperPlane, FaCheckCircle, FaTimes,
   FaShieldAlt, FaExclamationTriangle, FaVideoSlash, FaGraduationCap, FaMicrophone, FaFont,
-  FaTimesCircle, FaLightbulb, FaVolumeUp, FaStop, FaCommentDots, FaUserEdit,
+  FaTimesCircle, FaLightbulb, FaVolumeUp, FaStop, FaCommentDots, FaUserEdit, FaSpinner,
 } from 'react-icons/fa'
 import { useGazeDetection } from '@/app/student/self-interview/components/useGazeDetection'
 import GazeScanOverlay from '@/app/student/self-interview/components/GazeScanOverlay'
 import { useProctorGuard } from '@/app/student/final-assessment/helper/useProctorGuard'
 import { useAuthContext } from '@/context/useAuthContext'
+import { levelQS } from '../lsrwLevel'
 
 const PAGE_BG     = 'var(--dash-page-bg, #f8fafc)'
 const CARD_BG     = 'var(--dash-card-bg, #ffffff)'
@@ -19,15 +20,17 @@ const ORANGE = '#ff7a00'
 const DEFAULT_QUESTION_COUNT = 10
 const DEFAULT_TIME_LIMIT_SEC = 120 // used only for placeholder slots with no admin-set time limit — also the max recording time per prompt
 
-type StoryDbItem = { _id: string; promptType: 'image' | 'text'; imageUrl?: string; promptText?: string; points: string[]; marks: number; timeLimit?: number }
+// imagePending: a text prompt whose picture the server is drawing right now (first time it's opened)
+type StoryDbItem = { _id: string; promptType: 'image' | 'text'; imageUrl?: string; imagePending?: boolean; promptText?: string; points: string[]; marks: number; timeLimit?: number }
 
 // Placeholder fallback — used only while no real admin-uploaded prompts
 // have loaded yet (fetched from /api/student/lsrw-storytelling-content).
 const placeholderQuestion = (i: number) => ({
   number: i + 1,
   itemId: undefined as string | undefined,
-  promptType: 'image' as const,
+  promptType: 'image' as 'image' | 'text',
   imageUrl: undefined as string | undefined,
+  imagePending: false,
   promptText: undefined as string | undefined,
   points: i === 0
     ? ['A boy was returning home in the rain.', 'He saw a puppy shivering on the road.', 'He decided to help the puppy.', 'What happened next?', 'Moral of the story.']
@@ -45,6 +48,7 @@ const buildQuestions = (items: StoryDbItem[]) => {
       itemId: real._id,
       promptType: real.promptType,
       imageUrl: real.imageUrl,
+      imagePending: !!real.imagePending && !real.imageUrl,
       promptText: real.promptText,
       points: real.points,
       timeLimit: real.timeLimit ?? DEFAULT_TIME_LIMIT_SEC,
@@ -155,11 +159,29 @@ const StoryTellingModal = ({ show, onClose, onSubmitted, practiceMode, setNo }: 
   useEffect(() => {
     if (!show || !user?.token) return
     setShowResults(false)
-    fetch(`${baseURL}/api/student/lsrw-storytelling-content${!practiceMode && setNo ? `?set=${setNo}` : ''}`, { headers: { Authorization: `Bearer ${user.token}` } })
+    fetch(`${baseURL}/api/student/lsrw-storytelling-content${!practiceMode && setNo ? `?set=${setNo}${levelQS()}` : ''}`, { headers: { Authorization: `Bearer ${user.token}` } })
       .then((r) => r.json())
       .then((data) => { if (data.success) setItems(data.items) })
       .catch(() => {})
   }, [show, user?.token, baseURL])
+
+  // Pictures still being drawn on the server: ask for each one (the server
+  // saves it in the database, so the next student gets it straight away).
+  const pendingKey = items.filter((i) => i.imagePending && !i.imageUrl).map((i) => i._id).join(',')
+  useEffect(() => {
+    if (!pendingKey || !user?.token) return
+    let alive = true
+    pendingKey.split(',').forEach((id) => {
+      fetch(`${baseURL}/api/student/lsrw-storytelling-content/${id}/image`, { headers: { Authorization: `Bearer ${user.token}` } })
+        .then((r) => r.json())
+        .catch(() => ({ success: false }))
+        .then((data) => {
+          if (!alive) return
+          setItems((prev) => prev.map((i) => (i._id === id ? { ...i, imagePending: false, imageUrl: data?.success && data.imageUrl ? data.imageUrl : i.imageUrl } : i)))
+        })
+    })
+    return () => { alive = false }
+  }, [pendingKey, user?.token, baseURL])
 
   const QUESTIONS = useMemo(() => buildQuestions(items), [items])
   const TOTAL_QUESTIONS = QUESTIONS.length
@@ -515,9 +537,10 @@ const StoryTellingModal = ({ show, onClose, onSubmitted, practiceMode, setNo }: 
                     <div className="stf-body">
                       <div className="stf-col">
                         <div className="stf-prompt">
-                          {question.imageUrl
-                            ? <img src={question.imageUrl} alt={`Prompt for story ${idx + 1}`} />
-                            : <div className="stf-prompt-txt">{question.promptText || 'Story prompt'}</div>}
+                          {question.imageUrl && <img src={question.imageUrl} alt={`Prompt for story ${idx + 1}`} />}
+                          {(!question.imageUrl || (question.promptType === 'text' && question.promptText)) && (
+                            <div className="stf-prompt-txt">{question.promptText || 'Story prompt'}</div>
+                          )}
                           {question.points.length > 0 && (
                             <div className="stf-pts">
                               <small>Points to include</small>
@@ -629,7 +652,7 @@ const StoryTellingModal = ({ show, onClose, onSubmitted, practiceMode, setNo }: 
                 <span style={{ background: '#fff7ed', color: ORANGE, border: '1px solid #fed7aa', borderRadius: 20, padding: '3px 12px', fontSize: 11, fontWeight: 700 }}>{MARKS_TOTAL} Marks</span>
               </div>
               <p style={{ color: PAGE_GRAY, fontSize: 13, margin: '0 0 14px' }}>
-                {q.promptType === 'image'
+                {q.promptType === 'image' || q.imageUrl || q.imagePending
                   ? 'Look at the picture and the points given below. Use your imagination to tell a creative and meaningful story out loud.'
                   : 'Look at the given prompt and the points below. Use your imagination to tell a creative and meaningful story out loud.'}
               </p>
@@ -654,8 +677,20 @@ const StoryTellingModal = ({ show, onClose, onSubmitted, practiceMode, setNo }: 
                       )}
                     </>
                   ) : (
-                    <div style={{ background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 12, padding: '16px 18px', height: '100%', display: 'flex', flexDirection: 'column' as const }}>
-                      <div style={{ fontSize: 12.5, fontWeight: 700, color: ORANGE, marginBottom: 8 }}>Prompt</div>
+                    <div style={{ background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 12, padding: q.imageUrl || q.imagePending ? '12px 14px' : '16px 18px', height: '100%', display: 'flex', flexDirection: 'column' as const }}>
+                      {q.imageUrl ? (
+                        <div style={{ width: '100%', borderRadius: 10, overflow: 'hidden', lineHeight: 0, marginBottom: 10, background: '#fff' }}>
+                          <img src={q.imageUrl} alt="" style={{ display: 'block', width: '100%', maxHeight: 240, objectFit: 'contain' }} />
+                        </div>
+                      ) : q.imagePending && (
+                        <div style={{ width: '100%', height: 200, borderRadius: 10, marginBottom: 10, background: '#fff', border: '1.5px dashed #fed7aa', display: 'flex', flexDirection: 'column' as const, alignItems: 'center', justifyContent: 'center', gap: 8, color: ORANGE, fontSize: 12.5, fontWeight: 600 }}>
+                          <style>{'@keyframes stf-spin{to{transform:rotate(360deg)}}'}</style>
+                          <FaSpinner size={22} style={{ animation: 'stf-spin 1s linear infinite' }} />
+                          Creating the picture for this story…
+                          <small style={{ color: PAGE_GRAY, fontWeight: 500 }}>Read the prompt and points meanwhile. It appears here in under a minute.</small>
+                        </div>
+                      )}
+                      <div style={{ fontSize: 12.5, fontWeight: 700, color: ORANGE, marginBottom: q.imageUrl || q.imagePending ? 4 : 8 }}>Concept Name</div>
                       <div style={{ flex: 1, display: 'flex', alignItems: 'center' }}>
                         <div style={{ fontSize: 14.5, color: '#1e293b', fontWeight: 600, lineHeight: 1.6 }}>{q.promptText}</div>
                       </div>

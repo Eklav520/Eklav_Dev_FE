@@ -9,6 +9,7 @@ import GazeScanOverlay from '@/app/student/self-interview/components/GazeScanOve
 import { useProctorGuard } from '@/app/student/final-assessment/helper/useProctorGuard'
 import { useAuthContext } from '@/context/useAuthContext'
 import speakerImg from '@/assets/images/element/Listening.png'
+import { levelQS } from '../lsrwLevel'
 
 const PAGE_BG     = 'var(--dash-page-bg, #f8fafc)'
 const CARD_BG     = 'var(--dash-card-bg, #ffffff)'
@@ -134,7 +135,7 @@ const SpeakingSectionModal = ({ show, onClose, onSubmitted, practiceMode, setNo 
   useEffect(() => {
     if (!show || !user?.token) return
     setShowResults(false)
-    fetch(`${baseURL}/api/student/lsrw-speaking-content${!practiceMode && setNo ? `?set=${setNo}` : ''}`, { headers: { Authorization: `Bearer ${user.token}` } })
+    fetch(`${baseURL}/api/student/lsrw-speaking-content${!practiceMode && setNo ? `?set=${setNo}${levelQS()}` : ''}`, { headers: { Authorization: `Bearer ${user.token}` } })
       .then((r) => r.json())
       .then((data) => { if (data.success) setTopics(data.items) })
       .catch(() => {})

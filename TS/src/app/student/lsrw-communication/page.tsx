@@ -14,6 +14,7 @@ import GrammarSectionModal from './components/GrammarSectionModal'
 import PatternSelectionScreen from './components/PatternSelectionScreen'
 import SetSelectionScreen from './components/SetSelectionScreen'
 import { PATTERN_SECTIONS } from './sectionsConfig'
+import { setLsrwLevel, levelLabel, type LsrwLevel } from './lsrwLevel'
 
 const PAGE_BG     = 'var(--dash-page-bg, #f8fafc)'
 const CARD_BG     = 'var(--dash-card-bg, #ffffff)'
@@ -48,6 +49,7 @@ const LSRWCommunicationRound = () => {
   // Picking a pattern first lists its exam sets; the chosen set's questions are used in every section.
   const [setPickPattern, setSetPickPattern] = useState<1 | 2 | null>(null)
   const [setNo, setSetNo] = useState<number | null>(null)
+  const [level, setLevel] = useState<LsrwLevel>('beginner')
   const [loadingAttempt, setLoadingAttempt] = useState(false)
   // Real (non-practice) pattern attempts are capped at 30/month — surfaced
   // from /lsrw-pattern/start's 403 so the selection screen can show it as a
@@ -81,7 +83,7 @@ const LSRWCommunicationRound = () => {
     if (!user?.token || pattern === null) return
     let cancelled = false
     const headers = { Authorization: `Bearer ${user.token}` }
-    const q = setNo ? `?set=${setNo}` : ''
+    const q = setNo ? `?set=${setNo}&level=${level}` : ''
 
     const sumMarksTime = (items: { marks?: number; timeLimit?: number }[]) => ({
       marks: items.reduce((sum, i) => sum + (i.marks || 0), 0),
@@ -128,7 +130,7 @@ const LSRWCommunicationRound = () => {
     })()
 
     return () => { cancelled = true }
-  }, [pattern, setNo, user?.token, baseURL])
+  }, [pattern, setNo, level, user?.token, baseURL])
 
   const sectionMarks = (key: string, fallback: number) => sectionTotals[key]?.marks || fallback
 
@@ -149,19 +151,21 @@ const LSRWCommunicationRound = () => {
     grammar: () => setShowGrammar(true),
   }
 
-  const startAttempt = async (p: 1 | 2, set: number) => {
+  const startAttempt = async (p: 1 | 2, set: number, lv: LsrwLevel = 'beginner') => {
     if (!user?.token) return
     setLoadingAttempt(true)
     try {
       const res = await fetch(`${baseURL}/api/student/lsrw-pattern/start`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}` },
-        body: JSON.stringify({ patternKey: p, setNo: set }),
+        body: JSON.stringify({ patternKey: p, setNo: set, level: lv }),
       })
       const data = await res.json()
       if (data.success) {
         setAttempt(data.attempt)
         setSetNo(set)
+        setLevel(lv)
+        setLsrwLevel(lv)
         setPattern(p)
       } else if (data.limitReached) {
         setLimitMessage(data.message || `You've used all 30 pattern attempts for this month. Try again next month.`)
@@ -200,7 +204,7 @@ const LSRWCommunicationRound = () => {
       const res = await fetch(url, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}` },
-        body: JSON.stringify({ scoreAwarded, patternKey: pattern, setNo, submissionId, marks }),
+        body: JSON.stringify({ scoreAwarded, patternKey: pattern, setNo, level, submissionId, marks }),
       })
       const data = await res.json()
       if (data.success) setAttempt(data.attempt)
@@ -239,7 +243,7 @@ const LSRWCommunicationRound = () => {
           limitMessage={limitMessage}
           onDismissLimitMessage={() => setLimitMessage(null)}
           onBack={() => { setSetPickPattern(null); setLimitMessage(null) }}
-          onStart={(n) => { setLimitMessage(null); startAttempt(setPickPattern, n) }}
+          onStart={(n, lv) => { setLimitMessage(null); startAttempt(setPickPattern, n, lv) }}
         />
       )
     }
@@ -276,7 +280,7 @@ const LSRWCommunicationRound = () => {
         <div style={{ background: CARD_BG, border: `1px solid ${PAGE_BORDER}`, borderRadius: 14, padding: '12px 20px', marginBottom: 16, boxShadow: '0 1px 4px rgba(0,0,0,0.03)' }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap' as const, gap: 10, marginBottom: 10 }}>
             <div>
-              <h2 style={{ fontWeight: 800, fontSize: '1.15rem', color: PAGE_TEXT, margin: '0 0 2px' }}>LSRW Communication Skills — Pattern {pattern}{setNo ? ` · Set ${setNo}` : ''}</h2>
+              <h2 style={{ fontWeight: 800, fontSize: '1.15rem', color: PAGE_TEXT, margin: '0 0 2px' }}>LSRW Communication Skills — Pattern {pattern}{setNo ? ` · ${levelLabel(level)} · Set ${setNo}` : ''}</h2>
               <p style={{ color: PAGE_GRAY, fontSize: 12, margin: 0 }}>Complete all {sectionDefs.length} sections in order to finish this exam</p>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' as const }}>
@@ -297,7 +301,7 @@ const LSRWCommunicationRound = () => {
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' as const, gap: 16, borderTop: `1px solid ${PAGE_BORDER}`, paddingTop: 10 }}>
           {[
-            { label: 'Exam', value: `Pattern ${pattern}${setNo ? ` · Set ${setNo}` : ''}` },
+            { label: 'Exam', value: `Pattern ${pattern}${setNo ? ` · ${levelLabel(level)} · Set ${setNo}` : ''}` },
             { label: 'Total Sections', value: String(sectionDefs.length) },
             { label: 'Total Marks', value: String(attempt.totalMarks) },
             { label: 'Passing Marks', value: `${Math.round(attempt.totalMarks * PASSING_PCT / 100)} (${PASSING_PCT}%)` },

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Modal } from 'react-bootstrap'
-import { FaHeadphones, FaBook, FaTrash, FaUpload, FaLayerGroup, FaCog, FaSave, FaMicrophone, FaFont, FaPlus, FaRandom, FaImage, FaFileExcel, FaCheckCircle, FaSpinner, FaExclamationTriangle, FaSearch, FaFileAudio } from 'react-icons/fa'
+import { FaHeadphones, FaBook, FaTrash, FaUpload, FaLayerGroup, FaCog, FaSave, FaMicrophone, FaFont, FaPlus, FaRandom, FaImage, FaFileExcel, FaCheckCircle, FaSpinner, FaExclamationTriangle, FaSearch, FaFileAudio, FaMagic, FaRedo } from 'react-icons/fa'
 import type { IconType } from 'react-icons'
 import * as XLSX from 'xlsx'
 import PageMetaData from '@/components/PageMetaData'
@@ -24,8 +24,18 @@ type Tab = 'reading' | 'listening' | 'speaking' | 'grammar' | 'jumbled' | 'story
 
 type PassageQuestion = { question: string; options: string[]; correctAnswer: string; marks: number; timeLimit: number }
 
+/** difficulty levels: each level's questions make its own exam sets (see Eklav_Dev_BE/src/utils/lsrwLevels.js) */
+type Level = 'beginner' | 'medium' | 'advanced'
+const LEVELS: { key: Level; label: string; color: string }[] = [
+  { key: 'beginner', label: 'Beginner', color: '#45dd75' },
+  { key: 'medium', label: 'Medium', color: '#ff7a00' },
+  { key: 'advanced', label: 'Advanced', color: '#a78bfa' },
+]
+
 type Item = {
   _id: string
+  /** missing on questions saved before levels existed: they are Beginner */
+  level?: Level
   type?: 'reading' | 'listening' | 'mcq' | 'fill'
   sentence?: string  // Reading / Listening
   topic?: string     // Speaking
@@ -44,6 +54,7 @@ type Item = {
   // Story Telling fields
   promptType?: 'image' | 'text'
   imageUrl?: string
+  imageAi?: boolean
   promptText?: string
   points?: string[]
   // Passages fields — audioUrl above doubles as the passage audio
@@ -72,7 +83,14 @@ const GRAMMAR_CATEGORIES = ['Verbs/Tenses', 'Articles', 'Prepositions', 'Active/
 const LSRWContentAdmin = () => {
   const { user } = useAuthContext()
   const baseURL = import.meta.env.VITE_API_BASE_URL
-  const authHeader = { Authorization: `Bearer ${user?.token}` }
+  /** the level the admin is working on: the lists show it, and new questions are saved in it */
+  const [level, setLevelState] = useState<Level>(() => {
+    try { const v = localStorage.getItem('lsrw-admin-level'); return v === 'medium' || v === 'advanced' ? v : 'beginner' } catch { return 'beginner' }
+  })
+  const setLevel = (l: Level) => { setLevelState(l); try { localStorage.setItem('lsrw-admin-level', l) } catch { /* storage blocked */ } }
+  const levelInfo = LEVELS.find((l) => l.key === level)!
+  // every request carries the level, so uploads land in it and lists show only it
+  const authHeader = { Authorization: `Bearer ${user?.token}`, 'x-lsrw-level': level }
 
   const [items, setItems] = useState<Item[]>([])
   const [loading, setLoading] = useState(true)
@@ -137,6 +155,11 @@ const LSRWContentAdmin = () => {
   const [storyMarks, setStoryMarks] = useState(10)
   const [storyTimeLimit, setStoryTimeLimit] = useState(120)
   const [storySubTab, setStorySubTab] = useState<'single' | 'bulk'>('single')
+  // AI pictures for text prompts: drawn on the server, stored in S3, link saved on the question
+  const [storyAiImage, setStoryAiImage] = useState(true)
+  const [genIds, setGenIds] = useState<Record<string, boolean>>({})
+  const [bulkGen, setBulkGen] = useState<{ done: number; total: number; failed: number } | null>(null)
+  const [genError, setGenError] = useState<string | null>(null)
   const [excelStoryItems, setExcelStoryItems] = useState<{ promptText: string; points: string[]; marks?: number; timeLimit?: number }[] | null>(null)
   const [excelStoryMsg, setExcelStoryMsg] = useState<string | null>(null)
 
@@ -197,7 +220,7 @@ const LSRWContentAdmin = () => {
     } catch (err) { console.error(err) }
   }
 
-  useEffect(() => { fetchItems() }, [tab, user?.token]) // eslint-disable-line
+  useEffect(() => { fetchItems() }, [tab, level, user?.token]) // eslint-disable-line
   useEffect(() => { fetchSettings() }, [user?.token]) // eslint-disable-line
 
   const saveSettings = async () => {
@@ -595,6 +618,7 @@ const LSRWContentAdmin = () => {
       form.append('timeLimit', String(storyTimeLimit))
       if (storyPromptType === 'image' && storyImageFile) form.append('image', storyImageFile)
       if (storyPromptType === 'text') form.append('promptText', storyPromptText.trim())
+      if (storyPromptType === 'text' && storyAiImage) form.append('generateImage', 'true')
 
       const res = await fetch(`${baseURL}/api/eklavadmin/lsrw-storytelling-content`, {
         method: 'POST',
@@ -603,6 +627,7 @@ const LSRWContentAdmin = () => {
       })
       const data = await res.json()
       if (!data.success) { setError(data.message || 'Failed to save prompt.'); return }
+      if (data.imageError) setError(data.imageError)
       resetStoryForm()
       fetchItems()
     } catch (err) {
@@ -965,6 +990,66 @@ const LSRWContentAdmin = () => {
     } catch (err) { console.error(err) }
   }
 
+  /** move a question to another level (it then leaves this level's list) */
+  const moveLevel = async (item: Item, to: Level) => {
+    if (!user?.token || to === (item.level || 'beginner')) return
+    try {
+      const res = await fetch(`${baseURL}/api/eklavadmin/${endpointBase}/${item._id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', ...authHeader },
+        body: JSON.stringify({ level: to }),
+      })
+      const data = await res.json()
+      if (data.success) setItems((prev) => prev.filter((i) => i._id !== item._id))
+    } catch (err) { console.error(err) }
+  }
+
+  /** draw (or redraw) the AI picture for one text story prompt; returns false on failure */
+  const generateStoryImage = async (item: Item): Promise<boolean> => {
+    if (!user?.token) return false
+    setGenIds((g) => ({ ...g, [item._id]: true }))
+    try {
+      const res = await fetch(`${baseURL}/api/eklavadmin/lsrw-storytelling-content/${item._id}/generate-image`, { method: 'POST', headers: authHeader })
+      const data = await res.json().catch(() => ({ success: false, message: `Server error ${res.status}` }))
+      if (!data.success) { setGenError(data.message || 'The picture could not be created.'); return false }
+      setItems((prev) => prev.map((i) => (i._id === item._id ? data.item : i)))
+      return true
+    } catch (err) {
+      console.error(err)
+      setGenError('The picture could not be created. Check your connection and try again.')
+      return false
+    } finally {
+      setGenIds((g) => { const n = { ...g }; delete n[item._id]; return n })
+    }
+  }
+
+  const removeStoryImage = async (item: Item) => {
+    if (!user?.token) return
+    try {
+      const res = await fetch(`${baseURL}/api/eklavadmin/lsrw-storytelling-content/${item._id}/image`, { method: 'DELETE', headers: authHeader })
+      const data = await res.json()
+      if (data.success) setItems((prev) => prev.map((i) => (i._id === item._id ? data.item : i)))
+      else setGenError(data.message || 'Could not remove the picture.')
+    } catch (err) { console.error(err) }
+  }
+
+  const missingPictures = tab === 'storytelling' ? items.filter((i) => i.promptType === 'text' && !i.imageUrl) : []
+
+  /** one by one, so a slow or failed picture never blocks the others */
+  const generateMissingPictures = async () => {
+    const todo = missingPictures
+    if (!todo.length || bulkGen) return
+    setGenError(null)
+    let failed = 0
+    setBulkGen({ done: 0, total: todo.length, failed: 0 })
+    for (let k = 0; k < todo.length; k++) {
+      if (!(await generateStoryImage(todo[k]))) failed++
+      setBulkGen({ done: k + 1, total: todo.length, failed })
+    }
+    setBulkGen(null)
+    if (failed) setGenError(`${failed} picture${failed === 1 ? '' : 's'} could not be created. Use "Create picture" on those rows to try again.`)
+  }
+
   const settingsFields: { tab: Tab; value: number; set: (n: number) => void; unit: string }[] = [
     { tab: 'reading', value: readingCount, set: setReadingCount, unit: 'sentences' },
     { tab: 'listening', value: listeningCount, set: setListeningCount, unit: 'clips' },
@@ -1026,6 +1111,20 @@ const LSRWContentAdmin = () => {
               </label>
             )
           })}
+        </div>
+      </div>
+
+      <div className="lsrw-level" style={{ ['--lc' as any]: levelInfo.color }}>
+        <div className="lsrw-level-head">
+          <b>Level</b>
+          <small>You are viewing and adding <strong>{levelInfo.label}</strong> questions. Each level has its own exam sets for students.</small>
+        </div>
+        <div className="lsrw-level-btns" role="tablist" aria-label="Level">
+          {LEVELS.map((l) => (
+            <button key={l.key} type="button" role="tab" aria-selected={level === l.key} className={level === l.key ? 'is-on' : ''} style={{ ['--lc' as any]: l.color }} onClick={() => setLevel(l.key)}>
+              <i />{l.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -1235,8 +1334,13 @@ const LSRWContentAdmin = () => {
                     onChange={(e) => setStoryPromptText(e.target.value)}
                     rows={3}
                     placeholder="You found a lost wallet on your way to college."
-                    style={{ width: '100%', border: `1px solid ${PAGE_BORDER}`, borderRadius: 10, padding: '10px 12px', fontSize: 13, color: PAGE_TEXT, background: CARD_BG, fontFamily: 'inherit', outline: 'none', marginBottom: 12, resize: 'vertical' as const }}
+                    style={{ width: '100%', border: `1px solid ${PAGE_BORDER}`, borderRadius: 10, padding: '10px 12px', fontSize: 13, color: PAGE_TEXT, background: CARD_BG, fontFamily: 'inherit', outline: 'none', marginBottom: 8, resize: 'vertical' as const }}
                   />
+                  <label className="lsrw-ai-opt">
+                    <input type="checkbox" checked={storyAiImage} onChange={(e) => setStoryAiImage(e.target.checked)} />
+                    <FaMagic size={11} />
+                    <span>Also create a picture with AI from this prompt <small>(about 20–60 seconds)</small></span>
+                  </label>
                 </>
               )}
 
@@ -1893,7 +1997,7 @@ const LSRWContentAdmin = () => {
                   }}
                 >
                   <FaUpload size={12} />
-                  {submitting ? 'Saving…' : label}
+                  {submitting ? (tab === 'storytelling' && storySubTab === 'single' && storyPromptType === 'text' && storyAiImage ? 'Saving and drawing the picture…' : 'Saving…') : label}
                 </button>
               </>
             )
@@ -1921,6 +2025,26 @@ const LSRWContentAdmin = () => {
             </div>
           </div>
 
+          {tab === 'storytelling' && !loading && (missingPictures.length > 0 || bulkGen || genError) && (
+            <div className="lsrw-ai-bar">
+              <FaMagic />
+              <span>
+                {bulkGen
+                  ? <>Creating pictures… <b>{bulkGen.done}</b> of <b>{bulkGen.total}</b> done. Keep this page open.</>
+                  : missingPictures.length > 0
+                    ? <><b>{missingPictures.length}</b> text prompt{missingPictures.length === 1 ? ' has' : 's have'} no picture. AI can draw one from each prompt and save it for students.</>
+                    : null}
+                {genError && <em className="lsrw-ai-err">{genError}</em>}
+              </span>
+              {missingPictures.length > 0 && (
+                <button type="button" className="lsrw-ai-btn" disabled={!!bulkGen} onClick={generateMissingPictures}>
+                  {bulkGen ? <FaSpinner className="aui-spin" size={11} /> : <FaMagic size={11} />}
+                  {bulkGen ? 'Creating…' : `Create ${missingPictures.length} picture${missingPictures.length === 1 ? '' : 's'}`}
+                </button>
+              )}
+            </div>
+          )}
+
           {!loading && items.length > 0 && activeCount < shownPerAttempt && (
             <div className="aui-alert lsrw-warn">
               <FaExclamationTriangle />
@@ -1939,8 +2063,13 @@ const LSRWContentAdmin = () => {
               {visibleItems.map((item, idx) => (
                 <div key={item._id} className={`lsrw-row${item.isActive ? '' : ' is-off'}`}>
                   <span className="lsrw-num">{idx + 1}</span>
-                  {tab === 'storytelling' && item.promptType === 'image' && item.imageUrl && (
-                    <img src={item.imageUrl} alt="" className="lsrw-thumb" />
+                  {tab === 'storytelling' && item.imageUrl && (
+                    <a href={item.imageUrl} target="_blank" rel="noreferrer" title="Open the full picture" className="lsrw-thumb-a">
+                      <img src={item.imageUrl} alt="" className={`lsrw-thumb${item.promptType === 'text' ? ' lsrw-thumb-lg' : ''}`} />
+                    </a>
+                  )}
+                  {tab === 'storytelling' && item.promptType === 'text' && !item.imageUrl && genIds[item._id] && (
+                    <span className="lsrw-thumb lsrw-thumb-lg lsrw-thumb-busy"><FaSpinner className="aui-spin" /><small>Drawing…</small></span>
                   )}
                   <div className="lsrw-body">
                     {tab === 'grammar' ? (
@@ -1958,7 +2087,10 @@ const LSRWContentAdmin = () => {
                       <div className="lsrw-parts">{item.parts?.map((p, i) => <span key={i}>{p}</span>)}</div>
                     ) : tab === 'storytelling' ? (
                       <>
-                        <div className="lsrw-tags"><span className="aui-badge aui-badge-purple">{item.promptType === 'image' ? 'Image prompt' : 'Text prompt'}</span></div>
+                        <div className="lsrw-tags">
+                          <span className="aui-badge aui-badge-purple">{item.promptType === 'image' ? 'Image prompt' : 'Text prompt'}</span>
+                          {item.promptType === 'text' && item.imageUrl && <span className="aui-badge aui-badge-green">AI picture</span>}
+                        </div>
                         {item.promptType === 'text' && <p className="lsrw-text">{item.promptText}</p>}
                         {!!item.points?.length && <ol className="lsrw-points">{item.points.map((p, i) => <li key={i}>{p}</li>)}</ol>}
                       </>
@@ -1989,6 +2121,19 @@ const LSRWContentAdmin = () => {
                     </small>
                   </div>
                   <div className="lsrw-actions">
+                    {tab === 'storytelling' && item.promptType === 'text' && (
+                      genIds[item._id]
+                        ? <span className="lsrw-ai-btn is-busy"><FaSpinner className="aui-spin" size={11} />Drawing…</span>
+                        : item.imageUrl
+                          ? <>
+                              <button type="button" className="lsrw-ai-btn" disabled={!!bulkGen} onClick={() => { setGenError(null); generateStoryImage(item) }} title="Draw a new picture for this prompt"><FaRedo size={10} />Redraw</button>
+                              <button type="button" className="aui-icon-btn" disabled={!!bulkGen} onClick={() => removeStoryImage(item)} title="Remove the picture (students see only the text)" aria-label="Remove picture"><FaImage size={11} /></button>
+                            </>
+                          : <button type="button" className="lsrw-ai-btn" disabled={!!bulkGen} onClick={() => { setGenError(null); generateStoryImage(item) }} title="Draw a picture for this prompt with AI"><FaMagic size={11} />Create picture</button>
+                    )}
+                    <select className="lsrw-level-sel" value={item.level || 'beginner'} onChange={(e) => moveLevel(item, e.target.value as Level)} title="Move this question to another level" aria-label="Level of this question">
+                      {LEVELS.map((l) => <option key={l.key} value={l.key}>{l.label}</option>)}
+                    </select>
                     <label className="lsrw-switch" title={item.isActive ? 'Active: students can get this item' : 'Inactive: hidden from students'}>
                       <input type="checkbox" checked={item.isActive} onChange={() => toggleActive(item)} />
                       <span className="aui-toggle-track" />
@@ -2037,6 +2182,17 @@ const LSRW_CSS = `
   .lsrw-count-input input { width: 100%; min-width: 0; padding: 0; border: 0; outline: none; background: none; color: #fff; font-size: 1.35rem; font-weight: 800; line-height: 1.1; color-scheme: dark; }
   .lsrw-count-input small { color: #6b7280; font-size: 0.68rem; }
 
+  .lsrw-level { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 1rem; padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--lc) 45%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--lc) 7%, transparent); }
+  .lsrw-level-head { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .lsrw-level-head b { color: #eceef0; font-size: 13.5px; }
+  .lsrw-level-head small { color: #9da2a8; font-size: 12px; }
+  .lsrw-level-head strong { color: var(--lc); }
+  .lsrw-level-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .lsrw-level-btns button { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border: 1px solid #2c3034; border-radius: 9px; background: #17191c; color: #eceef0; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .lsrw-level-btns button i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--lc); }
+  .lsrw-level-btns button.is-on { border-color: var(--lc); background: color-mix(in srgb, var(--lc) 16%, #17191c); }
+  .lsrw-level-btns button.is-on i { background: var(--lc); }
+  .lsrw-level-sel { height: 28px; padding: 0 6px; border: 1px solid #2c3034; border-radius: 7px; background: #111315; color: #eceef0; font-size: 11.5px; cursor: pointer; }
   .lsrw-tabs { margin-bottom: 1rem; overflow-x: auto; }
   .lsrw-tabs .aui-tabs { min-width: 100%; }
   .lsrw-tabs .aui-tabs button { flex: 1 0 auto; justify-content: center; }
@@ -2069,6 +2225,21 @@ const LSRW_CSS = `
   .lsrw-row.is-off .lsrw-body { opacity: 0.55; }
   .lsrw-num { display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 4px; border-radius: 7px; background: #17191c; color: #6b7280; font-size: 0.7rem; font-weight: 700; }
   .lsrw-thumb { width: 72px; height: 54px; flex: 0 0 72px; border: 1px solid #25282b; border-radius: 8px; object-fit: cover; }
+  .lsrw-thumb-a { flex: 0 0 auto; line-height: 0; }
+  .lsrw-thumb-lg { width: 120px; height: 80px; flex-basis: 120px; }
+  .lsrw-thumb-busy { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #f472b6; background: #111315; font-size: 11px; }
+  .lsrw-ai-opt { display: flex; align-items: flex-start; gap: 7px; margin: 0 0 12px; font-size: 12.5px; color: #eceef0; cursor: pointer; }
+  .lsrw-ai-opt input { margin-top: 2px; accent-color: #f472b6; }
+  .lsrw-ai-opt svg { margin-top: 3px; color: #f472b6; flex: 0 0 auto; }
+  .lsrw-ai-opt small { color: #8a8f98; }
+  .lsrw-ai-bar { display: flex; align-items: center; gap: 10px; margin: 12px 16px 0; padding: 10px 14px; border: 1px solid rgba(244,114,182,0.35); border-radius: 10px; background: rgba(244,114,182,0.08); color: #eceef0; font-size: 12.5px; }
+  .lsrw-ai-bar > svg { color: #f472b6; flex: 0 0 auto; }
+  .lsrw-ai-bar > span { flex: 1; }
+  .lsrw-ai-err { display: block; font-style: normal; color: #fb737a; margin-top: 2px; }
+  .lsrw-ai-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid rgba(244,114,182,0.5); border-radius: 7px; background: rgba(244,114,182,0.1); color: #f472b6; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .lsrw-ai-btn:hover:not(:disabled) { background: rgba(244,114,182,0.2); }
+  .lsrw-ai-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .lsrw-ai-btn.is-busy { cursor: default; }
   .lsrw-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
   .lsrw-tags { display: flex; flex-wrap: wrap; gap: 6px; }
   .lsrw-text { margin: 0; color: #eceef0; font-size: 0.85rem; line-height: 1.55; }

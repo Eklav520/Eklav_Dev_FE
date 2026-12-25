@@ -8,6 +8,7 @@ import { useGazeDetection } from '@/app/student/self-interview/components/useGaz
 import GazeScanOverlay from '@/app/student/self-interview/components/GazeScanOverlay'
 import { useProctorGuard } from '@/app/student/final-assessment/helper/useProctorGuard'
 import { useAuthContext } from '@/context/useAuthContext'
+import { levelQS } from '../lsrwLevel'
 
 const PAGE_BG     = 'var(--dash-page-bg, #f8fafc)'
 const CARD_BG     = 'var(--dash-card-bg, #ffffff)'
@@ -91,7 +92,7 @@ const ReadingSectionModal = ({ show, onClose, onSubmitted, practiceMode, setNo }
   useEffect(() => {
     if (!show || !user?.token) return
     setShowResults(false)
-    fetch(`${baseURL}/api/student/lsrw-passage-content${practiceMode ? '?practice=true' : setNo ? `?set=${setNo}` : ''}`, { headers: { Authorization: `Bearer ${user.token}` } })
+    fetch(`${baseURL}/api/student/lsrw-passage-content${practiceMode ? '?practice=true' : setNo ? `?set=${setNo}${levelQS()}` : ''}`, { headers: { Authorization: `Bearer ${user.token}` } })
       .then((r) => r.json())
       .then((data) => { if (data.success) setPassages(data.items) })
       .catch(() => {})

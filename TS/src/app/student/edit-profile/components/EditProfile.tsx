@@ -132,6 +132,8 @@ const EditProfile = () => {
   const [docTab, setDocTab]                     = useState<'resume' | 'certifications'>('resume')
   const [serverResumePath, setServerResumePath] = useState<string | null>(null)
   const [certEntries, setCertEntries]           = useState<{ name: string; file: File | null; serverPath: string | null }[]>([])
+  /** certificate rows that are missing their name (shown after a save attempt) */
+  const [certNameErrors, setCertNameErrors]     = useState<number[]>([])
   const [skills, setSkills]                     = useState<string[]>([])
   const [skillInput, setSkillInput]             = useState('')
   const [linkedinUrl, setLinkedinUrl]           = useState('')
@@ -255,6 +257,14 @@ const EditProfile = () => {
     if (!data.college?.trim()) {
       setToastMessage('Please select a valid college from the list'); setToastVariant('danger'); setShowToast(true); return
     }
+    // a certificate needs its name; a row left completely empty is simply skipped
+    const missing = certEntries.map((e, i) => ((e.file || e.serverPath) && !e.name.trim() ? i : -1)).filter(i => i >= 0)
+    setCertNameErrors(missing)
+    if (missing.length) {
+      setDocTab('certifications')
+      setToastMessage(missing.length === 1 ? 'Enter the name of the certificate you uploaded.' : `Enter the names of the ${missing.length} certificates you uploaded.`)
+      setToastVariant('danger'); setShowToast(true); return
+    }
     setIsSaving(true)
     try {
       const fd = new FormData()
@@ -273,7 +283,8 @@ const EditProfile = () => {
       skills.forEach((sk, i)           => fd.append(`skills[${i}]`, sk))
       if (imageFile)          fd.append('profileImage', imageFile)
       if (resumeFile)         fd.append('resume', resumeFile)
-      certEntries.forEach((entry, i) => {
+      // rows left completely empty are not sent
+      certEntries.filter(e => e.name.trim() || e.file || e.serverPath).forEach((entry, i) => {
         fd.append(`certificationNames[${i}]`, entry.name)
         if (entry.file) fd.append('certifications', entry.file)
         else if (entry.serverPath) fd.append(`existingCertifications[${i}]`, entry.serverPath)
@@ -668,8 +679,15 @@ const EditProfile = () => {
                           <Input
                             value={entry.name}
                             placeholder="e.g. AWS Certified Developer"
-                            onChange={e => { const u = [...certEntries]; u[i] = { ...u[i], name: e.target.value }; setCertEntries(u) }}
+                            required
+                            aria-invalid={certNameErrors.includes(i)}
+                            style={certNameErrors.includes(i) ? { borderColor: '#ef4444' } : undefined}
+                            onChange={e => {
+                              const u = [...certEntries]; u[i] = { ...u[i], name: e.target.value }; setCertEntries(u)
+                              if (e.target.value.trim()) setCertNameErrors(x => x.filter(j => j !== i))
+                            }}
                           />
+                          {certNameErrors.includes(i) && <span style={{ fontSize: 11, color: '#ef4444', marginTop: 3, display: 'block' }}>Certification name is required</span>}
                         </div>
                         {/* File row */}
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -697,7 +715,7 @@ const EditProfile = () => {
                                 onChange={e => { if (e.target.files?.[0]) { const u = [...certEntries]; u[i] = { ...u[i], file: e.target.files![0] }; setCertEntries(u) } }} />
                             </label>
                           )}
-                          <button type="button" onClick={() => setCertEntries(certEntries.filter((_, j) => j !== i))}
+                          <button type="button" onClick={() => { setCertEntries(certEntries.filter((_, j) => j !== i)); setCertNameErrors([]) }}
                             style={{ width: 34, height: 34, border: 'none', borderRadius: 8, background: '#fee2e2', color: '#ef4444', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                             <BsTrash style={{ fontSize: 13 }} />
                           </button>

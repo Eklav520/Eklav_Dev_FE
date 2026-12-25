@@ -3,6 +3,7 @@ import { Spinner } from 'react-bootstrap'
 import { FaArrowLeft, FaArrowRight, FaCheckCircle, FaPlay, FaRedo, FaLayerGroup, FaChevronLeft, FaChevronRight } from 'react-icons/fa'
 import { useAuthContext } from '@/context/useAuthContext'
 import { PATTERN_SECTIONS } from '../sectionsConfig'
+import { LEVELS, levelLabel, type LsrwLevel } from '../lsrwLevel'
 
 /* Between picking a Pattern and starting it: the exam sets the admin's question
    bank provides (Set 1, Set 2…, see Eklav_Dev_BE/src/utils/lsrwSets.js). Starting a
@@ -33,7 +34,7 @@ type Props = {
   limitMessage: string | null
   onDismissLimitMessage: () => void
   onBack: () => void
-  onStart: (setNo: number) => void
+  onStart: (setNo: number, level: LsrwLevel) => void
 }
 
 const SetSelectionScreen = ({ pattern, starting, limitMessage, onDismissLimitMessage, onBack, onStart }: Props) => {
@@ -46,13 +47,23 @@ const SetSelectionScreen = ({ pattern, starting, limitMessage, onDismissLimitMes
   const [startingSet, setStartingSet] = useState<number | null>(null)
   const [page, setPage] = useState(1)
   const sections = PATTERN_SECTIONS[pattern]
+  const u = user as any
+  const who = u?._id || u?.id || u?.email || 'me'
+  // the level the student last looked at, per pattern
+  const levelKey = `lsrw-level:${who}:${pattern}`
+  const [level, setLevelState] = useState<LsrwLevel>(() => {
+    try { const v = localStorage.getItem(levelKey); return v === 'medium' || v === 'advanced' ? v : 'beginner' } catch { return 'beginner' }
+  })
+  const setLevel = (l: LsrwLevel) => { setLevelState(l); try { localStorage.setItem(levelKey, l) } catch { /* storage blocked */ } }
+  /** how many sets each level has (null until loaded) */
+  const [levelSets, setLevelSets] = useState<Record<LsrwLevel, number> | null>(null)
 
   useEffect(() => {
     if (!user?.token) return
     let cancelled = false
     setLoading(true)
     setError(false)
-    fetch(`${baseURL}/api/student/lsrw-pattern/sets?pattern=${pattern}`, { headers: { Authorization: `Bearer ${user.token}` } })
+    fetch(`${baseURL}/api/student/lsrw-pattern/sets?pattern=${pattern}&level=${level}`, { headers: { Authorization: `Bearer ${user.token}` } })
       .then((r) => r.json())
       .then((d) => {
         if (cancelled) return
@@ -60,18 +71,19 @@ const SetSelectionScreen = ({ pattern, starting, limitMessage, onDismissLimitMes
         setSets(d.sets || [])
         setPage(1)
         setMissing(d.missingSections || [])
+        if (d.levels) setLevelSets(d.levels)
       })
       .catch(() => { if (!cancelled) setError(true) })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [pattern, user?.token, baseURL])
+  }, [pattern, level, user?.token, baseURL])
 
   useEffect(() => { if (!starting) setStartingSet(null) }, [starting])
 
   // A set's attempt is only saved once its first section is finished, so remember
   // locally which sets the student opened — those show "Resume" straight away.
-  const u = user as any
-  const storeKey = `lsrw-started:${u?._id || u?.id || u?.email || 'me'}:${pattern}`
+  // Beginner keeps the key used before levels existed, so started sets still show Resume
+  const storeKey = `lsrw-started:${who}:${pattern}${level === 'beginner' ? '' : `:${level}`}`
   const [startedAt, setStartedAt] = useState<Record<number, string>>({})
   useEffect(() => {
     try { setStartedAt(JSON.parse(localStorage.getItem(storeKey) || '{}') || {}) } catch { setStartedAt({}) }
@@ -87,7 +99,7 @@ const SetSelectionScreen = ({ pattern, starting, limitMessage, onDismissLimitMes
     return !!t && (!x.lastCompletedAt || new Date(t) > new Date(x.lastCompletedAt))
   }
 
-  const start = (n: number) => { markStarted(n); setStartingSet(n); onStart(n) }
+  const start = (n: number) => { markStarted(n); setStartingSet(n); onStart(n, level) }
   const doneSets = sets.filter((s) => s.completedCount > 0).length
   const pageCount = Math.max(1, Math.ceil(sets.length / PER_PAGE))
   const curPage = Math.min(page, pageCount)
@@ -103,7 +115,7 @@ const SetSelectionScreen = ({ pattern, starting, limitMessage, onDismissLimitMes
         <div>
           <button type="button" className="lss-back" onClick={onBack}><FaArrowLeft size={11} /> All patterns</button>
           <h2>LSRW Communication Skills — Pattern {pattern}</h2>
-          <p>Pick a set to start. Each set is a complete exam: {sections.map((s) => s.label).join(' → ')}.</p>
+          <p>Choose your level, then pick a set. Each set is a complete exam: {sections.map((s) => s.label).join(' → ')}.</p>
         </div>
         {!loading && sets.length > 0 && (
           <div className="lss-summary">
@@ -111,6 +123,19 @@ const SetSelectionScreen = ({ pattern, starting, limitMessage, onDismissLimitMes
             <div><b>{doneSets}</b><small>Completed</small></div>
           </div>
         )}
+      </div>
+
+      <div className="lss-levels" role="tablist" aria-label="Level">
+        {LEVELS.map((l) => {
+          const n = levelSets?.[l.key]
+          return (
+            <button key={l.key} type="button" role="tab" aria-selected={level === l.key} className={`lss-level${level === l.key ? ' is-on' : ''}`} style={{ ['--c' as any]: l.color }} onClick={() => setLevel(l.key)}>
+              <span className="lss-level-dot" />
+              <span className="lss-level-text"><b>{l.label}</b><small>{l.sub}</small></span>
+              <span className={`lss-level-count${n ? '' : ' soon'}`}>{n == null ? '…' : n ? `${n} set${n === 1 ? '' : 's'}` : 'Coming soon'}</span>
+            </button>
+          )
+        })}
       </div>
 
       {limitMessage && (
@@ -127,8 +152,8 @@ const SetSelectionScreen = ({ pattern, starting, limitMessage, onDismissLimitMes
       ) : sets.length === 0 ? (
         <div className="lss-empty">
           <FaLayerGroup size={22} />
-          <strong>No sets available yet</strong>
-          <span>{missing.length ? `Questions still need to be added for: ${missing.join(', ')}.` : 'Questions haven’t been added for this pattern yet.'}</span>
+          <strong>{level === 'beginner' ? 'No sets available yet' : `${levelLabel(level)} sets are coming soon`}</strong>
+          <span>{level !== 'beginner' && levelSets?.[level] === 0 ? `Questions for the ${levelLabel(level)} level haven’t been added yet. Try the other levels meanwhile.` : missing.length ? `Questions still need to be added for: ${missing.join(', ')}.` : 'Questions haven’t been added for this pattern yet.'}</span>
         </div>
       ) : (
         <>
@@ -141,7 +166,7 @@ const SetSelectionScreen = ({ pattern, starting, limitMessage, onDismissLimitMes
               <div key={s.setNo} className={`lss-row${resume ? ' is-progress' : done ? ' is-done' : ''}`}>
                 <span className="lss-num">{s.setNo}</span>
                 <div className="lss-title">
-                  <strong>LSRW Communication Skills — Pattern {pattern} · Set {s.setNo} Exam</strong>
+                  <strong>LSRW Communication Skills — Pattern {pattern} · {levelLabel(level)} · Set {s.setNo} Exam</strong>
                   <div className="lss-sub">
                     <small>
                       {s.inProgress
@@ -201,6 +226,18 @@ const SetSelectionScreen = ({ pattern, starting, limitMessage, onDismissLimitMes
         .lss-summary b { font-size: 1.2rem; font-weight: 800; color: ${PAGE_TEXT}; }
         .lss-summary small { font-size: 11px; color: ${PAGE_GRAY}; }
         .lss-alert { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; padding: 10px 14px; border: 1px solid #fecaca; border-radius: 10px; background: #fef2f2; color: #b91c1c; font-size: 13px; }
+        .lss-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .lss-level { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px solid ${PAGE_BORDER}; border-radius: 12px; background: ${CARD_BG}; color: ${PAGE_TEXT}; text-align: left; cursor: pointer; font-family: inherit; transition: border-color .15s, box-shadow .15s; }
+        .lss-level:hover { border-color: color-mix(in srgb, var(--c) 55%, transparent); }
+        .lss-level.is-on { border-color: var(--c); background: color-mix(in srgb, var(--c) 7%, ${CARD_BG}); box-shadow: 0 4px 14px color-mix(in srgb, var(--c) 18%, transparent); }
+        .lss-level-dot { width: 12px; height: 12px; flex-shrink: 0; border-radius: 50%; border: 2px solid var(--c); }
+        .lss-level.is-on .lss-level-dot { background: var(--c); }
+        .lss-level-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .lss-level-text b { font-size: 14px; font-weight: 800; }
+        .lss-level-text small { font-size: 11.5px; color: ${PAGE_GRAY}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lss-level-count { flex-shrink: 0; padding: 3px 9px; border-radius: 20px; background: color-mix(in srgb, var(--c) 12%, transparent); color: var(--c); font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .lss-level-count.soon { background: rgba(100,116,139,0.12); color: ${PAGE_GRAY}; }
+        @media (max-width: 760px) { .lss-levels { grid-template-columns: 1fr; } }
         .lss-alert button { border: 0; background: none; color: #b91c1c; font-weight: 700; cursor: pointer; }
         .lss-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 48px 20px; border: 1px dashed ${PAGE_BORDER}; border-radius: 14px; background: ${CARD_BG}; color: ${PAGE_GRAY}; font-size: 13px; text-align: center; }
         .lss-empty strong { color: ${PAGE_TEXT}; font-size: 15px; }
