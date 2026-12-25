@@ -15,6 +15,7 @@ const StudentProgressModal = ({ student, show, onHide, fetchReport }: {
   fetchReport: (studentId: string, from?: string, to?: string) => Promise<Report | null>
 }) => {
   const [report, setReport] = useState<Report | null>(null)
+  const [tabsEl, setTabsEl] = useState<HTMLDivElement | null>(null)
   useEffect(() => { setReport(null) }, [student?._id])
 
   const r = report
@@ -30,12 +31,13 @@ const StudentProgressModal = ({ student, show, onHide, fetchReport }: {
           <p>{[r?.student.email || student?.email, r?.student.rollNumber || student?.rollNumber, r?.student.branch || student?.branch].filter(Boolean).join(' · ')}</p>
           {r?.student.college && <p className="spx-college" title={r.student.college}>{r.student.college.split(',')[0].trim()}</p>}
         </div>
+        <div className="spx-head-tabs" ref={setTabsEl} />
         <button type="button" className="aui-icon-btn" onClick={onHide} aria-label="Close"><FaTimes size={12} /></button>
       </div>
 
       <div className="aui-modal-body spx-body">
         {show && student && (
-          <StudentProgressView studentId={student._id} name={name} fetchReport={fetchReport} theme="dark" onLoaded={setReport} />
+          <StudentProgressView studentId={student._id} name={name} fetchReport={fetchReport} theme="dark" onLoaded={setReport} tabsTarget={tabsEl} />
         )}
       </div>
 
@@ -44,7 +46,10 @@ const StudentProgressModal = ({ student, show, onHide, fetchReport }: {
         .spx-head { position: sticky; top: 0; z-index: 3; flex-wrap: wrap; padding: 0.85rem 1.5rem !important; }
         .spx-head h3 { font-size: 1.1rem !important; }
         .spx-head > div:nth-child(2) { flex: 1 1 320px; min-width: 0; }
-        .spx-head > .aui-icon-btn { margin-left: auto; }
+        .spx-head > .aui-icon-btn { margin-left: 0; }
+        .spx-head-tabs { margin-left: auto; }
+        .spx-head-tabs:empty { display: none; }
+        .spx-head-tabs .spx-root { display: contents; }
         .spx-head-sub { color: #6b7280; font-weight: 500; }
         .spx-head .spx-college { margin-top: 1px !important; color: #ffb15e !important; font-size: 0.74rem !important; font-weight: 600; }
         .spx-avatar { position: relative; display: grid; place-items: center; width: 46px; height: 46px; flex: 0 0 46px; overflow: hidden; border: 1px solid rgba(255,122,0,0.35); border-radius: 50%; background: rgba(255,122,0,0.12); color: #ffb15e; font-size: 0.85rem; }

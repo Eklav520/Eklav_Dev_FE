@@ -911,6 +911,7 @@ const StudentDashboardUpdated: React.FC = () => {
             heroTarget={heroEl}
             heroAside={statCards}
             aptitudeLink="/student/aptitude"
+            internProjectsLink="/student/mini-projects"
           />
           <div className="spx-root is-light">
             <div className="spx-wrap sd-extra-rows">

@@ -6,7 +6,7 @@ import type { ApexOptions } from 'apexcharts'
 import type { IconType } from 'react-icons'
 import {
   FaExclamationTriangle, FaCalendarAlt, FaClock, FaTrophy, FaFire, FaBookOpen,
-  FaRobot, FaLanguage, FaClipboardCheck, FaCode, FaArrowUp, FaArrowDown, FaMinus, FaCheckCircle, FaBolt, FaBrain,
+  FaRobot, FaLanguage, FaClipboardCheck, FaCode, FaArrowUp, FaArrowDown, FaMinus, FaCheckCircle, FaBolt, FaBrain, FaLaptopCode,
 } from 'react-icons/fa'
 import {
   ENGLISH_KEYS, STATUS_LABELS, activeDays, activitiesCompleted, formatDuration, monthRanges,
@@ -22,7 +22,7 @@ type MonthPoint = { label: string; report: Report | null; days: number }
 type Range = 'joined' | '12' | '6' | '3'
 
 const MAX_MONTHS = 24
-const COLORS = { engagement: '#ff7a00', course: '#38bdf8', interview: '#a78bfa', english: '#34d399', aptitude: '#818cf8', assessment: '#f4b43f', code: '#f472b6' } as const
+const COLORS = { engagement: '#ff7a00', course: '#38bdf8', interview: '#a78bfa', english: '#34d399', aptitude: '#818cf8', assessment: '#f4b43f', code: '#f472b6', projects: '#14b8a6' } as const
 const APT_CAT_COLOR: Record<string, string> = { Aptitude: '#10b981', Reasoning: '#8b5cf6', Technical: '#3b82f6', Puzzle: '#f59e0b' }
 type SectionKey = keyof typeof COLORS
 const STATUS_TONE: Record<string, string> = { 'on-track': '#45dd75', 'needs-attention': '#f4b43f', 'at-risk': '#fb737a', 'not-started': '#9da2a8' }
@@ -148,7 +148,7 @@ const RANGES: { value: Range; label: string }[] = [
   { value: 'joined', label: 'Since joining' }, { value: '12', label: '12 months' }, { value: '6', label: '6 months' }, { value: '3', label: '3 months' },
 ]
 
-const StudentProgressView = ({ studentId, name = 'Student', fetchReport, theme = 'dark', showHero = true, title, subtitle, onLoaded, heroAside, heroTarget, aptitudeLink }: {
+const StudentProgressView = ({ studentId, name = 'Student', fetchReport, theme = 'dark', showHero = true, title, subtitle, onLoaded, heroAside, heroTarget, aptitudeLink, internProjectsLink, tabsTarget }: {
   studentId: string | null
   name?: string
   fetchReport: (studentId: string, from?: string, to?: string) => Promise<Report | null>
@@ -163,6 +163,10 @@ const StudentProgressView = ({ studentId, name = 'Student', fetchReport, theme =
   heroTarget?: HTMLElement | null
   /** Where "Start" on today's aptitude quiz goes (student dashboard only) */
   aptitudeLink?: string
+  /** Link under the Intern Projects row (student dashboard only) */
+  internProjectsLink?: string
+  /** Render the chart-range tabs into this element (e.g. the popup header) */
+  tabsTarget?: HTMLElement | null
 }) => {
   const dark = theme === 'dark'
   const [range, setRange] = useState<Range>('joined')
@@ -324,21 +328,33 @@ const StudentProgressView = ({ studentId, name = 'Student', fetchReport, theme =
     <div className={rootClass}>
       {showHero && heroTarget && createPortal(<div className={rootClass}>{renderHero()}</div>, heroTarget)}
       <div className="spx-wrap">
-        <div className="spx-toolbar">
-          <div>
-            {title && <h3>{title}</h3>}
-            {subtitle && <p>{subtitle}</p>}
-          </div>
-          <div className="spx-tabs-wrap">
-            <span>Charts:</span>
-            <div className="spx-tabs" role="tablist" aria-label="Chart range">
-              {RANGES.map((o) => (
-                <button key={o.value} type="button" role="tab" aria-selected={range === o.value} className={range === o.value ? 'is-on' : ''} onClick={() => setRange(o.value)}>{o.label}</button>
-              ))}
+        {(() => {
+          const tabs = (
+            <div className="spx-tabs-wrap">
+              <span>Charts:</span>
+              <div className="spx-tabs" role="tablist" aria-label="Chart range">
+                {RANGES.map((o) => (
+                  <button key={o.value} type="button" role="tab" aria-selected={range === o.value} className={range === o.value ? 'is-on' : ''} onClick={() => setRange(o.value)}>{o.label}</button>
+                ))}
+              </div>
+              {loading && points.length > 0 && <span className="spx-spin" />}
             </div>
-            {loading && points.length > 0 && <span className="spx-spin" />}
-          </div>
-        </div>
+          )
+          return (
+            <>
+              {tabsTarget && createPortal(<div className={rootClass}>{tabs}</div>, tabsTarget)}
+              {(!tabsTarget || title || subtitle) && (
+                <div className="spx-toolbar">
+                  <div>
+                    {title && <h3>{title}</h3>}
+                    {subtitle && <p>{subtitle}</p>}
+                  </div>
+                  {!tabsTarget && tabs}
+                </div>
+              )}
+            </>
+          )
+        })()}
 
         {loading && !points.length ? (
           <div className="spx-loading"><span className="spx-spin" /> Building {name.split(' ')[0]}’s progress report…</div>
@@ -569,6 +585,62 @@ const StudentProgressView = ({ studentId, name = 'Student', fetchReport, theme =
             </div>
           </SectionRow>
 
+          {/* ── 7. Intern projects ── */}
+          {r.internProjects && (() => {
+            const ip = r.internProjects
+            const STATUS_LABEL = { draft: 'In progress', submitted: 'Submitted', evaluated: 'Evaluated' } as const
+            return (
+              <SectionRow
+                icon={FaLaptopCode} color={COLORS.projects} title="Intern Projects"
+                score={ip.available ? (ip.completed / ip.available) * 100 : null}
+                scoreNote={ip.available ? `${ip.completed} of ${ip.available} project${ip.available === 1 ? '' : 's'} completed (submitted or evaluated)` : 'No projects open yet'}
+                stats={[
+                  { label: 'Completed', value: `${ip.completed} / ${ip.available}` },
+                  { label: 'In progress', value: ip.inProgress },
+                  { label: 'Evaluated', value: ip.evaluated },
+                  { label: 'Average marks', value: ip.avgMarks == null ? '—' : `${ip.avgMarks}%` },
+                ]}
+                action={internProjectsLink ? <Link to={internProjectsLink}>Open Intern Projects →</Link> : undefined}
+              >
+                <div className="spx-main-grid">
+                  <div>
+                    <h5 className="spx-ip-title">Project status</h5>
+                    <ReactApexChart
+                      type="bar" height={220}
+                      series={[{ name: 'Projects', data: [ip.evaluated, ip.submitted, ip.inProgress, Math.max(0, ip.available - ip.started)] }]}
+                      options={{
+                        chart: { toolbar: { show: false }, background: 'transparent', fontFamily: 'inherit', foreColor: dark ? '#9da2a8' : '#64748b' },
+                        theme: { mode: dark ? 'dark' : 'light' },
+                        plotOptions: { bar: { distributed: true, borderRadius: 6, columnWidth: '46%', dataLabels: { position: 'top' } } },
+                        colors: ['#22c55e', '#3b82f6', '#f59e0b', '#94a3b8'], legend: { show: false },
+                        dataLabels: { enabled: true, offsetY: -18, style: { fontSize: '12px', fontWeight: 700, colors: [dark ? '#e5e7eb' : '#0f172a'] } },
+                        xaxis: { categories: ['Evaluated', 'Submitted', 'In progress', 'Not started'], axisBorder: { show: false }, axisTicks: { show: false } },
+                        yaxis: { labels: { formatter: (v: number) => String(Math.round(v)) } },
+                        grid: { borderColor: dark ? '#202326' : '#eef2f6', strokeDashArray: 3 },
+                        tooltip: { theme: dark ? 'dark' : 'light', y: { formatter: (v: number) => `${v} project${v === 1 ? '' : 's'}` } },
+                      }}
+                    />
+                  </div>
+                  <div className="spx-sub">
+                    <h5>Latest {Math.min(5, ip.projects.length) || ''} projects</h5>
+                    {ip.projects.length ? (
+                      <table className="spx-table">
+                        <thead><tr><th>Project</th><th>Status</th><th>Marks</th></tr></thead>
+                        <tbody>{ip.projects.slice(0, 5).map((p, i) => (
+                          <tr key={i}>
+                            <td className="spx-ellipsis" title={`${p.title}${p.technology ? ` · ${p.technology}` : ''}`}>{p.title}</td>
+                            <td><span className={`spx-tag ${p.status === 'evaluated' ? 'is-done' : 'is-on'}`}>{STATUS_LABEL[p.status]}</span></td>
+                            <td>{p.status === 'evaluated' && p.marks != null ? `${p.marks} / ${p.maxMarks ?? '—'}` : '—'}</td>
+                          </tr>
+                        ))}</tbody>
+                      </table>
+                    ) : <p className="spx-empty">No project started yet.</p>}
+                  </div>
+                </div>
+              </SectionRow>
+            )
+          })()}
+
           </>
         )}
       </div>
@@ -704,6 +776,8 @@ const StudentProgressView = ({ studentId, name = 'Student', fetchReport, theme =
         .spx-headline span { color: #858a90; font-size: 0.8rem; font-weight: 600; }
         .spx-root.is-light .spx-headline span { color: var(--dash-gray, #64748b); }
         .spx-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .spx-ip-title { margin: 0 0 4px; color: #9da2a8; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+        .spx-root.is-light .spx-ip-title { color: var(--dash-gray, #64748b); }
         .spx-cap { text-transform: capitalize; }
         .spx-empty { margin: 0.5rem 0; color: #6b7280; font-size: 0.8rem; }
         .spx-empty.is-center { margin: 0; text-align: center; font-size: 0.86rem; }

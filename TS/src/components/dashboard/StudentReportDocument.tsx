@@ -2,7 +2,7 @@ import {
   FaFileAlt, FaCalendarAlt, FaUniversity, FaUsers, FaCheckCircle, FaExclamationCircle, FaTrophy,
   FaLayerGroup, FaClock, FaChartBar, FaArrowUp, FaArrowDown, FaBook, FaRobot, FaLanguage,
   FaClipboardList, FaCode, FaMicrophone, FaHeadphones, FaPen, FaBullhorn, FaFlask, FaBriefcase,
-  FaLightbulb, FaBullseye, FaGlobe, FaSpellCheck, FaMedal,
+  FaLightbulb, FaBullseye, FaGlobe, FaSpellCheck, FaMedal, FaLaptopCode,
 } from 'react-icons/fa'
 import type { IconType } from 'react-icons'
 import logo from '@/assets/images/logo_black.png'
@@ -373,6 +373,28 @@ const StudentReportDocument = ({ report, metrics, periodDays, trend }: {
               <div><strong>{freelanceRate}%</strong><span>Completion Rate</span></div>
             </div>
           </div>
+          {report.internProjects && (() => {
+            const ip = report.internProjects
+            return (
+              <div className="srd-module srd-tone-blue srd-module-wide">
+                <h4><span className="srd-module-icon"><FaLaptopCode /></span> Intern Projects</h4>
+                <div className="srd-module-stats srd-module-stats-5">
+                  <div><strong>{ip.completed} / {ip.available}</strong><span>Projects Completed</span></div>
+                  <div><strong>{ip.available ? Math.round((ip.completed / ip.available) * 100) : 0}%</strong><span>Completion</span></div>
+                  <div><strong>{ip.inProgress}</strong><span>In Progress</span></div>
+                  <div><strong>{ip.evaluated}</strong><span>Evaluated</span></div>
+                  <div><strong>{ip.avgMarks == null ? '—' : `${ip.avgMarks}%`}</strong><span>Average Marks</span></div>
+                </div>
+                {ip.projects.length > 0 && (
+                  <div className="srd-ip-list">
+                    {ip.projects.slice(0, 4).map((p, i) => (
+                      <span key={i}><b>{p.title}</b> · {p.status === 'evaluated' ? `${p.marks ?? '—'}/${p.maxMarks ?? '—'}` : p.status === 'submitted' ? 'Submitted' : 'In progress'}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )
+          })()}
         </div>
       </section>
 
@@ -564,6 +586,11 @@ const REPORT_CSS = `
 .srd-module h4 svg { font-size: 13px; }
 .srd-module-stats { display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 0; border-radius: 9px; background: rgba(255,255,255,0.7); }
 .srd-module-stats-2 { grid-template-columns: repeat(2, 1fr); }
+.srd-module-stats-5 { grid-template-columns: repeat(5, 1fr); }
+.srd-module-wide { grid-column: 1 / -1; }
+.srd-ip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.srd-ip-list span { padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,0.7); font-size: 9.5px; color: #4b5563; }
+.srd-ip-list b { color: #111827; font-weight: 700; }
 .srd-module-stats > div { padding: 0 6px; text-align: center; }
 .srd-module-stats > div + div { border-left: 1px solid rgba(17,24,39,0.08); }
 .srd-module-stats strong { display: block; font-size: 15px; font-weight: 900; color: #111827; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

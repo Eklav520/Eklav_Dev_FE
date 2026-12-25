@@ -27,6 +27,11 @@ export type AptitudeSection = {
   recent: { date: string; category: string; score: number; total: number; pct: number }[]
   today: { date: string; category: string; attended: boolean }
 }
+export type InternProjectsSection = {
+  available: number; started: number; inProgress: number; submitted: number; evaluated: number
+  completed: number; completedInPeriod: number; avgMarks: number | null
+  projects: { title: string; technology: string; status: 'draft' | 'submitted' | 'evaluated'; maxMarks: number | null; marks: number | null; submittedAt: string | null }[]
+}
 export type CourseItem = { courseId: string; title: string; progress: number; enrolledAt?: string | null; lastAccessedAt?: string | null }
 
 /* Extra detail returned by student-report (newer API versions) */
@@ -52,6 +57,7 @@ export type Report = {
   timeSpent: { totalSecs: number; uniqueDays: number; avgMinPerDay: number; label: string }
   courses: CourseItem[]
   aptitude?: AptitudeSection | null
+  internProjects?: InternProjectsSection | null
   totalCoursesAvailable: number
   overallCourseProgress: number
   codeStats: { available: { easy: number; medium: number; hard: number }; solved: number }
