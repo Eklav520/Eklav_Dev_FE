@@ -9,6 +9,9 @@ interface PageChangeEvent {
 
 interface Props {
     book: any;
+    /** Chapters sidebar, controlled by the page so its close (X) button can shut the sidebar first */
+    menuOpen?: boolean;
+    onMenuOpenChange?: (open: boolean) => void;
 }
 
 type BookPage =
@@ -18,10 +21,12 @@ type BookPage =
     | { type: "interview" }
     | { type: "back-cover" };
 
-const BookReaderFlip = ({ book }: Props) => {
+const BookReaderFlip = ({ book, menuOpen: menuOpenProp, onMenuOpenChange }: Props) => {
     const [currentPage, setCurrentPage] = useState(0);
     const [dimensions, setDimensions] = useState({ width: 700, height: 560 });
-    const [menuOpen, setMenuOpen] = useState(false);
+    const [menuOpenOwn, setMenuOpenOwn] = useState(false);
+    const menuOpen = menuOpenProp ?? menuOpenOwn;
+    const setMenuOpen = (open: boolean) => { setMenuOpenOwn(open); onMenuOpenChange?.(open); };
     const flipBookRef = useRef<any>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const [quizAnswers, setQuizAnswers] = useState<{
@@ -409,6 +414,7 @@ const BookReaderFlip = ({ book }: Props) => {
                 </button>
 
                 <div className="menu-content">
+                    <button type="button" className="menu-close" aria-label="Close chapters" title="Close chapters" onClick={() => setMenuOpen(false)}>✕</button>
                     <div className="book-info-mini">
                         <h3>{book.title}</h3>
                         <p className="author">by {book.author}</p>

@@ -987,6 +987,32 @@
     width: 48px;
 }
 
+.menu-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: #262626;
+    color: #e5e5e5;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.menu-close:hover {
+    background: #ff7a00;
+    border-color: #ff7a00;
+    color: #fff;
+}
+
 .menu-content {
     flex: 1;
     padding: 24px 20px;
