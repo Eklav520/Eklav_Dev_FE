@@ -9,7 +9,7 @@ import {
   FaUsers, FaRobot, FaMicrophone, FaMicrophoneSlash, FaVideo, FaVideoSlash, FaPhoneSlash, FaPlay, FaCrown,
   FaSpinner, FaCheck, FaClock, FaHistory, FaChevronRight, FaExclamationTriangle, FaUserPlus, FaRegCheckCircle,
   FaTrophy, FaChartBar, FaCommentDots, FaTimes, FaArrowUp, FaArrowDown, FaComments, FaFileAlt,
-  FaBolt, FaHeadphones, FaBookOpen, FaUserFriends, FaStopwatch, FaPlus,
+  FaBolt, FaHeadphones, FaBookOpen, FaUserFriends, FaStopwatch, FaPlus, FaEnvelope, FaSearch, FaLock,
 } from 'react-icons/fa'
 import PageMetaData from '@/components/PageMetaData'
 import { useAuthContext } from '@/context/useAuthContext'
@@ -30,9 +30,12 @@ type Room = {
   turnIdx: number; currentUserId: string | null; turnEndsAt: number | null; phaseEndsAt: number | null
   aiThinking: boolean; transcripts: { turnIdx: number; userId: string; text: string }[]
   sessionId: string | null; serverNow: number
+  private?: boolean; global?: boolean; invites?: { userId: string; name: string; status: 'pending' | 'declined' | 'joined' }[]
 }
-type LobbyItem = { id: string; seats: number; filled: number; hostName: string; members: string[]; topic: { title: string; category: string }; createdAt: number }
-type Hello = { userId: string; name: string; iceServers: RTCIceServer[]; seatOptions: number[]; turnSeconds: number; rounds: number; prepSeconds: number; lobby: LobbyItem[]; room: Room | null }
+type Invite = { roomId: string; hostName: string; college?: string; topic: { title: string; category: string }; seats: number; filled: number }
+type OnlineUser = { userId: string; name: string; ready: boolean; inGD: boolean; college?: string; otherCollege?: boolean; openAll?: boolean }
+type LobbyItem = { id: string; seats: number; filled: number; hostName: string; members: string[]; topic: { title: string; category: string }; createdAt: number; college?: string; global?: boolean }
+type Hello = { userId: string; name: string; iceServers: RTCIceServer[]; seatOptions: number[]; turnSeconds: number; rounds: number; prepSeconds: number; lobby: LobbyItem[]; online?: OnlineUser[]; openAll?: boolean; college?: string; room: Room | null }
 type Stats = {
   total: number; completed: number; completionPct: number; avgScore: number | null; scoreChange: number | null
   communicationPct: number | null; communicationChange: number | null; skills: Record<string, number | null>
@@ -57,6 +60,13 @@ export default function GroupDiscussionPage() {
   const [hello, setHello] = useState<Hello | null>(null)
   const [connErr, setConnErr] = useState<string | null>(null)
   const [lobby, setLobby] = useState<LobbyItem[]>([])
+  const [online, setOnline] = useState<OnlineUser[]>([])
+  const [invitesIn, setInvitesIn] = useState<Invite[]>([])
+  const [showInvite, setShowInvite] = useState(false)
+  const [inviteSel, setInviteSel] = useState<string[]>([])
+  const [inviteQ, setInviteQ] = useState('')
+  // also meet students of other colleges (remembered on this device)
+  const [openAll, setOpenAll] = useState(() => { try { return localStorage.getItem('gd-open-all') === '1' } catch { return false } })
   const [room, setRoom] = useState<Room | null>(null)
   const [clockSkew, setClockSkew] = useState(0) // server time - my time
   const [tick, setTick] = useState(0)
@@ -128,14 +138,34 @@ export default function GroupDiscussionPage() {
 
   const me = hello?.userId || null
 
+  // tell the college who is ready (Join window open); re-sent after a reconnect
+  useEffect(() => {
+    try { localStorage.setItem('gd-open-all', openAll ? '1' : '0') } catch { /* private mode */ }
+    if (!socket) return
+    const send = () => socket.emit('gd:prefs', { openAll })
+    send()
+    socket.on('connect', send)
+    return () => { socket.off('connect', send) }
+  }, [socket, openAll])
+  useEffect(() => {
+    if (!socket) return
+    const send = () => socket.emit('gd:ready', { ready: showJoin })
+    send()
+    socket.on('connect', send)
+    return () => { socket.off('connect', send) }
+  }, [socket, showJoin])
+
   /* ---------- connect to the GD hub ---------- */
   useEffect(() => {
     if (!token) return
     const s = io(baseURL, { path: '/gd-socket', auth: { token }, reconnectionDelayMax: 4000 })
     s.on('connect_error', (e) => setConnErr(e.message || 'Could not connect to the GD server'))
     s.on('connect', () => setConnErr(null))
-    s.on('gd:hello', (h: Hello) => { setHello(h); setLobby(h.lobby); if (h.room) applyRoom(h.room) })
+    s.on('gd:hello', (h: Hello) => { setHello(h); setLobby(h.lobby); setOnline(h.online || []); if (h.room) applyRoom(h.room) })
     s.on('gd:lobby', (l: LobbyItem[]) => setLobby(l))
+    s.on('gd:online', (o: OnlineUser[]) => setOnline(o))
+    s.on('gd:invited', (v: Invite) => setInvitesIn((l) => [v, ...l.filter((x) => x.roomId !== v.roomId)]))
+    s.on('gd:invite-cancel', ({ roomId }: { roomId: string }) => setInvitesIn((l) => l.filter((x) => x.roomId !== roomId)))
     s.on('gd:state', (r: Room) => applyRoom(r))
     s.on('gd:notice', ({ text }: { text: string }) => flash(text))
     s.on('gd:peer-joined', ({ name }: { name: string }) => flash(`${name} joined`))
@@ -393,6 +423,16 @@ export default function GroupDiscussionPage() {
   const host = async () => { setBusy(true); wantMedia.current = true; await startMedia(); const r = await act('gd:host', { seats }); setBusy(false); if (r.ok && r.room) { setShowJoin(false); setLive({}); applyRoom(r.room) } else { flash(r.message || 'Could not host'); if (r.locked) { setShowJoin(false); loadQuota() } } }
   const join = async (id: string) => { setBusy(true); wantMedia.current = true; await startMedia(); const r = await act('gd:join', { roomId: id }); setBusy(false); if (r.ok && r.room) { setShowJoin(false); setLive({}); applyRoom(r.room) } else { flash(r.message || 'Could not join'); if (r.locked) { setShowJoin(false); loadQuota() } } }
   const start = async () => { const r = await act('gd:start'); if (!r.ok) flash(r.message || 'Could not start') }
+  const sendInvites = async () => {
+    const r = await act('gd:invite', { userIds: inviteSel }) as { ok: boolean; sent?: number; message?: string }
+    if (!r.ok || !r.sent) return flash(r.message || 'Could not send the invitations')
+    flash(`Invitation sent to ${r.sent} student${r.sent > 1 ? 's' : ''}`); setInviteSel([]); setShowInvite(false)
+  }
+  const answerInvite = async (v: Invite, accept: boolean) => {
+    setInvitesIn((l) => l.filter((x) => x.roomId !== v.roomId))
+    if (!accept) { socket?.emit('gd:invite-reply', { roomId: v.roomId, accept: false }); return }
+    await join(v.roomId)
+  }
   const leave = async () => {
     if (room && ['prep', 'live'].includes(room.status) && !window.confirm('Leave this GD? You will not be scored.')) return
     stopChitti(); await act('gd:leave'); setRoom(null); setChittiLine(null); loadHistory()
@@ -404,10 +444,29 @@ export default function GroupDiscussionPage() {
 
   /* ================= render ================= */
   const styles = <style>{CSS}</style>
+  // invitations from hosts (shown on the GD page while not in a GD)
+  const inviteCards = invitesIn.length > 0 && (!room || ['done', 'closed'].includes(room.status)) ? (
+    <div className="gd-inv-stack">
+      {invitesIn.slice(0, 3).map((v) => (
+        <div key={v.roomId} className="gd-inv">
+          <span className="gd-inv-ic"><FaEnvelope /></span>
+          <div className="gd-inv-t">
+            <b>{v.hostName}{v.college && v.college !== hello?.college ? ` (${v.college})` : ''} invited you to a GD</b>
+            <small>“{v.topic.title}” · {v.filled}/{v.seats} joined</small>
+            <div className="gd-inv-acts">
+              <button className="gd-btn gd-btn-primary" disabled={busy || !canJoin} onClick={() => answerInvite(v, true)}>{busy ? <FaSpinner className="gd-spin" /> : <FaPlay />} Join now</button>
+              <button className="gd-btn" onClick={() => answerInvite(v, false)}>Decline</button>
+            </div>
+            {!canJoin && <small className="gd-inv-warn">You have no GDs left this month.</small>}
+          </div>
+        </div>
+      ))}
+    </div>
+  ) : null
   const head = <PageMetaData title="Group Discussion" />
 
-  if (viewSession && token) return <div className="gd-page">{head}{styles}<GdResults sessionId={viewSession} token={token} baseURL={baseURL} onBack={backToLobby} /></div>
-  if (room?.status === 'done' && room.sessionId && token) return <div className="gd-page">{head}{styles}<GdResults sessionId={room.sessionId} token={token} baseURL={baseURL} onBack={backToLobby} /></div>
+  if (viewSession && token) return <div className="gd-page">{head}{styles}{inviteCards}<GdResults sessionId={viewSession} token={token} baseURL={baseURL} onBack={backToLobby} /></div>
+  if (room?.status === 'done' && room.sessionId && token) return <div className="gd-page">{head}{styles}{inviteCards}<GdResults sessionId={room.sessionId} token={token} baseURL={baseURL} onBack={backToLobby} /></div>
 
   const pageHeader = (
     <div className="gd-header">
@@ -456,6 +515,7 @@ export default function GroupDiscussionPage() {
         {head}{styles}
         {pageHeader}
         {notice && <div className="gd-toast">{notice}</div>}
+        {inviteCards}
         {room?.status === 'closed' && <div className="gd-alert"><FaExclamationTriangle /> That GD was closed. Join or host another one.</div>}
         {connErr && <div className="gd-alert"><FaExclamationTriangle /> {connErr}</div>}
 
@@ -603,6 +663,41 @@ export default function GroupDiscussionPage() {
                 </div>
 
                 <div className="jm-right">
+                  <div className="jm-duo">
+                  {(() => {
+                    const others = online.filter((o) => o.userId !== me)
+                      .sort((a, b) => Number(b.ready && !b.inGD) - Number(a.ready && !a.inGD) || Number(a.inGD) - Number(b.inGD))
+                    const readyN = others.filter((o) => o.ready && !o.inGD).length
+                    return (
+                      <div className="jm-panel jm-online">
+                        <div className="jm-sec-h">
+                          <div className="jm-label">Online now</div>
+                          <span className={`jm-live${readyN ? ' is-on' : ''}`}><i /> {readyN} ready · {others.length} online</span>
+                        </div>
+                        <label className="jm-openall">
+                          <input type="checkbox" checked={openAll} onChange={(e) => setOpenAll(e.target.checked)} />
+                          <span className="jm-switch" />
+                          <span><b>Open to other colleges</b><small>{openAll ? 'You can meet students from other colleges who switched this on too.' : 'Only students from your college can see you and your GDs.'}</small></span>
+                        </label>
+                        {others.length === 0 ? (
+                          <small className="jm-online-none">No other student {openAll ? 'is' : 'from your college is'} on the GD page right now. Host a GD and Chitti will fill the empty seats.</small>
+                        ) : (
+                          <div className="jm-online-list">
+                            {others.slice(0, 12).map((o) => {
+                              const st = o.inGD ? 'is-gd' : o.ready ? 'is-ready' : 'is-idle'
+                              return (
+                                <span key={o.userId} className={`jm-person ${st}`} title={o.inGD ? 'In a GD' : o.ready ? 'Ready to join a GD' : 'On the GD page'}>
+                                  <b>{initials(o.name)}<i /></b>{o.name.split(/\s+/)[0]}{o.otherCollege && o.college ? <small className="jm-coll">{o.college}</small> : null}<em>{o.inGD ? 'In a GD' : o.ready ? 'Ready' : 'Browsing'}</em>
+                                </span>
+                              )
+                            })}
+                            {others.length > 12 && <span className="jm-person is-more">+{others.length - 12}</span>}
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })()}
+                  <div className="jm-panel">
                   <div className="jm-sec-h">
                     <div className="jm-label">Open discussions</div>
                     <span className={`jm-live${lobby.length ? ' is-on' : ''}`}><i /> {lobby.length} open</span>
@@ -619,7 +714,7 @@ export default function GroupDiscussionPage() {
                           <span className="jm-open-av">{initials(g.hostName)}</span>
                           <div className="jm-open-t">
                             <b>{g.topic.title}</b>
-                            <small>Hosted by {g.hostName} · {g.topic.category}</small>
+                            <small>Hosted by {g.hostName}{g.college && g.college !== hello?.college ? ` (${g.college})` : ''} · {g.topic.category}</small>
                             <div className="jm-seats-dots">{Array.from({ length: g.seats }, (_, i) => <i key={i} className={i < g.filled ? 'on' : ''} />)}<em>{g.filled}/{g.seats} joined</em></div>
                           </div>
                           <button className="gd-btn gd-btn-primary" disabled={busy || g.filled >= g.seats} onClick={() => join(g.id)}>{g.filled >= g.seats ? 'Full' : 'Join'}</button>
@@ -627,6 +722,9 @@ export default function GroupDiscussionPage() {
                       ))}
                     </div>
                   )}
+
+                  </div>
+                  </div>
 
                   <div className="jm-divider"><span>or</span></div>
 
@@ -642,7 +740,10 @@ export default function GroupDiscussionPage() {
                     ))}
                   </div>
                   <button className="jm-host" disabled={!hello || busy} onClick={host}>
-                    {busy ? <FaSpinner className="gd-spin" /> : <FaPlay />} Host a GD with {seats} members
+                    {busy ? <FaSpinner className="gd-spin" /> : <FaPlay />} {(() => {
+                      const g = lobby.find((x) => x.filled < x.seats)
+                      return g ? `Join ${g.hostName.split(/\s+/)[0]}'s GD (${g.filled}/${g.seats} joined)` : `Host a GD with ${seats} members`
+                    })()}
                   </button>
                   <small className="jm-note">A random topic is picked. You can start any time; Chitti joins for missing members.</small>
                 </div>
@@ -736,7 +837,7 @@ export default function GroupDiscussionPage() {
   }
 
   const tiles = [...present.map((m) => memberTile(m)), ...(room.status === 'waiting' ? Array.from({ length: emptySeats }, (_, i) => (
-    <div key={`e${i}`} className="gd-tile is-empty"><div className="gd-avatar"><FaUserPlus /></div><div className="gd-tile-bar"><b>Waiting… Chitti takes this seat if empty</b></div></div>
+    <div key={`e${i}`} className="gd-tile is-empty"><div className="gd-avatar"><FaUserPlus /></div><div className="gd-tile-bar"><b>{(() => { const p = (room.invites || []).filter((v) => v.status === 'pending'); return i < p.length ? `Invited ${p[i].name.split(/\s+/)[0]} · waiting for reply` : 'Waiting… Chitti takes this seat if empty' })()}</b>{isHost && room.status === 'waiting' && <button className="gd-tile-inv" onClick={() => { setInviteSel([]); setInviteQ(''); setShowInvite(true) }}><FaUserPlus /> Invite</button>}</div></div>
   )) : [])]
   // 3 → 2 + 1, 4 → 2 + 2, 5 → 3 + 2
   const topCount = tiles.length === 3 || tiles.length === 4 ? 2 : Math.min(3, tiles.length)
@@ -747,6 +848,55 @@ export default function GroupDiscussionPage() {
     <div className="gd-page gd-in">
       {head}{styles}
       {notice && <div className="gd-toast">{notice}</div>}
+      {showInvite && isHost && room.status === 'waiting' && (() => {
+        const invited = new Map((room.invites || []).map((v) => [v.userId, v.status]))
+        const memberIds = new Set(present.map((m) => m.userId))
+        const pending = (room.invites || []).filter((v) => v.status === 'pending').length
+        const free = Math.max(0, room.seats - present.length - pending)
+        const q = inviteQ.trim().toLowerCase()
+        const people = online
+          .filter((o) => o.userId !== me && !memberIds.has(o.userId) && (!q || o.name.toLowerCase().includes(q)))
+          .sort((a, b) => Number(a.inGD) - Number(b.inGD) || Number(b.ready) - Number(a.ready) || a.name.localeCompare(b.name))
+        const toggle = (id: string) => setInviteSel((l) => l.includes(id) ? l.filter((x) => x !== id) : l.length >= free ? l : [...l, id])
+        return (
+          <div className="gd-inv-bg" onClick={() => setShowInvite(false)}>
+            <div className="gd-inv-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="gd-inv-h">
+                <div><b>Invite students</b><small>Pick students to invite. Choose below whether others can still join.</small></div>
+                <button className="gd-inv-x" onClick={() => setShowInvite(false)} aria-label="Close"><FaTimes /></button>
+              </div>
+              <div className="gd-inv-who" role="radiogroup" aria-label="Who can join">
+                <button className={!room.private ? 'is-on' : ''} onClick={() => act('gd:privacy', { private: false })}><FaUsers /> Anyone can join<small>Invited students + any free student{room.global ? ' (other colleges too)' : ''}</small></button>
+                <button className={room.private ? 'is-on' : ''} onClick={() => act('gd:privacy', { private: true })}><FaLock /> Only invited<small>Hidden from others; only your picks join</small></button>
+              </div>
+              <div className="gd-inv-search"><FaSearch /><input autoFocus placeholder={`Search ${online.filter((o) => o.userId !== me).length} online students`} value={inviteQ} onChange={(e) => setInviteQ(e.target.value)} /></div>
+              <div className="gd-inv-free">{free > 0 ? `${inviteSel.length} of ${free} free seat${free > 1 ? 's' : ''} selected` : 'All seats are taken or invited'}</div>
+              <div className="gd-inv-list">
+                {people.length === 0 && <p className="gd-muted gd-small">{q ? 'No online student matches that name.' : `No other student${openAll ? '' : ' from your college'} is online right now.`}</p>}
+                {people.map((o) => {
+                  const st = invited.get(o.userId)
+                  const on = inviteSel.includes(o.userId)
+                  const blocked = o.inGD || st === 'pending' || (!on && inviteSel.length >= free)
+                  return (
+                    <button key={o.userId} className={`gd-inv-row${on ? ' is-on' : ''}`} disabled={blocked && !on} onClick={() => toggle(o.userId)}>
+                      <span className={`gd-inv-check${on ? ' is-on' : ''}`}>{on && <FaCheck />}</span>
+                      <span className="gd-inv-av">{initials(o.name)}</span>
+                      <span className="gd-inv-name">{o.name}{o.otherCollege && o.college ? <small>{o.college}</small> : null}</span>
+                      <em className={o.inGD ? 'is-gd' : st === 'pending' ? 'is-pend' : st === 'declined' ? 'is-dec' : o.ready ? 'is-ready' : ''}>
+                        {o.inGD ? 'In a GD' : st === 'pending' ? 'Invited' : st === 'declined' ? 'Declined' : o.ready ? 'Ready' : 'Online'}
+                      </em>
+                    </button>
+                  )
+                })}
+              </div>
+              <div className="gd-inv-f">
+                <span className="gd-muted gd-small">{room.private ? <><FaLock /> Only invited students can join</> : <><FaUsers /> Anyone free can join</>}</span>
+                <button className="gd-btn gd-btn-primary" disabled={!inviteSel.length} onClick={sendInvites}><FaEnvelope /> Send {inviteSel.length || ''} invitation{inviteSel.length === 1 ? '' : 's'}</button>
+              </div>
+            </div>
+          </div>
+        )
+      })()}
 
       <div className="gd-room">
         <div className="gd-main gd-card">
@@ -755,12 +905,19 @@ export default function GroupDiscussionPage() {
             <span className="gd-topic-label">Discussion Topic</span>
             <span className="gd-topic-sep" />
             <h2 className="gd-topic-title">“{room.topic.title}”</h2>
+            {room.status === 'waiting' && isHost && emptySeats > 0 ? (
+              <button className="gd-round-pill gd-invite-pill" onClick={() => { setInviteSel([]); setInviteQ(''); setShowInvite(true) }}>
+                <FaUserPlus />
+                <span><b>Invite students</b><small>{present.length}/{room.seats} joined{room.private ? ' · invite only' : ''}</small></span>
+              </button>
+            ) : (
             <div className="gd-round-pill">
               {room.status === 'waiting' && <><b>Waiting room</b><small>{present.length}/{room.seats} joined</small></>}
               {room.status === 'prep' && <><b>Get ready</b><small>Think of your points</small></>}
               {room.status === 'live' && cur && <><b>Round {cur.round} of {room.rounds}</b><small>{roundLabel}</small></>}
               {room.status === 'evaluating' && <><b>Finished</b><small>Scoring…</small></>}
             </div>
+            )}
             <div className={`gd-timer${room.status === 'live' && !room.aiThinking && pct < 20 ? ' is-low' : ''}`}>
               <FaStopwatch />
               <div>
@@ -826,7 +983,7 @@ export default function GroupDiscussionPage() {
               </span>
               {myTurn && <button className="gd-btn gd-btn-primary" onClick={() => socket?.emit('gd:done')}><FaCheck /> Done speaking</button>}
               {room.status === 'waiting' && isHost && (
-                <button className="gd-btn gd-btn-primary" onClick={start}><FaPlay /> Start GD {emptySeats > 0 && <small>({emptySeats} Chitti{emptySeats > 1 ? 's' : ''} will join)</small>}</button>
+                <button className="gd-btn gd-btn-primary" onClick={start}><FaPlay /> Start GD {emptySeats > 0 && <small className="gd-chip-ai" title={`${emptySeats} Chitti${emptySeats > 1 ? 's' : ''} will take the empty seat${emptySeats > 1 ? 's' : ''}`}><FaRobot /> +{emptySeats}</small>}</button>
               )}
               {room.status === 'waiting' && !isHost && <span className="gd-muted gd-small">Waiting for {nameOf(room.hostUserId)} (host) to start…</span>}
             </div>
@@ -1078,7 +1235,7 @@ const CSS = `
 .jm-bg.is-full .jm-head{padding:18px 32px}
 .jm-bg.is-full .jm-body{flex:1;min-height:0;grid-template-columns:minmax(340px,440px) 1fr}
 .jm-bg.is-full .jm-left{padding:26px 30px;overflow:auto}
-.jm-bg.is-full .jm-right{padding:26px 40px;overflow:auto;justify-content:center;gap:14px}
+.jm-bg.is-full .jm-right{padding:26px 40px;overflow:auto;justify-content:safe center;gap:14px}
 .jm-bg.is-full .jm-left{justify-content:center}
 .jm-bg.is-full .jm-right>*{width:100%;max-width:980px;margin-left:auto;margin-right:auto}
 .jm-bg.is-full .jm-foot{border-radius:0}
@@ -1133,6 +1290,60 @@ const CSS = `
 .jm-steps b{display:block;font-size:13px;color:#0f172a}
 .jm-steps small{display:block;font-size:12px;color:#64748b}
 .jm-sec-h{display:flex;justify-content:space-between;align-items:center}
+.gd-inv-stack{position:fixed;right:20px;bottom:20px;z-index:2100;display:flex;flex-direction:column;gap:10px;width:min(380px,calc(100vw - 40px))}
+.gd-inv{display:flex;gap:12px;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid #fed7aa;box-shadow:0 18px 40px rgba(15,23,42,.18);animation:gdInvIn .35s ease-out}
+@keyframes gdInvIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.gd-inv-ic{width:40px;height:40px;border-radius:12px;background:#fff7ed;color:#ea580c;display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex:0 0 auto}
+.gd-inv-t{min-width:0;flex:1}.gd-inv-t b{display:block;font-size:14px;color:#0f172a}.gd-inv-t>small{display:block;font-size:12.5px;color:#64748b;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gd-inv-acts{display:flex;gap:8px;margin-top:10px}.gd-inv-warn{display:block;color:#b91c1c;font-size:12px;margin-top:6px}
+.gd-invite-pill{display:inline-flex !important;flex-direction:row !important;align-items:center;gap:10px;cursor:pointer;font:inherit;text-align:left;transition:background .15s,box-shadow .15s}
+.gd-invite-pill>svg{font-size:18px;color:#ea580c;flex:0 0 auto}
+.gd-invite-pill span{display:flex;flex-direction:column}
+.gd-invite-pill:hover{background:#fff7ed !important;box-shadow:0 4px 14px rgba(234,88,12,.18)}
+.gd-tile-inv{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:0;background:#ff7a00;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+.gd-inv-bg{position:fixed;inset:0;z-index:2050;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.gd-inv-modal{width:min(520px,100%);max-height:min(640px,90vh);display:flex;flex-direction:column;background:#fff;border-radius:18px;box-shadow:0 30px 70px rgba(0,0,0,.3);overflow:hidden}
+.gd-inv-h{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:18px 20px 12px}.gd-inv-h b{display:block;font-size:17px;color:#0f172a}.gd-inv-h small{display:block;font-size:12.5px;color:#64748b;margin-top:3px}
+.gd-inv-x{border:0;background:#f1f5f9;color:#475569;width:32px;height:32px;border-radius:10px;cursor:pointer;flex:0 0 auto}
+.gd-inv-search{display:flex;align-items:center;gap:8px;margin:0 20px;padding:9px 12px;border:1px solid #e2e8f0;border-radius:12px;color:#94a3b8}.gd-inv-search input{border:0;outline:0;flex:1;font-size:14px;color:#0f172a;background:transparent}
+.gd-inv-free{padding:10px 20px 6px;font-size:12px;font-weight:700;color:#ea580c}
+.gd-inv-list{flex:1;overflow:auto;padding:4px 12px 8px;display:flex;flex-direction:column;gap:2px}
+.gd-inv-row{display:flex;align-items:center;gap:12px;padding:9px 10px;border:0;border-radius:12px;background:transparent;text-align:left;cursor:pointer}
+.gd-inv-row:hover:not(:disabled){background:#f8fafc}.gd-inv-row.is-on{background:#fff7ed}.gd-inv-row:disabled{opacity:.5;cursor:not-allowed}
+.gd-inv-check{width:20px;height:20px;border-radius:6px;border:1.5px solid #cbd5e1;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#fff;flex:0 0 auto}.gd-inv-check.is-on{background:#ff7a00;border-color:#ff7a00}
+.gd-inv-av{width:34px;height:34px;border-radius:50%;background:#e2e8f0;color:#475569;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.gd-inv-name{flex:1;font-size:14px;font-weight:700;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gd-inv-row em{font-style:normal;font-size:11.5px;font-weight:800;color:#64748b;background:#f1f5f9;border-radius:999px;padding:3px 10px}
+.gd-inv-row em.is-ready{color:#15803d;background:#dcfce7}.gd-inv-row em.is-gd{color:#c2410c;background:#ffedd5}.gd-inv-row em.is-pend{color:#1d4ed8;background:#dbeafe}.gd-inv-row em.is-dec{color:#b91c1c;background:#fee2e2}
+.gd-inv-f{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;border-top:1px solid #eef2f6}.gd-inv-f .gd-btn-primary{margin-left:auto}
+.jm-duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+@media (max-width:1100px){.jm-duo{grid-template-columns:1fr}}
+.jm-panel{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px 18px;border:1px solid #e8edf3;border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.jm-panel .jm-sec-h{min-height:26px}
+.jm-panel .jm-empty{flex:1;border-style:dashed;padding:14px 16px}
+.jm-panel .jm-open-list{max-height:200px}
+.jm-online-list{max-height:132px;overflow:auto}
+.jm-online-none{font-size:12.5px;color:#64748b}
+.jm-openall{display:flex;align-items:center;gap:10px;cursor:pointer;padding:8px 12px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;margin:0}
+.jm-openall input{position:absolute;opacity:0;pointer-events:none}
+.jm-switch{position:relative;width:36px;height:20px;border-radius:999px;background:#cbd5e1;flex:0 0 auto;transition:background .2s}
+.jm-switch::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.jm-openall input:checked+.jm-switch{background:#ff7a00}.jm-openall input:checked+.jm-switch::after{transform:translateX(16px)}
+.jm-openall b{display:block;font-size:13px;color:#0f172a}.jm-openall small{display:block;font-size:11.5px;color:#64748b}
+.jm-coll{font-size:10.5px;font-weight:700;color:#7c3aed;background:#f5f3ff;border-radius:999px;padding:1px 7px}
+.gd-inv-who{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 20px 12px}
+.gd-inv-who button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:12px;background:#fff;font-size:13px;font-weight:800;color:#0f172a;cursor:pointer;text-align:left}
+.gd-inv-who button svg{color:#94a3b8;margin-bottom:2px}.gd-inv-who button small{font-size:11px;font-weight:600;color:#64748b}
+.gd-inv-who button.is-on{border-color:#ff7a00;background:#fff7ed}.gd-inv-who button.is-on svg{color:#ea580c}
+.gd-inv-name small{display:block;font-size:11px;font-weight:700;color:#7c3aed}
+.jm-online-list{display:flex;flex-wrap:wrap;gap:8px}
+.jm-person{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border:1px solid #e2e8f0;border-radius:999px;background:#fff;font-size:13px;font-weight:700;color:#0f172a}
+.jm-person b{position:relative;width:28px;height:28px;border-radius:50%;background:#e2e8f0;color:#475569;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.jm-person b i{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;border:2px solid #fff;background:#94a3b8}
+.jm-person em{font-style:normal;font-size:11px;font-weight:700;color:#94a3b8}
+.jm-person.is-ready{border-color:#bbf7d0;background:#f0fdf4}.jm-person.is-ready b{background:#16a34a;color:#fff}.jm-person.is-ready b i{background:#22c55e;animation:gdblink 1.4s infinite}.jm-person.is-ready em{color:#15803d}
+.jm-person.is-gd b{background:#ffedd5;color:#c2410c}.jm-person.is-gd b i{background:#f97316}.jm-person.is-gd em{color:#c2410c}
+.jm-person.is-more{padding:5px 12px;color:#64748b}
 .jm-live{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;color:#64748b;background:#f1f5f9;border-radius:999px;padding:3px 10px}
 .jm-live i{width:7px;height:7px;border-radius:50%;background:#94a3b8}
 .jm-live.is-on{background:#dcfce7;color:#15803d}.jm-live.is-on i{background:#16a34a;animation:gdblink 1.4s infinite}
@@ -1299,6 +1510,8 @@ const CSS = `
 .gd-conn.is-mid b{color:#d97706}.gd-conn.is-mid .gd-signal i{background:#f59e0b}
 .gd-conn.is-bad b{color:#dc2626}.gd-conn.is-bad .gd-signal i{background:#dc2626}
 .gd-ctl-mid{display:flex;gap:10px;align-items:center;justify-content:center;flex:1}
+.gd-ctl-mid .gd-btn,.gd-leave{white-space:nowrap;height:44px;padding:0 18px;border-radius:12px;font-size:14px}
+.gd-chip-ai{display:inline-flex;align-items:center;gap:4px;margin-left:2px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.22);font-size:12px !important;font-weight:800 !important;opacity:1 !important}
 .gd-round-btn{width:44px;height:44px;border-radius:50%;border:0;background:#ff7a00;color:#fff;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(255,122,0,.3)}
 .gd-round-btn.is-off{background:#e2e8f0;color:#475569;box-shadow:none}
 .gd-round-btn:disabled{opacity:.5}
