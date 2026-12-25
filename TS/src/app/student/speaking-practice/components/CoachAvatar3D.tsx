@@ -186,7 +186,7 @@ const addDesk = (THREE: any, head: any) => {
   head.scene.add(desk)
 }
 
-const CoachAvatar3D = forwardRef<CoachAvatarHandle, { state: CoachState; gender?: 'female' | 'male'; outfit?: CoachOutfit; onError?: () => void }>(({ state, gender = 'female', outfit = 'tshirt', onError }, ref) => {
+const CoachAvatar3D = forwardRef<CoachAvatarHandle, { state: CoachState; gender?: 'female' | 'male'; outfit?: CoachOutfit; onError?: () => void; loadingLabel?: string; pixelRatio?: number; onReady?: () => void }>(({ state, gender = 'female', outfit = 'tshirt', onError, loadingLabel = 'Loading your coach…', pixelRatio, onReady }, ref) => {
   const nodeRef = useRef<HTMLDivElement>(null)
   const headRef = useRef<any>(null)
   const [progress, setProgress] = useState(0)
@@ -221,7 +221,7 @@ const CoachAvatar3D = forwardRef<CoachAvatarHandle, { state: CoachState; gender?
           avatarSpeakingEyeContact: 1,
           avatarIdleHeadMove: 0.2,
           avatarSpeakingHeadMove: 0.25,
-          modelPixelRatio: Math.min(2, window.devicePixelRatio || 1),
+          modelPixelRatio: pixelRatio ?? Math.min(2, window.devicePixelRatio || 1),
           lightAmbientIntensity: 2.2,
           lightDirectIntensity: 28,
         })
@@ -270,6 +270,7 @@ const CoachAvatar3D = forwardRef<CoachAvatarHandle, { state: CoachState; gender?
           } catch (e) { console.warn('Seated pose skipped', e) }
         }
         setReady(true)
+        onReady?.()
       } catch (err) {
         console.error('Coach avatar failed to load', err)
         if (!disposed) onError?.()
@@ -414,7 +415,7 @@ const CoachAvatar3D = forwardRef<CoachAvatarHandle, { state: CoachState; gender?
           <div style={{ width: 140, height: 6, borderRadius: 99, background: 'rgba(15,23,42,0.12)', overflow: 'hidden' }}>
             <div style={{ width: `${progress}%`, height: '100%', background: '#ff7a00', transition: 'width .2s' }} />
           </div>
-          Loading your coach… {progress ? `${progress}%` : ''}
+          {loadingLabel} {progress ? `${progress}%` : ''}
         </div>
       )}
     </div>

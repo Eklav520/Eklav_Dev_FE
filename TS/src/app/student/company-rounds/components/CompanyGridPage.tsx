@@ -352,19 +352,6 @@ const CompanyGridPage = () => {
         </div>
       )}
 
-      {/* Tabs */}
-      <div role="tablist" style={{ display: 'flex', gap: 4, padding: '0 24px', background: CARD_BG, borderBottom: `1px solid ${PAGE_BORDER}` }}>
-        {([['experiences', 'Interview Guides']] as const).map(([k, label]) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k}
-            onClick={() => { setSearch(''); setParams(k === 'papers' ? { tab: 'papers' } : {}) }}
-            style={{
-              background: 'none', border: 'none', padding: '12px 16px', marginBottom: -1, cursor: 'pointer', fontSize: '0.84rem',
-              fontWeight: tab === k ? 700 : 500, color: tab === k ? '#ff7a00' : PAGE_GRAY,
-              borderBottom: tab === k ? '2.5px solid #ff7a00' : '2.5px solid transparent',
-            }}>{label}</button>
-        ))}
-      </div>
-
       {/* Grid */}
       <div style={{ padding: 24, flex: 1 }}>
         {tab === 'experiences' ? (

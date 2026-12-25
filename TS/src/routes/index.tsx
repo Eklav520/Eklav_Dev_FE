@@ -191,6 +191,7 @@ const JustAMinute = lazy(() => import('@/app/student/just-a-minute/page'))
 const LearningPractice = lazy(() => import('@/app/student/learning-practice/page'))
 const WritingPractice = lazy(() => import('@/app/student/writing-practice/pages'))
 const LSRWCommunicationSkills = lazy(() => import('@/app/student/lsrw-communication/page'))
+const GroupDiscussion = lazy(() => import('@/app/student/group-discussion/page'))
 const GrammarLessons = lazy(() => import('@/app/student/grammar-lessons/page'))
 const StudentCollegeLabs = lazy(() => import('@/app/student/college-labs/page'))
 const StudentMiniProjectsPage = lazy(() => import('@/app/student/mini-projects/page'))
@@ -1197,6 +1198,11 @@ export const studentRoutes: RoutesProps[] = [
     path: '/student/lsrwCommunication',
     name: 'LSRW Skill Practice',
     element: <LSRWCommunicationSkills />,
+  },
+  {
+    path: '/student/group-discussion',
+    name: 'Group Discussion',
+    element: <GroupDiscussion />,
   },
   {
     path: '/student/grammar-lessons',

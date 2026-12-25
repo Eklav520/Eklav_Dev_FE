@@ -863,6 +863,13 @@ export const STUDENT_MENU_ITEMS: MenuItemType[] = [
         url: '/student/lsrwCommunication',
         parentKey: 'selfInterview',
       },
+      {
+        key: 'groupDiscussion',
+        label: 'Group Discussion',
+        icon: HiOutlineUserGroup,
+        url: '/student/group-discussion',
+        parentKey: 'selfInterview',
+      },
     ],
   },
 
