@@ -259,6 +259,13 @@ export const EKLAVADMIN_MENU_ITEMS: MenuItemType[] = [
     parentKey: 'eklavadmin',
   },
   {
+    key: 'appNotifications',
+    label: 'App Notifications',
+    icon: BsBellFill,
+    url: '/eklavadmin/app-notifications',
+    parentKey: 'eklavadmin',
+  },
+  {
     key: 'expertAdvisors',
     label: 'Expert Advisors',
     icon: BsPersonWorkspace,

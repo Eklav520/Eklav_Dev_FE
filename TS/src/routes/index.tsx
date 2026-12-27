@@ -121,6 +121,7 @@ const SelfInterviewEvaluation = lazy(() => import('@/app/eklavadmin/self-intervi
 const StudentQuizResult = lazy(() => import('@/app/eklavadmin/studentQuizresult/page'))
 // Parked for later (Admin Chatbox); uncomment with its route below
 // const AdminChatbox = lazy(() => import('@/app/eklavadmin/adminChatPanel/page'))
+const AppNotifications = lazy(() => import('@/app/eklavadmin/app-notifications/page'))
 const AdminReelsUpload = lazy(() => import('@/app/eklavadmin/adminReelsUpload/page'))
 const AdminCollegeDetails = lazy(() => import('@/app/eklavadmin/collegeDetails/pages'))
 const AdminCouponManagement = lazy(() => import('@/app/eklavadmin/couponManagement/pages'))
@@ -868,6 +869,11 @@ export const EklavAdminRoutes: RoutesProps[] = [
     path: '/eklavadmin/admin-reels',
     name: 'Admin Reels',
     element: <AdminReelsUpload />,
+  },
+  {
+    path: '/eklavadmin/app-notifications',
+    name: 'App Notifications',
+    element: <AppNotifications />,
   },
   {
     path: '/eklavadmin/announcements',
