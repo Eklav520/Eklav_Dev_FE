@@ -144,6 +144,11 @@ const CourseCertificate: React.FC<Props> = ({ studentName, courseName, courseId,
   const [downloading, setDownloading] = useState(false)
   const [fontsReady, setFontsReady] = useState(false)
 
+  // Always in capitals: profiles mix "RAVI KUMAR", "ravi kumar" and initials, and a script font
+  // is unreadable in capitals. Long names shrink to stay on one line inside the frame.
+  const displayName = studentName.trim().replace(/\s+/g, ' ').toUpperCase()
+  const nameSize = Math.min(38, Math.floor(780 / (Math.max(displayName.length, 1) * 0.85)))
+
   const dateObj = completionDate ? new Date(completionDate) : new Date()
   const dateStr = dateObj.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
   const isoDate = dateObj.toISOString().slice(0, 10)
@@ -313,12 +318,10 @@ const CourseCertificate: React.FC<Props> = ({ studentName, courseName, courseId,
               <div style={{ marginTop: 18, fontSize: 13, color: '#334155', fontFamily: "'Segoe UI', Arial, sans-serif" }}>This is to certify that</div>
 
               <div style={{
-                marginTop: 8, fontSize: 66, color: '#ff7a00', lineHeight: 1,
-                fontFamily: fontsReady ? "'Great Vibes', cursive" : "'Segoe UI', Arial, sans-serif",
-                fontStyle: fontsReady ? 'normal' : 'italic',
-                borderBottom: '1px dotted #cbd5e1', paddingBottom: 10, minWidth: 320, textAlign: 'center',
+                marginTop: 14, fontSize: nameSize, fontWeight: 700, letterSpacing: nameSize * 0.05, color: '#0f172a', lineHeight: 1.2,
+                borderBottom: '2px solid #d4a24c', padding: '0 24px 10px', minWidth: 420, textAlign: 'center', whiteSpace: 'nowrap',
               }}>
-                {studentName}
+                {displayName}
               </div>
 
               <div style={{ marginTop: 12, fontSize: 13, color: '#334155', fontFamily: "'Segoe UI', Arial, sans-serif" }}>has successfully completed the course</div>
@@ -331,8 +334,8 @@ const CourseCertificate: React.FC<Props> = ({ studentName, courseName, courseId,
               {/* Signatures + badge */}
               <div style={{ marginTop: 'auto', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 60px 6px' }}>
                 <div style={{ textAlign: 'center', width: 160 }}>
-                  <div style={{ fontFamily: fontsReady ? "'Great Vibes', cursive" : 'inherit', fontSize: 22, color: '#111827' }}>Jagadeesh<span style={{ margin: '0 8px' }}>&amp;</span>Natraj</div>
-                  <div style={{ borderTop: '1px solid #94a3b8', marginTop: 4, paddingTop: 5, fontSize: 10.5, fontWeight: 700, color: '#111827', fontFamily: "'Segoe UI', Arial, sans-serif" }}>CEO &amp; Co-Founder</div>
+                  <div style={{ fontFamily: fontsReady ? "'Great Vibes', cursive" : 'inherit', fontSize: 24, color: '#111827' }}>Eklav Team</div>
+                  <div style={{ borderTop: '1px solid #94a3b8', marginTop: 4, paddingTop: 5, fontSize: 10.5, fontWeight: 700, color: '#111827', fontFamily: "'Segoe UI', Arial, sans-serif" }}>Head of Learning</div>
                   <div style={{ fontSize: 9.5, color: '#64748b', fontFamily: "'Segoe UI', Arial, sans-serif" }}>Eklav EdTech</div>
                 </div>
 
@@ -341,11 +344,8 @@ const CourseCertificate: React.FC<Props> = ({ studentName, courseName, courseId,
                   <CertificateBadge size={128} />
                 </div>
 
-                <div style={{ textAlign: 'center', width: 160 }}>
-                  <div style={{ fontFamily: fontsReady ? "'Great Vibes', cursive" : 'inherit', fontSize: 24, color: '#111827' }}>Eklav Team</div>
-                  <div style={{ borderTop: '1px solid #94a3b8', marginTop: 4, paddingTop: 5, fontSize: 10.5, fontWeight: 700, color: '#111827', fontFamily: "'Segoe UI', Arial, sans-serif" }}>Head of Learning</div>
-                  <div style={{ fontSize: 9.5, color: '#64748b', fontFamily: "'Segoe UI', Arial, sans-serif" }}>Eklav EdTech</div>
-                </div>
+                {/* Empty column keeps the seal centred */}
+                <div style={{ width: 160 }} />
               </div>
 
               {/* Footer: QR + cert ID / date */}

@@ -120,6 +120,7 @@ const TicketManagementPage = () => {
   const [sendingReply, setSendingReply] = useState(false)
   const [actionError, setActionError] = useState('')
   const threadRef = useRef<HTMLDivElement>(null)
+  const [attachment, setAttachment] = useState<{ url?: string; error?: string }>({})
 
   const fetchTickets = () => {
     if (!baseURL || !token) return
@@ -165,6 +166,21 @@ const TicketManagementPage = () => {
       setNoteText('')
     }
   }, [selectedTicket?._id]) // eslint-disable-line
+
+  // Attachments are private, so each one is opened through a short-lived link
+  useEffect(() => {
+    setAttachment({})
+    if (!selectedTicket?.image) return
+    let stale = false
+    fetch(`${baseURL}/admin/tickets/${selectedTicket._id}/attachment`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(async r => {
+        const data = await r.json().catch(() => null)
+        if (!r.ok || !data?.url) throw new Error(data?.error || 'Could not load the attachment')
+        if (!stale) setAttachment({ url: data.url })
+      })
+      .catch((e: any) => { if (!stale) setAttachment({ error: e?.message || 'Could not load the attachment' }) })
+    return () => { stale = true }
+  }, [selectedTicket?._id, selectedTicket?.image, baseURL, token])
 
   // Keep the thread scrolled to the latest message (only the thread box, never the page)
   useEffect(() => {
@@ -302,7 +318,6 @@ const TicketManagementPage = () => {
   ]
 
   const t = selectedTicket
-  const attachmentUrl = t?.image ? `${baseURL}/uploads/${t.image}` : ''
 
   return (
     <AdminPage className="tk-page">
@@ -473,11 +488,12 @@ const TicketManagementPage = () => {
                       <div className="tk-bubble-head"><b>{t.name}</b> <small>{formatDateTime(t.submittedAt || t.createdAt)}</small></div>
                       <p>{t.issue}</p>
                       {t.image && (
-                        <a href={attachmentUrl} target="_blank" rel="noreferrer" className="tk-attach">
-                          {isImage(t.image) && <img src={attachmentUrl} alt="" onError={(e) => { e.currentTarget.style.display = 'none' }} />}
+                        <a href={attachment.url} target="_blank" rel="noreferrer" className="tk-attach">
+                          {attachment.url && isImage(t.image) && <img src={attachment.url} alt="" onError={(e) => { e.currentTarget.style.display = 'none' }} />}
                           <FaPaperclip /> <span>{t.image}</span>
                         </a>
                       )}
+                      {attachment.error && <small className="tk-attach-error">{attachment.error}</small>}
                     </div>
                   </div>
                   {t.replies?.map((r, i) => {
@@ -657,6 +673,7 @@ const TicketManagementPage = () => {
         .tk-bubble-head small { color: #6b7280; font-size: 0.66rem; }
         .tk-bubble p { margin: 0; color: #d1d5db; font-size: 0.84rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
         .tk-attach { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; margin-top: 8px; padding: 6px 10px; border: 1px solid #2c3034; border-radius: 8px; background: #17191c; color: #93c5fd; font-size: 0.76rem; text-decoration: none; }
+        .tk-attach-error { display: block; margin-top: 5px; color: #fb737a; font-size: 0.72rem; }
         .tk-attach img { width: 56px; height: 40px; border-radius: 5px; object-fit: cover; }
         .tk-attach span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .tk-alert { margin: 0 1.15rem 0.75rem !important; }

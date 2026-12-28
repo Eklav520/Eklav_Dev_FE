@@ -4,24 +4,44 @@ import type { LayoutState } from '@/types/context'
 import { useEffect, useState, type ReactNode } from 'react'
 import {
   Dropdown,
-  DropdownDivider,
   DropdownItem,
   DropdownMenu,
   DropdownToggle,
 } from 'react-bootstrap'
 import {
-  BsInfoCircle,
+  BsBoxArrowRight,
+  BsChevronRight,
+  BsCircleHalf,
+  BsMoonStarsFill,
   BsPerson,
-  BsPower,
+  BsQuestionCircle,
   BsStar,
   BsStarFill,
   BsStarHalf,
+  BsSunFill,
 } from 'react-icons/bs'
 
 import { toSentenceCase } from '@/utils/change-casing'
 import clsx from 'clsx'
 import { Link } from 'react-router-dom'
 import { useAuthContext } from '@/context/useAuthContext'
+import './ProfileDropdown.css'
+
+/** First letters of the first and last name: "Asha Rao" is AR */
+const initialsOf = (name: string) => {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  return ((words[0]?.[0] || 'U') + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase()
+}
+
+/** The photo, or the initials when there is none or it cannot be loaded */
+const Avatar = ({ name, photo, large = false }: { name: string; photo: string | null; large?: boolean }) => {
+  const [failed, setFailed] = useState<string | null>(null)
+  return (
+    <span className={clsx('profile-avatar', { 'profile-avatar-lg': large })}>
+      {photo && failed !== photo ? <img src={photo} alt="" onError={() => setFailed(photo)} /> : initialsOf(name)}
+    </span>
+  )
+}
 
 const ProfileDropdown = ({ className }: { className: string }) => {
   const baseURL = import.meta.env.VITE_API_BASE_URL
@@ -35,41 +55,15 @@ const ProfileDropdown = ({ className }: { className: string }) => {
   const [rating, setRating] = useState(0)
   const [totalRatings, setTotalRatings] = useState(0)
 
-  // ✅ Neutral professional initials avatar
-  const fallbackUrl = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(
-    name || 'User'
-  )}`
-
   type ThemeModeType = {
     theme: LayoutState['theme']
     icon: ReactNode
   }
 
   const themeModes: ThemeModeType[] = [
-    {
-      theme: 'light',
-      icon: (
-        <svg width={16} height={16} fill="currentColor" viewBox="0 0 16 16">
-          <path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" />
-        </svg>
-      ),
-    },
-    {
-      theme: 'dark',
-      icon: (
-        <svg width={16} height={16} fill="currentColor" viewBox="0 0 16 16">
-          <path d="M6 .278a.768.768 0 0 1 .08.858A7.2 7.2 0 0 0 5.2 4.5c0 4 3.3 7.3 7.3 7.3.5 0 1-.05 1.5-.15a.75.75 0 0 1 .78.31A8.3 8.3 0 0 1 8.3 16C3.7 16 0 12.3 0 7.7 0 4.3 2.1 1.3 5.1.06a.75.75 0 0 1 .9.22z" />
-        </svg>
-      ),
-    },
-    {
-      theme: 'auto',
-      icon: (
-        <svg width={16} height={16} fill="currentColor" viewBox="0 0 16 16">
-          <path d="M8 15A7 7 0 1 0 8 1v14z" />
-        </svg>
-      ),
-    },
+    { theme: 'light', icon: <BsSunFill /> },
+    { theme: 'dark', icon: <BsMoonStarsFill /> },
+    { theme: 'auto', icon: <BsCircleHalf /> },
   ]
 
   const calculateAverageRating = (feedback: any[]) => {
@@ -130,77 +124,54 @@ const ProfileDropdown = ({ className }: { className: string }) => {
   }, [token])
 
   return (
-    <Dropdown drop="start" className={className}>
-      <DropdownToggle
-        as="a"
-        className="avatar avatar-sm p-0 arrow-none"
-        id="profileDropdown"
-        role="button"
-      >
-        <img
-          className="avatar-img rounded-circle"
-          src={avatarUrl ?? fallbackUrl}
-          alt={`${name} avatar`}
-          onError={(e) => {
-            e.currentTarget.onerror = null
-            e.currentTarget.src = fallbackUrl
-          }}
-        />
+    <Dropdown align="end" className={className}>
+      <DropdownToggle as="a" className="profile-toggle p-0 arrow-none" id="profileDropdown" role="button" aria-label="Your account">
+        <Avatar name={name} photo={avatarUrl} />
       </DropdownToggle>
 
-      <DropdownMenu className="dropdown-menu-end shadow pt-3">
-        <li className="px-3 mb-3">
-          <div className="d-flex align-items-center">
-            <div className="avatar me-3">
-              <img
-                className="avatar-img rounded-circle shadow"
-                src={avatarUrl ?? fallbackUrl}
-                alt={`${name} avatar`}
-              />
-            </div>
-            <div>
-              <h6 className="mb-0">{name}</h6>
-              <small className="text-muted">{email}</small>
-
-              {totalRatings > 0 && (
-                <div className="d-flex align-items-center mt-1">
-                  {renderStars(rating)}
-                  <small className="ms-1 text-muted">{rating}</small>
-                </div>
-              )}
-            </div>
+      <DropdownMenu className="profile-menu shadow-lg">
+        <div className="profile-head">
+          <Avatar name={name} photo={avatarUrl} large />
+          <div className="profile-who">
+            <div className="profile-name" title={name}>{name}</div>
+            <div className="profile-email" title={email}>{email}</div>
+            {totalRatings > 0 && (
+              <div className="d-flex align-items-center mt-1">
+                {renderStars(rating)}
+                <small className="ms-1">{rating}</small>
+              </div>
+            )}
           </div>
-        </li>
+        </div>
 
-        <DropdownDivider />
+        <div className="profile-links">
+          <DropdownItem as={Link} to="/student/edit-profile" className="profile-link">
+            <BsPerson className="profile-icon" /> Edit Profile <BsChevronRight className="profile-go" />
+          </DropdownItem>
+          <DropdownItem as={Link} to="/help/center" className="profile-link">
+            <BsQuestionCircle className="profile-icon" /> Help <BsChevronRight className="profile-go" />
+          </DropdownItem>
+        </div>
 
-        <DropdownItem as={Link} to="/student/edit-profile">
-          <BsPerson className="me-2" /> Edit Profile
-        </DropdownItem>
+        <div className="profile-themes" role="group" aria-label="Theme">
+          {themeModes.map((m) => (
+            <button
+              key={m.theme}
+              type="button"
+              onClick={() => changeTheme(m.theme)}
+              aria-pressed={theme === m.theme}
+              className={clsx('profile-theme', { active: theme === m.theme })}
+            >
+              {m.icon} {toSentenceCase(m.theme)}
+            </button>
+          ))}
+        </div>
 
-        <DropdownItem as={Link} to="/help/center">
-          <BsInfoCircle className="me-2" /> Help
-        </DropdownItem>
-
-        <DropdownItem onClick={removeSession} className="text-danger">
-          <BsPower className="me-2" /> Sign Out
-        </DropdownItem>
-
-        <DropdownDivider />
-
-        <li className="px-2">
-          <div className="bg-light dark-mode-switch d-flex p-1 rounded">
-            {themeModes.map((m) => (
-              <button
-                key={m.theme}
-                onClick={() => changeTheme(m.theme)}
-                className={clsx('btn btn-sm', { active: theme === m.theme })}
-              >
-                {m.icon} {toSentenceCase(m.theme)}
-              </button>
-            ))}
-          </div>
-        </li>
+        <div className="profile-links profile-out">
+          <DropdownItem as="button" type="button" onClick={removeSession} className="profile-link profile-signout">
+            <BsBoxArrowRight className="profile-icon" /> Sign Out
+          </DropdownItem>
+        </div>
       </DropdownMenu>
     </Dropdown>
   )

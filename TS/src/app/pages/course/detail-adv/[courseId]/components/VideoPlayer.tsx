@@ -2,6 +2,7 @@ import React, { memo, useEffect, useMemo, useRef, useState } from 'react'
 import Plyr, { PlyrProps } from 'plyr-react'
 import 'plyr-react/plyr.css'
 import './VideoPlayer.css'
+import { createSkipGuard } from '@/utils/skipGuard'
 
 interface Video {
   _id?: string
@@ -16,11 +17,19 @@ interface VideoPlayerProps {
   video: Video
   onVideoComplete: () => void
   onProgress?: (percent: number) => void
+  /** College students can go back, but not ahead of what they have watched */
+  noSkipping?: boolean
 }
+
+/** A lesson watched this far counts as completed, so all of it is open */
+const COMPLETED_AT = 95
+
+// Kept outside: the player is built again from the start whenever this object changes
+const PLYR_OPTIONS = { autoplay: true }
 
 const LS_KEY = (id: string) => `resume:${id}`
 
-const VideoPlayerBase = ({ video, onVideoComplete, onProgress }: VideoPlayerProps) => {
+const VideoPlayerBase = ({ video, onVideoComplete, onProgress, noSkipping = false }: VideoPlayerProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const playerRef = useRef<{ plyr?: any } | null>(null)
 
@@ -28,10 +37,14 @@ const VideoPlayerBase = ({ video, onVideoComplete, onProgress }: VideoPlayerProp
   const resumeTargetRef = useRef<number | null>(null)
   const resumeTriesRef = useRef(0)
   const expectedResumePercentRef = useRef(0)
+  const resumeSetRef = useRef(false)
   const samplerRef = useRef<number | null>(null)
 
   const [isLoading, setIsLoading] = useState(true)
   const [hasError, setHasError] = useState(false)
+  const guardRef = useRef(createSkipGuard())
+  const noticeTimerRef = useRef<number | undefined>(undefined)
+  const [skipNotice, setSkipNotice] = useState(false)
   const baseURL = import.meta.env.VITE_API_BASE_URL
 
   const playerKey = String(video._id || video.url || video.signedUrl || video.video || 'no-video')
@@ -60,7 +73,8 @@ const VideoPlayerBase = ({ video, onVideoComplete, onProgress }: VideoPlayerProp
   const getResumePercent = (): number => {
     const p1 = typeof video.progress === 'number' ? video.progress : 0
     let p2 = 0
-    if (videoId) {
+    // Not for college students: the browser may be shared, and it would open what another student watched
+    if (videoId && !noSkipping) {
       const raw = localStorage.getItem(LS_KEY(videoId))
       if (raw != null) p2 = Number(raw) || 0
     }
@@ -68,10 +82,14 @@ const VideoPlayerBase = ({ video, onVideoComplete, onProgress }: VideoPlayerProp
   }
 
   const computeResumeTarget = (plyr: any) => {
+    if (resumeSetRef.current) return // once, so it never moves a video that is already playing
     const d = Number(plyr?.duration) || 0
     expectedResumePercentRef.current = getResumePercent()
     if (d <= 0) return
+    resumeSetRef.current = true
     const percent = expectedResumePercentRef.current
+    // 1 second more, as the resume point below is never earlier than 0.5 s
+    guardRef.current.allowUpTo((video.progress || 0) >= COMPLETED_AT ? d : (percent / 100) * d + 1)
     if (percent > 0) {
       const t = Math.min(Math.max((percent / 100) * d, 0.5), Math.max(d - 0.5, 0.5))
       resumeTargetRef.current = t
@@ -106,6 +124,21 @@ const VideoPlayerBase = ({ video, onVideoComplete, onProgress }: VideoPlayerProp
     }
   }
 
+  const sendBack = (plyr: any) => {
+    try { plyr.currentTime = guardRef.current.furthest() } catch {}
+    setSkipNotice(true)
+    window.clearTimeout(noticeTimerRef.current)
+    noticeTimerRef.current = window.setTimeout(() => setSkipNotice(false), 3000)
+  }
+
+  /** False when the video was moved ahead; it is then put back and nothing is saved. */
+  const wasWatched = (plyr: any, at = Number(plyr?.currentTime) || 0): boolean => {
+    if (!noSkipping || !(Number(plyr?.duration) > 0)) return true
+    if (guardRef.current.reached(at, Number(plyr.speed) || 1, !!plyr.playing)) return true
+    sendBack(plyr)
+    return false
+  }
+
   // Limit progress emits to once every ~1 s
 const lastEmitRef = useRef<number>(0)
 
@@ -114,6 +147,7 @@ const emitProgress = (plyr: any) => {
   const d = Number(plyr.duration)
   const c = Number(plyr.currentTime)
   if (!isFinite(d) || d <= 0 || !isFinite(c) || c < 0) return
+  if (!wasWatched(plyr)) return
 
   const now = Date.now()
   if (now - lastEmitRef.current < 1000) return
@@ -153,6 +187,7 @@ const emitProgress = (plyr: any) => {
       const plyr = playerRef.current?.plyr
       if (plyr && typeof plyr.on === 'function') {
         seenFirstFrameRef.current = false
+        resumeSetRef.current = false
         resumeTargetRef.current = null
         resumeTriesRef.current = 0
         expectedResumePercentRef.current = getResumePercent()
@@ -168,15 +203,25 @@ const emitProgress = (plyr: any) => {
         const onCanPlayThrough = () => hideIfPlaying(plyr)
 
         const onPlay = () => { hideIfPlaying(plyr); startSampler() }
-        const onPlaying = () => { hideIfPlaying(plyr); startSampler() }
+        const onPlaying = () => { guardRef.current.restartClock(); hideIfPlaying(plyr); startSampler() }
         const onPause = () => emitProgress(plyr)
+        const onSeeking = () => {
+          if (noSkipping && Number(plyr.duration) > 0 && !guardRef.current.canSeekTo(Number(plyr.currentTime) || 0)) sendBack(plyr)
+        }
         const onSeeked = () => emitProgress(plyr)
         const onTimeUpdate = () => emitProgress(plyr)
 
         const onWaiting = () => setIsLoading(true)       // show loader when buffering
         const onStalled = () => setIsLoading(true)
 
-        const onEnded = () => { emitProgress(plyr); stopSampler(); onVideoComplete() }
+        const onEnded = () => {
+          // Dragged to the end: go back and carry on from there
+          if (!wasWatched(plyr, Number(plyr.duration) || 0)) {
+            try { plyr.play()?.catch?.(() => {}) } catch {}
+            return
+          }
+          emitProgress(plyr); stopSampler(); onVideoComplete()
+        }
         const onError = () => { setHasError(true); setIsLoading(false); stopSampler() }
 
         plyr.on('ready', onReady)
@@ -188,12 +233,17 @@ const emitProgress = (plyr: any) => {
         plyr.on('play', onPlay)
         plyr.on('playing', onPlaying)
         plyr.on('pause', onPause)
+        plyr.on('seeking', onSeeking)
         plyr.on('seeked', onSeeked)
         plyr.on('timeupdate', onTimeUpdate)
         plyr.on('waiting', onWaiting)
         plyr.on('stalled', onStalled)
         plyr.on('ended', onEnded)
         plyr.on('error', onError)
+
+        // The video may have loaded before the listeners above were added
+        computeResumeTarget(plyr)
+        if (plyr.playing) startSampler()
 
         unbind = () => {
           try {
@@ -206,6 +256,7 @@ const emitProgress = (plyr: any) => {
             plyr.off('play', onPlay)
             plyr.off('playing', onPlaying)
             plyr.off('pause', onPause)
+            plyr.off('seeking', onSeeking)
             plyr.off('seeked', onSeeked)
             plyr.off('timeupdate', onTimeUpdate)
             plyr.off('waiting', onWaiting)
@@ -222,8 +273,8 @@ const emitProgress = (plyr: any) => {
     }
 
     bind()
-    return () => { unbind && unbind(); stopSampler() }
-  }, [playerKey, onVideoComplete, onProgress])
+    return () => { unbind && unbind(); stopSampler(); window.clearTimeout(noticeTimerRef.current) }
+  }, [playerKey, onVideoComplete, onProgress, noSkipping])
 
   if (!source) return null
 
@@ -250,6 +301,12 @@ const emitProgress = (plyr: any) => {
           <p className="mt-2">Loading video...</p>
         </div>
       </div>
+
+      {skipNotice && (
+        <div className="video-skip-notice" role="status">
+          Please watch the lesson to move ahead. You can go back any time.
+        </div>
+      )}
 
       {/* Error overlay */}
       <div
@@ -280,7 +337,7 @@ const emitProgress = (plyr: any) => {
         crossOrigin="anonymous"
         controls
         source={source}
-        options={{ autoplay: true }}
+        options={PLYR_OPTIONS}
       />
     </div>
   )
@@ -289,5 +346,5 @@ const emitProgress = (plyr: any) => {
 export default memo(VideoPlayerBase, (prev, next) => {
   const a = String(prev.video._id || prev.video.url || prev.video.signedUrl || prev.video.video || '')
   const b = String(next.video._id || next.video.url || next.video.signedUrl || next.video.video || '')
-  return a === b
+  return a === b && prev.noSkipping === next.noSkipping
 })

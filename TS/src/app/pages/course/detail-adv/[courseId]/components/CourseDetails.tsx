@@ -1,11 +1,12 @@
 import { Alert, Button, Card, CardBody, CardHeader, Col, Container, Modal, ProgressBar, Row } from 'react-bootstrap'
-import { FaGlobe, FaSignal, FaStar, FaUserGraduate, FaPlay, FaClock, FaCheckCircle, FaChartBar, FaChartLine } from 'react-icons/fa'
+import { FaGlobe, FaSignal, FaStar, FaUserGraduate, FaPlay, FaClock, FaCheck, FaCheckCircle, FaChartBar, FaChartLine } from 'react-icons/fa'
 import CourseDescription from './CourseDescription'
 import Curriculum from './Curriculum'
 import VideoPlayer from './VideoPlayer'
 import PricingAndTags from './PricingAndTags'
-import { SetStateAction, useEffect, useRef, useState } from 'react'
+import { CSSProperties, SetStateAction, useEffect, useRef, useState } from 'react'
 import { useAuthContext } from '@/context/useAuthContext'
+import { isMainSiteHost } from '@/utils/tenantHost'
 import TakeQuiz from './TakeQuiz'
 import { Accordion } from "react-bootstrap";
 import { FaQuestionCircle } from "react-icons/fa";
@@ -91,13 +92,19 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({ course, loading }) => {
   const baseURL = import.meta.env.VITE_API_BASE_URL
   const { user } = useAuthContext()
   const token = user?.token
+  // College students must watch the lessons; eklav.in students can move freely
+  const noSkipping = user?.role === 'student' && !isMainSiteHost()
 
   const allVideos = course?.videos?.length ? course.videos : course?.videoUrl?.length ? course.videoUrl : []
   const [selectedVideo, setSelectedVideo] = useState(allVideos.length ? allVideos[0] : null)
   const [videoProgressMap, setVideoProgressMap] = useState<Record<string, number>>({})
+  const [progressLoaded, setProgressLoaded] = useState(false)
   const [currentProgressPercent, setCurrentProgressPercent] = useState(0)
   const [completedVideos, setCompletedVideos] = useState<string[]>([])
   const totalVideos = allVideos.length
+
+  // Quiz questions are optional: only offer the quiz when the admin has added some
+  const hasQuiz = Array.isArray(course?.quiz) && course.quiz.length > 0
 
   // quiz state
   const [showQuiz, setShowQuiz] = useState(false)
@@ -157,7 +164,8 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({ course, loading }) => {
     const videoId = String(video._id)
     if (!videoId) return
     setVideoProgressMap((prev) => {
-      if (prev[videoId] && Math.abs(prev[videoId] - percent) < 0.5) return prev
+      // Replaying a lesson never lowers its progress (the server keeps the highest too)
+      if (percent < 100 && percent - (prev[videoId] || 0) < 0.5) return prev
       return { ...prev, [videoId]: percent }
     })
     pendingProgressRef.current = { videoId, percent }
@@ -175,19 +183,25 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({ course, loading }) => {
   useEffect(() => {
     const fetchProgress = async () => {
       if (!course || !token) return;
-      const res = await fetch(`${baseURL}/userProgress/${course._id}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      const data = await res.json();
+      try {
+        const res = await fetch(`${baseURL}/userProgress/${course._id}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const data = await res.json();
 
-      if (data.progress) {
-        setVideoProgressMap(data.progress);
-      }
+        if (data.progress) {
+          setVideoProgressMap(data.progress);
+        }
 
-      if (data.caseStudies) {
-        setCaseStudyMap(
-          Object.fromEntries(Object.entries(data.caseStudies))
-        );
+        if (data.caseStudies) {
+          setCaseStudyMap(
+            Object.fromEntries(Object.entries(data.caseStudies))
+          );
+        }
+      } catch (err) {
+        console.error('Failed to load course progress:', err)
+      } finally {
+        setProgressLoaded(true)
       }
     };
     fetchProgress()
@@ -275,8 +289,16 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({ course, loading }) => {
     return duration
   }
 
-  // Calculate if we need scroll (more than 2 videos)
-  const needsScroll = totalVideos > 6
+  // The lesson list sits beside the video, so it takes the video's height
+  const videoCardRef = useRef<HTMLDivElement>(null)
+  const [videoHeight, setVideoHeight] = useState(0)
+  useEffect(() => {
+    const el = videoCardRef.current
+    if (!el) return
+    const observer = new ResizeObserver(() => setVideoHeight(el.offsetHeight))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   return (
     <div className="bg-light min-vh-100 py-4">
@@ -286,14 +308,16 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({ course, loading }) => {
           <Col lg={8} className="mb-4">
             {/* Video Player */}
             <div id="main-video-player" className="video-player-anchor">
-              <Card className="mb-4">
+              <Card ref={videoCardRef} className="mb-4">
                 <CardBody className="p-0">
-                  <VideoPlayer
+                  {/* The player must know what was watched before it can tell what is ahead */}
+                  {(!noSkipping || progressLoaded) && <VideoPlayer
+                    noSkipping={noSkipping}
                     key={`player-${playerKey}`}
                     video={{ ...selectedVideo, progress: selProgress }}
                     onVideoComplete={() => handleVideoComplete(selectedVideo)}
                     onProgress={(percent) => handleVideoProgress(selectedVideo, percent)}
-                  />
+                  />}
                 </CardBody>
               </Card>
             </div>
@@ -337,24 +361,30 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({ course, loading }) => {
 
           {/* Sidebar - Right Side */}
           <Col lg={4}>
-            <div className="position-sticky" style={{ top: '100px', zIndex: 100 }}>
+            <div>
               {/* Curriculum */}
-              <Card className="mb-3">
-                <CardHeader className="bg-primary text-white py-3">
+              <Card className="mb-4 course-content-card" style={{ '--video-height': `${videoHeight}px` } as CSSProperties}>
+                <CardHeader className="course-content-head">
                   <div className="d-flex justify-content-between align-items-center w-100">
                     {/* Left side - Curriculum with progress */}
-                    <div className="d-flex align-items-center">
-                      <FaPlay className="me-2 fs-5" />
+                    <div className="d-flex align-items-center gap-3">
+                      <div className={`course-ring${currentProgressPercent >= 100 ? ' is-done' : ''}`} role="img" aria-label={`${Math.floor(currentProgressPercent)}% complete`}>
+                        <svg viewBox="0 0 48 48" width="48" height="48">
+                          <circle cx="24" cy="24" r="21" />
+                          <circle className="value" cx="24" cy="24" r="21" pathLength={100} strokeDasharray={`${Math.min(100, currentProgressPercent)} 100`} />
+                        </svg>
+                        <span>{currentProgressPercent >= 100 ? <FaCheck size={15} /> : `${Math.floor(currentProgressPercent)}%`}</span>
+                      </div>
                       <div>
-                        <h6 className="mb-0">Curriculum</h6>
-                        <small className="opacity-75">
-                          {completedVideos.length} of {totalVideos} completed
+                        <h6>Course Content</h6>
+                        <small>
+                          {currentProgressPercent >= 100 ? `All ${totalVideos} lessons completed` : `${completedVideos.length} of ${totalVideos} lessons completed`}
                         </small>
                       </div>
                     </div>
 
                     {/* Right side - Quiz button */}
-                    <div>
+                    {hasQuiz && <div>
                       {currentProgressPercent === 100 ? (
                         quizScore ? (
                           (quizScore.score / quizScore.total) * 100 >= 80 ? (
@@ -377,16 +407,29 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({ course, loading }) => {
                           Quiz Locked
                         </Button>
                       )}
-                    </div>
+                    </div>}
                   </div>
                 </CardHeader>
-                <CardBody
-                  className="p-0"
-                  style={{
-                    maxHeight: needsScroll ? '400px' : undefined,
-                    overflowY: needsScroll ? 'auto' : undefined,
-                  }}
-                >
+                <style>{`
+                  .course-content-card { overflow: hidden; border: 1px solid #2a2a2a; border-radius: 12px; background: #0a0a0a; }
+                  .course-content-card .course-content-head { padding: 1rem 1.25rem; background: #141414; border-bottom: 1px solid #2a2a2a; }
+                  .course-content-head h6 { margin: 0 0 2px; color: #fff; font-size: 1rem; font-weight: 600; }
+                  .course-content-head small { color: #9ca3af; font-size: 0.78rem; }
+                  .course-content-list { min-height: 0; max-height: 400px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3f3f46 transparent; }
+                  .course-content-list .curriculum-card { height: auto; }
+                  @media (min-width: 992px) {
+                    .course-content-card { height: max(var(--video-height), 320px); }
+                    .course-content-list { flex: 1 1 0; max-height: none; }
+                  }
+                  .course-ring { position: relative; flex: 0 0 48px; width: 48px; height: 48px; }
+                  .course-ring > svg { display: block; transform: rotate(-90deg); }
+                  .course-ring circle { fill: none; stroke: #2a2a2a; stroke-width: 4; }
+                  .course-ring circle.value { stroke: #ff7a00; transition: stroke-dasharray 0.4s ease; }
+                  .course-ring span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.72rem; font-weight: 700; }
+                  .course-ring.is-done circle.value { stroke: #22c55e; }
+                  .course-ring.is-done span { color: #22c55e; }
+                `}</style>
+                <CardBody className="p-0 course-content-list">
                   <Curriculum
                     videos={
                       course?.videos?.length

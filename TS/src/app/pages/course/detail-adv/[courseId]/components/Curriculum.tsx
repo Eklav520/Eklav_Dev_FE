@@ -12,11 +12,10 @@ import {
 } from "react-bootstrap";
 import { 
   FaPlay, 
+  FaRedoAlt,
   FaCheckCircle, 
   FaCode, 
-  FaArrowRight, 
   FaClock, 
-  FaPercentage,
   FaTerminal,
   FaCheck,
   FaTimes,
@@ -220,68 +219,19 @@ export default function Curriculum({
   };
 
   /* ----------------------------------------------- */
-  const getProgressColor = (progress: number) => {
-    if (progress >= 95) return "success";
-    if (progress >= 70) return "info";
-    if (progress >= 40) return "warning";
-    return "secondary";
-  };
-
-  const getProgressLabel = (progress: number) => {
-    if (progress >= 95) return "Completed";
-    if (progress >= 70) return "Almost Done";
-    if (progress >= 40) return "In Progress";
-    if (progress > 0) return "Started";
-    return "Not Started";
-  };
-
   const actionLabel = (progress: number) =>
     progress >= 95 ? "Replay" : progress > 0 ? "Resume" : "Start";
 
-  const actionVariant = (progress: number) =>
-    progress >= 95
-      ? "outline-secondary"
-      : progress > 0
-        ? "outline-warning"
-        : "outline-success";
-
   /* ----------------------------------------------- */
-  const completedCount = videos.filter(v => (v.progress || 0) >= 95).length;
-  const overallProgress = videos.length > 0 ? (completedCount / videos.length) * 100 : 0;
-
   return (
     <>
       <Card className="curriculum-card">
         <CardBody className="p-0">
-          {/* Header with Progress */}
-          <div className="curriculum-header">
-            <div className="header-content">
-              <h5 className="header-title">Course Curriculum</h5>
-              <Badge className="video-count-badge">
-                {videos.length} Lessons
-              </Badge>
-            </div>
-            <div className="progress-section">
-              <div className="progress-info">
-                <span className="progress-label">
-                  <FaPercentage size={12} /> Overall Progress
-                </span>
-                <span className="progress-value">{Math.round(overallProgress)}%</span>
-              </div>
-              <ProgressBar 
-                now={overallProgress} 
-                variant="warning" 
-                className="overall-progress"
-              />
-            </div>
-          </div>
-
           <ListGroup variant="flush" className="video-list">
             {videos.map((video, index) => {
               const progress = Number(video.progress || 0);
               const isCaseDone = caseStudyMap[video._id];
-              const progressColor = getProgressColor(progress);
-              const progressLabel = getProgressLabel(progress);
+              const isDone = progress >= 95;
 
               return (
                 <ListGroup.Item key={video._id} className="video-item">
@@ -292,34 +242,19 @@ export default function Curriculum({
                       onClick={() => onSelectVideo(video)}
                     >
                       <div className="video-number">
-                        <span className="number">{String(index + 1).padStart(2, '0')}</span>
+                        {isDone
+                          ? <span className="number is-done" title="Completed"><FaCheck size={11} /></span>
+                          : <span className="number">{index + 1}</span>}
                       </div>
                       <div className="video-details">
-                        <div className="video-title-wrapper">
-                          <h6 className="video-title">{video.description}</h6>
-                          {progress >= 95 && (
-                            <FaCheckCircle className="completed-icon" />
-                          )}
-                        </div>
-                        <div className="video-meta">
-                          <span className="meta-item">
-                            <FaClock size={11} /> {video.duration}
-                          </span>
-                          {progress > 0 && (
-                            <span className={`meta-item status-${progressColor}`}>
-                              {progressLabel}
-                            </span>
-                          )}
-                        </div>
-                        {progress > 0 && progress < 95 && (
-                          <div className="video-progress">
-                            <ProgressBar 
-                              now={progress} 
-                              variant={progressColor} 
-                              className="small-progress"
-                            />
+                        <h6 className="video-title">{video.description}</h6>
+                        {(video.duration || (progress > 0 && !isDone)) && (
+                          <div className="video-meta">
+                            {video.duration && <span><FaClock size={10} /> {video.duration}</span>}
+                            {progress > 0 && !isDone && <span className="is-watching">{Math.round(progress)}% watched</span>}
                           </div>
                         )}
+                        {progress > 0 && !isDone && <ProgressBar now={progress} className="small-progress" />}
                         {video.caseStudy && (
                           <Button
                             size="sm"
@@ -346,13 +281,12 @@ export default function Curriculum({
                       >
                         <Button
                           size="sm"
-                          variant={actionVariant(progress)}
-                          className="action-btn"
+                          variant="link"
+                          className={`action-btn${isDone ? ' is-done' : ''}`}
                           onClick={() => onSelectVideo(video, { force: true })}
                         >
-                          <FaPlay size={10} />
+                          {isDone ? <FaRedoAlt size={10} /> : <FaPlay size={10} />}
                           {actionLabel(progress)}
-                          <FaArrowRight size={10} />
                         </Button>
                       </OverlayTrigger>
                     </div>
@@ -486,21 +420,12 @@ export default function Curriculum({
       <style>{`
         .curriculum-card {
           background: #0a0a0a;
-          border: 1px solid #2a2a2a;
-          border-radius: 16px;
+          border: 0;
+          border-radius: 0;
           overflow: hidden;
           height: 100%;
           display: flex;
           flex-direction: column;
-        }
-
-        .curriculum-header {
-          padding: 1.25rem 1.25rem 0.75rem 1.25rem;
-          border-bottom: 1px solid #2a2a2a;
-          background: #0d0d0d;
-          position: sticky;
-          top: 0;
-          z-index: 10;
         }
 
         .video-list {
@@ -510,61 +435,6 @@ export default function Curriculum({
           padding-bottom: 20px;
         }
  
-        .header-content {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 0.75rem;
-        }
-
-        .header-title {
-          font-size: 1rem;
-          font-weight: 600;
-          color: #ff6b35;
-          margin: 0;
-        }
-
-        .video-count-badge {
-          background: rgba(255, 107, 53, 0.15);
-          color: #ff6b35;
-          padding: 0.25rem 0.75rem;
-          border-radius: 20px;
-          font-size: 0.7rem;
-        }
-
-        .progress-section {
-          margin-top: 0.5rem;
-        }
-
-        .progress-info {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 0.5rem;
-          font-size: 0.7rem;
-        }
-
-        .progress-label {
-          color: #888;
-          display: flex;
-          align-items: center;
-          gap: 0.25rem;
-        }
-
-        .progress-value {
-          color: #ff6b35;
-          font-weight: 600;
-        }
-
-        .overall-progress {
-          height: 4px;
-          border-radius: 2px;
-        }
-
-        .overall-progress .progress-bar {
-          background-color: #ff6b35;
-        }
-
         .video-list::-webkit-scrollbar {
           width: 4px;
         }
@@ -593,13 +463,16 @@ export default function Curriculum({
           display: flex;
           justify-content: space-between;
           align-items: center;
-          padding: 1rem 1.25rem;
+          gap: 0.75rem;
+          padding: 0.7rem 1.25rem;
         }
 
         .video-info {
           flex: 1;
+          min-width: 0;
           display: flex;
-          gap: 1rem;
+          align-items: center;
+          gap: 0.85rem;
           cursor: pointer;
         }
 
@@ -611,71 +484,55 @@ export default function Curriculum({
           display: flex;
           align-items: center;
           justify-content: center;
-          width: 32px;
-          height: 32px;
-          background: rgba(255, 107, 53, 0.1);
-          border-radius: 10px;
+          width: 28px;
+          height: 28px;
+          border: 1px solid #3a3a3a;
+          border-radius: 50%;
           font-size: 0.75rem;
           font-weight: 600;
-          color: #ff6b35;
+          color: #9ca3af;
+        }
+
+        .video-number .number.is-done {
+          border-color: transparent;
+          background: rgba(34, 197, 94, 0.15);
+          color: #22c55e;
         }
 
         .video-details {
           flex: 1;
-        }
-
-        .video-title-wrapper {
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-          margin-bottom: 0.25rem;
+          min-width: 0;
         }
 
         .video-title {
           font-size: 0.85rem;
           font-weight: 500;
-          color: #e0e0e0;
+          line-height: 1.4;
+          color: #e5e7eb;
           margin: 0;
-        }
-
-        .completed-icon {
-          color: #28a745;
-          font-size: 0.75rem;
         }
 
         .video-meta {
           display: flex;
-          gap: 1rem;
-          margin-bottom: 0.5rem;
+          gap: 0.75rem;
+          margin-top: 0.2rem;
+          font-size: 0.72rem;
+          color: #9ca3af;
         }
 
-        .meta-item {
-          font-size: 0.65rem;
-          color: #888;
-          display: flex;
-          align-items: center;
-          gap: 0.25rem;
-        }
-
-        .meta-item.status-success {
-          color: #28a745;
-        }
-
-        .meta-item.status-info {
-          color: #17a2b8;
-        }
-
-        .meta-item.status-warning {
-          color: #ffc107;
-        }
-
-        .video-progress {
-          margin-top: 0.5rem;
-          max-width: 200px;
+        .video-meta .is-watching {
+          color: #ff7a00;
         }
 
         .small-progress {
           height: 3px;
+          max-width: 200px;
+          margin-top: 0.4rem;
+          background: #2a2a2a;
+        }
+
+        .small-progress .progress-bar {
+          background-color: #ff7a00;
         }
 
         .case-study-btn {
@@ -689,16 +546,39 @@ export default function Curriculum({
 
         .video-action {
           flex-shrink: 0;
-          margin-left: 1rem;
         }
 
-        .action-btn {
-          padding: 0.35rem 0.85rem;
-          font-size: 0.7rem;
+        .video-action .action-btn {
           display: flex;
           align-items: center;
+          justify-content: center;
           gap: 0.4rem;
+          width: 88px;
+          margin: 0;
+          padding: 0.4rem 0;
+          border: 1px solid #ff7a00;
+          border-radius: 8px;
+          background: #ff7a00;
+          color: #fff;
+          font-size: 0.75rem;
+          font-weight: 600;
+          line-height: 1.2;
+          text-decoration: none;
           white-space: nowrap;
+          transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        /* Replay is secondary: tinted, so lessons still to do stand out */
+        .video-action .action-btn.is-done {
+          border-color: rgba(255, 122, 0, 0.45);
+          background: rgba(255, 122, 0, 0.12);
+          color: #ff9a3d;
+        }
+
+        .video-action .action-btn:hover, .video-action .action-btn:focus-visible {
+          border-color: #ff7a00;
+          background: #e66e00;
+          color: #fff;
         }
 
         /* Full Screen Modal Styles */
@@ -953,21 +833,6 @@ export default function Curriculum({
         }
 
         @media (max-width: 768px) {
-          .video-content {
-            flex-direction: column;
-            gap: 0.75rem;
-          }
-
-          .video-action {
-            width: 100%;
-            margin-left: 0;
-          }
-
-          .action-btn {
-            width: 100%;
-            justify-content: center;
-          }
-
           .modal-footer-custom {
             flex-wrap: wrap;
           }
