@@ -1,0 +1,38 @@
+/* HR Jobs. Shares the list, side panel and form styles in ../candidates/candidates.css
+   and the summary cards in ../dashboard/dashboard.css. */
+.hrj-title { display: flex; align-items: center; gap: 12px; min-width: 220px; }
+.hrj-title > i { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; background: #fef1ec; color: var(--accent); }
+.hrj-people strong { font-size: 0.95rem; font-weight: 700; color: var(--ink); }
+.hrj-people .hrc-link { font-size: 0.95rem; font-weight: 700; color: var(--ink); }
+.hrj-people .hrc-link:hover { color: var(--link); text-decoration: underline; }
+.hrj-hired { width: 104px; }
+.hrj-hired > div { height: 5px; margin-top: 6px; border-radius: 3px; background: #e2e8f0; }
+.hrj-hired > div > div { height: 100%; border-radius: 3px; background: #10b981; }
+.hrj-close { white-space: nowrap; }
+.hrc-table small.hrj-soon { color: #b45309; font-weight: 600; }
+.hrj-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 24px 0; }
+.hrj-empty i { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 6px; border-radius: 14px; background: #fef1ec; color: var(--accent); }
+.hrj-empty .hrc-btn { margin-top: 10px; }
+
+.hrj-summary { margin-top: 16px; }
+.hrj-months { display: flex; align-items: flex-end; gap: 10px; flex: 1; margin: 0; padding: 0; list-style: none; }
+.hrj-months li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 0.73rem; color: var(--muted); }
+.hrj-months b { font-weight: 600; color: var(--ink); }
+.hrj-months div { width: 100%; max-width: 34px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--data); }
+.hrj-months .zero { background: #e2e8f0; }
+.hrj-note { margin-left: auto; font-size: 0.76rem; color: var(--muted); }
+
+.hrc-panel.hrj-panel { width: min(860px, 100vw); }
+.hrj-counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); flex-shrink: 0; gap: 12px; margin: 0; }
+.hrj-counts > div { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.hrj-counts dt { font-size: 0.76rem; font-weight: 400; color: var(--muted); }
+.hrj-counts dd { margin: 3px 0 0; font-size: 1.15rem; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.hrj-group + .hrj-group, .hrj-rich + .hrj-rich { margin-top: 16px; }
+.hrc .hrc-info > div:last-child h4 { margin-bottom: 8px; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.hrj-group strong { font-size: 0.95rem; color: var(--ink); }
+.hrj-rich { max-width: 75ch; line-height: 1.65; overflow-wrap: anywhere; }
+.hrc .hrj-rich :is(p, li) { color: var(--text); }
+.hrj-rich > div > :last-child { margin-bottom: 0; }
+.hrc-modal .hrj-buttons { display: flex; justify-content: flex-end; gap: 10px; }
+.hrc-form input[type='date'] { width: 100%; height: 36px; padding: 0 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-size: 0.8rem; }
+@media (max-width: 700px) { .hrj-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

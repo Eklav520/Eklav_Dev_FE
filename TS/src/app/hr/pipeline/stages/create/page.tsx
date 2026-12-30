@@ -6,7 +6,7 @@ import {
 import { useAuthContext } from '@/context/useAuthContext'
 
 // ─── Palette ────────────────────────────────────────────────────────────────
-const ACCENT  = '#4f46e5'
+const ACCENT  = '#f2622f'
 const GREEN   = '#10b981'
 const GRAY    = '#64748b'
 const BORDER  = '#e2e8f0'
@@ -333,7 +333,7 @@ const HRAddStagePage = () => {
           <Card>
             <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#0f172a', marginBottom: 14 }}>Stage Preview</div>
             <div style={{ textAlign: 'center' }}>
-              <div style={{ width: 44, height: 44, borderRadius: '50%', background: '#eef2ff', color: ACCENT, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '1rem', margin: '0 auto 10px' }}>
+              <div style={{ width: 44, height: 44, borderRadius: '50%', background: '#fef1ec', color: ACCENT, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '1rem', margin: '0 auto 10px' }}>
                 {orderNum}
               </div>
               <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#0f172a' }}>{form.name || 'Untitled Stage'}</div>

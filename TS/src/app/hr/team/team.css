@@ -1,0 +1,30 @@
+/* HR Team. Shares styles with ../candidates and ../interviews. */
+.hrc-tabs.hrt-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.hrt-type { display: inline-block; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.hrt-access-pill { display: inline-block; padding: 3px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.73rem; font-weight: 600; white-space: nowrap; }
+.hrt-access-pill.full { border-color: #fbd0bb; background: #fef1ec; color: var(--link); }
+.hrc-table small.hrt-expired { color: #b91c1c; font-weight: 600; }
+
+.hrc-panel.hrt-panel { width: min(780px, 100vw); }
+.hrt-access { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px 16px; margin: 0; padding: 0; list-style: none; }
+.hrt-access li { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.hrt-access li svg { color: #94a3b8; }
+.hrt-access .on { color: var(--ink); font-weight: 600; }
+.hrt-access .on svg { color: #059669; }
+
+.hrc .hrt-form input:not([type='radio']) { width: 100%; height: 36px; padding: 0 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-size: 0.8rem; font-weight: 400; }
+.hrc .hrt-form input:disabled { background: #f1f5f9; color: var(--muted); }
+.hrc-modal > .hrt-form { width: 940px; }
+.hrt-choice { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.hrt-choice legend { float: none; width: auto; margin: 0 0 6px; padding: 0; font-size: 0.78rem; font-weight: 600; color: var(--text); }
+.hrc-form .hrt-choice label { flex-direction: row; align-items: flex-start; gap: 9px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.hrc-form .hrt-choice label:has(:checked) { border-color: var(--accent); background: #fff7f3; }
+.hrt-joined { padding: 12px 14px; border-radius: 10px; background: #f8fafc; }
+.hrt-choice input { flex-shrink: 0; margin-top: 2px; accent-color: var(--accent); }
+.hrt-choice small { font-weight: 400; line-height: 1.4; }
+.hrt-link { display: flex; gap: 8px; }
+.hrt-link input { flex: 1; min-width: 0; }
+@media (max-width: 1000px) { .hrc-tabs.hrt-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .hrt-choice { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .hrt-choice { grid-template-columns: 1fr; } }
+.hrt-buttons { display: flex; justify-content: flex-end; gap: 10px; }

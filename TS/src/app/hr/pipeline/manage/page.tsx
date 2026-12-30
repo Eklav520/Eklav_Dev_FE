@@ -5,9 +5,10 @@ import {
   FiCheck, FiSend, FiUserCheck, FiClipboard, FiUsers, FiMail, FiArrowLeft,
 } from 'react-icons/fi'
 import { useAuthContext } from '@/context/useAuthContext'
+import PageLoader, { useFirstLoad } from '../../components/PageLoader'
 
 // ─── Palette ────────────────────────────────────────────────────────────────
-const ACCENT  = '#4f46e5'
+const ACCENT  = '#f2622f'
 const GREEN   = '#10b981'
 const RED     = '#ef4444'
 const GRAY    = '#64748b'
@@ -71,6 +72,7 @@ const HRManagePipelinePage = () => {
         setStages(list.sort((a: PipelineStageDoc, b: PipelineStageDoc) => a.order - b.order))
         const counts: Record<string, number> = {}
         ;(Array.isArray(candidateData) ? candidateData : []).forEach((cd: any) => {
+          if (!cd.hasApplied || cd.isRejected || cd.status === 'Rejected') return // the list also has students who never applied
           const stage = cd.pipelineStage || 'Applied'
           counts[stage] = (counts[stage] || 0) + 1
         })
@@ -165,6 +167,9 @@ const HRManagePipelinePage = () => {
 
   const totalCandidates = useMemo(() => Object.values(candidateCounts).reduce((s, n) => s + n, 0), [candidateCounts])
 
+  const firstLoad = useFirstLoad(loading)
+  if (firstLoad) return <PageLoader label="Loading the stages…" />
+
   return (
     <div style={{ minHeight: '100%' }}>
       {/* Header */}
@@ -254,7 +259,7 @@ const HRManagePipelinePage = () => {
                     onDragEnd={() => { setDragIndex(null); setDragOverIndex(null) }}
                     style={{
                       borderBottom: '1px solid #f1f5f9',
-                      background: dragOverIndex === i ? '#eef2ff' : dragIndex === i ? '#f8fafc' : 'transparent',
+                      background: dragOverIndex === i ? '#fef1ec' : dragIndex === i ? '#f8fafc' : 'transparent',
                       opacity: dragIndex === i ? 0.5 : 1,
                       borderTop: dragOverIndex === i ? `2px solid ${ACCENT}` : '1px solid transparent',
                       transition: 'background 0.1s',
@@ -300,7 +305,7 @@ const HRManagePipelinePage = () => {
                 { icon: <FiTrash2 size={14}/>, title: 'Delete Stage', hint: 'Remove a stage from the pipeline' },
               ].map(item => (
                 <div key={item.title} style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-                  <div style={{ width: 28, height: 28, borderRadius: 7, background: '#eef2ff', color: ACCENT, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <div style={{ width: 28, height: 28, borderRadius: 7, background: '#fef1ec', color: ACCENT, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     {item.icon}
                   </div>
                   <div>

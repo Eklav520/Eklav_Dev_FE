@@ -1,0 +1,82 @@
+/* HR Interviews. Shares the list, side panel and form styles in ../candidates/candidates.css. */
+.hrc .hrc-pages select { width: auto; }
+.hri-job { display: block; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.hri-stage { width: 190px; }
+.hri-stage > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.hri-stage strong, .hri-when strong { font-weight: 600; color: var(--ink); }
+.hri-stage small { margin: 0; white-space: nowrap; }
+.hri-stage > div:last-child { display: flex; gap: 3px; }
+.hri-stage i { flex: 1; height: 5px; border-radius: 3px; background: #e2e8f0; }
+.hri-stage i.on { background: var(--accent); }
+.hri-stage.is-stopped i.on { background: #94a3b8; }
+.hri-when { white-space: nowrap; }
+.hri-when .hrc-status { margin-left: 6px; }
+
+.hrc-panel.hri-panel { width: min(860px, 100vw); }
+.hri-steps { display: flex; margin: 0; padding: 0; list-style: none; }
+.hri-steps li { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; gap: 7px; min-width: 0; padding: 0 4px; font-size: 0.72rem; text-align: center; color: var(--muted); }
+.hri-steps li + li::before { content: ''; position: absolute; top: 14px; right: calc(50% + 19px); left: calc(-50% + 19px); height: 2px; background: var(--line); }
+.hri-steps li:is(.completed, .current) + li:is(.completed, .current)::before { background: #10b981; }
+.hri-steps i { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--line); border-radius: 50%; background: #fff; font-size: 0.76rem; font-style: normal; font-weight: 700; }
+.hri-steps .completed i { border-color: #10b981; background: #10b981; color: #fff; }
+.hri-steps .current { font-weight: 700; color: var(--ink); }
+.hri-steps .current i { border-color: var(--accent); background: var(--accent); color: #fff; box-shadow: 0 0 0 4px #fde8df; }
+.hri-link { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.hri-link a { text-decoration: none; }
+
+.hri-list { margin: 0; padding: 0; list-style: none; }
+.hri-list li { display: flex; align-items: center; gap: 14px; padding: 11px 0; border-top: 1px solid #f1f5f9; }
+.hri-list li:first-child { padding-top: 0; border-top: 0; }
+.hri-list li:last-child { padding-bottom: 0; }
+.hri-list li > div, .hri-feedback-head > div { flex: 1; min-width: 0; }
+.hri-list div strong, .hri-feedback-head strong { display: block; color: var(--ink); }
+.hri-list div span, .hri-feedback-head div span { font-size: 0.76rem; color: var(--muted); }
+.hri-list b, .hri-feedback-head b { white-space: nowrap; color: var(--ink); }
+.hri-feedback + .hri-feedback { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.hri-feedback-head { display: flex; align-items: center; gap: 14px; }
+.hri-feedback dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 28px; margin: 14px 0; }
+.hri-feedback dl > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hri-feedback dt { font-weight: 400; }
+.hri-feedback dd { margin: 0; }
+.hri-feedback p { margin-top: 6px; color: var(--text); line-height: 1.55; }
+.hri-stars { display: inline-flex; gap: 2px; color: #cbd5e1; }
+.hri-stars .on { color: #f59e0b; fill: #f59e0b; }
+.hrc-education li.upcoming::before { background: #fff; box-shadow: inset 0 0 0 2px var(--tone); }
+
+.hrc-modal > .hri-form { display: flex; flex-direction: column; width: 940px; overflow: hidden; }
+.hrc-form-2.hri-slot { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.hri-form .hrc-form { flex: 1; min-height: 0; overflow-y: auto; }
+.hri-form input:is([type='date'], [type='time']) { width: 100%; height: 36px; padding: 0 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-size: 0.8rem; }
+.hri-team { display: flex; flex-direction: column; gap: 8px; }
+.hri-team .hrc-search { flex: none; max-width: none; }
+.hri-pick { position: relative; }
+.hri-pick-button, .hri-pick [role='option'] { display: flex; align-items: center; gap: 11px; width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); font-size: 0.8rem; text-align: left; cursor: pointer; }
+.hri-pick-button:hover, .hri-pick-button[aria-expanded='true'] { border-color: var(--accent); }
+.hri-pick-button > span:nth-child(2), .hri-pick [role='option'] > span:nth-child(2) { flex: 1; min-width: 0; }
+.hri-pick :is(strong, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hri-pick strong { font-size: 0.84rem; font-weight: 600; color: var(--ink); }
+.hri-pick-button > svg { flex-shrink: 0; color: var(--muted); transition: transform 0.15s; }
+.hri-pick-button[aria-expanded='true'] > svg { transform: rotate(180deg); }
+.hri-pick-pop { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 5; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18); }
+.hri-pick-pop > div:last-child { max-height: 236px; margin-top: 8px; overflow-y: auto; scrollbar-width: thin; }
+.hri-pick [role='option'] { border: 0; border-radius: 8px; padding: 7px 10px; }
+.hri-pick [role='option'].active { background: #f1f5f9; }
+.hri-pick [role='option'] > svg { flex-shrink: 0; color: var(--accent); visibility: hidden; }
+.hri-pick [role='option'][aria-selected='true'] { background: #fef1ec; }
+.hri-pick [role='option'][aria-selected='true'] > svg { visibility: visible; }
+.hri-pick em { flex-shrink: 0; padding: 3px 9px; border-radius: 20px; background: #eff6ff; color: #1d4ed8; font-size: 0.72rem; font-style: normal; font-weight: 600; }
+.hri-pick p { padding: 10px; }
+.hri-team-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2px; max-height: 190px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; overflow-y: auto; }
+.hrc-form .hri-team-list label { flex-direction: row; align-items: center; gap: 9px; padding: 7px 8px; border-radius: 6px; cursor: pointer; }
+.hri-team-list input { flex-shrink: 0; width: 16px; height: 16px; margin: 0; }
+.hri-team-list label:hover { background: #f8fafc; }
+.hri-team-list small { font-weight: 400; }
+.hri-team-list p { padding: 6px 8px; }
+.hri-picked { display: flex; flex-wrap: wrap; gap: 6px; }
+.hri-picked button { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid #fbd0bb; border-radius: 20px; background: #fef1ec; color: var(--link); font-size: 0.76rem; font-weight: 600; cursor: pointer; }
+@media (max-width: 700px) {
+  .hrc-form-2.hri-slot { grid-template-columns: 1fr 1fr; }
+  .hri-steps { flex-direction: column; gap: 10px; }
+  .hri-steps li { flex-direction: row; }
+  .hri-steps li + li::before { content: none; }
+}

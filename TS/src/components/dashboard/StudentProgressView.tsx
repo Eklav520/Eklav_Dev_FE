@@ -148,7 +148,7 @@ const RANGES: { value: Range; label: string }[] = [
   { value: 'joined', label: 'Since joining' }, { value: '12', label: '12 months' }, { value: '6', label: '6 months' }, { value: '3', label: '3 months' },
 ]
 
-const StudentProgressView = ({ studentId, name = 'Student', fetchReport, theme = 'dark', showHero = true, title, subtitle, onLoaded, heroAside, heroTarget, aptitudeLink, internProjectsLink, tabsTarget }: {
+const StudentProgressView = ({ studentId, name = 'Student', fetchReport, theme = 'dark', showHero = true, title, subtitle, onLoaded, onReady, heroAside, heroTarget, aptitudeLink, internProjectsLink, tabsTarget }: {
   studentId: string | null
   name?: string
   fetchReport: (studentId: string, from?: string, to?: string) => Promise<Report | null>
@@ -157,6 +157,8 @@ const StudentProgressView = ({ studentId, name = 'Student', fetchReport, theme =
   title?: string
   subtitle?: string
   onLoaded?: (report: Report | null) => void
+  /** The report has finished loading, charts included (or failed) */
+  onReady?: () => void
   /** Shown beside the score ring instead of the built-in KPI tiles */
   heroAside?: ReactNode
   /** Render the score summary into this element (e.g. the top of the dashboard) instead of above the rows */
@@ -221,6 +223,7 @@ const StudentProgressView = ({ studentId, name = 'Student', fetchReport, theme =
         if (cancelled) return
         setPoints(result)
         setError(!overall && result.every((p) => !p.report) ? 'Could not load the progress report.' : '')
+        onReady?.()
       })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
