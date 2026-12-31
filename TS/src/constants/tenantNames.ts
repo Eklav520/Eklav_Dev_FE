@@ -15,6 +15,7 @@
 export const TENANT_FULL_NAMES: Record<string, string> = {
   acem: 'Aditya College of Engineering',
   cjits: 'Christu Jyothi\nInstitute of Technology & Science',
+  sjcet: 'St.Johns College of Engineering',
 }
 
 /** The listed name for a tenant as written above (may contain "\n"), or '' when it isn't listed. */

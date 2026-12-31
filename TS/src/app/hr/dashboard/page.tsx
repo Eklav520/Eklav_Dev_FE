@@ -45,7 +45,7 @@ const STATUS_STYLE: Record<string, { background: string; color: string }> = {
 
 const BLUE = '#2563eb', VIOLET = '#7c3aed', AMBER = '#d97706', TEAL = '#0d9488', PINK = '#db2777', GREEN = '#059669', RED = '#dc2626'
 // The same order as the stage columns on the Pipeline page.
-const STAGE_TONES = ['#2563eb', '#f59e0b', '#8b5cf6', '#06b6d4', '#14b8a6', '#10b981']
+const STAGE_TONES = ['#2563eb', '#f59e0b', '#8b5cf6', '#06b6d4', '#14b8a6', '#10b981', '#f43f5e', '#a855f7']
 /** Sets the colour a card, tile or icon is drawn in. */
 const tone = (color: string) => ({ '--tone': color }) as CSSProperties
 /** The same person always gets the same colour. */
@@ -141,10 +141,10 @@ const TrendChart = ({ data }: { data: Dashboard['trend'] }) => {
       <div className="hrd-axis">
         {ticks.map(i => <span key={i}>{chartDate(data[i].date)}</span>)}
       </div>
-      <table className="hrd-sr">
+      <div className="hrd-sr"><table>
         <caption>Applications per day</caption>
         <tbody>{data.map(d => <tr key={d.date}><th>{chartDate(d.date)}</th><td>{d.count}</td></tr>)}</tbody>
-      </table>
+      </table></div>
     </div>
   )
 }
@@ -273,7 +273,7 @@ const HRDashboard = () => {
                 : <TrendChart key={data.days} data={data.trend} />}
             </Card>
 
-            <Card title="Needs your attention" icon={<FiBell size={16} />} color={RED}>
+            <Card title="Needs your attention" icon={<FiBell size={16} />} color={attention.length ? RED : GREEN}>
               {attention.length === 0
                 ? <Empty icon={<FiCheckCircle size={24} />}>Nothing is waiting for you.</Empty>
                 : (
