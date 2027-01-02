@@ -44,6 +44,7 @@ export const plural = (n: number, one: string) => `${n.toLocaleString('en-IN')} 
 export const collegeLabel = (c?: College | null) => c?.short || c?.name || ''
 export const collegeFullName = (c?: College | null) => {
   if (!c) return ''
+  if (c.name && c.name.toUpperCase() !== c.short) return c.name // the full name saved on the server
   const listed = tenantDisplayName(c.short, c.domain)
   return listed && listed !== c.short ? listed : c.name
 }

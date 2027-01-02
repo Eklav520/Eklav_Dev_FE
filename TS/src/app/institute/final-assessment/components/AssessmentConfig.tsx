@@ -7,6 +7,8 @@ import InterviewQuestions from "./InterviewQuestions/InterviewQuestions";
 import HRInterviewQuestions from "./HRRoundQuestions/HRInterviewQuestions";
 import EnglishRoundConfig from "../../../eklavadmin/final-assessment/components/EnglishRoundComponents/EnglishRoundConfig";
 import QuestionListModal from "./QuestionListModal";
+import { CopyExamLinkButton, ExamShareBox } from "./ExamShareLink";
+import { examShareLink } from "@/utils/examLink";
 import {
     FaSave,
     FaSpinner,
@@ -564,7 +566,7 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
         }
 
         setNotifyMsg(
-            `Dear {name},\n\nThis is a reminder that the assessment "${exam.title}" has been scheduled for you.${roundSection}\nPlease log in to the Eklav portal and complete your assessment before the deadline.\n\nIf you have any questions, feel free to reach out to your placement team.\n\nBest regards,\nEklav Training & Placement Cell`
+            `Dear {name},\n\nThis is a reminder that the assessment "${exam.title}" has been scheduled for you.${roundSection}\nOpen your exam here: ${examShareLink(exam._id)}\nSign in with your Eklav email and password, and complete your assessment before the deadline.\n\nIf you have any questions, feel free to reach out to your placement team.\n\nBest regards,\nEklav Training & Placement Cell`
         )
         setNotifyResult(null)
         setNotifyError('')
@@ -757,6 +759,7 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
         <div className="afc-exambar">
             {examId && (
                 <>
+                    <CopyExamLinkButton icon examId={examId} published={!!readiness?.published} />
                     <button type="button" className="aui-icon-btn" onClick={() => selectedExam && openNotify(selectedExam)} disabled={!selectedExam || !readiness?.published}
                         title={readiness?.published ? 'Email students about this exam' : 'Publish the exam before notifying students'} aria-label="Notify students">
                         <FaEnvelope size={12} />
@@ -1284,6 +1287,7 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                             <span>This exam is <b>visible to students</b> but {emptyRounds.map((r) => roundIcons[r.roundType].label).join(' and ')} {emptyRounds.length > 1 ? 'have' : 'has'} no questions. Move it to draft until the questions are added.</span>
                         </div>
                     )}
+                    <ExamShareBox examId={examId} title={selectedExam?.title || ''} published={!!readiness?.published} />
                     <div className="afc-access">
                         <div>
                             <strong>Access: {isFree ? 'Public' : 'Private'}</strong>
@@ -1494,7 +1498,8 @@ export default function AssessmentConfig({ examId, setExamId, onSave }: Props) {
                 .afc-tip-box b { display: block; margin-bottom: 2px; color: #f1f5f9; font-weight: 650; }
                 .afc-tip:hover .afc-tip-box, .afc-tip:focus .afc-tip-box { opacity: 1; visibility: visible; }
                 .afc-chip-free.is-active { border-color: rgba(34,197,94,0.55); background: rgba(34,197,94,0.12); color: #86efac; }
-                .afc-access { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 0 0 1rem; padding: 0.75rem 1rem; border: 1px solid #2a2d31; border-radius: 10px; background: #15171a; }
+                @media (max-width: 575px) { .afc-exambar { flex-wrap: wrap; width: 100%; } .afc-exambar .afc-picker { flex: 1 1 100%; min-width: 0; } }
+                .afc-access { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 0 1rem 1rem; padding: 0.75rem 1rem; border: 1px solid #2a2d31; border-radius: 10px; background: #15171a; }
                 .afc-access strong { display: block; color: #e5e7eb; font-size: 0.82rem; font-weight: 650; }
                 .afc-access small { color: #8b9096; font-size: 0.72rem; }
                 .afc-access-free { border-color: rgba(34,197,94,0.5) !important; color: #86efac !important; }

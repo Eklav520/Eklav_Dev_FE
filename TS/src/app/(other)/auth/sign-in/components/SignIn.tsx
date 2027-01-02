@@ -7,7 +7,7 @@ import { useState } from 'react'
 import CaptchaBox from '@/common/CaptchaBox'
 
 const SignIn = () => {
-  const { loading, login, control } = useSignIn();
+  const { loading, login, control, fromExamLink } = useSignIn();
   const [captchaValid, setCaptchaValid] = useState(false);
 
   return (
@@ -18,6 +18,12 @@ const SignIn = () => {
         login(e);
       }}
     >
+      {fromExamLink && (
+        <div className="mb-4" style={{ padding: '11px 14px', borderRadius: 10, border: '1px solid #fed7aa', background: '#fff7ed', color: '#9a3412', fontSize: 14, lineHeight: 1.5 }}>
+          Sign in with your student email and password to open your exam.
+        </div>
+      )}
+
       <div className="mb-4">
         <IconTextFormInput
           control={control}

@@ -13,6 +13,7 @@ const Banner = lazy(() => import("@/components/StudentLayoutComponents/Banner"))
 const TopNavigationBar = lazy(() => import("./TopNavigationBar"));
 
 // Lazy load form components
+import { isExamLink } from "@/utils/examLink";
 const SignInForm = lazy(() => import("@/app/(other)/auth/sign-in/components/SignIn"));
 const SignUpForm = lazy(() => import("@/app/(other)/auth/sign-up/components/SingUpForm"));
 
@@ -903,7 +904,8 @@ const AuthLayout: FC<ChildrenType> = ({ children }) => {
   const tenantName = tenant?.displayName || tenant?.name || "Eklav";
   const tenantLogo = tenant?.logo || logo; // fallback to default logo
   const { toggle: toggleOffCanvasMenu } = useToggle();
-  const [showModal, setShowModal] = useState(false);
+  // Someone coming from a shared exam link gets the sign-in form straight away
+  const [showModal, setShowModal] = useState(() => isExamLink(new URLSearchParams(window.location.search).get("redirectTo")));
   const [authType, setAuthType] = useState<"signin" | "signup" | "forgot">("signin");
 
   // Generate particles only once

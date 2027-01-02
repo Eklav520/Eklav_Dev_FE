@@ -104,7 +104,11 @@ const ForgotPassword = () => {
         setMessage('Password updated successfully.')
         setStage('email')
         reset()
-        setTimeout(() => navigate('/auth/sign-in'), 2000)
+        setTimeout(() => {
+          // keep the exam link (if any) and show the sign-in form again
+          navigate({ pathname: '/auth/sign-in', search: window.location.search })
+          window.dispatchEvent(new CustomEvent('openSignin'))
+        }, 2000)
       }
     } catch (err: any) {
       setError(err.message)

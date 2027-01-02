@@ -10,6 +10,7 @@ import { MdDomain, MdEmail, MdPhone, MdAdminPanelSettings, MdVerified } from 're
 type Institute = {
   _id: string
   name: string
+  fullName?: string
   email: string
   phone?: string
   logo?: string
@@ -138,7 +139,7 @@ const InstituteAdmin: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<Institute | null>(null)
 
-  const [form, setForm] = useState({ name: '', email: '', phone: '', logo: '', address: '' })
+  const [form, setForm] = useState({ name: '', fullName: '', email: '', phone: '', logo: '', address: '' })
   const [logoUploading, setLogoUploading] = useState(false)
   const [logoProgress, setLogoProgress] = useState(0)
   const [logoError, setLogoError] = useState('')
@@ -263,6 +264,7 @@ const InstituteAdmin: React.FC = () => {
     } else {
       const filtered = institutes.filter(inst =>
         inst.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (inst.fullName || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         inst.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (inst.phone && inst.phone.includes(searchTerm)) ||
         (inst.domain && inst.domain.toLowerCase().includes(searchTerm.toLowerCase()))
@@ -288,7 +290,7 @@ const InstituteAdmin: React.FC = () => {
         })
         setSuccessMessage('Institute created successfully!')
       }
-      setForm({ name: '', email: '', phone: '', logo: '', address: '' })
+      setForm({ name: '', fullName: '', email: '', phone: '', logo: '', address: '' })
       setEditing(null)
       setShowModal(false)
       fetchInstitutes()
@@ -323,7 +325,7 @@ const InstituteAdmin: React.FC = () => {
 
   const handleEdit = (inst: Institute) => {
     setEditing(inst)
-    setForm({ name: inst.name, email: inst.email, phone: inst.phone || '', logo: inst.logo || '', address: inst.address || '' })
+    setForm({ name: inst.name, fullName: inst.fullName || '', email: inst.email, phone: inst.phone || '', logo: inst.logo || '', address: inst.address || '' })
     setLogoError('')
     setShowModal(true)
   }
@@ -812,7 +814,7 @@ const InstituteAdmin: React.FC = () => {
     { label: 'Live portals', value: institutes.filter(i => i.domain).length, icon: MdDomain, tone: 'blue' },
     { label: 'Students', value: totalStudents.toLocaleString('en-IN'), icon: FaUserGraduate, tone: 'green' },
   ]
-  const openAddInstitute = () => { setEditing(null); setForm({ name: '', email: '', phone: '', logo: '', address: '' }); setLogoError(''); setShowModal(true) }
+  const openAddInstitute = () => { setEditing(null); setForm({ name: '', fullName: '', email: '', phone: '', logo: '', address: '' }); setLogoError(''); setShowModal(true) }
 
   /** Institute logo: straight to S3 (same public upload as the site banner); saved with the form. */
   const uploadLogo = async (file: File) => {
@@ -925,6 +927,7 @@ const InstituteAdmin: React.FC = () => {
                             <span className="aui-avatar">{initialsOf(inst.name)}</span>
                             <div className="aui-stack">
                               <strong>{inst.name}</strong>
+                              {inst.fullName && <small>{inst.fullName}</small>}
                               {inst.createdAt && <small>Added {new Date(inst.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</small>}
                             </div>
                           </div>
@@ -1008,18 +1011,29 @@ const InstituteAdmin: React.FC = () => {
           <Form onSubmit={handleSubmit}>
             <Row className="g-4">
               <Col md={12}>
-                <Form.Label className="text-muted">Institute Name</Form.Label>
+                <Form.Label className="text-muted">Institute Short Name <small className="opacity-75">(makes the site address, e.g. acem)</small></Form.Label>
                 <div className="input-with-icon">
                   <FaBuilding className="input-icon" />
                   <Form.Control
                     type="text"
-                    placeholder="Enter institute name"
+                    placeholder="Enter short name"
                     required
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     className="bg-dark-lighter border-secondary text-white"
                   />
                 </div>
+              </Col>
+              <Col md={12}>
+                <Form.Label className="text-muted">Full College Name <small className="opacity-75">(shown in the mobile app and on the college's site)</small></Form.Label>
+                <Form.Control
+                  type="text"
+                  maxLength={150}
+                  placeholder="e.g. Aditya College of Engineering"
+                  value={form.fullName}
+                  onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                  className="bg-dark-lighter border-secondary text-white"
+                />
               </Col>
               <Col md={12}>
                 <Form.Label className="text-muted">Domain Preview</Form.Label>

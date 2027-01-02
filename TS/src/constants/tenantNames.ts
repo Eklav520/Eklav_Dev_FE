@@ -1,10 +1,12 @@
 /* Full college names for institute sites.
 
+   New colleges do NOT go here: fill in "Full college name" in the admin's Institute Management.
+   That name comes from the server and is used first. This list is only for colleges that have
+   no full name saved yet, and for the two-line header layout (used while both names are the same).
+
    The site address keeps the short name (acem.eklav.in), but the header shows the full name.
    Key = the institute's short name / subdomain, in lowercase. A college that isn't listed here
    keeps showing its short name, as before.
-
-   To add a college: add one line, e.g.  vit: 'Vignan Institute of Technology',
 
    Header layout:
      - no "\n"  → one line, the first word in the theme colour:      Aditya College of Engineering
@@ -18,19 +20,23 @@ export const TENANT_FULL_NAMES: Record<string, string> = {
   sjcet: 'St.Johns College of Engineering',
 }
 
-/** The listed name for a tenant as written above (may contain "\n"), or '' when it isn't listed. */
-const listedName = (shortName?: string | null, hostname?: string): string => {
+const oneLine = (text: string) => text.split('\n').map(s => s.trim()).filter(Boolean).join(' ')
+
+/** The full name of a tenant: the one saved on the server, else the one listed above (may contain "\n"), else ''. */
+const fullNameOf = (shortName?: string | null, hostname?: string, savedName?: string | null): string => {
   const name = (shortName || '').trim()
   const sub = (hostname || '').toLowerCase().split('.')[0]
-  return TENANT_FULL_NAMES[name.toLowerCase()] || (sub && TENANT_FULL_NAMES[sub]) || ''
+  const listed = TENANT_FULL_NAMES[name.toLowerCase()] || (sub && TENANT_FULL_NAMES[sub]) || ''
+  const saved = (savedName || '').trim()
+  return saved && saved !== oneLine(listed) ? saved : listed
 }
 
-/** The name to show for a tenant, on one line: its full name if listed above, otherwise the short name as stored. */
-export const tenantDisplayName = (shortName?: string | null, hostname?: string): string =>
-  listedName(shortName, hostname).split('\n').map(s => s.trim()).filter(Boolean).join(' ') || (shortName || '').trim()
+/** The name to show for a tenant, on one line: its full name, or the short name when it has none. */
+export const tenantDisplayName = (shortName?: string | null, hostname?: string, savedName?: string | null): string =>
+  oneLine(fullNameOf(shortName, hostname, savedName)) || (shortName || '').trim()
 
 /** The header lines for a tenant: ["Christu Jyothi", "Institute of Technology & Science"] when the name has a "\n", else []. */
-export const tenantNameLines = (shortName?: string | null, hostname?: string): string[] => {
-  const lines = listedName(shortName, hostname).split('\n').map(s => s.trim()).filter(Boolean)
+export const tenantNameLines = (shortName?: string | null, hostname?: string, savedName?: string | null): string[] => {
+  const lines = fullNameOf(shortName, hostname, savedName).split('\n').map(s => s.trim()).filter(Boolean)
   return lines.length > 1 ? lines : []
 }

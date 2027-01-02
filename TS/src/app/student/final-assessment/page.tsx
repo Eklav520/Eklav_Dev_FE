@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react"
+import { useSearchParams } from 'react-router-dom'
 import { Card, Button, Spinner, Alert, Modal, Badge } from "react-bootstrap"
 import {
   FaCalendarAlt, FaCheckCircle, FaTrophy, FaChartBar, FaBullseye,
@@ -258,6 +259,11 @@ export default function StudentAssessmentController() {
 
   const [loading, setLoading] = useState(true)
   const [assessments, setAssessments] = useState<Assessment[]>([])
+  const [listLoaded, setListLoaded] = useState(false)
+  // Exam from a shared link (?exam=<id>): opened once the list has loaded
+  const [searchParams, setSearchParams] = useSearchParams()
+  const linkedExamId = searchParams.get('exam')
+  const [linkNotice, setLinkNotice] = useState('')
   const [studentProgressMap, setStudentProgressMap] = useState<Record<string, { completedRounds: string[]; status: string }>>({})
   const [selectedAssessment, setSelectedAssessment] = useState<any>(null)
   const [rounds, setRounds] = useState<Round[]>([])
@@ -504,6 +510,7 @@ export default function StudentAssessmentController() {
         )
 
         setAssessments(detailed)
+        setListLoaded(true)
 
         // Fetch results for assessments with any completed rounds or fully completed
         const completedIds = detailed.filter(a => {
@@ -640,6 +647,24 @@ export default function StudentAssessmentController() {
       setModalLoading(false)
     }
   }
+
+  useEffect(() => {
+    if (loading || !linkedExamId) return
+    if (!listLoaded) {
+      setLinkNotice('We couldn’t load your exams, so the exam from your link could not be opened. Check your internet connection and refresh the page.')
+      return
+    }
+    const linked = assessments.find(a => a._id === linkedExamId)
+    if (linked) {
+      setLinkNotice('')
+      setFeaturedAsmId(linked._id)
+      handleSelectAssessment(linked)
+    } else {
+      setLinkNotice('The exam from your link is not available for your account. It may be for another branch, batch or college, or it is not open to students yet. Please check with your college.')
+    }
+    // the link has done its job: a refresh shows the normal page
+    setSearchParams(prev => { prev.delete('exam'); return prev }, { replace: true })
+  }, [loading, listLoaded, linkedExamId])
 
   const handleCloseModal = () => {
     setShowAssessmentModal(false)
@@ -2359,6 +2384,13 @@ export default function StudentAssessmentController() {
           {buyError && (
             <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626', borderRadius: 10, padding: '10px 16px', fontSize: 12.5, margin: '14px 28px 0' }}>
               {buyError}
+            </div>
+          )}
+
+          {linkNotice && (
+            <div role="alert" style={{ display: 'flex', alignItems: 'flex-start', gap: 12, background: '#fff7ed', border: '1px solid #fed7aa', color: '#9a3412', borderRadius: 10, padding: '12px 16px', fontSize: 13.5, lineHeight: 1.5, margin: '14px 28px 0' }}>
+              <span style={{ flex: 1 }}>{linkNotice}</span>
+              <button type="button" onClick={() => setLinkNotice('')} aria-label="Close" style={{ border: 0, background: 'none', color: 'inherit', fontSize: 18, lineHeight: 1, padding: 2 }}>×</button>
             </div>
           )}
 

@@ -3,6 +3,7 @@ import { Modal } from 'react-bootstrap'
 import { Link, useLocation } from 'react-router-dom'
 import PageMetaData from '@/components/PageMetaData'
 import AdminResults from './components/AdminResults'
+import { CopyExamLinkButton } from '../final-assessment/components/ExamShareLink'
 import { useAuthContext } from '@/context/useAuthContext'
 import {
   FaChartBar, FaSpinner, FaClipboardList, FaSearch, FaLayerGroup, FaBroadcastTower,
@@ -178,6 +179,9 @@ export default function FinalAssessmentDetails() {
                         <button type="button" className="far-link-btn" onClick={() => openResults(exam._id, null)}>
                           All rounds results <FaArrowRight />
                         </button>
+                        <div style={{ marginTop: 10 }}>
+                          <CopyExamLinkButton examId={exam._id} published={!!exam.published} />
+                        </div>
                       </td>
                       <td style={{ verticalAlign: 'top' }}>
                         {((exam.branch?.length > 0) || (exam.joiningYear?.length > 0)) ? (

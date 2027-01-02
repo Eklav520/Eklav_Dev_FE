@@ -3,6 +3,7 @@ import { deleteCookie, getCookie, hasCookie, setCookie } from 'cookies-next'
 import { createContext, useContext, useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { ChildrenType } from '../types/component-props'
+import { signInPathFrom } from '@/utils/examLink'
 import { setupFetchInterceptor } from '@/utils/setupFetchInterceptor' // Make sure this path is correct
 
 export type AuthContextType = {
@@ -105,7 +106,8 @@ export function AuthProvider({ children }: ChildrenType) {
     setUser(undefined)
     setIsAuthenticated(false)
     localStorage.removeItem('token')
-    navigate('/auth/sign-in')
+    // an expired session on a shared exam link comes back to that exam after signing in
+    navigate(signInPathFrom(window.location.pathname + window.location.search))
   }
 
   // ✅ Setup fetch interceptor once on mount

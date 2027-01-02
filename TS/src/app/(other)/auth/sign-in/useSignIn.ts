@@ -6,6 +6,7 @@ import * as yup from 'yup'
 import CryptoJS from 'crypto-js'   // ✅ Added
 
 import { useAuthContext } from '@/context/useAuthContext'
+import { allowedRedirect, isExamLink } from '@/utils/examLink'
 import { useNotificationContext } from '@/context/useNotificationContext'
 
 const SECRET_KEY = 'EKLAV@2025' // ✅ Same key must be in backend
@@ -31,7 +32,7 @@ const useSignIn = () => {
 
 const redirectUser = (role: string) => {
 
-  const redirectLink = searchParams.get('redirectTo')
+  const redirectLink = allowedRedirect(searchParams.get('redirectTo'), role)
 
   if (redirectLink) {
     navigate(redirectLink, { replace: true })
@@ -140,7 +141,7 @@ const redirectUser = (role: string) => {
   })
 
 
-  return { loading, login, control }
+  return { loading, login, control, fromExamLink: isExamLink(searchParams.get('redirectTo')) }
 }
 
 export default useSignIn
