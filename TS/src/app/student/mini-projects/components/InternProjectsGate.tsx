@@ -6,13 +6,13 @@ import { useAuthContext } from '@/context/useAuthContext'
 const MODULE_KEY = 'miniProjects'
 
 const FEATURES = [
-  { icon: FaFolderOpen, title: 'Real-world projects', text: 'CSE projects (Web, AI/ML, IoT …), ECE experiments (circuits, DSP, embedded, VLSI) and Mech experiments (CAD, simulation, thermal, CNC).' },
+  { icon: FaFolderOpen, title: 'Real-world projects', text: 'CSE projects (Web, AI/ML, IoT …), ECE experiments (circuits, DSP, embedded, VLSI), EEE experiments (circuits, machines, power electronics) and Mech experiments (CAD, simulation, thermal, CNC).' },
   { icon: FaCode, title: 'Build in your browser', text: 'A code workspace and circuit / lab simulators, no setup on your computer.' },
   { icon: FaRobot, title: 'AI hints & review', text: 'Milestones, hints when you are stuck and an AI review of your work.' },
   { icon: FaCertificate, title: 'Submit & get evaluated', text: 'Submit your work with results and keep a record of everything you build.' },
 ]
 
-/* Intern Projects (CSE and ECE) are one premium module: full plan / institute students, or a 6/12-month purchase.
+/* Intern Projects (CSE, ECE, EEE and Mech) are one premium module: full plan / institute students, or a 6/12-month purchase.
    Shows the loading card, the paywall when locked, or the page. */
 const InternProjectsGate = ({ loadingText, children }: { loadingText: string; children: ReactNode }) => {
   const { user } = useAuthContext()
@@ -45,11 +45,11 @@ const InternProjectsGate = ({ loadingText, children }: { loadingText: string; ch
         title="Intern Projects"
         subtitle="Plan, build, document and submit real-world projects and experiments — and keep a record of everything you build."
         heading="Build real projects that stand out on your resume"
-        lead="Pick a CSE project or an ECE or Mech experiment, build it step by step in your browser with AI help and submit it for evaluation."
+        lead="Pick a CSE project or an ECE, EEE or Mech experiment, build it step by step in your browser with AI help and submit it for evaluation."
         features={FEATURES}
         prices={prices}
-        planNote="CSE + ECE + Mech"
-        perks={(plan) => ['Every CSE Intern Project in the library', 'Every ECE and Mech experiment, submitted for evaluation', 'Workspaces, simulators, AI hints and AI review', `Access for ${plan === '6months' ? '6 months' : '12 months'}`]}
+        planNote="CSE + ECE + EEE + Mech"
+        perks={(plan) => ['Every CSE Intern Project in the library', 'Every ECE, EEE and Mech experiment, submitted for evaluation', 'Workspaces, simulators, AI hints and AI review', `Access for ${plan === '6months' ? '6 months' : '12 months'}`]}
         fullPlanNote="Intern Projects plus every premium module"
       />
     )

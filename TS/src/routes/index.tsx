@@ -199,6 +199,7 @@ const StudentMiniProjectsPage = lazy(() => import('@/app/student/mini-projects/p
 const StudentMiniProjectsEcePage = lazy(() => import('@/app/student/mini-projects-ece/page'))
 const StudentInternProjectsEcePage = lazy(() => import('@/app/student/intern-projects-ece/page'))
 const StudentInternProjectsMechPage = lazy(() => import('@/app/student/intern-projects-mech/page'))
+const StudentInternProjectsEeePage = lazy(() => import('@/app/student/intern-projects-eee/page'))
 const StudentMiniProjectsMechPage = lazy(() => import('@/app/student/mini-projects-mech/page'))
 const StudentMiniProjectsEeePage = lazy(() => import('@/app/student/mini-projects-eee/page'))
 const StudentStartupCentre = lazy(() => import('@/app/student/startup-centre/page'))
@@ -1236,6 +1237,11 @@ export const studentRoutes: RoutesProps[] = [
     path: '/student/intern-projects-mech',
     name: 'Intern Project Mech',
     element: <StudentInternProjectsMechPage />,
+  },
+  {
+    path: '/student/intern-projects-eee',
+    name: 'Intern Project EEE',
+    element: <StudentInternProjectsEeePage />,
   },
   {
     path: '/student/mini-projects-ece',

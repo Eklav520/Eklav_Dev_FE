@@ -3,7 +3,7 @@
    the calculations and gets a printable lab record. All readings come from machines/engine.ts. */
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import {
-  Activity, BookOpen, Calculator, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Circle, ClipboardList, Cpu, Download, Eye, Gauge, GitBranch, Info, ListOrdered,
+  Activity, BookOpen, Calculator, CheckCircle2, ChevronDown, Circle, ClipboardList, Cpu, Download, Eye, Gauge, GitBranch, Info, ListOrdered,
   MessageCircleQuestion, Play, Plug, Power, Printer, RotateCcw, ShieldAlert, Square, Timer, Trash2, TriangleAlert, Zap,
 } from 'lucide-react'
 import type { EeeExperiment } from './experiments'
@@ -11,7 +11,9 @@ import {
   DC, EXP_TESTS, IM, MACHINE_NAME, MACHINE_OF, MAX, METERS, NAMEPLATE, TEST_NAME, TF, answerOk, calcSets, checks as buildChecks, DERIVED, graphs,
   solveBench, startCfg, startProblems, takeReading, type MachCfg, type MachDoc, type Machine, type Reading, type TestId, type Verified,
 } from './machines/engine'
-import { BOARDS, boardKey } from './machines/circuits'
+import { BOARDS, autoWires, boardKey, checkWires } from './machines/circuits'
+import HowItWorks from './HowItWorks'
+import { howSteps } from './explain'
 import Rig from './machines/Rig'
 import WiringBoard from './machines/Board'
 import Schematic from './machines/Schematic'
@@ -28,6 +30,13 @@ const RATING: Record<Machine, [string, string][]> = {
   im: [['Rated Power', '5 kW'], ['Rated Voltage', '415 V (3-Phase)']],
   dc: [['Rated Power', '3.7 kW'], ['Supply Voltage', '220 V DC']],
   tf: [['Rating', '2 kVA'], ['Voltage Ratio', '230 / 115 V']],
+}
+/* tests where the supply is raised from zero, and the highest voltage that stays within the ratings */
+const RAMPED: TestId[] = ['im-noload', 'im-blocked', 'tf-oc', 'tf-sc']
+const workingVolts = (c: MachCfg) => {
+  const top = c.test === 'im-noload' ? 415 : c.test === 'im-blocked' ? 200 : c.test === 'tf-oc' ? 115 : 20, step = c.test === 'tf-sc' ? 0.1 : c.test === 'im-blocked' ? 1 : 5
+  for (let v = top; v > step; v -= step) { const x = Math.round(v * 10) / 10, b = solveBench({ ...c, vSet: x }); if (!b.errors.length && !b.warnings.length) return x }
+  return step
 }
 const MACHINE_SHORT: Record<Machine, string> = { im: '3-Φ Induction Motor', dc: 'DC Shunt Motor', tf: '1-Φ Transformer' }
 const f = (n: number | undefined, d = 1) => (n !== undefined && Number.isFinite(n) ? n.toFixed(d) : '—')
@@ -51,12 +60,6 @@ function Slider({ label, value, min, max, step, unit, onChange, disabled, note }
   )
 }
 
-/* machine families shown as tabs; the last three are planned */
-const FAMILIES: { k: Machine | null; label: string }[] = [
-  { k: 'dc', label: 'DC Machine (Motor)' }, { k: 'tf', label: 'Transformer' }, { k: 'im', label: 'Three Phase Induction Motor' },
-  { k: null, label: 'Synchronous Machine' }, { k: null, label: 'Single Phase Induction Motor' }, { k: null, label: 'Universal Motor' },
-]
-
 const MachinesLab = forwardRef<MachinesHandle, Props>(({ exp, initial, studentName, onDirty, onGuide, onSave, onSwitchExp }, ref) => {
   const tests = EXP_TESTS[exp.id] || ['im-noload']
   const [cfg, setCfgRaw] = useState<MachCfg>(() => (initial?.cfg && tests.includes(initial.cfg.test) ? initial.cfg : startCfg(tests[0])))
@@ -73,7 +76,6 @@ const MachinesLab = forwardRef<MachinesHandle, Props>(({ exp, initial, studentNa
   const [starter, setStarter] = useState(0)
   const [openQ, setOpenQ] = useState<number | null>(0)
   const [flash, setFlash] = useState<string | null>(null)
-  const famRef = useRef<HTMLDivElement>(null)
 
   const machine = MACHINE_OF[cfg.test]
   const bench = useMemo(() => solveBench(cfg), [cfg])
@@ -94,7 +96,7 @@ const MachinesLab = forwardRef<MachinesHandle, Props>(({ exp, initial, studentNa
     if (now !== startState.current) onDirty?.()
   }, [cfg, rows, answers, revealed, wires, verified, pick]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!flash) return; const t = setTimeout(() => setFlash(null), 2600); return () => clearTimeout(t) }, [flash])
-  const set = <K extends keyof MachCfg>(k: K, v: MachCfg[K]) => setCfgRaw(c => ({ ...c, [k]: v }))
+  const set = <K extends keyof MachCfg>(k: K, v: MachCfg[K]) => { if (k === 'vSet') endRamp(); setCfgRaw(c => ({ ...c, [k]: v })) }
 
   /* protection: a fault while running trips the supply */
   useEffect(() => { if (on && bench.errors.length) { setOn(false); setTrip(bench.errors[0]) } }, [on, bench])
@@ -138,13 +140,41 @@ const MachinesLab = forwardRef<MachinesHandle, Props>(({ exp, initial, studentNa
   const settled = on && Object.entries(target).every(([k, v]) => Math.abs((disp[k] ?? 0) - v) <= Math.max(0.005, Math.abs(v) * 0.004))
 
   /* ── actions ── */
+  const rampT = useRef<ReturnType<typeof setInterval> | null>(null), rampTo = useRef(0)
+  /** stop raising the supply; finish = leave the control at the value it was going to */
+  const endRamp = (finish = false) => {
+    if (!rampT.current) return
+    clearInterval(rampT.current); rampT.current = null
+    if (finish) setCfgRaw(c => ({ ...c, vSet: rampTo.current }))
+  }
+  useEffect(() => () => { if (rampT.current) clearInterval(rampT.current) }, [])
+  useEffect(() => { if (!on) endRamp() }, [on]) // eslint-disable-line react-hooks/exhaustive-deps
   const switchOn = async () => {
-    if (on) { setOn(false); return }
-    if (!wiredOk) { if (await mxConfirm({ title: 'Wire the circuit first', message: 'The circuit is not connected yet. Open the Connections tab, wire the circuit and check it before switching on the supply.', confirmText: 'Go to Connections', tone: 'info' })) setTab('conn'); return }
-    const pr = startProblems(cfg)
-    if (pr.block.length) { await mxAlert({ title: 'Interlock: cannot switch on', message: pr.block[0], tone: 'danger' }); return }
-    if (pr.warn.length && !(await mxConfirm({ title: 'Check before switching on', message: pr.warn.join(' '), confirmText: 'Switch on anyway', cancelText: 'Fix it first', tone: 'warn' }))) return
-    setTrip(null); setOn(true)
+    if (on) { endRamp(true); setOn(false); return }
+    /* wiring by hand is optional practice: an unwired bench is connected for the student */
+    if (!wiredOk) {
+      const own = wires[bk] || [], ok = own.length > 0 && checkWires(BOARDS[cfg.test], own).ok
+      if (own.length && !ok && !(await mxConfirm({ title: 'Your wiring is not finished', message: 'Some connections are missing or wrong. We can connect the circuit correctly and run it. This replaces the wires you placed.', confirmText: 'Connect it and run', cancelText: 'Keep wiring', tone: 'info' }))) { setTab('conn'); return }
+      if (!ok) setWires(x => ({ ...x, [bk]: autoWires(BOARDS[cfg.test]) }))
+      setVerified(x => ({ ...x, [bk]: ok ? 'self' : 'auto' }))
+    }
+    setTrip(null)
+    if (RAMPED.includes(cfg.test)) {
+      /* these tests must start from zero volts: the supply is raised smoothly to the value set, or to a safe working value */
+      const to = cfg.vSet || workingVolts(cfg), t0 = performance.now()
+      endRamp()
+      rampTo.current = to
+      setCfgRaw(c => ({ ...c, vSet: 0 })); setOn(true)
+      rampT.current = setInterval(() => {
+        const p = Math.min(1, (performance.now() - t0) / 3000)
+        setCfgRaw(c => ({ ...c, vSet: p < 1 ? Math.round(to * p * 10) / 10 : to }))
+        if (p >= 1) endRamp()
+      }, 100)
+      return
+    }
+    const tip = startProblems(cfg).warn[0]
+    if (tip) setFlash(tip)
+    setOn(true)
   }
   const record = () => {
     if (!on || !settled) return
@@ -180,17 +210,6 @@ const MachinesLab = forwardRef<MachinesHandle, Props>(({ exp, initial, studentNa
 
   return (
     <div className="em-ws">
-      <div className="em-fam">
-        <button className="em-fam-arr" onClick={() => famRef.current?.scrollBy({ left: -260, behavior: 'smooth' })} aria-label="Scroll left"><ChevronLeft size={18} /></button>
-        <div className="em-fam-row" ref={famRef}>
-          {FAMILIES.map(fm => (
-            <button key={fm.label} className={`em-fam-b${fm.k === machine ? ' on' : ''}`} disabled={!fm.k} title={fm.k ? undefined : 'Coming soon'}
-              onClick={() => fm.k && fm.k !== machine && pickTest(TESTS_OF[fm.k][0])}>{fm.label}{!fm.k && <small>Soon</small>}</button>
-          ))}
-        </div>
-        <button className="em-fam-arr" onClick={() => famRef.current?.scrollBy({ left: 260, behavior: 'smooth' })} aria-label="Scroll right"><ChevronRight size={18} /></button>
-      </div>
-
       <div className="em-exp-h">
         <h2><Zap size={22} /> Experiment : <span>{exp.title}</span></h2>
         <div className="em-exp-acts">
@@ -237,7 +256,7 @@ const MachinesLab = forwardRef<MachinesHandle, Props>(({ exp, initial, studentNa
               </>}
             </>}
 
-            {!wiredOk && <div className="em-msg info"><Plug size={14} /><span>Wire and check the circuit in <b>Connections</b> before switching on.</span><button onClick={() => setTab('conn')}>Wire it</button></div>}
+            {!wiredOk && <div className="em-msg info"><Plug size={14} /><span>Press <b>Run</b> and the circuit is connected for you. To practise, wire it yourself.</span><button onClick={() => setTab('conn')}>Wire it</button></div>}
             {trip && <div className="em-msg err"><ShieldAlert size={14} /><span>{trip}</span><button onClick={() => setTrip(null)}>Reset trip</button></div>}
             {!trip && bench.warnings.slice(0, 2).map(w => <div key={w} className="em-msg warn"><TriangleAlert size={14} /><span>{w}</span></div>)}
             <div className="em-spacer" />
@@ -263,6 +282,7 @@ const MachinesLab = forwardRef<MachinesHandle, Props>(({ exp, initial, studentNa
           <aside className="em-panel em-live">
             <div className="em-ph">Live Measurements</div>
             <LiveList cfg={cfg} meters={meters} disp={disp} bench={bench} on={on && !trip} />
+            <HowItWorks steps={howSteps(cfg.test, cfg as unknown as Record<string, number>, bench.vals)} on={on} />
           </aside>
 
           {/* ── graphs ── */}

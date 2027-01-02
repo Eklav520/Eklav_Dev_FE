@@ -2,7 +2,7 @@
    paths animate while the simulation runs. Colours are inline so the diagram prints in the report. */
 import type { Sim } from './engine'
 import type { ExecState } from './exec'
-import { MOTOR, PDEFS, type PTopic } from './engine'
+import { MOTOR, PDEFS } from './engine'
 
 const INK = '#e2e8f0', WIRE = '#cbd5e1', MUT = '#94a3b8', VAL = '#fde68a', SCR = '#f43f5e', DIO = '#38bdf8', SW = '#a78bfa', PART = '#fbbf24'
 type P = [number, number]
@@ -307,19 +307,3 @@ export default function PeSchematic({ id, v, sim, on, at }: { id: string; v: Rec
   </g>)
 }
 
-/* topic icons for the converter-family tiles */
-export function PeTopicIcon({ t }: { t: PTopic }) {
-  const s = { fill: 'none', stroke: '#fff', strokeWidth: 2.2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
-  const d = (x: number, y: number, r = 0, sc = 0.6) => <g transform={`translate(${x} ${y}) rotate(${r}) scale(${sc})`}><path d="M-12 -12L12 0L-12 12Z" fill="#fff" /><line x1="12" y1="-13" x2="12" y2="13" stroke="#fff" strokeWidth="3.4" /></g>
-  return (
-    <svg viewBox="0 0 92 30" className="ec-ticon" aria-hidden>
-      {t === 'rect' && <g><path d="M46 3L60 15L46 27L32 15Z" {...s} />{d(39, 9, -45)}{d(53, 9, 45)}{d(39, 21, 45)}{d(53, 21, -45)}<path d="M16 15H30M62 15H76" {...s} /></g>}
-      {t === 'chop' && <g><path d="M8 15H34M34 6V24M40 9V21M40 10L52 4M40 20L52 26M52 26V15M56 15H84" {...s} /><path d="M37 15H31" {...s} /></g>}
-      {t === 'inv' && <g><rect x="22" y="3" width="48" height="24" rx="2" {...s} />{d(34, 10, -90, 0.5)}{d(58, 10, -90, 0.5)}{d(34, 21, -90, 0.5)}{d(58, 21, -90, 0.5)}<path d="M4 15H20M72 15c4-9 8-9 12 0" {...s} /></g>}
-      {t === 'acvc' && <g><path d="M6 15H30M62 15H86M30 6V24M62 6V24" {...s} />{d(46, 9, 0, 0.62)}{d(46, 21, 180, 0.62)}<path d="M30 9H34M58 9H62M30 21H34M58 21H62" {...s} /></g>}
-      {t === 'dcdc' && <g><path d="M4 22l6-5M8 20l2-3l1 4" {...s} /><path d="M14 10a4 4 0 0 1 8 0a4 4 0 0 1 8 0a4 4 0 0 1 8 0M42 10H50" {...s} />{d(58, 10, 0, 0.55)}<path d="M66 10H72M76 6V14M80 10H88M84 6V14" {...s} /></g>}
-      {t === 'cyclo' && <g><path d="M8 13c6-16 12-16 18 0s12 16 18 0" {...s} /><path d="M50 22H82M76 17L82 22L76 27" {...s} /><path d="M56 8c6-6 12-6 18 0" {...s} /></g>}
-      {t === 'drive' && <g><circle cx="46" cy="15" r="11" {...s} /><text x="46" y="20" textAnchor="middle" fill="#fff" fontSize="13" fontWeight="800">M</text><path d="M8 15H35M57 15H82M76 9L82 15L76 21" {...s} /></g>}
-    </svg>
-  )
-}

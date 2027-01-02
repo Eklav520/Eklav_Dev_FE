@@ -5,8 +5,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { Activity, BookOpen, Calculator, CheckCircle2, ChevronDown, Circle, ClipboardList, Cpu, Download, Eye, FlaskConical, Gauge, ListOrdered, Pause, SkipBack, SkipForward, MessageCircleQuestion, Play, Printer, RotateCcw, ShieldAlert, Square, Table2, Trash2, TriangleAlert, Waves, Zap } from 'lucide-react'
 import { EEE_EXPERIMENTS, type EeeExperiment } from './experiments'
-import { PDEFS, PTOPICS, TOPIC_NAME, TOPIC_SUB, answerOk, calcs, columns, critL, ctlsFor, curveGraph, meters, pchecks, rating, simulate, sweepOf, takeReading, theory, torqueSpeed, waveGraph, type PCtl, type PDoc, type PReading } from './pe/engine'
-import PeSchematic, { PeTopicIcon } from './pe/Schematic'
+import { PDEFS, answerOk, calcs, columns, critL, ctlsFor, curveGraph, meters, pchecks, rating, simulate, sweepOf, takeReading, theory, torqueSpeed, waveGraph, type PCtl, type PDoc, type PReading } from './pe/engine'
+import PeSchematic from './pe/Schematic'
 import { execState } from './pe/exec'
 import { PChart, Spectrum, sub } from './pe/Charts'
 import { mxConfirm } from '../../mini-projects-mech/components/MxDialog'
@@ -18,7 +18,7 @@ const f = (n: number | null | undefined, d = 2) => (n !== null && n !== undefine
 const today = () => new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
 const fmtOpt = (c: PCtl, x: number) => (c.labels ? c.labels[c.opts!.indexOf(x)] ?? String(x) : `${x}${c.unit ? ` ${c.unit}` : ''}`)
 
-function Slider({ label, value, min, max, step, unit, onChange }: { label: string; value: number; min: number; max: number; step: number; unit: string; onChange: (v: number) => void }) {
+export function Slider({ label, value, min, max, step, unit, onChange }: { label: string; value: number; min: number; max: number; step: number; unit: string; onChange: (v: number) => void }) {
   const [t, setT] = useState(String(value))
   useEffect(() => setT(String(value)), [value])
   const commit = () => { const v = parseFloat(t); if (Number.isFinite(v)) onChange(+Math.min(max, Math.max(min, Math.round(v / step) * step)).toFixed(6)); else setT(String(value)) }
@@ -132,14 +132,6 @@ const PeLab = forwardRef<MachinesHandle, Props>(({ exp, initial, studentName, on
 
   return (
     <div className="em-ws">
-      <div className="ec-topics pe-topics">
-        {PTOPICS.map(t => (
-          <button key={t} className={`ec-topic${def.topic === t ? ' on' : ''}`} onClick={() => { if (t !== def.topic) { const e = EEE_EXPERIMENTS.find(x => x.lab === 'pe' && PDEFS[x.id]?.topic === t); if (e) onSwitchExp?.(e.id) } }}>
-            <PeTopicIcon t={t} /><b>{TOPIC_NAME[t]}</b><small>{TOPIC_SUB[t]}</small>
-          </button>
-        ))}
-      </div>
-
       <div className="em-exp-h">
         <h2><FlaskConical size={22} /> Experiment : <span>{exp.title}</span></h2>
         <div className="em-exp-acts">
@@ -150,10 +142,6 @@ const PeLab = forwardRef<MachinesHandle, Props>(({ exp, initial, studentName, on
           <button className={`em-hb${tab === 'report' ? ' on' : ''}`} onClick={() => setTab('report')}><Printer size={15} /> Report</button>
         </div>
       </div>
-      {topicExps.length > 1 && (
-        <div className="ec-exps">{topicExps.map(e => <button key={e.id} className={e.id === exp.id ? 'on' : ''} onClick={() => e.id !== exp.id && onSwitchExp?.(e.id)}>{PDEFS[e.id].name}</button>)}</div>
-      )}
-
       <div className="em-tabs" role="tablist">
         {TABS.map(([k, l, ic]) => <button key={k} role="tab" aria-selected={tab === k} className={`em-tab${tab === k ? ' on' : ''}`} onClick={() => setTab(k)}>{ic}{l}{k === 'obs' && rows.length > 0 && <small>{rows.length}</small>}</button>)}
       </div>

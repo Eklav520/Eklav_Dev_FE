@@ -11,7 +11,6 @@ export interface PReading { n: number; in: Record<string, number>; out: Record<s
 export interface PDoc { v: Record<string, number>; rows: PReading[]; answers: Record<string, string>; revealed: string[] }
 
 export const TOPIC_NAME: Record<PTopic, string> = { rect: 'Rectifiers', chop: 'Choppers', inv: 'Inverters', acvc: 'AC Voltage Controllers', dcdc: 'DC - DC Converters', cyclo: 'Cycloconverters', drive: 'DC Drives' }
-export const TOPIC_SUB: Record<PTopic, string> = { rect: '(AC - DC)', chop: '(DC - DC)', inv: '(DC - AC)', acvc: '(AC - AC)', dcdc: '(Buck / Boost / Buck-Boost)', cyclo: '(AC - AC)', drive: '(Speed Control)' }
 export const PTOPICS: PTopic[] = ['rect', 'chop', 'inv', 'acvc', 'dcdc', 'cyclo', 'drive']
 
 const TAU = 2 * Math.PI, D2R = Math.PI / 180, R2D = 180 / Math.PI

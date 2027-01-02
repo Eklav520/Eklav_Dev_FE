@@ -1,7 +1,11 @@
-/* Guided experiments for the EEE virtual labs. The Electrical Circuits, Electrical Machines and Power Electronics Labs are live;
-   the other modules are listed on the dashboard as coming soon. */
+/* Guided experiments for the six EEE virtual labs. The Control Systems, Power Systems and Measurements experiments, and the
+   synchronous / single-phase / universal machine ones, are defined with their benches in ./bench. */
 
 import { PE_EXPERIMENTS } from './pe/peExperiments'
+import { CONTROL } from './bench/control'
+import { POWER } from './bench/power'
+import { MEASURE } from './bench/measure'
+import { MACHINES_X } from './bench/machinesX'
 
 export type EeeLab = 'circuits' | 'machines' | 'pe' | 'control' | 'power' | 'measure'
 export interface EeeExperiment {
@@ -289,7 +293,7 @@ export const EEE_EXPERIMENTS: EeeExperiment[] = [
     ],
     formulas: ['W₀ = W₁ + W₂', 'cos φ₀ = W₀ / (√3 V₀ I₀)', 'I_w = I₀ cos φ₀ ; I_μ = I₀ sin φ₀', 'R₀ = V_ph / I_w ; X₀ = V_ph / I_μ (V_ph = V₀/√3 for star)', 'Constant loss = W₀ − 3 I₀² R₁'],
     procedure: [
-      'Open the Connections tab and wire the circuit: ammeter and wattmeter W₁ in line R, wattmeter W₂ in line Y, both pressure coils returned to line B, voltmeter across the motor terminals. Press Check connections.',
+      'Press Run to have the circuit connected for you, or wire it yourself in the Connections tab: ammeter and wattmeter W₁ in line R, wattmeter W₂ in line Y, both pressure coils returned to line B, voltmeter across the motor terminals. Press Check connections.',
       'Make sure the dynamometer is uncoupled (no load) and the autotransformer is at zero.',
       'Switch ON the supply and raise the voltage slowly. The motor starts and runs close to 1500 rpm.',
       'Raise the voltage in steps from about 40 % to 100 % of rated (415 V). At each step press Record reading.',
@@ -377,7 +381,7 @@ export const EEE_EXPERIMENTS: EeeExperiment[] = [
     ],
     formulas: ['T = (S₁ − S₂) × 9.81 × r  N·m', 'P_out = 2πNT / 60', 'P_in = V × I_L', 'η = P_out / P_in × 100 %', 'E_b = V − I_a R_a ; N ∝ E_b / φ'],
     procedure: [
-      'Wire the circuit in the Connections tab: supply → ammeter → 3-point starter (L, A, F) → motor, field rheostat and field ammeter in the field circuit. Check it.',
+      'Press Run to have the circuit connected for you, or wire it yourself in the Connections tab: supply → ammeter → 3-point starter (L, A, F) → motor, field rheostat and field ammeter in the field circuit. Check it.',
       'Keep the field rheostat at minimum and the brake belt loose (no load).',
       'Switch ON the DC supply. The starter handle moves stud by stud to the ON position as the motor accelerates (see the starting-current waveform).',
       'Record the no-load reading.',
@@ -406,7 +410,7 @@ export const EEE_EXPERIMENTS: EeeExperiment[] = [
     ],
     formulas: ['N ∝ E_b / φ ; E_b = V_a − I_a R_a', 'Kφ = E_b / ω ; ω = 2πN / 60', 'Field control: N ↑ as I_f ↓', 'Armature control: N ∝ V_a (approximately)'],
     procedure: [
-      'Wire the circuit with both rheostats and check it.',
+      'Press Run to have the circuit connected for you, or wire it yourself with both rheostats and check it.',
       'Start the motor with both rheostats at zero (full field, full armature voltage).',
       'Field control: keep the armature rheostat at zero. Increase the field rheostat in steps and record V, V_a, I_a, I_f and N. Do not exceed 2200 rpm.',
       'Bring the field rheostat back to zero.',
@@ -479,6 +483,6 @@ export const EEE_EXPERIMENTS: EeeExperiment[] = [
     ],
   },
 ]
-EEE_EXPERIMENTS.push(...PE_EXPERIMENTS)
+EEE_EXPERIMENTS.push(...MACHINES_X.map(d => d.exp), ...PE_EXPERIMENTS, ...[...CONTROL, ...POWER, ...MEASURE].map(d => d.exp))
 
 export const eeeExp = (id: string) => EEE_EXPERIMENTS.find(e => e.id === id)

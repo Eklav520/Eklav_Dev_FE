@@ -1074,6 +1074,13 @@ export const STUDENT_MENU_ITEMS: MenuItemType[] = [
         url: '/student/intern-projects-mech',
         parentKey: 'miniProjects',
       },
+      {
+        key: 'internProjectsEee',
+        label: 'Intern Project EEE',
+        icon: BsLightningCharge,
+        url: '/student/intern-projects-eee',
+        parentKey: 'miniProjects',
+      },
     ],
   },
 

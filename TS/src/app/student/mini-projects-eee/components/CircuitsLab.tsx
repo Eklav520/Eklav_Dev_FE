@@ -3,16 +3,17 @@
    own readings and works out the calculations. All values come from circuits/engine.ts. */
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { BookOpen, Calculator, CheckCircle2, ChevronDown, Circle, ClipboardList, Cpu, Download, Eye, FlaskConical, Gauge, LineChart as LineIcon, ListOrdered, MessageCircleQuestion, Play, Printer, RotateCcw, ShieldAlert, Square, Table2, Trash2, TriangleAlert, Wand2, Zap } from 'lucide-react'
-import { EEE_EXPERIMENTS, type EeeExperiment } from './experiments'
-import { CDEFS, LOAD_SHORT, TOPIC_NAME, TOPIC_SUB, answerOk, calcs, cchecks, cgraphs, columns, ctlsFor, measuredEquiv, solve, takeReading, trWindow, type CCfg, type CircDoc, type CReading, type CTopic, type Ctl } from './circuits/engine'
-import CircuitSchematic, { TopicIcon } from './circuits/Schematic'
+import type { EeeExperiment } from './experiments'
+import { CDEFS, LOAD_SHORT, TOPIC_NAME, answerOk, calcs, cchecks, cgraphs, columns, ctlsFor, measuredEquiv, solve, takeReading, trWindow, type CCfg, type CircDoc, type CReading, type Ctl } from './circuits/engine'
+import CircuitSchematic from './circuits/Schematic'
 import { CChart } from './circuits/Charts'
+import HowItWorks from './HowItWorks'
+import { howSteps } from './explain'
 import { mxConfirm } from '../../mini-projects-mech/components/MxDialog'
 import type { MachinesHandle } from './MachinesLab'
 
-interface Props { exp: EeeExperiment; initial?: CircDoc | null; studentName?: string; onDirty?: () => void; onGuide?: () => void; onSave?: () => void; onSwitchExp?: (id: string) => void }
+interface Props { exp: EeeExperiment; initial?: CircDoc | null; studentName?: string; onDirty?: () => void; onGuide?: () => void; onSave?: () => void }
 type Tab = 'sim' | 'obs' | 'graph' | 'calc' | 'viva' | 'theory' | 'report'
-const TOPICS: CTopic[] = ['dc', 'thm', 'rlc', 'ac', 'res', 'tr']
 const f = (n: number | null | undefined, d = 2) => (n !== null && n !== undefined && Number.isFinite(n) ? n.toFixed(d) : '—')
 const today = () => new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
 const fmtOpt = (c: Ctl, x: number) => (c.labels ? c.labels[c.opts!.indexOf(x)] : c.unit === 'kΩ' ? (x < 1 ? `${+(x * 1000).toFixed(0)} Ω` : `${x} kΩ`) : `${x} ${c.unit}`)
@@ -33,7 +34,7 @@ function Slider({ label, value, min, max, step, unit, onChange }: { label: strin
   )
 }
 
-const CircuitsLab = forwardRef<MachinesHandle, Props>(({ exp, initial, studentName, onDirty, onGuide, onSave, onSwitchExp }, ref) => {
+const CircuitsLab = forwardRef<MachinesHandle, Props>(({ exp, initial, studentName, onDirty, onGuide, onSave }, ref) => {
   const def = CDEFS[exp.id]
   const [cfg, setCfg] = useState<CCfg>(() => (initial?.cfg ? { mode: initial.cfg.mode, v: { ...def.init.v, ...initial.cfg.v } } : { mode: def.init.mode, v: { ...def.init.v } }))
   const [rows, setRows] = useState<CReading[]>(() => initial?.rows || [])
@@ -49,7 +50,6 @@ const CircuitsLab = forwardRef<MachinesHandle, Props>(({ exp, initial, studentNa
   const cs = useMemo(() => calcs(exp.id, cfg, rows), [exp.id, cfg, rows])
   const ck = useMemo(() => cchecks(exp.id, cfg, rows, answers, revealed), [exp.id, cfg, rows, answers, revealed])
   const done = ck.list.filter(c => c.ok).length
-  const topicExps = EEE_EXPERIMENTS.filter(e => e.lab === 'circuits' && CDEFS[e.id]?.topic === def.topic)
 
   /* mark unsaved only when the work really differs from what was opened (safe under StrictMode double effects) */
   const startState = useRef<string | null>(null)
@@ -97,15 +97,6 @@ const CircuitsLab = forwardRef<MachinesHandle, Props>(({ exp, initial, studentNa
 
   return (
     <div className="em-ws">
-      {/* topic tiles */}
-      <div className="ec-topics">
-        {TOPICS.map(t => (
-          <button key={t} className={`ec-topic${def.topic === t ? ' on' : ''}`} onClick={() => { if (t !== def.topic) { const e = EEE_EXPERIMENTS.find(x => x.lab === 'circuits' && CDEFS[x.id]?.topic === t); if (e) onSwitchExp?.(e.id) } }}>
-            <TopicIcon t={t} /><b>{TOPIC_NAME[t]}</b><small>({TOPIC_SUB[t]})</small>
-          </button>
-        ))}
-      </div>
-
       <div className="em-exp-h">
         <h2><FlaskConical size={22} /> Experiment : <span>{exp.title}</span></h2>
         <div className="em-exp-acts">
@@ -116,10 +107,6 @@ const CircuitsLab = forwardRef<MachinesHandle, Props>(({ exp, initial, studentNa
           <button className={`em-hb${tab === 'report' ? ' on' : ''}`} onClick={() => setTab('report')}><Printer size={15} /> Report</button>
         </div>
       </div>
-      {topicExps.length > 1 && (
-        <div className="ec-exps">{topicExps.map(e => <button key={e.id} className={e.id === exp.id ? 'on' : ''} onClick={() => e.id !== exp.id && onSwitchExp?.(e.id)}>{CDEFS[e.id].name}</button>)}</div>
-      )}
-
       <div className="em-tabs" role="tablist">
         {TABS.map(([k, l, ic]) => <button key={k} role="tab" aria-selected={tab === k} className={`em-tab${tab === k ? ' on' : ''}`} onClick={() => setTab(k)}>{ic}{l}{k === 'obs' && rows.length > 0 && <small>{rows.length}</small>}</button>)}
       </div>
@@ -170,6 +157,7 @@ const CircuitsLab = forwardRef<MachinesHandle, Props>(({ exp, initial, studentNa
               {sol.m.some(m => m.calc) && <div className="sep">Derived</div>}
               {sol.m.filter(m => m.calc).map(m => <div key={m.k}>{icon(m.unit)}<span>{m.label}</span><b>{(on || m.k === 'Voc' || m.k === 'Isc' || m.k === 'Req') && m.val !== null ? f(m.val, m.dp) : '—'}<em>{m.unit}</em></b></div>)}
             </div>
+            <HowItWorks steps={howSteps(exp.id, cfg.v, Object.fromEntries(sol.m.map(x => [x.k, x.val ?? NaN])), cfg.mode)} on={on} />
           </aside>
 
           {gr.slice(0, 2).map((g, i) => (

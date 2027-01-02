@@ -14,7 +14,6 @@ export interface CReading { n: number; mode: string; in: Record<string, number>;
 export interface CircDoc { cfg: CCfg; rows: CReading[]; answers: Record<string, string>; revealed: string[] }
 
 export const TOPIC_NAME: Record<CTopic, string> = { dc: 'DC Circuits', thm: 'Network Theorems', rlc: 'RLC Circuits', ac: 'AC Analysis', res: 'Resonance', tr: 'Transient Analysis' }
-export const TOPIC_SUB: Record<CTopic, string> = { dc: "Ohm's Law, KVL, KCL", thm: 'Thevenin, Norton, Superposition', rlc: 'Impedance & Phasors', ac: 'Power & Power Factor', res: 'Series & Parallel', tr: 'RC, RL, RLC' }
 
 const RK = [0.1, 0.22, 0.33, 0.47, 0.68, 1, 1.5, 2, 2.2, 3.3, 4, 4.7, 5.6, 6.8, 8.2, 10]
 const rCtl = (k: string, label: string, extra: Partial<Ctl> = {}): Ctl => ({ k, label, unit: 'kΩ', min: 0.1, max: 10, step: 0.01, opts: RK, ...extra })
