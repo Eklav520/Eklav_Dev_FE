@@ -5,7 +5,7 @@ import { eeeExp } from './experiments'
 import ExpIcon from './ExpIcon'
 
 export interface Family { label: string; ids: string[] }
-export default function ExperimentMenu({ families, icon, expId, done, doneText = 'Submitted', onPick }: { families: Family[]; icon: ReactNode; expId: string | null; done: Set<string>; onPick: (id: string) => void }) {
+export default function ExperimentMenu({ families, icon, expId, done, doneText = 'Submitted', onPick }: { families: Family[]; icon: ReactNode; expId: string | null; done: Set<string>; doneText?: string; onPick: (id: string) => void }) {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const fam = families.find(f => expId && f.ids.includes(expId))
